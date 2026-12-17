@@ -1408,7 +1408,7 @@ body:not(.hc-bcs):not(.hc-admin) .access-bcs{display:none!important}
           <button type="submit" class="entry-btn" id="codeBtn">Verify code <span aria-hidden="true">→</span></button>
           <button type="button" class="status-secondary code-resend" id="codeResendBtn">Resend code</button>
           <button type="button" class="status-secondary" id="codeBackBtn">Back</button>
-          <p class="entry-note">After your email is confirmed, Admin approval is still needed before the handbook opens.</p>
+          <p class="entry-note" id="codeNote">After your email is confirmed, Admin approval is still needed before the handbook opens.</p>
         </form>
         <form id="forgotForm" hidden novalidate>
           <div class="auth-field">
@@ -1416,9 +1416,9 @@ body:not(.hc-bcs):not(.hc-admin) .access-bcs{display:none!important}
             <input id="forgotEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required>
           </div>
           <p class="auth-msg" id="forgotMsg" aria-live="polite"></p>
-          <button type="submit" class="entry-btn" id="forgotBtn">Send reset email <span aria-hidden="true">→</span></button>
+          <button type="submit" class="entry-btn" id="forgotBtn">Send code <span aria-hidden="true">→</span></button>
           <button type="button" class="status-secondary" id="forgotBackBtn">Back to log in</button>
-          <p class="entry-note">The reset link opens this handbook so you can set a new password.</p>
+          <p class="entry-note">We will email you a 6 digit code. Enter the code here to set a new password.</p>
         </form>
         <form id="resetForm" hidden novalidate>
           <div class="auth-field">
@@ -1439,7 +1439,7 @@ body:not(.hc-bcs):not(.hc-admin) .access-bcs{display:none!important}
           </div>
           <p class="auth-msg" id="resetMsg" aria-live="polite"></p>
           <button type="submit" class="entry-btn" id="resetBtn">Set new password <span aria-hidden="true">→</span></button>
-          <button type="button" class="status-secondary" id="resetRequestBtn" hidden>Request a new reset link</button>
+          <button type="button" class="status-secondary" id="resetRequestBtn" hidden>Request a new code</button>
         </form>
       </div>
       <div class="auth-panel status-panel" id="statusPanel" hidden>
@@ -4856,7 +4856,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var createName=$('createName'),createEmail=$('createEmail'),createPassword=$('createPassword');
   var createUniversity=$('createUniversity'),createMsg=$('createMsg'),createBtn=$('createBtn');
   var codeForm=$('codeForm'),codeInput=$('codeInput'),codeMsg=$('codeMsg'),codeBtn=$('codeBtn');
-  var codeResendBtn=$('codeResendBtn'),codeBackBtn=$('codeBackBtn');
+  var codeResendBtn=$('codeResendBtn'),codeBackBtn=$('codeBackBtn'),codeNote=$('codeNote');
   var forgotForm=$('forgotForm'),forgotEmail=$('forgotEmail'),forgotMsg=$('forgotMsg'),forgotBtn=$('forgotBtn');
   var resetForm=$('resetForm'),resetPassword=$('resetPassword'),resetPasswordConfirm=$('resetPasswordConfirm');
   var resetMsg=$('resetMsg'),resetBtn=$('resetBtn'),resetRequestBtn=$('resetRequestBtn');
@@ -4878,7 +4878,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
 
   var sessionUser=null,profile=null,pendingCard='student',authMode='login';
   var entered=false,loggingOut=false,refreshing=false,refreshPromise=null,routingCard=false,statusPrimaryAction=null;
-  var recoveryMode=false,recoveryReady=false;
+  var recoveryMode=false,recoveryReady=false,recoveryEmail='';
   var pendingVerify=null,resendTimer=null,resendSeconds=0,verifyingCode=false;
   var profilesById={},submittedCounts={};
 
@@ -5204,14 +5204,22 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     pendingVerify={
       email:clean(opts.email).toLowerCase(),
       name:opts.name||'',program:opts.program||(pendingCard==='bcs'?'bcs':'social_work'),
-      university:opts.university||'',returnMode:opts.returnMode||'login'
+      university:opts.university||'',returnMode:opts.returnMode||'login',
+      purpose:opts.purpose==='recovery'?'recovery':'signup'
     };
+    if(pendingVerify.purpose==='recovery')recoveryEmail=pendingVerify.email;
     showPanel('auth');
     authPanel.classList.toggle('admin-auth',pendingCard==='admin');
     authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
     authIcon.innerHTML=ICONS.mail;
-    authTitle.textContent='Enter email code';
-    authLead.textContent='We sent a 6 digit code to '+pendingVerify.email+'. Enter the code below to confirm your email.';
+    var isRecovery=pendingVerify.purpose==='recovery';
+    authTitle.textContent=isRecovery?'Enter reset code':'Enter email code';
+    authLead.textContent=isRecovery
+      ?'We sent a 6 digit code to '+pendingVerify.email+'. Enter the code below to set a new password.'
+      :'We sent a 6 digit code to '+pendingVerify.email+'. Enter the code below to confirm your email.';
+    if(codeNote)codeNote.textContent=isRecovery
+      ?'After the code is confirmed, you will set a new password here.'
+      :'After your email is confirmed, Admin approval is still needed before the handbook opens.';
     codeBtn.classList.toggle('admin',pendingCard==='admin');
     codeInput.value='';
     setMsg(codeMsg,opts.msg||'',opts.msgType||'success');
@@ -5245,15 +5253,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       verifyingCode=true;
       setMsg(codeMsg,'');
       setBusy(codeBtn,true,'Checking code');
-      client.auth.verifyOtp({email:email,token:token,type:'signup'})
+      client.auth.verifyOtp({email:email,token:token,type:(pendingVerify&&pendingVerify.purpose==='recovery')?'recovery':'signup'})
         .then(function(res){
           if(res.error)throw res.error;
           var user=res.data?res.data.user:null;
           if(!user)throw new Error('No user returned');
           sessionUser=user;
+          if(pendingVerify&&pendingVerify.purpose==='recovery'){
+            verifyingCode=false;
+            setBusy(codeBtn,false);
+            stopResendTimer();
+            codeInput.value='';
+            pendingVerify=null;
+            recoveryMode=true;recoveryReady=true;
+            showResetForm();
+            return null;
+          }
           return fetchProfile(user.id);
         })
         .then(function(p){
+          if(recoveryMode&&recoveryReady&&!pendingVerify)return;
           verifyingCode=false;
           setBusy(codeBtn,false);
           stopResendTimer();
@@ -5294,7 +5313,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       setMsg(codeMsg,'');
       codeResendBtn.disabled=true;
       codeResendBtn.textContent='Sending code';
-      client.auth.resend({type:'signup',email:email})
+      var resendCall=pendingVerify.purpose==='recovery'
+        ?client.auth.resetPasswordForEmail(email)
+        :client.auth.resend({type:'signup',email:email});
+      resendCall
         .then(function(res){
           if(res&&res.error)throw res.error;
           setMsg(codeMsg,'A new 6 digit code is on its way to '+email+'. Check your inbox and spam folder.','success');
@@ -5320,6 +5342,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var backEmail=pendingVerify?pendingVerify.email:'';
       var returnMode=pendingVerify?pendingVerify.returnMode:'login';
       stopResendTimer();
+      if(returnMode==='forgot'){
+        openForgot();
+        if(backEmail)forgotEmail.value=backEmail;
+        return;
+      }
       openAuth(pendingCard,returnMode);
       if(returnMode==='create'){
         if(backEmail)createEmail.value=backEmail;
@@ -5445,7 +5472,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
     authIcon.innerHTML=ICONS.mail;
     authTitle.textContent='Forgot password';
-    authLead.textContent='Enter the email address for your account and we will send you a link to set a new password.';
+    authLead.textContent='Enter the email address for your account and we will send you a 6 digit code to set a new password.';
     forgotBtn.classList.toggle('admin',pendingCard==='admin');
     if(clean(loginEmail.value)&&!clean(forgotEmail.value))forgotEmail.value=clean(loginEmail.value);
     setMsg(forgotMsg,msg||'',msgType||'error');
@@ -5455,9 +5482,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function showResetForm(){
     recoveryMode=true;
     showPanel('auth');
-    authPanel.classList.remove('admin-auth');
-    authIcon.className='entry-icon';
+    authPanel.classList.toggle('admin-auth',pendingCard==='admin');
+    authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
     authIcon.innerHTML=ICONS.mail;
+    resetBtn.classList.toggle('admin',pendingCard==='admin');
     authTitle.textContent='Set new password';
     authLead.textContent='Choose a new password for your account. At least 10 characters.';
     resetBtn.disabled=false;
@@ -5470,7 +5498,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     recoveryReady=false;
     resetBtn.disabled=true;
     resetRequestBtn.hidden=false;
-    setMsg(resetMsg,'That reset link has expired or is not valid. Request a new reset link below.');
+    setMsg(resetMsg,'That code has expired or is not valid. Request a new code below.');
   }
   $('forgotLink').addEventListener('click',function(){openForgot();});
   $('forgotBackBtn').addEventListener('click',function(){
@@ -5481,6 +5509,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     recoveryMode=false;recoveryReady=false;
     resetPassword.value='';resetPasswordConfirm.value='';
     cleanAuthUrl();
+    if(recoveryEmail)forgotEmail.value=recoveryEmail;
     openForgot();
   });
   forgotForm.addEventListener('submit',function(e){
@@ -5489,24 +5518,32 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!validEmail(email)){setMsg(forgotMsg,'Enter a valid email address.');forgotEmail.focus();return;}
     if(!client){setMsg(forgotMsg,'The account service could not load. Check your connection and refresh this page.');return;}
     setMsg(forgotMsg,'');
-    setBusy(forgotBtn,true,'Sending reset email');
-    client.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname})
+    setBusy(forgotBtn,true,'Sending code');
+    client.auth.resetPasswordForEmail(email)
       .then(function(res){
         setBusy(forgotBtn,false);
         if(res&&res.error)throw res.error;
-        setMsg(forgotMsg,'If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.','success');
+        showCodeScreen({
+          email:email,returnMode:'forgot',purpose:'recovery',cooldown:true,
+          msg:'If an account exists for that email, a 6 digit code is on its way. Check your inbox and spam folder.',
+          msgType:'success'
+        });
       })
       .catch(function(err){
         setBusy(forgotBtn,false);
         if(isRateLimit(err)){
-          setMsg(forgotMsg,'Too many reset emails have been requested. Wait a few minutes and try again.');
+          setMsg(forgotMsg,'Too many codes have been requested. Wait a few minutes and try again.');
           return;
         }
         if(isNetworkError(err)){
           setMsg(forgotMsg,NETWORK_MSG);
           return;
         }
-        setMsg(forgotMsg,'If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.','success');
+        showCodeScreen({
+          email:email,returnMode:'forgot',purpose:'recovery',cooldown:true,
+          msg:'If an account exists for that email, a 6 digit code is on its way. Check your inbox and spam folder.',
+          msgType:'success'
+        });
       });
   });
   resetForm.addEventListener('submit',function(e){
@@ -5527,9 +5564,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       recoveryMode=false;recoveryReady=false;
       resetPassword.value='';resetPasswordConfirm.value='';
       cleanAuthUrl();
+      var doneEmail=recoveryEmail||(sessionUser?clean(sessionUser.email):'');
       var done=function(){
         sessionUser=null;profile=null;paintAccountLabel();
         openAuth(pendingCard,'login');
+        if(doneEmail)loginEmail.value=doneEmail;
         setMsg(loginMsg,'Your password has been updated. Log in with your new password.','success');
         setTimeout(function(){loginPassword.focus();},50);
       };
@@ -5918,7 +5957,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
   }else if(hasAuthLinkError){
     cleanAuthUrl();
-    openForgot('That email link has expired or is not valid. If you were resetting your password, enter your email below to request a new reset link.');
+    openForgot('That email link has expired or is not valid. Enter your email below and we will send you a code to set a new password.');
   }
   refreshSession();
   if(client&&client.auth&&client.auth.onAuthStateChange){
