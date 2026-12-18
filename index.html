@@ -2165,6 +2165,9 @@ textarea.sv-answer-input{resize:vertical;min-height:110px;line-height:1.55}
 .sv-answer-input:focus{outline:none;border-color:#57157a;box-shadow:0 0 0 4px rgba(87,21,122,.16)}
 .sv-answer-input:disabled{background:#f3ece4;color:#7a6a86}
 .sv-take-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.sv-feedback-card{border-color:#f0d2b5;background:#fffdf9}
+.sv-visibility-note{margin:8px 2px 0;color:#57157a;font-size:.88rem;font-weight:800;line-height:1.45}
+.sv-results-head .sv-creator{margin:8px 0 2px}
 /* Results */
 .sv-results-detail{margin-top:22px}
 .sv-results-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
@@ -3386,12 +3389,13 @@ body.hc-entry-open .hc-offline{display:none!important}
             <option value="social_work">Social Work students</option>
             <option value="bcs">BCS students</option>
           </select>
+          <p class="sv-visibility-note" id="svAudienceNote">When published, this appears in Surveys to complete for all students.</p>
         </div>
         <div class="sv-field">
-          <span class="sv-label">Anonymous survey</span>
+          <span class="sv-label">Responses anonymous</span>
           <div class="sv-switch-row">
-            <div class="sv-switch-txt"><strong>Always anonymous</strong><span>Creator and respondent names are never shown.</span></div>
-            <span class="sv-switch"><input type="checkbox" id="svAnonymous" aria-label="Anonymous survey, always on" checked disabled><i aria-hidden="true"></i></span>
+            <div class="sv-switch-txt"><strong>Your name is shown</strong><span id="svAnonText">Students see Created by you. Respondent names are never shown.</span></div>
+            <span class="sv-switch"><input type="checkbox" id="svAnonymous" aria-label="Responses anonymous, always on" checked disabled><i aria-hidden="true"></i></span>
           </div>
         </div>
       </div>
@@ -12160,14 +12164,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      Rows live in public.surveys (id, creator_id, title, description,
      audience, anonymous, status, questions jsonb, created_at) and
      public.survey_responses (id, survey_id, respondent_id, answers
-     jsonb, created_at, one response per student per survey). Every
-     survey is anonymous: creator and respondent names, profile
-     pictures and roles are never shown anywhere, including surveys
-     created before anonymity was forced, so there is no conflict
-     about who said what. Students and Admin create surveys,
-     published surveys appear for other students in the handbook,
-     and the creator or Admin sees performance results with scores,
-     charts and written answers without names. */
+     jsonb, created_at, one response per student per survey).
+     The creator is shown by name and profile picture (Created by
+     Name) on every card, survey page and results page, including
+     surveys created earlier, using creator_id. Respondents stay
+     anonymous: respondent names, pictures and roles are never
+     shown in results or CSV export. A published survey appears in
+     Surveys to complete for its audience (all, Social Work or BCS).
+     Every survey ends with an optional anonymous feedback and
+     suggestions box for the creator, saved in answers under
+     SV_FEEDBACK_ID and listed anonymously in results. */
   var svMsg=$('svMsg'),svCreateMsg=$('svCreateMsg');
   var svTodoList=$('svTodoList'),svMineList=$('svMineList');
   var svResultsList=$('svResultsList'),svResultsDetail=$('svResultsDetail');
@@ -12188,6 +12194,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var svSaving=false,svBusyId=null,svDeleteCandidate=null,svDeleteReturnFocus=null;
   var svHashHandled=false,svArmedTemplate=null,svArmedTimer=null;
   var SV_TYPES={rating:'Performance rating',choice:'Multiple choice',yesno:'Yes / No',short:'Short text',long:'Long text'};
+  var SV_FEEDBACK_ID='hc_feedback_suggestion';
   /* Performance rating scale, shown exactly as labelled radio rows.
      Answers still save as 1 to 5 internally so existing responses,
      averages and performance scores keep working. */
@@ -12268,6 +12275,19 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(profile&&row.creator_id===profile.id)return profile;
     return svProfiles[row.creator_id]||profilesById[row.creator_id]||null;
   }
+  function svCreatorName(row){
+    var creator=svCreator(row);
+    if(creator)return clean(creator.full_name)||(creator.role==='admin'?'Admin':'Student');
+    return 'Handbook member';
+  }
+  function svCreatorRoleLabel(row){
+    var creator=svCreator(row);
+    if(!creator)return 'Student';
+    if(creator.role==='admin')return 'Admin';
+    if(creator.program==='bcs')return 'BCS student';
+    if(creator.program==='social_work')return 'Social Work student';
+    return 'Student';
+  }
   function svAudienceLabel(audience){
     if(audience==='social_work')return 'Social Work students';
     if(audience==='bcs')return 'BCS students';
@@ -12310,11 +12330,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function svCreatorLine(row){
     var wrap=makeEl('div','sv-creator');
-    wrap.appendChild(makeAvatar({full_name:'Anonymous'},' sv-avatar'));
+    var creator=svCreator(row);
+    wrap.appendChild(makeAvatar(creator||{full_name:svCreatorName(row)},' sv-avatar'));
     var txt=makeEl('div','sv-creator-txt');
-    txt.appendChild(makeEl('strong','','Anonymous'));
+    txt.appendChild(makeEl('strong','',
+      'Created by '+svCreatorName(row)+(svIsMine(row)?' (you)':'')));
     var when=formatDateTime(row.created_at);
-    txt.appendChild(makeEl('span','',when?'Created '+when:'Anonymous survey'));
+    txt.appendChild(makeEl('span','',
+      svCreatorRoleLabel(row)+(when?' · '+when:'')));
     wrap.appendChild(txt);
     return wrap;
   }
@@ -12323,7 +12346,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var status=svStatusChip(row);
     wrap.appendChild(makeEl('span','sv-chip '+status.cls,status.text));
     wrap.appendChild(makeEl('span','sv-chip audience',svAudienceLabel(row.audience)));
-    wrap.appendChild(makeEl('span','sv-chip','Anonymous'));
+    wrap.appendChild(makeEl('span','sv-chip','Responses anonymous'));
     if(context==='todo'&&svMyResponses[String(row.id)]){
       wrap.appendChild(makeEl('span','sv-chip done','Completed'));
     }
@@ -12408,7 +12431,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     rows.forEach(function(row){grid.appendChild(svCard(row,context));});
     box.appendChild(grid);
   }
+  function svPaintAudienceNote(){
+    var note=$('svAudienceNote');
+    if(note&&svAudienceSelect){
+      note.textContent='When published, this appears in Surveys to complete for '+
+        svAudienceLabel(svAudienceSelect.value).toLowerCase()+'.';
+    }
+    var anonText=$('svAnonText');
+    if(anonText){
+      anonText.textContent='Students see Created by '+
+        (profile?currentDisplayName():'you')+
+        '. Respondent names are never shown.';
+    }
+  }
   function paintSurveys(){
+    svPaintAudienceNote();
     var todo=svRows.filter(svForMe);
     var mine=svRows.filter(svIsMine);
     var results=svRows.filter(svCanSeeResults);
@@ -12431,15 +12468,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(svTopbar)svTopbar.hidden=!!svTakeId;
     if(svTake)svTake.hidden=!svTakeId;
     svRenderList(svTodoList,todo,'todo','No surveys to complete yet',
-      'When a student or Admin shares a survey for your program, it will appear here. You can also create your own survey.',
+      'Published surveys for your program appear here with the creator name. Your answers stay anonymous.',
       'Create survey',function(){svSetTab('create');});
     svRenderList(svMineList,mine,'mine','You have not created a survey yet',
-      'Create a survey, publish it, and other students in the handbook will be able to complete it.',
+      'Publish a survey and it appears in Surveys to complete for the students you choose, with your name as creator.',
       'Create survey',function(){svSetTab('create');});
     svRenderList(svResultsList,results,'results',
       svIsAdmin()?'No surveys yet':'No results to show yet',
       svIsAdmin()?'Surveys created by students and Admin will appear here with their performance results.'
-        :'Results appear here for surveys you create. Create a survey and share it with students to start collecting responses.',
+        :'Results and anonymous feedback appear here for surveys you create.',
       'Create survey',function(){svSetTab('create');});
   }
   function svSetTab(tab){
@@ -12512,7 +12549,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     svLoadPromise=Promise.all([surveysJob,mineJob,countsJob,eligibleJob])
       .then(function(results){
         svRows=results[0];
-        /* Existing surveys are treated as anonymous too. */
+        /* Responses stay anonymous; the creator name is shown. */
         svRows.forEach(function(r){r.anonymous=true;});
         svProfiles={};
         if(results[1]){
@@ -12536,7 +12573,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         }else if(svIsAdmin()&&results[3]){
           svEligible=results[3].filter(function(p){return p.role!=='admin';});
         }
-        return null; /* Anonymous: creator profiles are never loaded. */
+        /* Creator profiles only, so Created by Name and avatar show
+           on cards, survey pages and results. */
+        return fetchSvProfiles(svRows.map(function(r){return r.creator_id;}));
       })
       .then(function(){
         svLoading=false;svLoadPromise=null;
@@ -12893,7 +12932,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       title:title,
       description:svDescInput?svDescInput.value.trim():'',
       audience:svAudienceSelect?svAudienceSelect.value:'all',
-      anonymous:true, /* Surveys are always anonymous. */
+      anonymous:true, /* Responses anonymous; creator name is shown. */
       status:status,
       questions:questions
     }};
@@ -12940,8 +12979,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       svResetBuilder();
       svSetTab('mine');
       setSvMsg(status==='published'
-        ?'Survey published. Students can now find it in Surveys to complete. Use Copy link to share it.'
-        :'Draft saved. Find it in My surveys when you are ready to publish.','success');
+        ?'Survey published for '+svAudienceLabel(built.payload.audience).toLowerCase()+
+          '. It now appears in their Surveys to complete with Created by '+
+          currentDisplayName()+'. Responses stay anonymous.'
+        :'Draft saved in My surveys. Only you can see it until you publish.','success');
       return loadSurveys({quiet:true});
     }).catch(function(){
       svSaving=false;
@@ -12973,7 +13014,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         row.status=status;
         svBusyId=null;
         setSvMsg(status==='published'
-          ?'Survey is open again. Students can complete it in Surveys to complete.'
+          ?'Survey is open again in Surveys to complete for '+
+            svAudienceLabel(row.audience).toLowerCase()+'.'
           :'Survey closed. Students can no longer submit or change responses.','success');
         paintSurveys();
         return loadSurveys({quiet:true});
@@ -13071,11 +13113,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     chips.style.marginTop='12px';
     head.appendChild(chips);
     svTake.appendChild(head);
-    if(true){
-      var anonNote=makeEl('p','sv-meta','This survey is anonymous. Your name will not be shown with your answers in the results.');
-      anonNote.style.margin='0 2px 14px';
-      svTake.appendChild(anonNote);
-    }
+    var anonNote=makeEl('p','sv-meta',
+      'Responses anonymous. '+svCreatorName(row)+
+      ' sees your answers and feedback without your name.');
+    anonNote.style.margin='0 2px 14px';
+    svTake.appendChild(anonNote);
     if(closed){
       var closedNote=makeEl('p','sv-meta','This survey is closed. Your answers below are what you submitted.');
       closedNote.style.margin='0 2px 14px';
@@ -13182,6 +13224,24 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
       form.appendChild(card);
     });
+    var feedbackCard=makeEl('div','sv-question sv-feedback-card');
+    feedbackCard.appendChild(makeEl('h4','',
+      'Feedback and suggestions for '+svCreatorName(row)+' (optional)'));
+    feedbackCard.appendChild(makeEl('p','sv-q-hint',
+      'Anonymous. Suggest anything that would help '+svCreatorName(row)+'.'));
+    var feedbackInput=document.createElement('textarea');
+    feedbackInput.className='sv-answer-input';
+    feedbackInput.maxLength=2000;
+    feedbackInput.value=String(svTakeAnswers[SV_FEEDBACK_ID]||'');
+    feedbackInput.placeholder='Write your feedback or suggestion here';
+    feedbackInput.disabled=closed;
+    feedbackInput.setAttribute('aria-label',
+      'Feedback and suggestions for '+svCreatorName(row));
+    feedbackInput.addEventListener('input',function(){
+      svTakeAnswers[SV_FEEDBACK_ID]=feedbackInput.value;
+    });
+    feedbackCard.appendChild(feedbackInput);
+    form.appendChild(feedbackCard);
     var actions=makeEl('div','sv-take-actions');
     if(!closed){
       var submit=makeEl('button','sv-btn orange',existing?'Save changes':'Submit survey');
@@ -13212,6 +13272,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var card=$('svTakeQ'+index);
       if(card)card.classList.toggle('sv-q-error',q.required&&!answered);
     });
+    var feedback=String(svTakeAnswers[SV_FEEDBACK_ID]||'').trim();
+    if(feedback)answers[SV_FEEDBACK_ID]=feedback;
     if(firstMissing>-1){
       setSvMsg('Please answer every required question. Question '+(firstMissing+1)+' still needs an answer.');
       var target=$('svTakeQ'+firstMissing);
@@ -13250,8 +13312,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       svCloseTake();
       svSetTab('todo');
       setSvMsg(wasNew
-        ?'Thank you. Your response has been submitted.'
-        :'Your response has been updated.','success');
+        ?'Thank you. Your anonymous response has been submitted to '+
+          svCreatorName(row)+'.'
+        :'Your anonymous response has been updated.','success');
       return loadSurveys({quiet:true});
     }).catch(function(){
       svSubmitting=false;
@@ -13311,8 +13374,36 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
   }
   function svRespondentName(row,response){
-    /* Survey responses are always anonymous, in results and CSV export. */
+    /* Respondents are always anonymous, in results and CSV export.
+       Only the survey creator is named. */
     return 'Anonymous';
+  }
+  function svFeedbackSection(row,responses){
+    var items=(responses||[]).filter(function(response){
+      var value=response.answers&&typeof response.answers==='object'
+        ?response.answers[SV_FEEDBACK_ID]:undefined;
+      return value!==undefined&&value!==null&&String(value).trim()!=='';
+    });
+    var card=makeEl('div','sv-result-q sv-feedback-card');
+    card.appendChild(makeEl('h4','','Feedback and suggestions'));
+    card.appendChild(makeEl('p','sv-result-sub',
+      'Anonymous · '+items.length+(items.length===1?' suggestion':' suggestions')+
+      ' for '+svCreatorName(row)));
+    if(!items.length){
+      card.appendChild(makeEl('p','sv-meta','No feedback or suggestions yet.'));
+    }else{
+      var list=makeEl('div','sv-text-answers');
+      items.forEach(function(response){
+        var item=makeEl('div','sv-text-answer');
+        item.appendChild(makeEl('p','',String(response.answers[SV_FEEDBACK_ID])));
+        var when=formatDateTime(response.created_at);
+        item.appendChild(makeEl('span','',
+          'Anonymous'+(when?' · '+when:'')));
+        list.appendChild(item);
+      });
+      card.appendChild(list);
+    }
+    return card;
   }
   function svEligibleCount(row){
     if(!svEligible)return null;
@@ -13342,10 +13433,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var head=makeEl('div','sv-results-head');
     var headTxt=makeEl('div');
     headTxt.appendChild(makeEl('h3','',String(row.title||'Untitled survey')));
+    headTxt.appendChild(svCreatorLine(row));
     headTxt.appendChild(makeEl('p','',
-      'By Anonymous · '+svAudienceLabel(row.audience)+
+      svAudienceLabel(row.audience)+
       ' · '+(row.status==='published'?'Open':row.status==='closed'?'Closed':'Draft')+
-      ' · Anonymous responses'));
+      ' · Responses anonymous'));
     head.appendChild(headTxt);
     var headActions=makeEl('div','sv-actions sv-no-print');
     headActions.style.marginTop='0';
@@ -13394,6 +13486,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           :'Share the survey link with students. Scores, charts and written answers will appear here as responses arrive.',
         row.status==='draft'?null:'Copy link',
         row.status==='draft'?null:function(){svCopyLink(row);}));
+      svResultsDetail.appendChild(svFeedbackSection(row,responses));
       return;
     }
     var rated=perQuestion.filter(function(s){return s.question.type==='rating'&&s.average!==null;});
@@ -13466,6 +13559,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
       svResultsDetail.appendChild(card);
     });
+    svResultsDetail.appendChild(svFeedbackSection(row,responses));
   }
   function svCsvCell(value){
     return '"'+String(value===undefined||value===null?'':value).replace(/"/g,'""')+'"';
@@ -13475,7 +13569,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var lines=[];
     lines.push(['Respondent','Submitted'].concat(questions.map(function(q,i){
       return (i+1)+'. '+q.text;
-    })).map(svCsvCell).join(','));
+    })).concat(['Feedback and suggestions']).map(svCsvCell).join(','));
     (responses||[]).forEach(function(response){
       var cells=[svRespondentName(row,response),formatDateTime(response.created_at)];
       questions.forEach(function(q){
@@ -13486,6 +13580,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         }
         cells.push(value===undefined||value===null?'':value);
       });
+      var feedbackValue=response.answers&&typeof response.answers==='object'
+        ?response.answers[SV_FEEDBACK_ID]:'';
+      cells.push(feedbackValue===undefined||feedbackValue===null?'':feedbackValue);
       lines.push(cells.map(svCsvCell).join(','));
     });
     var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -13646,6 +13743,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
     });
   }
+  if(svAudienceSelect)svAudienceSelect.addEventListener('change',svPaintAudienceNote);
   if(svPublishBtn)svPublishBtn.addEventListener('click',function(){svSaveSurvey('published');});
   if(svDraftBtn)svDraftBtn.addEventListener('click',function(){svSaveSurvey('draft');});
   if(svClearBtn)svClearBtn.addEventListener('click',function(){
@@ -20815,7 +20913,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       },0);
       ahSet('ahSurveyCount','ahSurveySub',svRows.length,
         openSurveys+' open · '+responses+
-          (responses===1?' response':' responses')+' · Always anonymous');
+          (responses===1?' response':' responses')+' · Responses anonymous');
     }else{
       ahSet('ahSurveyCount','ahSurveySub',null,'Loading survey counts');
     }
