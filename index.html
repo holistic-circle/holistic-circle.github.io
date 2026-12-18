@@ -3626,6 +3626,56 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
   .hc-theme-wrap,.msg-colour-pop{display:none!important}
 }
 </style>
+<style>
+/* Office document preview: Word, Excel and PowerPoint files are read
+   in the browser and shown as a plain document page. The page stays
+   white with dark text in every theme, like the document itself. */
+.hc-office{width:100%;max-height:min(62vh,560px);overflow-y:auto;overflow-x:hidden;background:#e9e2d8;text-align:left;scrollbar-gutter:stable}
+.msg-media-body .hc-office{max-height:70dvh;background:#241133}
+.hc-office-page{background:#fff;color:#292929;margin:14px auto;padding:clamp(20px,4vw,44px);width:min(760px,calc(100% - 28px));box-sizing:border-box;border-radius:6px;box-shadow:0 10px 34px rgba(30,5,45,.28);font-size:1rem;line-height:1.65;overflow-wrap:anywhere}
+.hc-office-page p{margin:0 0 .85em}
+.hc-office-page h1,.hc-office-page h2,.hc-office-page h3,.hc-office-page h4,.hc-office-page h5,.hc-office-page h6{color:#3d0c57;line-height:1.3;margin:1.15em 0 .45em}
+.hc-office-page h1{font-size:1.7rem}.hc-office-page h2{font-size:1.42rem}.hc-office-page h3{font-size:1.2rem}
+.hc-office-page h4{font-size:1.05rem}.hc-office-page h5,.hc-office-page h6{font-size:.98rem}
+.hc-office-page>:first-child,.hc-office-slide>:first-child{margin-top:0}
+.hc-office-title{font-size:1.85rem;font-weight:900;color:#3d0c57;line-height:1.25;margin:0 0 .5em}
+.hc-office-subtitle{color:#656565;font-size:1.12rem;margin:0 0 1em}
+.hc-office-quote{border-left:4px solid #e4a96a;padding:2px 0 2px 16px;color:#4a3a55;font-style:italic}
+.hc-office-caption{color:#656565;font-size:.9rem;text-align:center}
+.hc-office-page ul,.hc-office-page ol{margin:.2em 0 1em;padding-left:1.6em}
+.hc-office-page li{margin:.28em 0}
+.hc-office-page li>ul,.hc-office-page li>ol{margin:.28em 0 .2em}
+.hc-office-page a{color:#57157a;text-decoration:underline;overflow-wrap:anywhere}
+.hc-office-page img{max-width:100%;height:auto;display:block;margin:14px auto;border-radius:4px}
+.hc-office-empty{min-height:1em}
+.hc-office-tablewrap{margin:14px 0 20px;max-width:100%}
+.hc-office-page table{width:100%;border-collapse:collapse;font-size:.94rem;line-height:1.45}
+.hc-office-page th,.hc-office-page td{border:1px solid #d8c9e3;padding:8px 10px;vertical-align:top;text-align:left;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.hc-office-page th{background:#f3eafa;color:#3d0c57;font-weight:850}
+.hc-office-page td p,.hc-office-page th p{margin:0 0 .45em}
+.hc-office-page td p:last-child,.hc-office-page th p:last-child{margin-bottom:0}
+.hc-office-sheet-name{margin-top:1.4em}
+.hc-office-slide{border:1.5px solid #eadcf5;border-radius:14px;padding:20px 22px;margin:0 0 18px;background:#fffdf9}
+.hc-office-slide-no{color:#b96c27;font-weight:900;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;margin:0 0 8px}
+.hc-office-note{background:#fdeadd;border:1.5px solid #e4a96a;color:#5c3a10;border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:.93rem;line-height:1.55}
+.hc-office-status{display:grid;place-items:center;gap:14px;padding:52px 24px;text-align:center;color:#5c4a6e;font-weight:800}
+.msg-media-body .hc-office-status{color:#e8dcf5}
+.hc-office-spinner{width:42px;height:42px;border-radius:50%;border:5px solid #e4d3f2;border-top-color:#57157a;animation:hcOfficeSpin .8s linear infinite}
+@keyframes hcOfficeSpin{to{transform:rotate(360deg)}}
+.hc-office-error{padding:40px 26px;text-align:center;color:#5c4a6e;line-height:1.6}
+.msg-media-body .hc-office-error{color:#e8dcf5}
+.hc-office-error b{display:block;color:#3d0c57;font-size:1.08rem;margin-bottom:6px}
+.msg-media-body .hc-office-error b{color:#fff}
+.hc-office-error p{margin:0 auto 18px;max-width:46ch}
+.hc-office-download{border:0;border-radius:99px;padding:12px 24px;font:inherit;font-weight:900;cursor:pointer;background:#57157a;color:#fff}
+.hc-office-download:hover{background:#3d0c57}
+@media(max-width:640px){
+  .hc-office-page{margin:8px auto;width:calc(100% - 16px);padding:20px 18px;font-size:.97rem}
+  .hc-office-slide{padding:16px}
+  .hc-office-page th,.hc-office-page td{padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){.hc-office-spinner{animation-duration:2.4s}}
+</style>
 </head>
 <body class="hc-entry-open">
 <div class="entry-screen" id="entryScreen" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
@@ -11110,6 +11160,836 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return box;
   }
 
+  /* ----- Office document preview, read in the browser -----
+     Word, Excel and PowerPoint files (.docx, .xlsx, .pptx) are zip
+     packages of XML. The file is fetched through its signed link,
+     unpacked and rendered here as a document page: headings,
+     paragraphs, bold and italic, lists, tables, links and pictures.
+     Nothing is sent to an outside viewer service, so private
+     documents stay private. Older .doc, .xls and .ppt files get a
+     basic text preview, and every failure keeps a Download button. */
+  function hcOfficeKind(name,mime){
+    var ext=msgExt(name),m=String(mime||'').toLowerCase();
+    if(['docx','xlsx','pptx','doc','xls','ppt','rtf','csv'].indexOf(ext)>-1)return ext;
+    if(m.indexOf('wordprocessingml')>-1)return 'docx';
+    if(m.indexOf('spreadsheetml')>-1)return 'xlsx';
+    if(m.indexOf('presentationml')>-1)return 'pptx';
+    if(m==='application/msword')return 'doc';
+    if(m.indexOf('ms-excel')>-1)return 'xls';
+    if(m.indexOf('ms-powerpoint')>-1)return 'ppt';
+    if(m.indexOf('rtf')>-1)return 'rtf';
+    return '';
+  }
+  function hcZipOpen(buf){
+    var view=new DataView(buf),bytes=new Uint8Array(buf);
+    if(bytes.length<22)throw new Error('This file is empty or damaged.');
+    var eocd=-1,min=Math.max(0,bytes.length-22-65536),i;
+    for(i=bytes.length-22;i>=min;i--){
+      if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+    }
+    if(eocd<0)throw new Error('This file could not be read as an Office document.');
+    var count=view.getUint16(eocd+10,true);
+    var pos=view.getUint32(eocd+16,true);
+    if(count===0xffff||pos===0xffffffff){
+      throw new Error('This file is too large to preview here.');
+    }
+    var entries={};
+    for(i=0;i<count&&pos+46<=bytes.length;i++){
+      if(view.getUint32(pos,true)!==0x02014b50)break;
+      var nameLen=view.getUint16(pos+28,true);
+      var extraLen=view.getUint16(pos+30,true);
+      var commentLen=view.getUint16(pos+32,true);
+      var name=new TextDecoder('utf-8').decode(
+        bytes.subarray(pos+46,pos+46+nameLen));
+      entries[name]={
+        method:view.getUint16(pos+10,true),
+        compSize:view.getUint32(pos+20,true),
+        size:view.getUint32(pos+24,true),
+        localOff:view.getUint32(pos+42,true)
+      };
+      pos+=46+nameLen+extraLen+commentLen;
+    }
+    return {view:view,bytes:bytes,entries:entries};
+  }
+  function hcZipData(zip,name){
+    var entry=zip.entries[name];
+    if(!entry)return Promise.resolve(null);
+    if(entry.size>48*1024*1024){
+      return Promise.reject(new Error('Part of this file is too large to preview here.'));
+    }
+    var view=zip.view,off=entry.localOff;
+    if(off+30>zip.bytes.length||view.getUint32(off,true)!==0x04034b50){
+      return Promise.reject(new Error('This file is damaged and could not be previewed.'));
+    }
+    var start=off+30+view.getUint16(off+26,true)+view.getUint16(off+28,true);
+    var comp=zip.bytes.subarray(start,start+entry.compSize);
+    if(entry.method===0)return Promise.resolve(comp.slice());
+    if(entry.method!==8||typeof DecompressionStream==='undefined'){
+      return Promise.reject(new Error(
+        'This browser cannot unpack Office documents. Download the file to open it on your device.'));
+    }
+    var stream=new ReadableStream({
+      start:function(controller){controller.enqueue(comp);controller.close();}
+    });
+    return new Response(stream.pipeThrough(
+      new DecompressionStream('deflate-raw'))).arrayBuffer()
+      .then(function(ab){return new Uint8Array(ab);});
+  }
+  function hcXmlDoc(bytes){
+    var text=new TextDecoder('utf-8').decode(bytes);
+    var doc=new DOMParser().parseFromString(text,'text/xml');
+    if(!doc||doc.getElementsByTagName('parsererror').length){
+      throw new Error('This file is damaged and could not be previewed.');
+    }
+    return doc;
+  }
+  function hcLocal(node){
+    return node.localName||String(node.nodeName||'').split(':').pop();
+  }
+  function hcKids(node,name){
+    var out=[];
+    if(!node)return out;
+    for(var i=0;i<node.childNodes.length;i++){
+      var child=node.childNodes[i];
+      if(child.nodeType===1&&(!name||hcLocal(child)===name))out.push(child);
+    }
+    return out;
+  }
+  function hcChild(node,name){
+    var kids=hcKids(node,name);
+    return kids.length?kids[0]:null;
+  }
+  function hcDesc(node,name){
+    if(!node)return [];
+    return Array.prototype.slice.call(node.getElementsByTagNameNS('*',name));
+  }
+  function hcAttr(node,name){
+    if(!node)return '';
+    var value=node.getAttribute(name);
+    if(value!==null&&value!==undefined)return value;
+    for(var i=0;i<node.attributes.length;i++){
+      var attr=node.attributes[i];
+      if((attr.localName||attr.name.split(':').pop())===name)return attr.value;
+    }
+    return '';
+  }
+  function hcXmlText(node,names){
+    var out=[];
+    hcDesc(node,'t').forEach(function(t){
+      if(!names||names.indexOf('t')>-1)out.push(t.textContent||'');
+    });
+    return out.join('');
+  }
+  function hcResolvePath(baseDir,target){
+    target=String(target||'').replace(/\\/g,'/');
+    if(target.charAt(0)==='/')return target.slice(1);
+    var parts=(baseDir?baseDir.split('/') :[]).concat(target.split('/'));
+    var out=[];
+    parts.forEach(function(part){
+      if(!part||part==='.')return;
+      if(part==='..')out.pop();
+      else out.push(part);
+    });
+    return out.join('/');
+  }
+  function hcRelsMap(zip,relsPath,baseDir){
+    return hcZipData(zip,relsPath).then(function(bytes){
+      var map={};
+      if(!bytes)return map;
+      hcDesc(hcXmlDoc(bytes),'Relationship').forEach(function(rel){
+        var id=hcAttr(rel,'Id'),target=hcAttr(rel,'Target');
+        if(!id||!target)return;
+        map[id]={
+          target:hcAttr(rel,'TargetMode')==='External'
+            ?target:hcResolvePath(baseDir,target),
+          external:hcAttr(rel,'TargetMode')==='External',
+          type:hcAttr(rel,'Type')
+        };
+      });
+      return map;
+    }).catch(function(){return {};});
+  }
+  function hcImageUrls(zip,rels){
+    var urls={},jobs=[];
+    Object.keys(rels).forEach(function(id){
+      var rel=rels[id];
+      if(rel.external||jobs.length>=40)return;
+      if(!/\.(png|jpe?g|gif|webp|bmp|svg)$/i.test(rel.target))return;
+      var entry=zip.entries[rel.target];
+      if(!entry||entry.size>16*1024*1024)return;
+      jobs.push(hcZipData(zip,rel.target).then(function(bytes){
+        if(!bytes)return;
+        var ext=msgExt(rel.target);
+        var type=ext==='svg'?'image/svg+xml'
+          :'image/'+(ext==='jpg'?'jpeg':ext);
+        urls[id]=URL.createObjectURL(new Blob([bytes],{type:type}));
+      }).catch(function(){}));
+    });
+    return Promise.all(jobs).then(function(){return urls;});
+  }
+  function hcOfficeNote(page,text){
+    page.appendChild(makeEl('p','hc-office-note',text));
+  }
+  function hcOfficeTable(rows,headerFirst){
+    var wrap=makeEl('div','hc-office-tablewrap');
+    var table=document.createElement('table');
+    rows.forEach(function(cells,rowIndex){
+      var tr=document.createElement('tr');
+      cells.forEach(function(cell){
+        var td=document.createElement(
+          headerFirst&&rowIndex===0?'th':'td');
+        if(cell&&typeof cell==='object'&&cell.nodeType===1){
+          td.appendChild(cell);
+          if(cell._colSpan>1)td.colSpan=cell._colSpan;
+          if(cell._shade)td.style.background=cell._shade;
+        }else{
+          td.textContent=cell===null||cell===undefined?'':String(cell);
+        }
+        tr.appendChild(td);
+      });
+      table.appendChild(tr);
+    });
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  /* Word (.docx) */
+  function hcDocxStyles(bytes){
+    var styles={};
+    if(!bytes)return styles;
+    hcDesc(hcXmlDoc(bytes),'style').forEach(function(style){
+      var id=hcAttr(style,'styleId');
+      if(!id)return;
+      var nameEl=hcChild(style,'name');
+      var basedEl=hcChild(style,'basedOn');
+      styles[id]={
+        name:nameEl?hcAttr(nameEl,'val'):'',
+        basedOn:basedEl?hcAttr(basedEl,'val'):''
+      };
+    });
+    return styles;
+  }
+  function hcDocxStyleName(styles,id){
+    var names=[],seen={},current=id;
+    while(current&&styles[current]&&!seen[current]){
+      seen[current]=true;
+      if(styles[current].name)names.push(styles[current].name);
+      current=styles[current].basedOn;
+    }
+    return names.join(' ');
+  }
+  function hcDocxNumbering(bytes){
+    var result={abstract:{},nums:{}};
+    if(!bytes)return result;
+    var doc=hcXmlDoc(bytes);
+    hcDesc(doc,'abstractNum').forEach(function(abs){
+      var id=hcAttr(abs,'abstractNumId'),levels={};
+      hcKids(abs,'lvl').forEach(function(lvl){
+        var fmt=hcChild(lvl,'numFmt');
+        levels[hcAttr(lvl,'ilvl')||'0']=fmt?hcAttr(fmt,'val'):'bullet';
+      });
+      result.abstract[id]=levels;
+    });
+    hcDesc(doc,'num').forEach(function(num){
+      var abs=hcChild(num,'abstractNumId');
+      result.nums[hcAttr(num,'numId')]=abs?hcAttr(abs,'val'):'';
+    });
+    return result;
+  }
+  function hcDocxRun(run,ctx){
+    var frag=document.createDocumentFragment();
+    var props=hcChild(run,'rPr');
+    var on=function(name){
+      var el=props?hcChild(props,name):null;
+      if(!el)return false;
+      var val=hcAttr(el,'val');
+      return val!==''?!(val==='false'||val==='0'||val==='off'):true;
+    };
+    var vert=props?hcChild(props,'vertAlign'):null;
+    var vertVal=vert?hcAttr(vert,'val'):'';
+    hcKids(run).forEach(function(node){
+      var kind=hcLocal(node);
+      if(kind==='t'||kind==='delText'){
+        if(kind==='t')frag.appendChild(
+          document.createTextNode(node.textContent||''));
+      }else if(kind==='tab'){
+        frag.appendChild(document.createTextNode('\t'));
+      }else if(kind==='br'||kind==='cr'){
+        frag.appendChild(document.createElement('br'));
+      }else if(kind==='drawing'||kind==='pict'||kind==='object'){
+        hcDesc(node,'blip').forEach(function(blip){
+          var url=ctx.images[hcAttr(blip,'embed')];
+          if(!url)return;
+          var img=document.createElement('img');
+          img.src=url;img.alt='Picture in document';img.loading='lazy';
+          frag.appendChild(img);
+        });
+        hcDesc(node,'imagedata').forEach(function(imageData){
+          var url=ctx.images[hcAttr(imageData,'id')];
+          if(!url)return;
+          var img=document.createElement('img');
+          img.src=url;img.alt='Picture in document';img.loading='lazy';
+          frag.appendChild(img);
+        });
+      }
+    });
+    if(!frag.childNodes.length)return frag;
+    var node=frag;
+    var wrap=function(tag){
+      var el=document.createElement(tag);
+      el.appendChild(node);node=el;
+    };
+    if(on('strike')||on('dstrike'))wrap('s');
+    if(on('u'))wrap('u');
+    if(on('i')||on('iCs'))wrap('em');
+    if(on('b')||on('bCs'))wrap('strong');
+    if(vertVal==='superscript')wrap('sup');
+    if(vertVal==='subscript')wrap('sub');
+    return node;
+  }
+  function hcDocxInline(node,ctx,target){
+    hcKids(node).forEach(function(child){
+      var kind=hcLocal(child);
+      if(kind==='r'){
+        target.appendChild(hcDocxRun(child,ctx));
+      }else if(kind==='hyperlink'){
+        var rel=ctx.rels[hcAttr(child,'id')];
+        var href=rel&&rel.external?rel.target:'';
+        var anchor=hcAttr(child,'anchor');
+        var link;
+        if(/^(https?:|mailto:)/i.test(href)){
+          link=document.createElement('a');
+          link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+        }else if(anchor){
+          link=document.createElement('span');
+        }else{
+          link=document.createElement('span');
+        }
+        hcDocxInline(child,ctx,link);
+        target.appendChild(link);
+      }else if(kind==='smartTag'||kind==='sdt'||kind==='sdtContent'
+        ||kind==='ins'||kind==='customXml'){
+        hcDocxInline(child,ctx,target);
+      }
+    });
+  }
+  function hcDocxParagraph(p,ctx){
+    var props=hcChild(p,'pPr');
+    var styleEl=props?hcChild(props,'pStyle'):null;
+    var styleName=styleEl
+      ?hcDocxStyleName(ctx.styles,hcAttr(styleEl,'val')):'';
+    var jc=props?hcChild(props,'jc'):null;
+    var align=jc?hcAttr(jc,'val'):'';
+    var numPr=props?hcChild(props,'numPr'):null;
+    var list=null;
+    if(numPr){
+      var ilvl=hcChild(numPr,'ilvl'),numId=hcChild(numPr,'numId');
+      var level=ilvl?parseInt(hcAttr(ilvl,'val'),10)||0:0;
+      var absId=numId?ctx.numbering.nums[hcAttr(numId,'val')]:'';
+      var levels=ctx.numbering.abstract[absId]||{};
+      var fmt=levels[String(level)]||'';
+      list={level:level,ordered:!!fmt&&fmt!=='bullet'&&fmt!=='none'};
+    }else if(/list\s*bullet/i.test(styleName)){
+      list={level:0,ordered:false};
+    }else if(/list\s*number/i.test(styleName)){
+      list={level:0,ordered:true};
+    }
+    var heading=/heading\s*([1-6])/i.exec(styleName);
+    var tag='p',className='';
+    if(heading)tag='h'+heading[1];
+    else if(/\btitle\b/i.test(styleName)){tag='p';className='hc-office-title';}
+    else if(/subtitle/i.test(styleName))className='hc-office-subtitle';
+    else if(/quote/i.test(styleName))className='hc-office-quote';
+    else if(/caption/i.test(styleName))className='hc-office-caption';
+    var el=makeEl(list?'li':tag,className);
+    hcDocxInline(p,ctx,el);
+    if(align==='center'||align==='right'||align==='both'){
+      el.style.textAlign=align==='both'?'justify':align;
+    }
+    var hasContent=!!(el.textContent||'').trim()
+      ||!!el.getElementsByTagName('img').length;
+    return {el:el,list:list,hasContent:hasContent};
+  }
+  function hcDocxBlocks(parent,ctx,container){
+    var stack=[];
+    var resetList=function(){stack=[];};
+    var addListItem=function(item){
+      var level=item.list.level;
+      while(stack.length&&stack[stack.length-1].level>level)stack.pop();
+      var top=stack[stack.length-1];
+      if(top&&top.level===level&&top.ordered!==item.list.ordered){
+        stack.pop();top=stack[stack.length-1];
+      }
+      if(!top||top.level<level){
+        var listEl=document.createElement(item.list.ordered?'ol':'ul');
+        if(top&&top.lastItem)top.lastItem.appendChild(listEl);
+        else container.appendChild(listEl);
+        top={level:level,ordered:item.list.ordered,el:listEl,lastItem:null};
+        stack.push(top);
+      }
+      top.el.appendChild(item.el);
+      top.lastItem=item.el;
+    };
+    hcKids(parent).forEach(function(node){
+      var kind=hcLocal(node);
+      if(kind==='p'){
+        var item=hcDocxParagraph(node,ctx);
+        if(item.list){
+          if(item.hasContent)addListItem(item);
+          return;
+        }
+        resetList();
+        if(!item.hasContent){
+          item.el.className=(item.el.className+' hc-office-empty').trim();
+          item.el.innerHTML='&nbsp;';
+        }
+        container.appendChild(item.el);
+      }else if(kind==='tbl'){
+        resetList();
+        container.appendChild(hcDocxTable(node,ctx));
+      }else if(kind==='sdt'){
+        var content=hcChild(node,'sdtContent');
+        if(content)hcDocxBlocks(content,ctx,container);
+      }
+    });
+  }
+  function hcDocxTable(tbl,ctx){
+    var rows=[],headerFirst=false;
+    hcKids(tbl,'tr').forEach(function(tr,rowIndex){
+      var trPr=hcChild(tr,'trPr');
+      if(rowIndex===0&&trPr&&hcChild(trPr,'tblHeader'))headerFirst=true;
+      var cells=[];
+      hcKids(tr,'tc').forEach(function(tc){
+        var tcPr=hcChild(tc,'tcPr');
+        var vMerge=tcPr?hcChild(tcPr,'vMerge'):null;
+        if(vMerge&&hcAttr(vMerge,'val')!=='restart')return;
+        var cell=makeEl('div','');
+        hcDocxBlocks(tc,ctx,cell);
+        var gridSpan=tcPr?hcChild(tcPr,'gridSpan'):null;
+        cell._colSpan=gridSpan
+          ?Math.max(1,parseInt(hcAttr(gridSpan,'val'),10)||1):1;
+        var shd=tcPr?hcChild(tcPr,'shd'):null;
+        var fill=shd?hcAttr(shd,'fill'):'';
+        if(/^[0-9a-f]{6}$/i.test(fill)&&fill.toLowerCase()!=='auto'){
+          cell._shade='#'+fill;
+        }
+        cells.push(cell);
+      });
+      if(cells.length)rows.push(cells);
+    });
+    return hcOfficeTable(rows,headerFirst);
+  }
+  function hcRenderDocx(zip,page){
+    return Promise.all([
+      hcZipData(zip,'word/document.xml'),
+      hcRelsMap(zip,'word/_rels/document.xml.rels','word'),
+      hcZipData(zip,'word/styles.xml').catch(function(){return null;}),
+      hcZipData(zip,'word/numbering.xml').catch(function(){return null;})
+    ]).then(function(parts){
+      if(!parts[0])throw new Error('This Word file could not be read.');
+      var rels=parts[1];
+      return hcImageUrls(zip,rels).then(function(images){
+        var doc=hcXmlDoc(parts[0]);
+        var body=hcDesc(doc,'body')[0];
+        if(!body)throw new Error('This Word file could not be read.');
+        var ctx={
+          rels:rels,images:images,
+          styles:hcDocxStyles(parts[2]),
+          numbering:hcDocxNumbering(parts[3])
+        };
+        hcDocxBlocks(body,ctx,page);
+        if(!(page.textContent||'').trim()
+          &&!page.getElementsByTagName('img').length){
+          hcOfficeNote(page,'This document has no readable text. '
+            +'Download it to open the original file.');
+        }
+      });
+    });
+  }
+
+  /* Excel (.xlsx) and CSV */
+  function hcColumnIndex(ref){
+    var letters=/^[A-Z]+/i.exec(String(ref||''));
+    if(!letters)return 0;
+    var index=0,text=letters[0].toUpperCase();
+    for(var i=0;i<text.length;i++){
+      index=index*26+(text.charCodeAt(i)-64);
+    }
+    return index-1;
+  }
+  function hcRenderXlsx(zip,page){
+    return Promise.all([
+      hcZipData(zip,'xl/workbook.xml'),
+      hcRelsMap(zip,'xl/_rels/workbook.xml.rels','xl'),
+      hcZipData(zip,'xl/sharedStrings.xml').catch(function(){return null;})
+    ]).then(function(parts){
+      if(!parts[0])throw new Error('This Excel file could not be read.');
+      var shared=[];
+      if(parts[2]){
+        hcDesc(hcXmlDoc(parts[2]),'si').forEach(function(si){
+          shared.push(hcXmlText(si));
+        });
+      }
+      var sheets=hcDesc(hcXmlDoc(parts[0]),'sheet').slice(0,10);
+      if(!sheets.length)throw new Error('This Excel file has no sheets to preview.');
+      var jobs=sheets.map(function(sheet){
+        var rel=parts[1][hcAttr(sheet,'id')];
+        var path=rel?rel.target:'xl/worksheets/sheet1.xml';
+        return hcZipData(zip,path).then(function(bytes){
+          return {name:hcAttr(sheet,'name')||'Sheet',bytes:bytes};
+        }).catch(function(){
+          return {name:hcAttr(sheet,'name')||'Sheet',bytes:null};
+        });
+      });
+      return Promise.all(jobs).then(function(loaded){
+        loaded.forEach(function(sheet){
+          page.appendChild(makeEl('h3','hc-office-sheet-name',sheet.name));
+          if(!sheet.bytes){
+            page.appendChild(makeEl('p','','This sheet could not be previewed.'));
+            return;
+          }
+          var rows=[],truncated=false;
+          hcDesc(hcXmlDoc(sheet.bytes),'row').forEach(function(rowEl){
+            if(rows.length>=200){truncated=true;return;}
+            var cells=[];
+            hcKids(rowEl,'c').forEach(function(cell){
+              var index=hcColumnIndex(hcAttr(cell,'r'));
+              if(index>=16){truncated=true;return;}
+              while(cells.length<index)cells.push('');
+              var type=hcAttr(cell,'t');
+              var valueEl=hcChild(cell,'v');
+              var raw=valueEl?valueEl.textContent||'':'';
+              var value=raw;
+              if(type==='s')value=shared[parseInt(raw,10)]||'';
+              else if(type==='inlineStr'){
+                var is=hcChild(cell,'is');
+                value=is?hcXmlText(is):'';
+              }else if(type==='b')value=raw==='1'?'TRUE':'FALSE';
+              else if(type==='str'||type==='e')value=raw;
+              cells[index]=value;
+            });
+            if(cells.some(function(c){return String(c).trim()!=='';})){
+              rows.push(cells);
+            }
+          });
+          if(rows.length){
+            page.appendChild(hcOfficeTable(rows,true));
+          }else{
+            page.appendChild(makeEl('p','','This sheet is empty.'));
+          }
+          if(truncated){
+            hcOfficeNote(page,'Preview shortened. Download the file to see every row and column.');
+          }
+        });
+      });
+    });
+  }
+  function hcRenderCsv(buf,page){
+    var text=new TextDecoder('utf-8').decode(new Uint8Array(buf));
+    var rows=[],row=[],field='',quoted=false,i,ch;
+    for(i=0;i<text.length;i++){
+      ch=text.charAt(i);
+      if(quoted){
+        if(ch==='"'){
+          if(text.charAt(i+1)==='"'){field+='"';i++;}
+          else quoted=false;
+        }else field+=ch;
+      }else if(ch==='"'&&field===''){
+        quoted=true;
+      }else if(ch===','){
+        row.push(field);field='';
+      }else if(ch==='\n'||ch==='\r'){
+        if(ch==='\r'&&text.charAt(i+1)==='\n')i++;
+        row.push(field);field='';rows.push(row);row=[];
+      }else field+=ch;
+    }
+    if(field!==''||row.length){row.push(field);rows.push(row);}
+    rows=rows.filter(function(r){
+      return r.some(function(c){return String(c).trim()!=='';});
+    });
+    if(!rows.length)throw new Error('This file has no readable rows.');
+    var truncated=rows.length>300;
+    page.appendChild(hcOfficeTable(rows.slice(0,300).map(function(r){
+      return r.slice(0,16);
+    }),true));
+    if(truncated){
+      hcOfficeNote(page,'Preview shortened. Download the file to see every row.');
+    }
+  }
+
+  /* PowerPoint (.pptx) */
+  function hcPptxSlideText(slideDoc,ctx,section){
+    var shapes=[];
+    ['sp','graphicFrame','pic'].forEach(function(name){
+      hcDesc(slideDoc,name).forEach(function(shape){shapes.push(shape);});
+    });
+    /* Keep the order shapes appear in the slide XML. */
+    var ordered=[];
+    (function walk(node){
+      hcKids(node).forEach(function(child){
+        var kind=hcLocal(child);
+        if(kind==='sp'||kind==='graphicFrame'||kind==='pic'){
+          ordered.push(child);
+        }else if(kind!=='spPr'&&kind!=='nvSpPr'&&kind!=='txBody'){
+          walk(child);
+        }
+      });
+    })(slideDoc.documentElement);
+    if(!ordered.length)ordered=shapes;
+    var listStack=[];
+    var addBullet=function(text,level){
+      while(listStack.length&&listStack[listStack.length-1].level>level){
+        listStack.pop();
+      }
+      var top=listStack[listStack.length-1];
+      if(!top||top.level<level){
+        var ul=document.createElement('ul');
+        if(top&&top.lastItem)top.lastItem.appendChild(ul);
+        else section.appendChild(ul);
+        top={level:level,el:ul,lastItem:null};
+        listStack.push(top);
+      }
+      var li=makeEl('li','',text);
+      top.el.appendChild(li);
+      top.lastItem=li;
+    };
+    ordered.forEach(function(shape){
+      var kind=hcLocal(shape);
+      if(kind==='pic'){
+        listStack=[];
+        hcDesc(shape,'blip').forEach(function(blip){
+          var url=ctx.images[hcAttr(blip,'embed')];
+          if(!url)return;
+          var img=document.createElement('img');
+          img.src=url;img.alt='Picture on slide';img.loading='lazy';
+          section.appendChild(img);
+        });
+        return;
+      }
+      var tables=hcDesc(shape,'tbl');
+      if(tables.length){
+        listStack=[];
+        tables.forEach(function(tbl){
+          var rows=[];
+          hcKids(tbl,'tr').forEach(function(tr){
+            var cells=[];
+            hcKids(tr,'tc').forEach(function(tc){
+              var lines=[];
+              hcDesc(tc,'p').forEach(function(p){
+                var line=hcXmlText(p).trim();
+                if(line)lines.push(line);
+              });
+              cells.push(lines.join('\n'));
+            });
+            if(cells.length)rows.push(cells);
+          });
+          if(rows.length)section.appendChild(hcOfficeTable(rows,true));
+        });
+        return;
+      }
+      var ph=hcDesc(shape,'ph')[0];
+      var phType=ph?hcAttr(ph,'type'):'';
+      var isTitle=phType==='title'||phType==='ctrTitle';
+      hcDesc(shape,'p').forEach(function(p){
+        var text=hcXmlText(p).trim();
+        if(!text)return;
+        if(isTitle){
+          listStack=[];
+          section.appendChild(makeEl('h3','',text));
+          return;
+        }
+        var pPr=hcChild(p,'pPr');
+        var level=pPr?parseInt(hcAttr(pPr,'lvl'),10)||0:0;
+        if(level>0||hcDesc(shape,'p').length>1){
+          addBullet(text,level);
+        }else{
+          listStack=[];
+          section.appendChild(makeEl('p','',text));
+        }
+      });
+    });
+  }
+  function hcRenderPptx(zip,page){
+    return Promise.all([
+      hcZipData(zip,'ppt/presentation.xml'),
+      hcRelsMap(zip,'ppt/_rels/presentation.xml.rels','ppt')
+    ]).then(function(parts){
+      var paths=[];
+      if(parts[0]){
+        hcDesc(hcXmlDoc(parts[0]),'sldId').forEach(function(sld){
+          var rel=parts[1][hcAttr(sld,'id')];
+          if(rel&&!rel.external)paths.push(rel.target);
+        });
+      }
+      if(!paths.length){
+        paths=Object.keys(zip.entries).filter(function(name){
+          return /^ppt\/slides\/slide\d+\.xml$/.test(name);
+        }).sort(function(a,b){
+          return (parseInt(a.match(/\d+/)[0],10)||0)
+            -(parseInt(b.match(/\d+/)[0],10)||0);
+        });
+      }
+      if(!paths.length){
+        throw new Error('This PowerPoint file has no slides to preview.');
+      }
+      var truncated=paths.length>60;
+      paths=paths.slice(0,60);
+      var chain=Promise.resolve();
+      paths.forEach(function(path,index){
+        chain=chain.then(function(){
+          var relsPath=path.replace(/slides\/(slide\d+\.xml)$/,
+            'slides/_rels/$1.rels');
+          return Promise.all([
+            hcZipData(zip,path),
+            hcRelsMap(zip,relsPath,'ppt/slides')
+          ]).then(function(loaded){
+            var section=makeEl('section','hc-office-slide');
+            section.appendChild(makeEl('p','hc-office-slide-no',
+              'Slide '+(index+1)));
+            page.appendChild(section);
+            if(!loaded[0]){
+              section.appendChild(makeEl('p','','This slide could not be previewed.'));
+              return null;
+            }
+            return hcImageUrls(zip,loaded[1]).then(function(images){
+              hcPptxSlideText(hcXmlDoc(loaded[0]),{images:images},section);
+              if(section.childNodes.length<2){
+                section.appendChild(makeEl('p','','No readable text on this slide.'));
+              }
+            });
+          });
+        });
+      });
+      return chain.then(function(){
+        if(truncated){
+          hcOfficeNote(page,'Preview shortened. Download the file to see every slide.');
+        }
+      });
+    });
+  }
+
+  /* Older .doc, .xls and .ppt, plus .rtf: basic text only. */
+  function hcLegacyLines(text){
+    return String(text||'')
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ufffd]/g,'\n')
+      .split(/\r\n|\r|\n/)
+      .map(function(line){return line.replace(/\s+/g,' ').trim();})
+      .filter(function(line){
+        if(line.length<3)return false;
+        var letters=(line.match(/[\p{L}\p{N}]/gu)||[]).length;
+        return letters>=3&&letters/line.length>=0.45;
+      });
+  }
+  function hcRenderLegacy(buf,page,kind){
+    var bytes=new Uint8Array(buf);
+    var utf16=new TextDecoder('utf-16le').decode(bytes);
+    var latin=new TextDecoder('windows-1252').decode(bytes);
+    var a=hcLegacyLines(utf16),b=hcLegacyLines(latin);
+    var total=function(lines){
+      return lines.reduce(function(sum,line){return sum+line.length;},0);
+    };
+    var lines=total(a)>=total(b)?a:b;
+    var seen={},unique=[];
+    lines.forEach(function(line){
+      if(seen[line])return;
+      seen[line]=true;unique.push(line);
+    });
+    if(!unique.length){
+      throw new Error('No readable text could be found in this older file.');
+    }
+    var label=kind==='doc'?'Word':kind==='xls'?'Excel':'PowerPoint';
+    hcOfficeNote(page,'Basic text preview of an older '+label
+      +' file. Download it for the original formatting.');
+    unique.slice(0,300).forEach(function(line){
+      page.appendChild(makeEl('p','',line));
+    });
+    if(unique.length>300){
+      hcOfficeNote(page,'Preview shortened. Download the file to read the rest.');
+    }
+  }
+  function hcRenderRtf(buf,page){
+    var text=new TextDecoder('windows-1252').decode(new Uint8Array(buf));
+    text=text
+      .replace(/\{\\\*[^}]*\}/g,' ')
+      .replace(/\\par[d]?\b/g,'\n')
+      .replace(/\\line\b/g,'\n')
+      .replace(/\\tab\b/g,'\t')
+      .replace(/\\u(-?\d+)\??/g,function(match,code){
+        var n=parseInt(code,10);
+        if(n<0)n+=65536;
+        return String.fromCharCode(n);
+      })
+      .replace(/\\'([0-9a-f]{2})/gi,function(match,hex){
+        return String.fromCharCode(parseInt(hex,16));
+      })
+      .replace(/\\[a-z]+-?\d* ?/gi,'')
+      .replace(/[{}]/g,'');
+    var lines=hcLegacyLines(text);
+    if(!lines.length)throw new Error('No readable text could be found in this file.');
+    lines.slice(0,300).forEach(function(line){
+      page.appendChild(makeEl('p','',line));
+    });
+  }
+
+  function hcOfficePreviewEl(url,name,mime,onDownload){
+    var kind=hcOfficeKind(name,mime);
+    var wrap=makeEl('div','hc-office');
+    var status=makeEl('div','hc-office-status');
+    var spinner=makeEl('div','hc-office-spinner');
+    spinner.setAttribute('aria-hidden','true');
+    status.appendChild(spinner);
+    status.appendChild(makeEl('span','','Loading preview…'));
+    status.setAttribute('role','status');
+    wrap.appendChild(status);
+    fetch(url).then(function(res){
+      if(!res.ok)throw new Error('The file could not be loaded. Check your connection, then try again.');
+      return res.arrayBuffer();
+    }).then(function(buf){
+      if(buf.byteLength>30*1024*1024){
+        throw new Error('This file is too large to preview here. Download it to open it on your device.');
+      }
+      var page=makeEl('div','hc-office-page');
+      var render;
+      if(kind==='csv'){
+        render=Promise.resolve().then(function(){hcRenderCsv(buf,page);});
+      }else if(kind==='rtf'){
+        render=Promise.resolve().then(function(){hcRenderRtf(buf,page);});
+      }else if(kind==='doc'||kind==='xls'||kind==='ppt'){
+        render=Promise.resolve().then(function(){
+          hcRenderLegacy(buf,page,kind);
+        });
+      }else{
+        var zip;
+        try{zip=hcZipOpen(buf);}catch(err){throw err;}
+        if(kind==='docx')render=hcRenderDocx(zip,page);
+        else if(kind==='xlsx')render=hcRenderXlsx(zip,page);
+        else if(kind==='pptx')render=hcRenderPptx(zip,page);
+        else throw new Error('Preview is not available for this file type.');
+      }
+      return render.then(function(){
+        wrap.innerHTML='';
+        wrap.appendChild(page);
+        wrap.scrollTop=0;
+      });
+    }).catch(function(err){
+      wrap.innerHTML='';
+      var box=makeEl('div','hc-office-error');
+      box.appendChild(makeEl('b','','Preview could not load'));
+      box.appendChild(makeEl('p','',
+        (err&&err.message?err.message
+          :'This file could not be previewed here.')
+        +' Download it to open it on your device.'));
+      if(onDownload){
+        var button=makeEl('button','hc-office-download','Download');
+        button.type='button';
+        button.addEventListener('click',function(){onDownload();});
+        box.appendChild(button);
+      }
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+
   /* ----- Chat attachments: rendering, preview, reactions, pin -----
      Files live in the private chat-files bucket. Announcement
      attachment details sit in announcements.attachments; direct
@@ -11372,7 +12252,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var frame=document.createElement('iframe');
         frame.src=url;frame.title='Preview of '+(att.n||'document');
         msgMediaBody.appendChild(frame);
-      }else if(['txt','md','csv','log'].indexOf(ext)>-1){
+      }else if(hcOfficeKind(att.n,att.m)){
+        msgMediaBody.appendChild(hcOfficePreviewEl(url,att.n,att.m,
+          function(){msgDownloadAtt(att);}));
+      }else if(['txt','md','log'].indexOf(ext)>-1){
         var pre=makeEl('pre','','Loading preview…');
         msgMediaBody.appendChild(pre);
         fetch(url).then(function(res){
@@ -17324,12 +18207,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var em=document.createElement('p');em.className='student-email';
     em.textContent=profileUsername(p);
     titleWrap.appendChild(h);titleWrap.appendChild(em);
-    titleWrap.appendChild(activityLine(p));
     identity.appendChild(avatar);identity.appendChild(titleWrap);
-    var pill=document.createElement('span');
-    pill.className='status-pill '+(p.status==='approved'?'approved':p.status==='rejected'?'rejected':'pending');
-    pill.textContent=statusLabel(p);
-    head.appendChild(identity);head.appendChild(pill);
+    head.appendChild(identity);
     card.appendChild(head);
     var meta=makeEl('div','student-meta-row');
     var metaItems=[['Program',programLabel(p.program)]];
@@ -23115,7 +23994,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(drivePreviewBody){
       drivePreviewBody.innerHTML='';
       var kind=driveKind(file);
-      if(kind.cls==='pdf'||kind.cls==='img'||kind.cls==='txt'||kind.cls==='vid'||kind.cls==='aud'){
+      var officeKind=hcOfficeKind(file.name,file.mime_type);
+      if(kind.cls==='pdf'||kind.cls==='img'||kind.cls==='txt'||kind.cls==='vid'||kind.cls==='aud'||officeKind){
         var loading=document.createElement('div');
         loading.className='drive-preview-none';
         loading.textContent='Loading preview';
@@ -23123,6 +24003,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         driveSignedUrl(file,3600).then(function(url){
           if(drivePreviewItem!==file)return;
           drivePreviewBody.innerHTML='';
+          if(officeKind){
+            drivePreviewBody.appendChild(hcOfficePreviewEl(url,file.name,
+              file.mime_type,function(){downloadDriveFile(file);}));
+            return null;
+          }
           if(kind.cls==='pdf'){
             var frame=document.createElement('iframe');
             frame.src=url;frame.title='Preview of '+file.name;
