@@ -1382,15 +1382,15 @@ body:not(.hc-bcs):not(.hc-admin) .access-bcs{display:none!important}
         <div class="entry-icon" id="authIcon" aria-hidden="true"></div>
         <h2 class="entry-heading" id="authTitle">Student login</h2>
         <p class="entry-lead" id="authLead"></p>
-        <form id="loginForm" novalidate>
+        <form id="loginForm" autocomplete="off" novalidate>
           <div class="auth-field">
             <label for="loginEmail" id="loginIdLabel">Username</label>
-            <input id="loginEmail" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. ajaya.thapa" required>
+            <input id="loginEmail" name="hc-student-id" type="text" autocomplete="off" data-lpignore="true" autocapitalize="none" spellcheck="false" placeholder="e.g. ajaya.thapa" required>
           </div>
           <div class="auth-field">
             <label for="loginPassword">Password</label>
             <div class="auth-pass-wrap">
-              <input id="loginPassword" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+              <input id="loginPassword" name="hc-student-pass" type="password" autocomplete="off" data-lpignore="true" autocapitalize="none" spellcheck="false" required>
               <button type="button" class="entry-toggle" data-toggle-pass="loginPassword" aria-pressed="false" aria-label="Show password">Show</button>
             </div>
           </div>
@@ -5211,8 +5211,30 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var back=$('authBackBtn');
     if(back)back.hidden=mode==='reset';
   }
+  /* Student login must never inherit browser autofill (for example
+     the Admin email saved on this device). Student fields use unique
+     names with autocomplete off and always start empty; only the
+     Admin email field keeps normal email autocomplete. */
+  var loginTyped=false;
+  function clearStudentAutofill(){
+    if(pendingCard==='admin'||loginTyped)return;
+    var v=clean(loginEmail.value).toLowerCase();
+    if(v.indexOf('@handbook.au')>-1||v.indexOf('@students.')>-1||isStudentAddress(v)){
+      loginEmail.value='';
+      loginPassword.value='';
+    }
+  }
+  [loginEmail,loginPassword].forEach(function(input){
+    input.addEventListener('keydown',function(){loginTyped=true;});
+    input.addEventListener('paste',function(){loginTyped=true;});
+    input.addEventListener('focus',function(){
+      clearStudentAutofill();
+      setTimeout(clearStudentAutofill,50);
+    });
+  });
   function openAuth(card,mode){
     pendingCard=card;
+    loginTyped=false;
     showPanel('auth');
     var isAdmin=card==='admin',isBcs=card==='bcs';
     authPanel.classList.toggle('admin-auth',isAdmin);
@@ -5224,11 +5246,31 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       :'Log in with the username and password given to you by Admin.';
     if(loginIdLabel)loginIdLabel.textContent=isAdmin?'Email':'Username';
     loginEmail.type=isAdmin?'email':'text';
-    loginEmail.setAttribute('autocomplete',isAdmin?'email':'username');
     loginEmail.setAttribute('inputmode',isAdmin?'email':'text');
     loginEmail.placeholder=isAdmin?'':'e.g. ajaya.thapa';
     if(forgotRow)forgotRow.hidden=!isAdmin;
-    if(!isAdmin&&isStudentAddress(loginEmail.value))loginEmail.value=displayUsername(loginEmail.value);
+    if(isAdmin){
+      loginForm.setAttribute('autocomplete','on');
+      loginEmail.name='email';
+      loginEmail.setAttribute('autocomplete','email');
+      loginEmail.removeAttribute('data-lpignore');
+      loginPassword.name='password';
+      loginPassword.setAttribute('autocomplete','current-password');
+      loginPassword.removeAttribute('data-lpignore');
+    }else{
+      loginForm.setAttribute('autocomplete','off');
+      loginEmail.name='hc-student-id';
+      loginEmail.setAttribute('autocomplete','off');
+      loginEmail.setAttribute('data-lpignore','true');
+      loginEmail.setAttribute('autocapitalize','none');
+      loginEmail.setAttribute('spellcheck','false');
+      loginPassword.name='hc-student-pass';
+      loginPassword.setAttribute('autocomplete','off');
+      loginPassword.setAttribute('data-lpignore','true');
+      loginPassword.setAttribute('autocapitalize','none');
+      loginPassword.setAttribute('spellcheck','false');
+      loginEmail.value='';
+    }
     loginNote.textContent=isAdmin
       ?'Admin accounts are set up by Holistic Circle. Student accounts are created by Admin in Students.'
       :'Your account is created by Admin. Use the username and password given to you. Forgot your password? Ask Admin to reset it.';
@@ -5239,7 +5281,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!client){
       setMsg(loginMsg,'The account service could not load. Check your connection and refresh this page.');
     }
-    setTimeout(function(){loginEmail.focus();},0);
+    setTimeout(function(){clearStudentAutofill();loginEmail.focus();},0);
+    if(!isAdmin){
+      setTimeout(clearStudentAutofill,100);
+      setTimeout(clearStudentAutofill,400);
+    }
   }
 
   /* ----- email code confirmation ----- */
@@ -5555,9 +5601,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var done=function(){
         sessionUser=null;profile=null;paintAccountLabel();
         openAuth(isStudentAddress(doneEmail)?pendingCard:'admin','login');
-        if(doneEmail)loginEmail.value=displayUsername(doneEmail);
+        if(doneEmail&&!isStudentAddress(doneEmail))loginEmail.value=displayUsername(doneEmail);
         setMsg(loginMsg,'Your password has been updated. Log in with your new password.','success');
-        setTimeout(function(){loginPassword.focus();},50);
+        setTimeout(function(){(isStudentAddress(doneEmail)?loginEmail:loginPassword).focus();},50);
       };
       if(client.auth.signOut)client.auth.signOut().then(done).catch(done);
       else done();
