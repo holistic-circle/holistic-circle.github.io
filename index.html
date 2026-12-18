@@ -1911,6 +1911,14 @@ body.hc-admin .task-feedback{display:none!important}
 .accounts-name{font-weight:900;color:var(--purple)}
 .accounts-username,.accounts-password{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94rem}
 .accounts-password{letter-spacing:.04em}
+.accounts-saved{display:inline-block;border-radius:99px;padding:3px 11px;margin-left:8px;background:#dff3e8;color:#14663f;font-weight:900;font-size:.84rem;white-space:nowrap;vertical-align:middle}
+.accounts-edit-cell{background:var(--hc-tint2)}
+.accounts-edit-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.accounts-edit-form .auth-field{flex:1 1 260px;margin:0}
+.accounts-edit-form input{width:100%;box-sizing:border-box;min-height:52px;border:2px solid var(--hc-tint-line);border-radius:14px;padding:10px 14px;font:inherit;background:#fff;color:inherit}
+.accounts-edit-hint{flex:1 1 100%;margin:0;color:var(--muted);font-weight:700;font-size:.9rem}
+html[data-theme-mode="dark"] .accounts-saved{background:#14532d;color:#bbf7d0}
+html[data-theme-mode="dark"] .accounts-edit-form input{background:#2a2138;border-color:#6d4c9f;color:#fff}
 .accounts-not-saved{display:inline-block;border-radius:99px;padding:3px 11px;background:#fff3d6;color:#8a5a00;font-weight:900;font-size:.84rem;white-space:nowrap}
 .accounts-program{display:inline-block;border-radius:99px;padding:3px 11px;background:var(--hc-tint);color:var(--purple2);font-weight:900;font-size:.84rem;white-space:nowrap}
 .accounts-program.bcs{background:#dff3e8;color:#14663f}
@@ -1945,6 +1953,9 @@ html[data-theme-mode="dark"] .accounts-not-saved{background:#4a3405;color:#ffd9a
   .accounts-table td.accounts-actions-cell{grid-template-columns:minmax(0,1fr)}
   .accounts-table td.accounts-actions-cell::before{display:none}
   .accounts-row-actions button{flex:1 1 0}
+  .accounts-table td.accounts-edit-cell{grid-template-columns:minmax(0,1fr)}
+  .accounts-table td.accounts-edit-cell::before{display:none}
+  .accounts-edit-form .accounts-row-btn{flex:1 1 0}
   html[data-theme-mode="dark"] .accounts-table tr{background:#211a2e;border-color:#3d3350}
   html[data-theme-mode="dark"] .accounts-table tbody tr:nth-child(even){background:#2a2138}
 }
@@ -18521,7 +18532,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       client.from('profiles').select('*').order('created_at',{ascending:true}),
       client.from('submissions').select('*').eq('submitted',true),
       client.from('grades').select('student_id,item_key,feedback,status,updated_at'),
-      client.from('account_credentials').select('*')
+      client.from('account_credentials').select('user_id,full_name,username,password,program,role,account_type,university')
     ]).then(function(results){
       [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
         if(btn)setBusy(btn,false);
@@ -19206,12 +19217,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   /* ----- Accounts sheet -----
      Admin only sheet of login details. Creating a student or Admin
      account, and every password reset, saves name, username,
-     password and program to public.account_credentials. Rows are
+     password, program, role, account type and university to
+     public.account_credentials. Rows are
      built from the live account list, so deleting an account
      removes that person from the sheet straight away, and the
      saved row is deleted as well. Accounts made before this sheet
-     have no saved password and show Not saved until Admin resets
-     their password.
+     have no saved password and show Not saved until Admin taps
+     Add password on that row and saves it, or resets their password.
      One time setup in the Supabase SQL editor:
        create table if not exists public.account_credentials (
          user_id uuid primary key references public.profiles(id) on delete cascade,
@@ -19219,12 +19231,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
          username text not null default '',
          password text not null,
          program text not null default '',
+         role text not null default 'student',
          account_type text not null default 'student'
            check (account_type in ('student','admin')),
          university text not null default '',
          created_at timestamptz not null default now(),
          updated_at timestamptz not null default now()
        );
+       alter table public.account_credentials
+         add column if not exists role text not null default 'student';
        alter table public.account_credentials enable row level security;
        revoke all on public.account_credentials from anon;
        grant select, insert, update, delete
@@ -19246,6 +19261,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var accountCredentialsError=false;
   var shownCredentialIds={};
   var showAllCredentials=false;
+  var editingCredentialId=null;
+  var savingCredentialId=null;
   function credentialProgramLabel(p){
     return p&&p.role==='admin'?'Admin':programLabel(p&&p.program);
   }
@@ -19311,6 +19328,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       passTd.setAttribute('data-label','Password');
       if(hasPassword){
         passTd.appendChild(makeEl('span','accounts-password',shown?saved.password:'••••••••••'));
+        passTd.appendChild(makeEl('span','accounts-saved','Saved'));
       }else{
         passTd.appendChild(makeEl('span','accounts-not-saved','Not saved'));
       }
@@ -19337,9 +19355,59 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       copyBtn.setAttribute('data-account-action','copy');
       copyBtn.setAttribute('aria-label','Copy login details for '+(clean(p.full_name)||profileUsername(p)));
       actions.appendChild(copyBtn);
+      var editBtn=makeEl('button','accounts-row-btn',hasPassword?'Edit password':'Add password');
+      editBtn.type='button';
+      editBtn.setAttribute('data-account-action','edit');
+      editBtn.setAttribute('aria-expanded',editingCredentialId===p.id?'true':'false');
+      editBtn.setAttribute('aria-label',(hasPassword?'Edit':'Add')+' saved password for '+(clean(p.full_name)||profileUsername(p)));
+      actions.appendChild(editBtn);
       actionsTd.appendChild(actions);
       tr.appendChild(actionsTd);
       body.appendChild(tr);
+      if(editingCredentialId===p.id){
+        var editTr=document.createElement('tr');
+        editTr.setAttribute('data-account-edit-row',p.id);
+        var editTd=document.createElement('td');
+        editTd.className='accounts-edit-cell';
+        editTd.colSpan=5;
+        var form=document.createElement('form');
+        form.className='accounts-edit-form';
+        form.setAttribute('data-account-edit-form',p.id);
+        var field=makeEl('div','auth-field');
+        var label=document.createElement('label');
+        label.setAttribute('for','accountsPasswordInput-'+p.id);
+        label.textContent=(hasPassword?'Edit':'Add')+' password for '+(clean(p.full_name)||profileUsername(p));
+        var input=document.createElement('input');
+        input.id='accountsPasswordInput-'+p.id;
+        input.type='text';
+        input.autocomplete='off';
+        input.setAttribute('autocapitalize','none');
+        input.spellcheck=false;
+        input.minLength=10;
+        input.required=true;
+        input.placeholder='Type the current password for this account';
+        input.value=hasPassword?saved.password:'';
+        input.disabled=savingCredentialId===p.id;
+        field.appendChild(label);field.appendChild(input);
+        form.appendChild(field);
+        var saveBtn=makeEl('button','accounts-row-btn',savingCredentialId===p.id?'Saving':'Save password');
+        saveBtn.type='submit';
+        saveBtn.disabled=savingCredentialId===p.id;
+        form.appendChild(saveBtn);
+        var cancelBtn=makeEl('button','accounts-row-btn','Cancel');
+        cancelBtn.type='button';
+        cancelBtn.disabled=savingCredentialId===p.id;
+        cancelBtn.setAttribute('data-account-action','cancel-edit');
+        form.appendChild(cancelBtn);
+        form.appendChild(makeEl('p','accounts-edit-hint','This saves the password in this table only. It does not change the login password.'));
+        form.addEventListener('submit',function(e){
+          e.preventDefault();
+          saveManualCredential(p,input.value);
+        });
+        editTd.appendChild(form);
+        editTr.appendChild(editTd);
+        body.appendChild(editTr);
+      }
     });
     var empty=$('accountsSheetEmpty');
     if(empty){
@@ -19359,14 +19427,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       username:clean(details.username).toLowerCase(),
       password:String(details.password),
       program:details.account_type==='admin'?'admin':(details.program==='bcs'?'bcs':'social_work'),
+      role:details.role==='admin'||details.account_type==='admin'?'admin':'student',
       account_type:details.account_type==='admin'?'admin':'student',
       university:clean(details.university),
       updated_at:new Date().toISOString()
     };
     return client.from('account_credentials').upsert(row,{onConflict:'user_id'})
+      .select('user_id,full_name,username,password,program,role,account_type,university')
+      .single()
       .then(function(res){
         if(res&&res.error)throw res.error;
-        accountCredentialsByUser[row.user_id]=row;
+        var savedRow=res&&res.data;
+        if(!savedRow||savedRow.user_id!==row.user_id||savedRow.password!==row.password){
+          throw new Error('Saved password could not be verified.');
+        }
+        accountCredentialsByUser[row.user_id]=savedRow;
         accountCredentialsError=false;
         paintAccountsSheet();
         return true;
@@ -19374,6 +19449,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .catch(function(){
         accountCredentialsError=true;
         paintAccountsSheet();
+        try{hcToast('Password could not be saved in the Accounts sheet. Check your connection and try again.','error');}catch(e){}
         return false;
       });
   }
@@ -19405,9 +19481,46 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         username:username,
         password:password,
         program:isAdmin?'admin':(p.program||program),
+        role:isAdmin?'admin':'student',
         account_type:isAdmin?'admin':'student',
         university:clean(p.university)||university||''
       });
+    });
+  }
+  function saveManualCredential(p,value){
+    var password=String(value||'');
+    var msg=$('accountsSheetMsg');
+    if(password.length<10){
+      setMsg(msg,'Password must be at least 10 characters.');
+      var bad=$('accountsPasswordInput-'+p.id);
+      if(bad)bad.focus();
+      return;
+    }
+    savingCredentialId=p.id;
+    paintAccountsSheet();
+    saveAccountCredential({
+      user_id:p.id,
+      full_name:clean(p.full_name),
+      username:profileUsername(p),
+      password:password,
+      program:p.role==='admin'?'admin':p.program,
+      role:p.role==='admin'?'admin':'student',
+      account_type:p.role==='admin'?'admin':'student',
+      university:clean(p.university)
+    }).then(function(saved){
+      savingCredentialId=null;
+      if(saved){
+        editingCredentialId=null;
+        shownCredentialIds[p.id]=true;
+        paintAccountsSheet();
+        setMsg(msg,'Password saved in the Accounts sheet for '+(clean(p.full_name)||profileUsername(p))+'.','success');
+        try{hcToast('Password saved in the Accounts sheet for '+(clean(p.full_name)||profileUsername(p))+'.','success');}catch(e){}
+      }else{
+        paintAccountsSheet();
+        setMsg(msg,'Password could not be saved in the Accounts sheet for '+(clean(p.full_name)||profileUsername(p))+'. Check your connection and tap Save password again.');
+        var input=$('accountsPasswordInput-'+p.id);
+        if(input){input.value=password;input.focus();input.select();}
+      }
     });
   }
   function removeAccountCredential(userId){
@@ -19490,9 +19603,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   if(accountsSheetBody)accountsSheetBody.addEventListener('click',function(e){
     var btn=e.target.closest?e.target.closest('[data-account-action]'):null;
     if(!btn||btn.disabled)return;
-    var tr=btn.closest('[data-account-row]');
+    var tr=btn.closest('[data-account-row],[data-account-edit-row]');
     if(!tr)return;
-    var p=profilesById[tr.getAttribute('data-account-row')];
+    var rowId=tr.getAttribute('data-account-row')||tr.getAttribute('data-account-edit-row');
+    var p=profilesById[rowId];
     if(!p)return;
     if(btn.getAttribute('data-account-action')==='toggle'){
       if(shownCredentialIds[p.id])delete shownCredentialIds[p.id];
@@ -19500,6 +19614,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       paintAccountsSheet();
     }else if(btn.getAttribute('data-account-action')==='copy'){
       copyAccountCredential(p);
+    }else if(btn.getAttribute('data-account-action')==='edit'){
+      editingCredentialId=editingCredentialId===p.id?null:p.id;
+      paintAccountsSheet();
+      if(editingCredentialId===p.id){
+        var input=$('accountsPasswordInput-'+p.id);
+        if(input){input.focus();input.select();}
+      }
+    }else if(btn.getAttribute('data-account-action')==='cancel-edit'){
+      editingCredentialId=null;
+      paintAccountsSheet();
     }
   });
 
@@ -20214,6 +20338,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
               username:profileUsername(resetProfile),
               password:newPassword,
               program:resetProfile.role==='admin'?'admin':resetProfile.program,
+              role:resetProfile.role==='admin'?'admin':'student',
               account_type:resetProfile.role==='admin'?'admin':'student',
               university:clean(resetProfile.university)
             });
