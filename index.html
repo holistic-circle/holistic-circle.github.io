@@ -5696,8 +5696,8 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
         </div>
         <div class="auth-field">
           <label for="newAdminUsername">Username</label>
-          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. ashwin.joshi" required>
-          <p class="auth-hint">Lowercase letters, numbers and dots. The Admin logs in with this username.</p>
+          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. ashwin@holistic" required>
+          <p class="auth-hint">Letters, numbers, dots and @ are allowed, for example ashwin@holistic or ashwin.joshi. The Admin logs in with this exact username.</p>
         </div>
         <div class="auth-field">
           <label for="newAdminPassword">Temporary password</label>
@@ -5831,14 +5831,10 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
     <div class="delete-dialog-body">
       <h3 id="deleteStudentTitle">Delete student account</h3>
       <p id="deleteStudentLead">This removes the student login and their handbook records. This cannot be undone.</p>
-      <div class="auth-field">
-        <label for="deleteStudentConfirmInput" id="deleteStudentConfirmLabel">Type the student name to confirm</label>
-        <input id="deleteStudentConfirmInput" type="text" autocomplete="off" autocapitalize="words" spellcheck="false">
-      </div>
       <p class="auth-msg" id="deleteStudentMsg" aria-live="polite"></p>
       <div class="delete-dialog-actions">
         <button type="button" class="delete-cancel" id="deleteStudentCancel">Cancel</button>
-        <button type="button" class="delete-confirm" id="deleteStudentConfirm" disabled>Delete student</button>
+        <button type="button" class="delete-confirm" id="deleteStudentConfirm">Confirm delete</button>
       </div>
     </div>
   </dialog>
@@ -8670,15 +8666,19 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
    the student a username and temporary password. Students do not
    use Gmail and cannot create their own account. Usernames use
    firstname@college, for example john@stotts. The internal account
-   address replaces the @ with a dot before the student domain
-   (john.stotts@students.holistic-circle.github.io), a plain
-   username maps to username@students.holistic-circle.github.io,
-   and a full email address is used unchanged. The internal
-   address is never shown to students; profiles.username, when
-   present, is the display username. Admin logs in with a username
-   too: a plain username maps to username@handbook.au (so admin is
-   admin@handbook.au) and a full Admin email is still accepted,
-   with email code password reset for a full email only. Students
+   address replaces the @ with __at__ before the student domain
+   (john__at__stotts@students.holistic-circle.github.io) and a
+   plain username maps to username@students.holistic-circle.github.io.
+   The internal address is never shown; the username is stored and
+   displayed exactly as typed, with profiles.username as the
+   display username when present. Admin usernames may contain @
+   too, for example ashwin@holistic or a full email address: the
+   internal address replaces the @ with __at__ and appends
+   @handbook.au, while a plain username maps to
+   username@handbook.au (so admin is admin@handbook.au). Older
+   accounts made before this mapping still log in through the
+   legacy fallbacks in the login form. Email code password reset
+   works for a full Admin email account only. Students
    never enter a weekly or module code: Admin sets unlocked_until
    for each student, and on entry this script fetches only the
    unlock_keys rows RLS allows that student and decrypts those
@@ -8806,33 +8806,43 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(m.indexOf('already registered')>-1||m.indexOf('already exists')>-1)return 'An account with this email already exists. Log in instead.';
     if(m.indexOf('password')>-1&&m.indexOf('at least')>-1)return 'Password must be at least 10 characters.';
     if(isRateLimit(err))return 'Too many tries. Wait a few minutes and try again.';
-    if(m.indexOf('invalid email')>-1||m.indexOf('unable to validate email')>-1)return pendingCard==='admin'?'Enter your Admin username, for example admin.':'Enter a valid email address.';
+    if(m.indexOf('invalid email')>-1||m.indexOf('unable to validate email')>-1)return pendingCard==='admin'?'Enter your Admin username, for example admin or ashwin@holistic.':'Enter a valid email address.';
     if(isNetworkError(err))return NETWORK_MSG;
     if(context==='login')return 'Could not log in'+(m?': '+String((err&&err.message)||err):'')+'. Check your username and password and try again.';
     return 'Something went wrong. Please try again.';
   }
   function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
   function validUsername(v){
+    /* One optional @ sign: plain ashwin.joshi, ashwin@holistic
+       and a full email address are all valid usernames. */
     return v.length>=3&&v.length<=40&&
-      (/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(v)||
-       /^[a-z0-9]+([._-][a-z0-9]+)*@[a-z0-9]+([_-][a-z0-9]+)*$/.test(v));
+      /^[a-z0-9]+([._-][a-z0-9]+)*(@[a-z0-9]+([._-][a-z0-9]+)*)?$/.test(v);
   }
+  function encodeUsername(v){return clean(v).toLowerCase().replace(/@/g,'__at__');}
+  function decodeUsername(v){return clean(v).toLowerCase().replace(/__at__/g,'@');}
   function studentLoginEmail(identifier){
-    /* john@stotts -> john.stotts@students... ; plain john ->
-       john@students... ; a full email address stays unchanged. */
-    if(validUsername(identifier))return identifier.replace('@','.')+'@'+STUDENT_DOMAIN;
+    /* john@stotts -> john__at__stotts@students... ; plain john
+       -> john@students... . The username itself is stored and
+       shown exactly as typed. */
+    if(validUsername(identifier))return encodeUsername(identifier)+'@'+STUDENT_DOMAIN;
     return identifier;
+  }
+  function adminLoginEmail(identifier){
+    /* ashwin@holistic -> ashwin__at__holistic@handbook.au ;
+       plain admin -> admin@handbook.au, unchanged. */
+    return encodeUsername(identifier)+'@handbook.au';
   }
   function displayUsername(email){
     var v=clean(email).toLowerCase(),suffix='@'+STUDENT_DOMAIN,adminSuffix='@handbook.au';
-    if(v.slice(-suffix.length)===suffix)return v.slice(0,-suffix.length);
-    if(v.slice(-adminSuffix.length)===adminSuffix)return v.slice(0,-adminSuffix.length);
+    if(v.slice(-suffix.length)===suffix)return decodeUsername(v.slice(0,-suffix.length));
+    if(v.slice(-adminSuffix.length)===adminSuffix)return decodeUsername(v.slice(0,-adminSuffix.length));
+    if(v.indexOf('@')===-1&&v.indexOf('__at__')>-1)return decodeUsername(v);
     return clean(email);
   }
   function profileUsername(p){
     if(!p)return '';
     var stored=clean(p.username).toLowerCase();
-    if(stored)return stored;
+    if(stored)return decodeUsername(stored);
     return displayUsername(p.email);
   }
   function isStudentAddress(email){
@@ -9633,7 +9643,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(loginIdLabel)loginIdLabel.textContent='Username';
     loginEmail.type='text';
     loginEmail.setAttribute('inputmode','text');
-    loginEmail.placeholder=isAdmin?'e.g. admin':'e.g. john@stotts';
+    loginEmail.placeholder=isAdmin?'e.g. admin or ashwin@holistic':'e.g. john@stotts';
     if(isAdmin){
       loginForm.setAttribute('autocomplete','on');
       loginEmail.name='username';
@@ -9834,17 +9844,27 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(adminLocked){showAdminLock();return;}
     entryManual=true;cancelAutoEntry();
     var identifier=clean(loginEmail.value).toLowerCase().replace(/\s+/g,''),password=loginPassword.value;
-    var email=identifier;
+    var email=identifier,legacyEmails=[];
     if(pendingCard==='admin'){
-      if(identifier.indexOf('@')>-1){
-        if(!validEmail(identifier)){setMsg(loginMsg,'Enter your Admin username, for example admin, or a full Admin email.');loginEmail.focus();return;}
+      if(validUsername(identifier)){
+        email=adminLoginEmail(identifier);
+        /* An older Admin account made with a real full email
+           address still logs in with that address unchanged. */
+        if(validEmail(identifier))legacyEmails.push(identifier);
+      }else if(validEmail(identifier)){
         email=identifier;
       }else{
-        if(!/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(identifier)||identifier.length>40){setMsg(loginMsg,'Enter your Admin username, for example admin.');loginEmail.focus();return;}
-        email=identifier+'@handbook.au';
+        setMsg(loginMsg,'Enter your Admin username, for example admin or ashwin@holistic.');
+        loginEmail.focus();return;
       }
     }else if(validUsername(identifier)){
       email=studentLoginEmail(identifier);
+      if(identifier.indexOf('@')>-1){
+        /* Older student accounts used a dot in place of the @
+           sign, or a real full email address. */
+        legacyEmails.push(identifier.replace('@','.')+'@'+STUDENT_DOMAIN);
+        if(validEmail(identifier))legacyEmails.push(identifier);
+      }
     }else if(!validEmail(identifier)){
       setMsg(loginMsg,'Enter your username, for example john@stotts. Your account is created by Admin.');
       loginEmail.focus();return;
@@ -9853,7 +9873,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!client){setMsg(loginMsg,'The account service could not load. Check your connection and refresh this page.');return;}
     setMsg(loginMsg,'');
     setBusy(loginBtn,true,'Logging in');
-    client.auth.signInWithPassword({email:email,password:password})
+    var signInEmails=[email].concat(legacyEmails);
+    function attemptSignIn(index){
+      email=signInEmails[index];
+      return client.auth.signInWithPassword({email:email,password:password})
+        .then(function(res){
+          if(res.error){
+            var m=String(res.error.message||'').toLowerCase();
+            if(index+1<signInEmails.length&&m.indexOf('invalid login credentials')>-1){
+              return attemptSignIn(index+1);
+            }
+          }
+          return res;
+        });
+    }
+    attemptSignIn(0)
       .then(function(res){
         if(res.error)throw res.error;
         sessionUser=res.data.user;
@@ -9910,7 +9944,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
     authIcon.innerHTML=ICONS.mail;
     authTitle.textContent='Forgot password';
-    authLead.textContent='Enter your full Admin email address and we will send you a 6 digit code to set a new password. A plain Admin username has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.';
+    authLead.textContent='If your Admin account was made with a real email address, enter it and we will send you a 6 digit code to set a new password. A username such as admin or ashwin@holistic, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.';
     forgotBtn.classList.toggle('admin',pendingCard==='admin');
     if(validEmail(clean(loginEmail.value))&&!isStudentAddress(loginEmail.value)&&clean(loginEmail.value).toLowerCase().slice(-12)!=='@handbook.au'&&!clean(forgotEmail.value))forgotEmail.value=clean(loginEmail.value);
     setMsg(forgotMsg,msg||'',msgType||'error');
@@ -9954,7 +9988,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   forgotForm.addEventListener('submit',function(e){
     e.preventDefault();
     var email=clean(forgotEmail.value).toLowerCase();
-    if(!validEmail(email)||isStudentAddress(email)||email.slice(-12)==='@handbook.au'){setMsg(forgotMsg,'Enter a full Admin email address. A plain Admin username has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.');forgotEmail.focus();return;}
+    if(!validEmail(email)||isStudentAddress(email)||email.slice(-12)==='@handbook.au'){setMsg(forgotMsg,'Enter the real email address your Admin account was made with. A username such as admin or ashwin@holistic, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.');forgotEmail.focus();return;}
     if(!client){setMsg(forgotMsg,'The account service could not load. Check your connection and refresh this page.');return;}
     setMsg(forgotMsg,'');
     setBusy(forgotBtn,true,'Sending code');
@@ -18185,7 +18219,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var titleWrap=document.createElement('div');
     var h=document.createElement('h3');h.textContent=clean(p.full_name)||'Student';
     var em=document.createElement('p');em.className='student-email';
-    em.textContent=p.role==='admin'?clean(p.email):profileUsername(p);
+    em.textContent=profileUsername(p);
     titleWrap.appendChild(h);titleWrap.appendChild(em);
     if(p.role!=='admin')titleWrap.appendChild(activityLine(p));
     identity.appendChild(avatar);identity.appendChild(titleWrap);
@@ -18729,7 +18763,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
   var deleteDialog=$('deleteStudentDialog');
-  var deleteInput=$('deleteStudentConfirmInput'),deleteMsg=$('deleteStudentMsg');
+  var deleteMsg=$('deleteStudentMsg');
   var deleteConfirm=$('deleteStudentConfirm'),deleteCancel=$('deleteStudentCancel');
   function deleteConfirmName(p){
     return clean(p&&p.full_name)||profileUsername(p)||'Admin';
@@ -18742,39 +18776,27 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var isAdmin=p.role==='admin';
     var title=$('deleteStudentTitle');
     if(title)title.textContent=isAdmin?'Delete admin account':'Delete student account';
-    if(deleteConfirm)deleteConfirm.textContent=isAdmin?'Delete admin':'Delete student';
+    if(deleteConfirm){deleteConfirm.textContent='Confirm delete';deleteConfirm.disabled=false;}
     var lead=$('deleteStudentLead');
-    var label=$('deleteStudentConfirmLabel');
-    if(lead)lead.textContent='This removes the login, handbook records and Accounts sheet row for '+deleteConfirmName(p)+
-      ' ('+profileUsername(p)+'). This cannot be undone.';
-    if(label)label.textContent='Type '+deleteConfirmName(p)+' to confirm';
-    if(deleteInput){deleteInput.value='';deleteInput.placeholder=deleteConfirmName(p);}
-    if(deleteConfirm)deleteConfirm.disabled=true;
+    if(lead)lead.textContent='Delete '+deleteConfirmName(p)+' ('+profileUsername(p)+
+      ')? This removes the login, handbook records and Accounts sheet row. This cannot be undone.';
     setMsg(deleteMsg,'');
     if(deleteDialog&&deleteDialog.showModal)deleteDialog.showModal();
     else if(deleteDialog)deleteDialog.setAttribute('open','');
-    setTimeout(function(){if(deleteInput)deleteInput.focus();},0);
+    setTimeout(function(){if(deleteConfirm)deleteConfirm.focus();},0);
   }
   function closeDeleteStudent(){
     deleteCandidate=null;
     if(deleteDialog&&deleteDialog.close)deleteDialog.close();
     else if(deleteDialog)deleteDialog.removeAttribute('open');
   }
-  if(deleteInput)deleteInput.addEventListener('input',function(){
-    if(deleteConfirm){
-      deleteConfirm.disabled=!deleteCandidate||
-        clean(deleteInput.value).toLowerCase()!==deleteConfirmName(deleteCandidate).toLowerCase();
-    }
-  });
   if(deleteCancel)deleteCancel.addEventListener('click',closeDeleteStudent);
   if(deleteConfirm)deleteConfirm.addEventListener('click',function(){
     if(!deleteCandidate)return;
     var candidate=deleteCandidate;
+    /* The main Admin account and your own Admin account stay
+       protected, even with the simple confirmation. */
     if(candidate.role==='admin'&&(isMainAdmin(candidate)||(sessionUser&&sessionUser.id===candidate.id)))return;
-    if(clean(deleteInput.value).toLowerCase()!==deleteConfirmName(candidate).toLowerCase()){
-      setMsg(deleteMsg,'Type the name exactly to confirm.');
-      return;
-    }
     setBusy(deleteConfirm,true,candidate.role==='admin'?'Deleting admin':'Deleting student');
     invokeAdminStudents({action:'delete_student',user_id:candidate.id})
       .then(function(){
@@ -19456,7 +19478,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function findCreatedProfile(username,isAdmin){
     if(!client)return Promise.resolve(null);
     var wanted=clean(username).toLowerCase();
-    var email=isAdmin?wanted+'@handbook.au':studentLoginEmail(wanted);
+    var email=isAdmin?adminLoginEmail(wanted):studentLoginEmail(wanted);
     return client.from('profiles').select('*').then(function(res){
       if(res&&res.error)throw res.error;
       var rows=(res&&res.data)||[];
@@ -19758,7 +19780,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var university=clean(newStudentUniversity.value);
     var password=newStudentPassword.value;
     if(name.length<2){setMsg(createStudentMsg,'Enter the student full name.');newStudentName.focus();return;}
-    if(!validUsername(username)){setMsg(createStudentMsg,'Enter a username like john@stotts. Use firstname@college with lowercase letters and numbers.');newStudentUsername.focus();return;}
+    if(username.indexOf('__at__')>-1){setMsg(createStudentMsg,'Use the @ sign in the username, for example john@stotts.');newStudentUsername.focus();return;}
+    if(!validUsername(username)){setMsg(createStudentMsg,'Enter a username like john@stotts. Use lowercase letters, numbers, dots and one @ sign.');newStudentUsername.focus();return;}
     if(university.length<2){setMsg(createStudentMsg,'Enter the university or college name.');newStudentUniversity.focus();return;}
     if(password.length<10){setMsg(createStudentMsg,'Temporary password must be at least 10 characters. Tap Generate to make one.');newStudentPassword.focus();return;}
     setMsg(createStudentMsg,'');
@@ -19766,6 +19789,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     invokeAdminStudents({action:'create',full_name:name,username:username,password:password,program:program,university:university})
       .then(function(data){
         var returnedUsername=clean(data.username).toLowerCase();
+        if(returnedUsername.indexOf('__at__')>-1)returnedUsername=displayUsername(returnedUsername);
         var shownUsername=(returnedUsername&&returnedUsername.indexOf('@')>-1&&!isStudentAddress(returnedUsername))
           ?returnedUsername:username;
         return saveCreatedCredential(data,clean(data.full_name)||name,shownUsername,password,data.program||program,university)
@@ -19825,7 +19849,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
   });
   if(newAdminUsername)newAdminUsername.addEventListener('input',function(){
-    var v=newAdminUsername.value.toLowerCase().replace(/\s+/g,'').replace(/@handbook\.au$/,'').replace(/[^a-z0-9._-]/g,'');
+    var v=newAdminUsername.value.toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._@-]/g,'');
+    var at=v.indexOf('@');
+    if(at>-1)v=v.slice(0,at+1)+v.slice(at+1).replace(/@/g,'');
     if(newAdminUsername.value!==v)newAdminUsername.value=v;
     if(v)newAdminUsername.dataset.touched='1';
     else delete newAdminUsername.dataset.touched;
@@ -19833,11 +19859,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   if(createAdminForm)createAdminForm.addEventListener('submit',function(e){
     e.preventDefault();
     var name=clean(newAdminName.value);
-    var username=clean(newAdminUsername.value).toLowerCase().replace(/@handbook\.au$/,'');
+    var username=clean(newAdminUsername.value).toLowerCase();
     var password=newAdminPassword.value;
     if(name.length<2){setMsg(createAdminMsg,'Enter the Admin full name.');newAdminName.focus();return;}
-    if(username.length<3||username.length>40||!/^[a-z0-9]+([._-][a-z0-9]+)*$/.test(username)){
-      setMsg(createAdminMsg,'Enter a username like ashwin.joshi. Use lowercase letters, numbers and dots, with no @ sign.');
+    if(username.indexOf('__at__')>-1){
+      setMsg(createAdminMsg,'Use the @ sign in the username, for example ashwin@holistic.');
+      newAdminUsername.focus();return;
+    }
+    if(!validUsername(username)){
+      setMsg(createAdminMsg,'Enter a username like ashwin@holistic or ashwin.joshi. Use lowercase letters, numbers, dots and one @ sign.');
       newAdminUsername.focus();return;
     }
     if(password.length<10){setMsg(createAdminMsg,'Temporary password must be at least 10 characters. Tap Generate to make one.');newAdminPassword.focus();return;}
@@ -19846,7 +19876,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     invokeAdminStudents({action:'create_admin',full_name:name,username:username,password:password})
       .then(function(data){
         var shownUsername=clean(data.username).toLowerCase()||username;
-        if(shownUsername.slice(-12)==='@handbook.au')shownUsername=shownUsername.slice(0,-12);
+        if(shownUsername.indexOf('__at__')>-1)shownUsername=displayUsername(shownUsername);
         return saveCreatedCredential(data,clean(data.full_name)||name,shownUsername,password,'admin','')
           .then(function(saved){
             setBusy(createAdminBtn,false);
