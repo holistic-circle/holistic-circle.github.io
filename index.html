@@ -2400,6 +2400,7 @@ body.hc-print-view .sv-results-detail{margin-top:0}
 .qz-edit-opt input[type=radio]{width:21px;height:21px;flex:0 0 auto;accent-color:#23714a}
 .qz-edit-opt input[type=text]{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 13px;border:2px solid #dcc3f2;border-radius:12px;background:#fff;color:#292929}
 .qz-edit-opt label{font-weight:850;color:#23714a;font-size:.86rem;white-space:nowrap}
+#qzTopbar[hidden]{display:none!important}
 .qz-admin-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 .qz-admin-bar p{margin:0;color:#7a6a86;font-weight:800;flex:1 1 260px;line-height:1.5}
 .sv-btn.armed{background:#b00020;color:#fff;border-color:#b00020}
@@ -2419,11 +2420,7 @@ body.hc-print-view .sv-results-detail{margin-top:0}
 .ah-sub{color:#4a3d52;line-height:1.55;font-weight:700}
 .ah-open{margin-top:auto;padding-top:8px;color:#b3541e;font-weight:900}
 @media(max-width:640px){.ah-grid{grid-template-columns:minmax(0,1fr)}.ah-card{padding:18px}}
-/* Quiz quick unlock: big one tap buttons, advanced collapsed */
-.qz-quick{margin-top:16px;background:linear-gradient(145deg,#57157a,#3d0c57);border-radius:20px;padding:20px;color:#fff;box-shadow:0 14px 32px rgba(61,12,87,.28)}
-.qz-quick h3{margin:0 0 6px;color:#fff;font-size:1.3rem}
-.qz-quick p{margin:0 0 16px;color:#e8d5f5;font-weight:750;line-height:1.55}
-.qz-quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* Quiz one tap buttons per quiz, advanced collapsed */
 .qz-big-btn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;min-height:64px;border:0;border-radius:16px;padding:14px 18px;font:inherit;text-align:left;cursor:pointer;background:#fff;color:#3d0c57;box-shadow:0 8px 20px rgba(0,0,0,.22)}
 .qz-big-btn strong{font-size:1.02rem;line-height:1.3}
 .qz-big-btn span{font-size:.88rem;font-weight:800;opacity:.82;line-height:1.4}
@@ -2432,7 +2429,6 @@ body.hc-print-view .sv-results-detail{margin-top:0}
 .qz-big-btn:hover{filter:brightness(1.05)}
 .qz-big-btn:focus-visible{outline:3px solid #ffc000;outline-offset:2px}
 .qz-big-btn:disabled{opacity:.55;cursor:not-allowed;filter:none}
-.qz-quick .qz-big-btn.wide{grid-column:1/-1}
 .qz-one-tap{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .qz-one-tap .qz-big-btn{flex:2 1 240px;background:linear-gradient(135deg,#d98e3f,#b96c27);color:#fff}
 .qz-one-tap .qz-big-btn.ghost{flex:1 1 180px;background:#fff;color:#57157a;border:1.5px solid #c9a6e3;box-shadow:none}
@@ -2444,7 +2440,7 @@ body.hc-print-view .sv-results-detail{margin-top:0}
 .qz-advanced>summary:focus-visible{outline:3px solid #ffc000;outline-offset:2px;border-radius:8px}
 .qz-advanced-body{padding-top:8px}
 .qz-advanced-note{margin:0 0 12px;color:#7a6a86;font-weight:750;line-height:1.55}
-@media(max-width:640px){.qz-quick{padding:16px}.qz-quick-grid{grid-template-columns:minmax(0,1fr)}.qz-one-tap .qz-big-btn{flex:1 1 100%}}
+@media(max-width:640px){.qz-one-tap .qz-big-btn{flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){.qz-advanced>summary::after{transition:none}}
 /* Tutorial Admin */
 .tut-admin{margin:0 0 18px;background:#faf5ff;border:1.5px solid #e7d7f5;border-radius:18px;padding:16px}
@@ -12012,7 +12008,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      sees student scores below each quiz, and can create, edit and
      delete quizzes and questions. */
   var qzMsg=$('qzMsg'),qzList=$('qzList'),qzTake=$('qzTake');
-  var qzTopNote=$('qzTopNote'),qzRefreshBtn=$('qzRefreshBtn');
+  var qzTopbar=$('qzTopbar'),qzTopNote=$('qzTopNote'),qzRefreshBtn=$('qzRefreshBtn');
   var qzAdminBar=$('qzAdminBar'),qzNavBadge=$('qzNavBadge');
   var qzCatalog=[],qzUnlocks=[],qzAttempts=[],qzStudents=[];
   var qzLoaded=false,qzLoading=false,qzLoadError=false,qzLoadPromise=null;
@@ -12055,11 +12051,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return clean(a.full_name).localeCompare(clean(b.full_name));
     });
   }
-  function qzApprovedStudents(){
-    return qzStudents.filter(function(p){
-      return p.role!=='admin'&&p.status==='approved';
-    });
-  }
   /* Every quiz and student pair Admin can unlock. A program filter
      keeps only that program, and each quiz program is respected, so
      a BCS quiz is never unlocked for a Social Work student. */
@@ -12094,69 +12085,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(disabled)btn.disabled=true;
     btn.addEventListener('click',action);
     return btn;
-  }
-  function qzQuickPanel(){
-    var panel=makeEl('div','qz-quick');
-    panel.appendChild(makeEl('h3','','Unlock quizzes fast'));
-    var totalRows=qzUnlockRowsFor(null);
-    var unlockedPairs=totalRows.length-qzMissingRows(totalRows).length;
-    panel.appendChild(makeEl('p','',
-      qzCountText(qzCatalog.length,'quiz','quizzes')+' · '+
-      qzCountText(qzApprovedStudents().length,'approved student','approved students')+
-      ' · '+unlockedPairs+' of '+totalRows.length+' quiz unlocks are open. '+
-      'One tap below does the selecting for you.'));
-    var grid=makeEl('div','qz-quick-grid');
-    var everyone=qzUnlockRowsFor(null);
-    var everyoneMissing=qzMissingRows(everyone);
-    grid.appendChild(qzBigBtn('Unlock all quizzes for everyone',
-      !everyone.length?'No approved students yet'
-        :!everyoneMissing.length?'All quizzes are already unlocked for everyone'
-        :qzCountText(qzDistinctCount(everyone,'quiz_id'),'quiz','quizzes')+' · '+
-         qzCountText(qzDistinctCount(everyone,'student_id'),'student','students'),
-      'orange wide',function(){qzBulkUnlock(null);},!everyoneMissing.length));
-    [['social_work','Unlock all for Social Work'],
-     ['bcs','Unlock all for BCS']].forEach(function(pair){
-      var rows=qzUnlockRowsFor(pair[0]);
-      var missing=qzMissingRows(rows);
-      grid.appendChild(qzBigBtn(pair[1],
-        !rows.length?'No approved students in this program yet'
-          :!missing.length?'All unlocked already'
-          :qzCountText(qzDistinctCount(rows,'quiz_id'),'quiz','quizzes')+' · '+
-           qzCountText(qzDistinctCount(rows,'student_id'),'student','students'),
-        '',function(){qzBulkUnlock(pair[0]);},!missing.length));
-    });
-    grid.appendChild(qzBigBtn('Lock all',
-      qzUnlocks.length
-        ?qzCountText(qzUnlocks.length,'quiz unlock','quiz unlocks')+' will be removed'
-        :'No quizzes are unlocked',
-      'ghost wide',function(){qzBulkLockAll();},!qzUnlocks.length));
-    panel.appendChild(grid);
-    return panel;
-  }
-  function qzBulkUnlock(program){
-    var rows=qzMissingRows(qzUnlockRowsFor(program));
-    if(!rows.length){
-      qzToast('Those quizzes are already unlocked.','success');
-      return;
-    }
-    var who=program==='bcs'?'BCS students'
-      :program==='social_work'?'Social Work students':'everyone';
-    qzApplyUnlockRows(rows,true,
-      'Unlocking '+qzCountText(qzDistinctCount(rows,'quiz_id'),'quiz','quizzes')+
-      ' for '+who+'…',
-      'Unlocked '+qzCountText(qzDistinctCount(rows,'quiz_id'),'quiz','quizzes')+
-      ' for '+qzCountText(qzDistinctCount(rows,'student_id'),'student','students')+'.');
-  }
-  function qzBulkLockAll(){
-    var rows=qzUnlocks.map(function(u){
-      return {quiz_id:u.quiz_id,student_id:u.student_id};
-    });
-    if(!rows.length){
-      qzToast('No quizzes are unlocked.','success');
-      return;
-    }
-    qzApplyUnlockRows(rows,false,'Locking all quizzes…',
-      'Locked all quizzes for everyone.');
   }
   function qzStudentName(p){
     if(!p)return 'Student';
@@ -12245,16 +12173,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       qzRefreshBtn.disabled=!canUseQuizzes()||qzLoading;
       qzRefreshBtn.classList.toggle('spinning',qzLoading);
     }
-    if(qzTopNote){
-      qzTopNote.textContent=qzIsAdmin()
-        ?'Admin: unlock quizzes, view scores, create and edit quizzes'
-        :'Your quizzes';
-    }
+    if(qzTopbar)qzTopbar.hidden=qzIsAdmin();
+    if(qzTopNote)qzTopNote.textContent='Your quizzes';
     paintQzBadge();
     if(qzAdminBar){
       qzAdminBar.innerHTML='';
       if(qzIsAdmin()&&!qzTakeState&&!qzEditor){
-        if(qzCatalog.length)qzAdminBar.appendChild(qzQuickPanel());
         var bar=makeEl('div','qz-admin-bar');
         bar.appendChild(qzActionBtn('Create quiz','orange',function(){qzOpenEditor(null);}));
         bar.appendChild(makeEl('p','',
@@ -12752,7 +12676,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }).catch(function(){
       qzBusyId=null;
       setQzMsg(qzIsAdmin()
-        ?'This quiz could not load. Check your connection and tap Refresh.'
+        ?'This quiz could not load. Check your connection and try again.'
         :'This quiz is locked for you, or could not load. Admin unlocks quizzes for students. Tap Refresh after Admin unlocks it.');
       paintQuizzes();
     });
@@ -12983,7 +12907,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       paintQuizzes();
     }).catch(function(){
       qzBusyId=null;
-      setQzMsg('This quiz could not load for editing. Check your connection and tap Refresh.');
+      setQzMsg('This quiz could not load for editing. Check your connection and try again.');
       paintQuizzes();
     });
   }
@@ -13314,7 +13238,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       },function(){
         qzLoading=false;qzLoadPromise=null;
         qzLoadError=true;
-        if(!opts.quiet)setQzMsg('Quizzes could not load. Check your connection and tap Refresh.');
+        if(!opts.quiet)setQzMsg('Quizzes could not load. Check your connection and try again.');
         if(!qzEditor)paintQuizzes();
       });
     return qzLoadPromise;
