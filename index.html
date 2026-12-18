@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.26">
+<meta name="hc-build" content="20261218.27">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -6345,11 +6345,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="create-student-grid">
         <div class="auth-field">
           <label for="newStudentName">Full name</label>
-          <input id="newStudentName" name="fullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Parash Thapa" required>
+          <input id="newStudentName" name="fullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" required>
         </div>
         <div class="auth-field">
           <label for="newStudentUsername">Username</label>
-          <input id="newStudentUsername" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. parash@holisticcircle" required>
+          <input id="newStudentUsername" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required>
           <p class="auth-hint">Made automatically from the first name. Parash Thapa becomes parash@holisticcircle. You can edit it. If that username is already in use, a number is added, for example parash2@holisticcircle.</p>
         </div>
         <div class="auth-field">
@@ -6361,11 +6361,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         </div>
         <div class="auth-field">
           <label for="newStudentUniversity">University / College</label>
-          <input id="newStudentUniversity" name="university" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="100" placeholder="e.g. Victoria University" required>
+          <input id="newStudentUniversity" name="university" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="100" required>
         </div>
         <div class="auth-field">
           <label for="newStudentEmail">Student email</label>
-          <input id="newStudentEmail" name="studentEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" maxlength="120" placeholder="e.g. parash@gmail.com" required>
+          <input id="newStudentEmail" name="studentEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" maxlength="120" required>
           <p class="auth-hint">The student receives a secure password setup email at this address and chooses their own password. Admin never sees or sets the student password.</p>
         </div>
       </div>
@@ -6382,11 +6382,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="create-student-grid">
         <div class="auth-field">
           <label for="newAdminName">Full name</label>
-          <input id="newAdminName" name="adminFullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Parash Thapa" required>
+          <input id="newAdminName" name="adminFullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" required>
         </div>
         <div class="auth-field">
           <label for="newAdminUsername">Username</label>
-          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. parash@holisticcircle" required>
+          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required>
           <p class="auth-hint">Made automatically from the first name. Parash Thapa becomes parash@holisticcircle. You can edit it. If that username is already in use, a number is added, for example parash2@holisticcircle. The Admin logs in with this exact username.</p>
         </div>
         <div class="auth-field">
@@ -34949,6 +34949,24 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
 .hcbot-picker button:hover{background:var(--hc-tint)}
 .hcbot-picker button:disabled{opacity:.55;cursor:default}
 .hcbot-picker small{display:block;color:var(--hc-pop-sub);font-weight:650;font-size:.76rem;margin-top:1px}
+/* AJ attach sheet: Camera, Photos, Files */
+.hcbot-attachsheet{position:absolute;left:16px;bottom:96px;z-index:11;width:min(360px,calc(100% - 32px));background:var(--hc-pop-bg);border:1px solid var(--hc-pop-line);border-radius:22px;box-shadow:0 26px 60px rgba(20,5,35,.30);padding:8px;animation:msgIn .2s ease both}
+.hcbot-attachsheet[hidden]{display:none!important}
+.hcbot-attachsheet h3{margin:8px 12px 4px;font-size:.92rem;color:var(--hc-pop-sub);font-weight:850}
+.hcbot-attachsheet button{display:flex;align-items:center;gap:13px;width:100%;box-sizing:border-box;border:0;background:transparent;border-radius:16px;padding:11px 12px;font:inherit;text-align:left;cursor:pointer;color:var(--hc-pop-ink)}
+.hcbot-attachsheet button:hover,.hcbot-attachsheet button:focus-visible{background:var(--hc-pop-hover);outline:none}
+.hcbot-attachsheet strong{display:block;font-size:1rem;line-height:1.3}
+.hcbot-attachsheet small{display:block;color:var(--hc-pop-sub);font-weight:650;line-height:1.35;margin-top:1px}
+.hcbot-attach-ic{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.hcbot-attach-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hcbot-attach-ic.camera{background:linear-gradient(145deg,#e07a2f,#c94f6d)}
+.hcbot-attach-ic.photos{background:linear-gradient(145deg,#7b2d9e,var(--purple2))}
+.hcbot-attach-ic.files{background:linear-gradient(145deg,#2563eb,#1e40af)}
+.hcbot-attach.open{background:var(--hc-tint);transform:rotate(45deg)}
+.hcbot-attach{transition:transform .18s ease,background .18s ease}
+.hcpro-chip-ext{flex:0 0 auto;background:var(--purple);color:#fff;border-radius:8px;padding:7px 8px;font-size:.68rem;font-weight:900;letter-spacing:.04em}
+@media(max-width:760px){.hcbot-attachsheet{left:10px;bottom:88px;width:calc(100% - 20px)}}
+@media(prefers-reduced-motion:reduce){.hcbot-attachsheet{animation:none}.hcbot-attach{transition:none}}
 @media(max-width:760px){
   .hcbot-confirm-rows div{grid-template-columns:72px 1fr}
   .hcbot-head{padding:8px 10px}
@@ -35020,11 +35038,28 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     <div class="hcbot-quick" id="hcBotQuick" aria-label="Suggestions"></div>
     <p class="hcbot-note-line" id="hcBotNote" aria-live="polite"></p>
     <div class="hcpro-attachstrip" id="hcProAttachStrip" hidden></div>
+    <div class="hcbot-attachsheet" id="hcBotAttachSheet" role="menu" aria-label="Attach to AJ" hidden>
+      <h3>Add to your message</h3>
+      <button type="button" role="menuitem" data-aj-attach="camera">
+        <span class="hcbot-attach-ic camera" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+        <span><strong>Camera</strong><small>Take a photo now</small></span>
+      </button>
+      <button type="button" role="menuitem" data-aj-attach="photos">
+        <span class="hcbot-attach-ic photos" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l4.5-4.5 3 3 3.5-3.5 5 5"/></svg></span>
+        <span><strong>Photos</strong><small>Choose from your photo library</small></span>
+      </button>
+      <button type="button" role="menuitem" data-aj-attach="files">
+        <span class="hcbot-attach-ic files" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M9 14h6M9 17h6"/></svg></span>
+        <span><strong>Files</strong><small>PDF, Word, Excel, PowerPoint and text documents</small></span>
+      </button>
+    </div>
     <form class="hcbot-form" id="hcBotForm">
-      <button type="button" class="hcbot-attach" id="hcBotAttach" aria-label="Attach files">
+      <button type="button" class="hcbot-attach" id="hcBotAttach" aria-label="Add a photo or document" aria-haspopup="menu" aria-expanded="false" aria-controls="hcBotAttachSheet">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <input type="file" id="hcBotFile" multiple accept=".txt,.md,.csv,.json,.html,.htm,.js,.ts,.py,.css,.java,.c,.cpp,.sql,.xml,.yml,.yaml,.log,image/*,text/plain,text/markdown,text/csv,application/json" hidden>
+      <input type="file" id="hcBotCamera" accept="image/*" capture="environment" hidden>
+      <input type="file" id="hcBotPhotos" accept="image/*" multiple hidden>
+      <input type="file" id="hcBotFiles" multiple accept=".pdf,.doc,.docx,.txt,.csv,.xlsx,.xls,.pptx,.ppt,.json,.md,.html,.htm,.js,.ts,.py,.css,.java,.c,.cpp,.sql,.xml,.yml,.yaml,.log,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint,text/plain,text/markdown,text/csv,application/json" hidden>
       <label class="hcbot-sr" for="hcBotInput" style="position:absolute;left:-9999px">Ask AJ</label>
       <textarea class="hcbot-input" id="hcBotInput" rows="1" maxlength="4000" placeholder="Ask AJ" autocomplete="off"></textarea>
       <button type="button" class="hcbot-mic" id="hcBotMic" aria-label="Voice input">
@@ -35050,7 +35085,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       <div class="hcpro-sheet-actions">
         <button type="button" class="hcbot-confirm" id="hcProProjectAdd">Add project</button>
       </div>
-      <p>Not available in AJ yet: image generation, reading PDF or Word files, and video. AJ will say so plainly instead of pretending.</p>
+      <p>Not available in AJ yet: image generation and video. AJ will say so plainly instead of pretending.</p>
       <div class="hcpro-sheet-actions">
         <button type="button" class="hcbot-confirm" id="hcProSheetSave">Save</button>
         <button type="button" class="hcbot-cancel" id="hcProSheetClear">Clear memory</button>
@@ -35498,6 +35533,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     setTimeout(function(){input.focus();},60);
   }
   function closePanel(){
+    if(typeof toggleAttachSheet==='function')toggleAttachSheet(false);
     closeDrawer();
     panel.hidden=true;
     fab.setAttribute('aria-expanded','false');
@@ -35519,18 +35555,61 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
   if(searchEl)searchEl.addEventListener('input',renderHistory);
   document.addEventListener('keydown',function(e){
     if(e.key!=='Escape'||panel.hidden)return;
+    var sheet=document.getElementById('hcBotAttachSheet');
+    if(sheet&&!sheet.hidden){toggleAttachSheet(false);return;}
     if(panel.classList.contains('drawer-open'))closeDrawer();
     else closePanel();
   });
-  /* Attach files: text, data, code and images. */
-  var fileEl=document.getElementById('hcBotFile');
-  document.getElementById('hcBotAttach').addEventListener('click',function(){
-    if(fileEl)fileEl.click();
+  /* Attach sheet: Camera opens the camera, Photos opens the photo
+     library, Files opens documents. Each option has its own input
+     so phones show the right picker for the job. */
+  var attachBtn=document.getElementById('hcBotAttach');
+  var attachSheet=document.getElementById('hcBotAttachSheet');
+  var attachInputs={
+    camera:document.getElementById('hcBotCamera'),
+    photos:document.getElementById('hcBotPhotos'),
+    files:document.getElementById('hcBotFiles')
+  };
+  function toggleAttachSheet(show){
+    if(!attachSheet)return;
+    var open=typeof show==='boolean'?show:attachSheet.hidden;
+    attachSheet.hidden=!open;
+    if(attachBtn){
+      attachBtn.classList.toggle('open',open);
+      attachBtn.setAttribute('aria-expanded',open?'true':'false');
+    }
+    if(open){
+      var first=attachSheet.querySelector('button');
+      if(first)first.focus();
+    }
+  }
+  if(attachBtn)attachBtn.addEventListener('click',function(e){
+    e.stopPropagation();toggleAttachSheet();
   });
-  if(fileEl)fileEl.addEventListener('change',function(){
-    var files=fileEl.files;
-    fileEl.value='';
-    if(files&&files.length)handleFiles(files);
+  if(attachSheet){
+    attachSheet.addEventListener('click',function(e){
+      var btn=e.target.closest?e.target.closest('[data-aj-attach]'):null;
+      if(!btn)return;
+      var kind=btn.getAttribute('data-aj-attach');
+      toggleAttachSheet(false);
+      var inputEl=attachInputs[kind];
+      if(inputEl)inputEl.click();
+    });
+    document.addEventListener('click',function(e){
+      if(attachSheet.hidden)return;
+      if(!attachSheet.contains(e.target)&&e.target!==attachBtn&&
+         !(attachBtn&&attachBtn.contains(e.target)))
+        toggleAttachSheet(false);
+    });
+  }
+  Object.keys(attachInputs).forEach(function(kind){
+    var inputEl=attachInputs[kind];
+    if(!inputEl)return;
+    inputEl.addEventListener('change',function(){
+      var files=inputEl.files;
+      inputEl.value='';
+      if(files&&files.length)handleFiles(files,kind);
+    });
   });
   /* Voice input where the browser supports it. */
   var micBtn=document.getElementById('hcBotMic');
@@ -37431,7 +37510,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         'Create quiz about confidentiality\n'+
         'Reset password for Ajaya, or Reset device for Ajaya\n'+
         'Delete account for Parash Thapa\n\n'+
-        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Attach CSV, text, code or images, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation and PDF reading are not available yet.\n\n'+
+        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Tap the plus button for Camera, Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your camera or library, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation is not available yet.\n\n'+
         'I always show you what I am about to do and wait for Confirm. I can also answer handbook questions and search the internet with sources.');
     }else if(ajIsStudent()){
       botSay('I can do these tasks for you. Just tell me in plain words:\n\n'+
@@ -37442,7 +37521,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         'Create a student handbook\n'+
         'Create a document about confidentiality\n'+
         'Search the internet for NDIS Practice Standards\n\n'+
-        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Attach CSV, text, code or images, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation and PDF reading are not available yet.\n\n'+
+        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Tap the plus button for Camera, Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your camera or library, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation is not available yet.\n\n'+
         'I can also answer handbook questions about tasks, timesheet, documents, quizzes and surveys. Admin tasks, like unlocking weeks or giving feedback, stay with Admin.');
     }else{
       botSay('Log in first, then I can do tasks for your role. Students can plan, draft writing, summarise and create documents. Admin can also give feedback, create accounts, unlock tasks and post announcements.');
@@ -37791,6 +37870,8 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       instructions:proPrefs.instructions||'',
       project:proj?{name:proj.name,instructions:proj.instructions||''}:null,
       attachment:attachText(),
+      images:proSentAttach.filter(function(a){return a.dataUrl;})
+        .map(function(a){return {name:a.name,image:a.dataUrl};}),
       context:'Holistic Circle student handbook, Victoria, Australia. Plain Australian English. Never ask for or repeat client details.'
     };
     return fetchJSON(AJ_WORKER,{
@@ -38306,6 +38387,11 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         var img=document.createElement('img');
         img.src=att.imageUrl;img.alt='';
         chip.appendChild(img);
+      }else{
+        var badge=document.createElement('span');
+        badge.className='hcpro-chip-ext';
+        badge.textContent=(att.ext||'file').toUpperCase().slice(0,4);
+        chip.appendChild(badge);
       }
       var label=document.createElement('span');
       label.textContent=att.name+(att.note?' · '+att.note:'');
@@ -38321,57 +38407,316 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       strip.appendChild(chip);
     });
   }
-  function handleFiles(fileList){
-    var files=Array.prototype.slice.call(fileList||[]).slice(0,5);
-    files.forEach(function(file){
-      var name=file.name||'file';
-      var ext=(name.split('.').pop()||'').toLowerCase();
-      if(file.size>2000000){
-        if(noteEl)noteEl.textContent=name+' is too large. Attach files under 2 MB.';
-        return;
-      }
-      if(/^image\//.test(file.type)||/^(png|jpe?g|gif|webp)$/.test(ext)){
-        var att={name:name,kind:'image',text:'',imageUrl:URL.createObjectURL(file),note:'preview'};
-        proAttachments.push(att);paintAttachStrip();syncSend();
-        if(window.TextDetector&&window.createImageBitmap){
-          createImageBitmap(file).then(function(bitmap){
-            return new TextDetector().detect(bitmap);
-          }).then(function(blocks){
-            var text=(blocks||[]).map(function(b){return b.rawValue;}).join('\n').trim();
-            att.text=text;
-            att.note=text?'text read from image':'no text found in image';
-            paintAttachStrip();
-          }).catch(function(){
-            att.note='OCR unavailable in this browser';
-            paintAttachStrip();
-          });
+  /* Document reading on this device: Word, Excel and PowerPoint
+     files are zip packages, so AJ opens them and reads the text
+     inside. PDF text streams are inflated and read the same way.
+     Nothing is uploaded to read a file. */
+  function ajInflate(bytes,format){
+    if(!window.DecompressionStream)return Promise.reject(new Error('no inflate'));
+    var stream=new Blob([bytes]).stream()
+      .pipeThrough(new DecompressionStream(format));
+    return new Response(stream).arrayBuffer()
+      .then(function(buf){return new Uint8Array(buf);});
+  }
+  function ajZipEntries(buf){
+    var view=new DataView(buf),bytes=new Uint8Array(buf);
+    var eocd=-1;
+    for(var i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){
+      if(view.getUint32(i,true)===0x06054b50){eocd=i;break;}
+    }
+    if(eocd<0)throw new Error('not a zip package');
+    var count=view.getUint16(eocd+10,true);
+    var offset=view.getUint32(eocd+16,true);
+    var entries={};
+    for(var n=0;n<count;n++){
+      if(view.getUint32(offset,true)!==0x02014b50)break;
+      var method=view.getUint16(offset+10,true);
+      var compSize=view.getUint32(offset+20,true);
+      var nameLen=view.getUint16(offset+28,true);
+      var extraLen=view.getUint16(offset+30,true);
+      var commentLen=view.getUint16(offset+32,true);
+      var local=view.getUint32(offset+42,true);
+      var name=new TextDecoder().decode(
+        bytes.subarray(offset+46,offset+46+nameLen));
+      var localNameLen=view.getUint16(local+26,true);
+      var localExtraLen=view.getUint16(local+28,true);
+      var dataStart=local+30+localNameLen+localExtraLen;
+      entries[name]={method:method,
+        data:bytes.subarray(dataStart,dataStart+compSize)};
+      offset+=46+nameLen+extraLen+commentLen;
+    }
+    return entries;
+  }
+  function ajZipText(entries,name){
+    var entry=entries[name];
+    if(!entry)return Promise.resolve('');
+    var done=function(bytes){return new TextDecoder().decode(bytes);};
+    if(entry.method===0)return Promise.resolve(done(entry.data));
+    if(entry.method===8)
+      return ajInflate(entry.data,'deflate-raw').then(done);
+    return Promise.reject(new Error('unsupported compression'));
+  }
+  function ajXml(xml){return new DOMParser().parseFromString(xml,'text/xml');}
+  function ajTags(node,local){
+    return Array.prototype.slice.call(node.getElementsByTagNameNS('*',local));
+  }
+  function ajDocxText(entries){
+    return ajZipText(entries,'word/document.xml').then(function(xml){
+      if(!xml)throw new Error('no document text');
+      var doc=ajXml(xml);
+      var paras=ajTags(doc,'p').map(function(par){
+        return ajTags(par,'t').map(function(t){return t.textContent;}).join('');
+      }).filter(function(t){return t.trim();});
+      return paras.join('\n');
+    });
+  }
+  function ajPptxText(entries){
+    var names=Object.keys(entries).filter(function(name){
+      return /^ppt\/slides\/slide\d+\.xml$/.test(name);
+    }).sort(function(a,b){
+      return parseInt(a.match(/\d+/)[0],10)-parseInt(b.match(/\d+/)[0],10);
+    });
+    if(!names.length)throw new Error('no slides');
+    return Promise.all(names.map(function(name,i){
+      return ajZipText(entries,name).then(function(xml){
+        var texts=ajTags(ajXml(xml),'t')
+          .map(function(t){return t.textContent;});
+        return 'Slide '+(i+1)+': '+texts.join(' ');
+      });
+    })).then(function(slides){return slides.join('\n\n');});
+  }
+  function ajXlsxText(entries){
+    return ajZipText(entries,'xl/sharedStrings.xml').then(function(sharedXml){
+      var shared=[];
+      if(sharedXml)shared=ajTags(ajXml(sharedXml),'si').map(function(si){
+        return ajTags(si,'t').map(function(t){return t.textContent;}).join('');
+      });
+      var names=Object.keys(entries).filter(function(name){
+        return /^xl\/worksheets\/sheet\d+\.xml$/.test(name);
+      }).sort();
+      if(!names.length)throw new Error('no sheets');
+      return Promise.all(names.map(function(name){
+        return ajZipText(entries,name).then(function(xml){
+          var rows=ajTags(ajXml(xml),'row').map(function(row){
+            return ajTags(row,'c').map(function(cell){
+              var type=cell.getAttribute('t');
+              var value=ajTags(cell,'v')[0];
+              var inline=ajTags(cell,'t')
+                .map(function(t){return t.textContent;}).join('');
+              var text=inline||(value?value.textContent:'');
+              if(type==='s'&&shared[parseInt(text,10)]!=null)
+                text=shared[parseInt(text,10)];
+              text=String(text||'');
+              return /[",\n]/.test(text)?
+                '"'+text.replace(/"/g,'""')+'"':text;
+            }).join(',');
+          }).filter(function(line){return line.replace(/,/g,'').trim();});
+          return rows.join('\n');
+        });
+      })).then(function(sheets){
+        return sheets.filter(Boolean).join('\n\n');
+      });
+    });
+  }
+  function ajPdfLiteral(raw){
+    return raw.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g,function(m,g){
+      var map={n:'\n',r:'\r',t:' ',b:'',f:'','(':'(',')':')','\\':'\\'};
+      if(map[g]!=null)return map[g];
+      return String.fromCharCode(parseInt(g,8));
+    });
+  }
+  function ajPdfStreamText(content){
+    var out=[];
+    var re=/\((?:\\.|[^\\()])*\)\s*(?:Tj|'|")|\[(?:[^\]])*\]\s*TJ|<([0-9A-Fa-f\s]+)>\s*Tj/g;
+    var m;
+    while((m=re.exec(content))){
+      if(m[1]!=null){
+        var hex=m[1].replace(/\s/g,'');
+        var text='';
+        if(/^feff/i.test(hex)){
+          for(var i=4;i+3<hex.length;i+=4)
+            text+=String.fromCharCode(parseInt(hex.substr(i,4),16));
         }else{
-          att.note='preview only, OCR unavailable in this browser';
-          paintAttachStrip();
+          for(var j=0;j+1<hex.length;j+=2)
+            text+=String.fromCharCode(parseInt(hex.substr(j,2),16));
         }
-        return;
+        out.push(text);
+      }else{
+        var literals=m[0].match(/\((?:\\.|[^\\()])*\)/g)||[];
+        out.push(literals.map(function(lit){
+          return ajPdfLiteral(lit.slice(1,-1));
+        }).join(''));
       }
-      var textKinds={txt:'text',md:'text',csv:'csv',json:'text',html:'html',htm:'html',
-        js:'code',ts:'code',py:'code',css:'code',java:'code',c:'code',cpp:'code',
-        sql:'code',xml:'text',yml:'text',yaml:'text',log:'text'};
-      if(!textKinds[ext]&&!/^text\//.test(file.type)){
-        if(noteEl)noteEl.textContent=name+': AJ cannot read '+ext.toUpperCase()+
-          ' files yet. Attach txt, md, csv, json, html, code or an image, or paste the text.';
-        return;
+    }
+    return out.join(' ');
+  }
+  function ajPdfText(buf){
+    var bytes=new Uint8Array(buf),latin='';
+    for(var i=0;i<bytes.length;i+=8192)
+      latin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+    var streams=[],re=/stream\r?\n([\s\S]*?)\r?\nendstream/g,m;
+    while((m=re.exec(latin))){
+      var start=m.index+m[0].indexOf(m[1]);
+      streams.push(bytes.subarray(start,start+m[1].length));
+    }
+    if(!streams.length)throw new Error('no pdf streams');
+    return Promise.all(streams.map(function(data){
+      return ajInflate(data,'deflate').then(function(out){
+        var text='';
+        for(var k=0;k<out.length;k+=8192)
+          text+=String.fromCharCode.apply(null,out.subarray(k,k+8192));
+        return ajPdfStreamText(text);
+      }).catch(function(){
+        var raw='';
+        for(var k=0;k<data.length;k+=8192)
+          raw+=String.fromCharCode.apply(null,data.subarray(k,k+8192));
+        return ajPdfStreamText(raw);
+      });
+    })).then(function(parts){
+      var text=parts.join('\n').replace(/[ \t]+/g,' ').trim();
+      var readable=text.replace(/[^A-Za-z0-9 .,;:'"!?()/-]/g,'');
+      if(text.length<20||readable.length<text.length*0.7)return '';
+      return text;
+    });
+  }
+  function ajBinaryText(buf){
+    var bytes=new Uint8Array(buf),lines=[];
+    var ascii='',wide='';
+    for(var i=0;i<bytes.length;i++){
+      var b=bytes[i];
+      ascii+=(b>=32&&b<127)||b===10||b===9?String.fromCharCode(b):'\n';
+      if(i%2===0){
+        var w=bytes[i]+(bytes[i+1]||0)*256;
+        wide+=(w>=32&&w<0x2500)?String.fromCharCode(w):'\n';
       }
-      file.text().then(function(text){
-        var clipped=String(text||'').slice(0,20000);
+    }
+    [ascii,wide].forEach(function(source){
+      source.split('\n').forEach(function(line){
+        line=line.trim();
+        if(line.length>=12&&/[A-Za-z]{3}/.test(line)&&
+           line.replace(/[^A-Za-z ]/g,'').length>line.length*0.6)
+          lines.push(line);
+      });
+    });
+    var seen={},unique=[];
+    lines.forEach(function(line){
+      if(!seen[line]){seen[line]=1;unique.push(line);}
+    });
+    return unique.join('\n').slice(0,20000);
+  }
+  function ajReadDocument(file,ext){
+    var textKinds={txt:'text',md:'text',csv:'csv',json:'text',html:'html',
+      htm:'html',js:'code',ts:'code',py:'code',css:'code',java:'code',
+      c:'code',cpp:'code',sql:'code',xml:'text',yml:'text',yaml:'text',
+      log:'text',rtf:'text'};
+    if(textKinds[ext]||/^text\//.test(file.type)){
+      return file.text().then(function(text){
+        var clipped=String(text||'').slice(0,30000);
         if(textKinds[ext]==='html'){
           var doc=new DOMParser().parseFromString(clipped,'text/html');
           clipped=clean(doc.body?doc.body.textContent:clipped);
         }
-        proAttachments.push({name:name,kind:textKinds[ext]||'text',text:clipped,
-          note:Math.max(1,Math.round(clipped.length/102.4)/10)+' KB'});
-        paintAttachStrip();syncSend();
-        if(noteEl)noteEl.textContent='Attached '+name+'. Ask AJ about it, CSV data is analysed automatically.';
+        if(ext==='rtf')
+          clipped=clipped.replace(/\\[a-z]+-?\d* ?/gi,' ')
+            .replace(/[{}]/g,' ').replace(/\s+/g,' ').trim();
+        return {kind:textKinds[ext]||'text',text:clipped};
+      });
+    }
+    if(ext==='docx'||ext==='xlsx'||ext==='pptx'){
+      return file.arrayBuffer().then(function(buf){
+        var entries=ajZipEntries(buf);
+        if(ext==='docx')
+          return ajDocxText(entries).then(function(t){
+            return {kind:'text',text:t};});
+        if(ext==='pptx')
+          return ajPptxText(entries).then(function(t){
+            return {kind:'text',text:t};});
+        return ajXlsxText(entries).then(function(t){
+          return {kind:'csv',text:t};});
+      });
+    }
+    if(ext==='pdf'){
+      return file.arrayBuffer().then(ajPdfText).then(function(t){
+        return {kind:'text',text:t};
+      });
+    }
+    if(ext==='doc'||ext==='xls'||ext==='ppt'){
+      return file.arrayBuffer().then(function(buf){
+        return {kind:'text',text:ajBinaryText(buf)};
+      });
+    }
+    return Promise.reject(new Error('unsupported'));
+  }
+  function handleFiles(fileList,source){
+    var files=Array.prototype.slice.call(fileList||[]).slice(0,5);
+    files.forEach(function(file){
+      var name=file.name||'file';
+      var ext=(name.split('.').pop()||'').toLowerCase();
+      var isImage=/^image\//.test(file.type)||
+        /^(png|jpe?g|gif|webp|heic|heif|bmp)$/.test(ext);
+      if((source==='camera'||source==='photos')&&!isImage){
+        if(noteEl)noteEl.textContent=name+' is not a photo. Use Files for documents.';
+        return;
+      }
+      if(source==='files'&&isImage){
+        if(noteEl)noteEl.textContent=name+' is a photo. Use Photos so AJ can preview it.';
+        return;
+      }
+      var limit=isImage?15000000:10000000;
+      if(file.size>limit){
+        if(noteEl)noteEl.textContent=name+' is too large. Attach '+
+          (isImage?'photos under 15 MB.':'documents under 10 MB.');
+        return;
+      }
+      if(isImage){
+        var att={name:name,ext:ext,kind:'image',text:'',
+          imageUrl:URL.createObjectURL(file),note:'reading photo'};
+        proAttachments.push(att);paintAttachStrip();syncSend();
+        if(noteEl)noteEl.textContent='Photo attached. Ask AJ about it, then tap send.';
         input.focus();
-      },function(){
-        if(noteEl)noteEl.textContent='AJ could not read '+name+'. Try a txt, md, csv or json file.';
+        var jobs=[];
+        if(window.createImageBitmap){
+          jobs.push(createImageBitmap(file).then(function(bitmap){
+            var scale=Math.min(1,1024/Math.max(bitmap.width,bitmap.height));
+            var canvas=document.createElement('canvas');
+            canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+            canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+            canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+            var dataUrl=canvas.toDataURL('image/jpeg',0.82);
+            if(dataUrl.length<900000)att.dataUrl=dataUrl;
+            if(window.TextDetector)
+              return new TextDetector().detect(bitmap).then(function(blocks){
+                att.text=(blocks||[]).map(function(b){return b.rawValue;})
+                  .join('\n').trim();
+              }).catch(function(){});
+          }).catch(function(){}));
+        }
+        Promise.all(jobs).then(function(){
+          att.note=att.text?'text read from photo':
+            (att.dataUrl?'photo ready':'preview only');
+          paintAttachStrip();
+        });
+        return;
+      }
+      var doc={name:name,ext:ext,kind:'text',text:'',note:'reading document'};
+      proAttachments.push(doc);paintAttachStrip();syncSend();
+      ajReadDocument(file,ext).then(function(result){
+        doc.kind=result.kind;
+        doc.text=String(result.text||'').slice(0,30000);
+        if(clean(doc.text)){
+          doc.note=Math.max(1,Math.round(doc.text.length/102.4)/10)+' KB read';
+          if(noteEl)noteEl.textContent='Attached '+name+'. Ask AJ about it, then tap send.';
+        }else{
+          doc.note='no readable text found';
+          if(noteEl)noteEl.textContent='AJ could not find readable text in '+name+
+            '. If it is a scanned document, use Camera or Photos instead.';
+        }
+        paintAttachStrip();syncSend();input.focus();
+      }).catch(function(){
+        doc.note='could not read this file';
+        if(noteEl)noteEl.textContent='AJ could not read '+name+
+          '. Try PDF, Word, Excel, PowerPoint, CSV, text or code, or paste the text.';
+        paintAttachStrip();syncSend();
       });
     });
   }
@@ -38383,7 +38728,9 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         if(a.kind==='image')
           return a.name+': image attached. '+(a.text?
             'Text read from the image:\n'+a.text.slice(0,1500):
-            'Describe what you need help with, or paste any text from the image.');
+            'I can see the preview you attached. Tell me what you need from this photo, or paste any text in it and I will work from that.');
+        if(!clean(a.text))
+          return a.name+': AJ could not find readable text in this file. If it is a scanned document, attach it with Camera or Photos, or paste the text here.';
         var sentences=String(a.text||'').replace(/\s+/g,' ').match(/[^.!?]+[.!?]+/g)||[];
         return a.name+' ('+clean(a.text).split(' ').length+' words). '+
           (sentences.length?'Summary: '+sentences.slice(0,3).join(' '):
