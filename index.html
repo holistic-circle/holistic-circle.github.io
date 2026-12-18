@@ -19664,20 +19664,28 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   });
   /* ----- Accounts sheet -----
      Admin only sheet of saved login details: name, username,
-     password, program, role, account type and university in
-     public.account_credentials. The password is saved in the table
-     when Admin creates or resets an account, and Admin can Add or
-     Edit it in the table for accounts created before this sheet.
-     Add/Edit only records the current password in the table; it
-     does not change the login password. Reset password changes it.
-     Rows are built from the live account list, so deleting an
-     account removes that person from the sheet straight away. */
+     password, program, role, account type and university.
+     Creating or resetting an account saves its password in
+     account_credentials. Add password and Edit password save a
+     known password in the table for an existing account; that
+     does not change the login password. Rows are built from
+     the live account list, so deleting an account removes
+     that person from the sheet straight away. */
   var accountCredentialsByUser={};
   var accountCredentialsError=false;
-  var shownCredentialIds={};
-  var showAllCredentials=false;
-  var editingCredentialId=null;
-  var savingCredentialId=null;
+  var accountsShowAll=false;
+  var accountsPasswordVisible={};
+  var accountsEditingId='';
+  function savedAccountPassword(p){
+    var row=p&&accountCredentialsByUser[p.id];
+    return row&&typeof row.password==='string'?row.password:'';
+  }
+  function accountPasswordShown(p){
+    if(Object.prototype.hasOwnProperty.call(accountsPasswordVisible,p.id)){
+      return !!accountsPasswordVisible[p.id];
+    }
+    return accountsShowAll;
+  }
   function credentialProgramLabel(p){
     return p&&p.role==='admin'?'Admin':programLabel(p&&p.program);
   }
@@ -19699,15 +19707,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return (clean(a.full_name)||profileUsername(a)).localeCompare(clean(b.full_name)||profileUsername(b));
     });
   }
-  function savedPasswordFor(p){
-    var row=accountCredentialsByUser[p.id];
-    return row&&row.password?String(row.password):'';
-  }
   function paintAccountsSheet(){
     var body=$('accountsSheetBody');
     if(!body)return;
     var rows=accountsSheetRows();
-    var savedCount=allProfiles.filter(function(p){return !!savedPasswordFor(p);}).length;
+    var savedCount=allProfiles.filter(function(p){return !!savedAccountPassword(p);}).length;
     var summary=$('accountsSheetSummary');
     if(summary){
       summary.textContent=allProfiles.length+' account'+(allProfiles.length===1?'':'s')+
@@ -19715,20 +19719,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     var showAllBtn=$('accountsSheetShowAll');
     if(showAllBtn){
-      showAllBtn.textContent=showAllCredentials?'Hide all':'Show all';
-      showAllBtn.setAttribute('aria-pressed',showAllCredentials?'true':'false');
+      showAllBtn.textContent=accountsShowAll?'Hide all':'Show all';
+      showAllBtn.setAttribute('aria-pressed',accountsShowAll?'true':'false');
+      showAllBtn.setAttribute('aria-label',accountsShowAll?'Hide all passwords':'Show all passwords');
     }
     var msg=$('accountsSheetMsg');
     if(msg&&accountCredentialsError){
-      setMsg(msg,'Saved passwords could not load or save. Accounts still show below. Tap Refresh to try again.');
+      setMsg(msg,'Saved passwords could not load or save. Tap Refresh to try again.');
     }else if(msg&&msg.textContent.indexOf('Saved passwords could not load')===0){
       setMsg(msg,'');
     }
     body.innerHTML='';
     rows.forEach(function(p){
-      var password=savedPasswordFor(p);
-      var shown=!!password&&(showAllCredentials||!!shownCredentialIds[p.id]);
       var displayName=clean(p.full_name)||(p.role==='admin'?'Admin':'Student');
+      var password=savedAccountPassword(p);
+      var shown=!!password&&accountPasswordShown(p);
       var tr=document.createElement('tr');
       tr.setAttribute('data-account-row',p.id);
       var nameTd=document.createElement('td');
@@ -19743,7 +19748,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       passTd.setAttribute('data-label','Password');
       if(password){
         passTd.appendChild(makeEl('span','accounts-password',
-          shown?password:'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'));
+          shown?password:'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'));
         passTd.appendChild(makeEl('span','accounts-saved','Saved'));
       }else{
         passTd.appendChild(makeEl('span','accounts-not-saved','Not saved'));
@@ -19759,64 +19764,60 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       actionsTd.setAttribute('data-label','Actions');
       var actions=makeEl('div','accounts-row-actions');
       if(password){
-        var showBtn=makeEl('button','accounts-row-btn',shown?'Hide':'Show');
-        showBtn.type='button';
-        showBtn.setAttribute('data-account-action','show');
-        showBtn.setAttribute('aria-pressed',shown?'true':'false');
-        showBtn.setAttribute('aria-label',(shown?'Hide':'Show')+' password for '+displayName);
-        actions.appendChild(showBtn);
+        var toggleBtn=makeEl('button','accounts-row-btn',shown?'Hide':'Show');
+        toggleBtn.type='button';
+        toggleBtn.setAttribute('data-account-action','toggle');
+        toggleBtn.setAttribute('aria-pressed',shown?'true':'false');
+        toggleBtn.setAttribute('aria-label',(shown?'Hide':'Show')+' password for '+displayName);
+        actions.appendChild(toggleBtn);
       }
-      var copyBtn=makeEl('button','accounts-row-btn','Copy');
-      copyBtn.type='button';
-      copyBtn.setAttribute('data-account-action','copy');
-      copyBtn.setAttribute('aria-label','Copy login details for '+displayName);
-      actions.appendChild(copyBtn);
       var editBtn=makeEl('button','accounts-row-btn',password?'Edit password':'Add password');
       editBtn.type='button';
       editBtn.setAttribute('data-account-action','edit');
       editBtn.setAttribute('aria-label',(password?'Edit':'Add')+' saved password for '+displayName);
       actions.appendChild(editBtn);
+      var copyBtn=makeEl('button','accounts-row-btn','Copy');
+      copyBtn.type='button';
+      copyBtn.setAttribute('data-account-action','copy');
+      copyBtn.setAttribute('aria-label','Copy login details for '+displayName);
+      actions.appendChild(copyBtn);
       actionsTd.appendChild(actions);
       tr.appendChild(actionsTd);
       body.appendChild(tr);
-      if(editingCredentialId===p.id){
+      if(accountsEditingId===p.id){
         var editTr=document.createElement('tr');
         editTr.setAttribute('data-account-edit-row',p.id);
         var editTd=document.createElement('td');
         editTd.className='accounts-edit-cell';
         editTd.colSpan=5;
-        var form=document.createElement('form');
-        form.className='accounts-edit-form';
-        form.setAttribute('data-account-edit-form','');
+        var editForm=makeEl('div','accounts-edit-form');
         var field=makeEl('div','auth-field');
         var label=document.createElement('label');
         label.setAttribute('for','accountsEditPassword-'+p.id);
-        label.textContent=(password?'Edit':'Add')+' password for '+displayName;
+        label.textContent=(password?'Edit':'Add')+' saved password for '+displayName;
+        field.appendChild(label);
         var input=document.createElement('input');
         input.id='accountsEditPassword-'+p.id;
         input.type='text';
         input.autocomplete='off';
-        input.setAttribute('autocapitalize','none');
+        input.autocapitalize='none';
         input.spellcheck=false;
         input.value=password;
-        input.placeholder='Type their current password';
+        input.placeholder='Type the password to save in the table';
         input.setAttribute('data-account-password-input','');
-        field.appendChild(label);
         field.appendChild(input);
-        form.appendChild(field);
-        var saving=savingCredentialId===p.id;
-        var saveBtn=makeEl('button','accounts-row-btn',saving?'Saving':'Save password');
-        saveBtn.type='submit';
-        saveBtn.disabled=saving;
-        form.appendChild(saveBtn);
+        editForm.appendChild(field);
+        var saveBtn=makeEl('button','accounts-row-btn','Save password');
+        saveBtn.type='button';
+        saveBtn.setAttribute('data-account-action','save-password');
+        editForm.appendChild(saveBtn);
         var cancelBtn=makeEl('button','accounts-row-btn','Cancel');
         cancelBtn.type='button';
-        cancelBtn.disabled=saving;
         cancelBtn.setAttribute('data-account-action','cancel-edit');
-        form.appendChild(cancelBtn);
-        form.appendChild(makeEl('p','accounts-edit-hint',
-          'This saves the password in the table only. It does not change their login password. To set a new login password, use Reset password on their account.'));
-        editTd.appendChild(form);
+        editForm.appendChild(cancelBtn);
+        editForm.appendChild(makeEl('p','accounts-edit-hint',
+          'This saves the password in the table only. It does not change their login password.'));
+        editTd.appendChild(editForm);
         editTr.appendChild(editTd);
         body.appendChild(editTr);
       }
@@ -19833,14 +19834,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!client||!details||!details.user_id){
       return Promise.resolve(false);
     }
-    var existing=accountCredentialsByUser[details.user_id];
+    var existingCredential=accountCredentialsByUser[details.user_id];
     var row={
       user_id:details.user_id,
       full_name:clean(details.full_name),
       username:clean(details.username).toLowerCase(),
       password:(details.password!==undefined&&details.password!==null)
         ?String(details.password)
-        :(existing&&existing.password?String(existing.password):''),
+        :(existingCredential&&typeof existingCredential.password==='string'
+          ?existingCredential.password:''),
       program:details.account_type==='admin'?'admin':(details.program==='bcs'?'bcs':'social_work'),
       role:details.role==='admin'||details.account_type==='admin'?'admin':'student',
       account_type:details.account_type==='admin'?'admin':'student',
@@ -19853,8 +19855,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .then(function(res){
         if(res&&res.error)throw res.error;
         var savedRow=res&&res.data;
-        if(!savedRow||savedRow.user_id!==row.user_id){
-          throw new Error('Saved account details could not be verified.');
+        if(!savedRow||savedRow.user_id!==row.user_id||savedRow.password!==row.password){
+          throw new Error('Saved password could not be verified.');
         }
         accountCredentialsByUser[row.user_id]=savedRow;
         accountCredentialsError=false;
@@ -19864,7 +19866,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .catch(function(){
         accountCredentialsError=true;
         paintAccountsSheet();
-        try{hcToast('Password could not be saved in the Accounts sheet. Check your connection and try again.','error');}catch(e){}
+        try{hcToast('Login details could not be saved in the Accounts sheet. Check your connection and try again.','error');}catch(e){}
         return false;
       });
   }
@@ -19904,7 +19906,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function removeAccountCredential(userId){
     delete accountCredentialsByUser[userId];
-    delete shownCredentialIds[userId];
     paintAccountsSheet();
     if(!client||!userId)return Promise.resolve(true);
     return client.from('account_credentials').delete().eq('user_id',userId)
@@ -19912,18 +19913,20 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .catch(function(){return false;});
   }
   function copyAccountCredential(p){
+    var password=savedAccountPassword(p);
     var text='Holistic Circle Student Handbook\n'
       +'Site: '+SITE_URL+'\n'
       +'Name: '+(clean(p.full_name)||(p.role==='admin'?'Admin':'Student'))+'\n'
       +(p.role==='admin'?'Account type: Admin, Supervisor account\nLog in through the Admin entry.\n'
         :'Program: '+programLabel(p.program)+'\n')
-      +'Username: '+profileUsername(p)
-      +(savedPasswordFor(p)?'\nPassword: '+savedPasswordFor(p):'');
+      +'Username: '+profileUsername(p)+'\n'
+      +'Password: '+(password||'Not saved in the Accounts sheet');
     var msg=$('accountsSheetMsg');
     var done=function(){
-      setMsg(msg,savedPasswordFor(p)
-        ?'Login details copied for '+(clean(p.full_name)||profileUsername(p))+', including the saved password.'
-        :'Username copied for '+(clean(p.full_name)||profileUsername(p))+'. Their password is not saved in the table yet. Tap Add password to save it.',
+      setMsg(msg,password
+        ?'Login details copied for '+(clean(p.full_name)||profileUsername(p))+'.'
+        :'Username copied for '+(clean(p.full_name)||profileUsername(p))+
+          '. No password is saved yet. Tap Add password to save it in the table.',
         'success');
     };
     var fallback=function(){
@@ -19952,7 +19955,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       lines.push([
         clean(p.full_name)||(p.role==='admin'?'Admin':'Student'),
         profileUsername(p),
-        savedPasswordFor(p),
+        savedAccountPassword(p),
         credentialProgramLabel(p),
         clean(p.university),
         p.role==='admin'?'Admin':'Student'
@@ -19969,16 +19972,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var accountsSheetSearch=$('accountsSheetSearch'),accountsSheetFilter=$('accountsSheetFilter');
   if(accountsSheetSearch)accountsSheetSearch.addEventListener('input',paintAccountsSheet);
   if(accountsSheetFilter)accountsSheetFilter.addEventListener('change',paintAccountsSheet);
+  var accountsSheetShowAll=$('accountsSheetShowAll');
+  if(accountsSheetShowAll)accountsSheetShowAll.addEventListener('click',function(){
+    accountsShowAll=!accountsShowAll;
+    accountsPasswordVisible={};
+    paintAccountsSheet();
+  });
   var accountsSheetExport=$('accountsSheetExport');
   if(accountsSheetExport)accountsSheetExport.addEventListener('click',exportAccountsCsv);
   var accountsSheetRefresh=$('accountsSheetRefresh');
   if(accountsSheetRefresh)accountsSheetRefresh.addEventListener('click',loadStudents);
-  var accountsSheetShowAll=$('accountsSheetShowAll');
-  if(accountsSheetShowAll)accountsSheetShowAll.addEventListener('click',function(){
-    showAllCredentials=!showAllCredentials;
-    if(!showAllCredentials)shownCredentialIds={};
-    paintAccountsSheet();
-  });
   var accountsSheetBody=$('accountsSheetBody');
   if(accountsSheetBody)accountsSheetBody.addEventListener('click',function(e){
     var btn=e.target.closest?e.target.closest('[data-account-action]'):null;
@@ -19989,75 +19992,71 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var p=profilesById[rowId];
     if(!p)return;
     var action=btn.getAttribute('data-account-action');
-    if(action==='copy'){
-      copyAccountCredential(p);
-    }else if(action==='show'){
-      if(shownCredentialIds[p.id]||showAllCredentials){
-        delete shownCredentialIds[p.id];
-        if(showAllCredentials){
-          showAllCredentials=false;
-          allProfiles.forEach(function(other){
-            if(other.id!==p.id&&savedPasswordFor(other))shownCredentialIds[other.id]=true;
-          });
-        }
-      }else{
-        shownCredentialIds[p.id]=true;
-      }
+    if(action==='copy'){copyAccountCredential(p);return;}
+    if(action==='toggle'){
+      accountsPasswordVisible[p.id]=!accountPasswordShown(p);
       paintAccountsSheet();
-    }else if(action==='edit'){
-      editingCredentialId=editingCredentialId===p.id?null:p.id;
-      paintAccountsSheet();
-      if(editingCredentialId===p.id){
-        var input=accountsSheetBody.querySelector('[data-account-password-input]');
-        if(input){input.focus();input.select();}
-      }
-    }else if(action==='cancel-edit'){
-      editingCredentialId=null;
-      paintAccountsSheet();
-    }
-  });
-  if(accountsSheetBody)accountsSheetBody.addEventListener('submit',function(e){
-    var form=e.target.closest?e.target.closest('[data-account-edit-form]'):null;
-    if(!form)return;
-    e.preventDefault();
-    var tr=form.closest('[data-account-edit-row]');
-    if(!tr)return;
-    var p=profilesById[tr.getAttribute('data-account-edit-row')];
-    if(!p||savingCredentialId)return;
-    var input=form.querySelector('[data-account-password-input]');
-    var password=input?input.value.trim():'';
-    var msg=$('accountsSheetMsg');
-    if(!password){
-      setMsg(msg,'Type the current password for '+(clean(p.full_name)||profileUsername(p))+', then tap Save password.');
-      if(input)input.focus();
       return;
     }
-    savingCredentialId=p.id;
-    paintAccountsSheet();
-    saveAccountCredential({
-      user_id:p.id,
-      full_name:clean(p.full_name),
-      username:profileUsername(p),
-      password:password,
-      program:p.role==='admin'?'admin':p.program,
-      role:p.role==='admin'?'admin':'student',
-      account_type:p.role==='admin'?'admin':'student',
-      university:clean(p.university)
-    }).then(function(saved){
-      savingCredentialId=null;
-      if(saved){
-        editingCredentialId=null;
-        shownCredentialIds[p.id]=true;
-        paintAccountsSheet();
-        setMsg($('accountsSheetMsg'),'Password saved in the table for '+
-          (clean(p.full_name)||profileUsername(p))+'.','success');
-      }else{
-        paintAccountsSheet();
-        setMsg($('accountsSheetMsg'),'Password could not be saved. Check your connection and tap Save password again.');
-        var retry=accountsSheetBody.querySelector('[data-account-password-input]');
-        if(retry)retry.focus();
+    if(action==='edit'){
+      accountsEditingId=accountsEditingId===p.id?'':p.id;
+      paintAccountsSheet();
+      if(accountsEditingId===p.id){
+        var editInput=document.querySelector('[data-account-edit-row="'+p.id+'"] [data-account-password-input]');
+        if(editInput){editInput.focus();editInput.select();}
       }
-    });
+      return;
+    }
+    if(action==='cancel-edit'){
+      accountsEditingId='';
+      paintAccountsSheet();
+      return;
+    }
+    if(action==='save-password'){
+      var input=tr.querySelector('[data-account-password-input]');
+      var password=input?input.value:'';
+      var sheetMsg=$('accountsSheetMsg');
+      if(!password){
+        setMsg(sheetMsg,'Enter the password to save in the table for '+
+          (clean(p.full_name)||profileUsername(p))+'.');
+        if(input)input.focus();
+        return;
+      }
+      btn.disabled=true;
+      btn.textContent='Saving';
+      saveAccountCredential({
+        user_id:p.id,
+        full_name:clean(p.full_name),
+        username:profileUsername(p),
+        password:password,
+        program:p.role==='admin'?'admin':p.program,
+        role:p.role==='admin'?'admin':'student',
+        account_type:p.role==='admin'?'admin':'student',
+        university:clean(p.university)
+      }).then(function(saved){
+        if(saved){
+          accountsEditingId='';
+          accountsPasswordVisible[p.id]=true;
+          paintAccountsSheet();
+          setMsg($('accountsSheetMsg'),'Password saved in the table for '+
+            (clean(p.full_name)||profileUsername(p))+'.','success');
+        }else{
+          paintAccountsSheet();
+          var retryInput=document.querySelector('[data-account-edit-row="'+p.id+'"] [data-account-password-input]');
+          if(retryInput){retryInput.value=password;retryInput.focus();}
+          setMsg($('accountsSheetMsg'),'Password could not be saved in the table. Check your connection and tap Save password again.');
+        }
+      });
+    }
+  });
+  if(accountsSheetBody)accountsSheetBody.addEventListener('keydown',function(e){
+    if(e.key!=='Enter')return;
+    var input=e.target.closest?e.target.closest('[data-account-password-input]'):null;
+    if(!input)return;
+    e.preventDefault();
+    var tr=input.closest('[data-account-edit-row]');
+    var saveBtn=tr?tr.querySelector('[data-account-action="save-password"]'):null;
+    if(saveBtn)saveBtn.click();
   });
 
   /* ----- create student account and credentials ----- */
@@ -27095,7 +27094,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(p)return clean(p.full_name)||clean(p.username)||'Student';
     var dev=(state.phoneDevices||[]).filter(function(d){
       return d.user_id&&String(d.user_id)===String(id);})[0];
-    if(dev&&clean(dev.full_name))return clean(dev.full_name);
+    if(dev&&clean(dev.full_name||dev.entered_name||dev.name))
+      return clean(dev.full_name||dev.entered_name||dev.name);
     var entry=(state.entries||[]).filter(function(e){
       return String(e.userId)===String(id)&&e.fullName;})[0];
     if(entry)return entry.fullName;
@@ -27164,7 +27164,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         state.phoneDevices.forEach(function(d){
           if(!d.user_id||state.profiles[d.user_id])return;
           if(String(d.status||'').toLowerCase()!=='approved')return;
-          var pseudo={id:d.user_id,full_name:clean(d.full_name)||'Student',
+          var pseudo={id:d.user_id,
+            full_name:clean(d.full_name||d.entered_name||d.name)||'Student',
             username:'',program:d.program||'social_work',role:'student',
             status:'approved',university:clean(d.university||'')};
           state.profiles[d.user_id]=pseudo;
@@ -27226,33 +27227,89 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return btoa(String.fromCharCode.apply(null,bytes))
       .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   }
+  /* This phone's timesheet identity: full name, device_id and
+     secret, created once on first scan and then persisted exactly
+     as first saved. They are never regenerated or overwritten on
+     later scans, Check again or polling, because Admin approves
+     that exact device_id and secret. If any one of them changed,
+     the approved phone would keep looking pending. The three
+     values are also mirrored in their own keys so a damaged JSON
+     record cannot lose them. Name matching is case insensitive:
+     a differently cased copy of the same name is the same name,
+     and the exact first saved spelling is kept and sent. */
   function readScanDevice(){
+    var dev=null;
     try{
       var saved=JSON.parse(
         localStorage.getItem('hc-timesheet-device-v1')||'null');
-      if(saved&&typeof saved==='object')return saved;
+      if(saved&&typeof saved==='object')dev=saved;
+    }catch(e){}
+    if(!dev)dev={name:'',status:''};
+    try{
+      if(!clean(dev.name))
+        dev.name=localStorage.getItem('hc-timesheet-name')||'';
+      if(!dev.deviceId)
+        dev.deviceId=localStorage.getItem('hc-timesheet-device-id')||'';
+      if(!dev.secret)
+        dev.secret=localStorage.getItem('hc-timesheet-secret')||'';
+      if(!dev.status)
+        dev.status=localStorage.getItem('hc-timesheet-status')||'';
+      if(!dev.userId)
+        dev.userId=localStorage.getItem('hc-timesheet-user-id')||'';
+      if(dev.status==='approved')dev.reason='';
     }catch(e){}
     /* Older scan flow saved the confirmed name on this phone.
        Keep that name so the student is not asked again; the phone
        still goes through Admin approval like any first scan. */
-    try{
-      var old=JSON.parse(localStorage.getItem('hc-scan-name')||'null');
-      if(old&&clean(old.name))return {name:clean(old.name),status:''};
-    }catch(e){}
-    return {name:'',status:''};
+    if(!clean(dev.name)){
+      try{
+        var old=JSON.parse(localStorage.getItem('hc-scan-name')||'null');
+        if(old&&clean(old.name))dev.name=clean(old.name);
+      }catch(e){}
+    }
+    if(!dev.status)dev.status='';
+    return dev;
   }
   function saveScanDevice(dev){
     try{
       localStorage.setItem('hc-timesheet-device-v1',JSON.stringify(dev));
+      if(clean(dev.name))
+        localStorage.setItem('hc-timesheet-name',dev.name);
+      if(dev.deviceId)
+        localStorage.setItem('hc-timesheet-device-id',dev.deviceId);
+      if(dev.secret)
+        localStorage.setItem('hc-timesheet-secret',dev.secret);
+      /* Approved state persists on this phone in its own keys as
+         well as the JSON record, so every later scan opens
+         straight on Clock in and Clock out while the server is
+         verified silently in the background. */
+      if(dev.status)
+        localStorage.setItem('hc-timesheet-status',dev.status);
+      else localStorage.removeItem('hc-timesheet-status');
+      if(dev.userId)
+        localStorage.setItem('hc-timesheet-user-id',String(dev.userId));
+      else localStorage.removeItem('hc-timesheet-user-id');
     }catch(e){}
     return dev;
   }
   function ensureScanDevice(name){
     var dev=readScanDevice();
-    if(clean(name))dev.name=clean(name);
-    dev.deviceId=deviceId();
+    /* One phone, one name, forever. The first name requested on
+       this phone is locked to it: no change name option, and any
+       other name, from the form, a logged in account or a reply,
+       is blocked and never replaces it. A case only difference is
+       the same name. Admin resetting the phone approval is the
+       only way this phone starts again, still with this name. */
+    if(clean(name)&&!clean(dev.name))dev.name=clean(name);
+    /* Exact first saved device_id wins, even if the handbook
+       device id key was later cleared or regenerated. Only a
+       phone with no saved device_id adopts one, once. */
+    if(!dev.deviceId)dev.deviceId=deviceId();
+    /* Secret is generated once, saved before any request is sent,
+       and never regenerated while one is saved. */
     if(!dev.secret)dev.secret=randomSecret();
     if(!dev.status)dev.status='';
+    if(dev.status==='approved')dev.reason='';
     return saveScanDevice(dev);
   }
   function rpcObject(data){
@@ -27265,22 +27322,102 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return (d&&typeof d==='object')?d:{};
   }
   function normDeviceStatus(v){
-    v=String(v||'').toLowerCase();
-    if(v==='approved'||v==='active')return 'approved';
-    if(v==='pending'||v==='waiting'||v==='requested')return 'pending';
-    if(v==='blocked'||v==='rejected'||v==='disabled')return 'blocked';
+    v=String(v||'').toLowerCase().replace(/[^a-z]+/g,'_');
+    if(!v)return '';
+    if(/pending|waiting|requested|awaiting|not_approved|unapproved/.test(v))
+      return 'pending';
+    if(/blocked|rejected|disabled|denied/.test(v))return 'blocked';
+    if(/approved|approve|accepted|allowed|verified|confirmed|granted|active/.test(v))
+      return 'approved';
+    return '';
+  }
+  /* The approval reply may nest the device row under device, data,
+     result or row. Read every level, top level first, so an
+     approved phone is never read as still waiting because the
+     status sat one level down. */
+  function deviceReplyFields(data){
+    var d=rpcObject(data);
+    var sources=[d];
+    ['device','data','result','row'].forEach(function(key){
+      var nested=d[key];
+      if(Array.isArray(nested))nested=nested[0];
+      if(typeof nested==='string'){
+        try{nested=JSON.parse(nested);}catch(e){nested=null;}
+      }
+      if(nested&&typeof nested==='object')sources.push(nested);
+    });
+    var fields={};
+    sources.forEach(function(src){
+      Object.keys(src).forEach(function(key){
+        if(fields[key]===undefined)fields[key]=src[key];
+      });
+    });
+    return fields;
+  }
+  function deviceReasonMsg(reason){
+    if(reason==='another_phone')
+      return 'Another phone is already approved for this name. '+
+        'Ask Admin to reset that phone in Timesheet, Phone '+
+        'approvals, then this screen updates by itself.';
+    if(reason==='device_mismatch')
+      return 'This phone does not match the phone saved for this '+
+        'name. Ask Admin to reset the phone in Timesheet, Phone '+
+        'approvals, then this screen updates by itself.';
+    if(reason==='name_not_found')
+      return 'That full name was not found and is locked to this '+
+        'phone. Ask Admin to fix the student record or reset '+
+        'this phone. This screen checks every 3 seconds.';
     return '';
   }
   function applyDeviceResponse(data,fallbackStatus){
-    var d=rpcObject(data);
+    var d=deviceReplyFields(data);
+    /* Keep the exact name, device_id and secret already saved on
+       this phone. The name in the reply only fills a phone that
+       has no name saved yet. */
     var dev=ensureScanDevice(clean(d.full_name||d.name||''));
     var status=normDeviceStatus(
       d.status||d.device_status||d.approval_status||
-      (d.approved===true?'approved':
+      (typeof d.result==='string'?d.result:'')||
+      ((d.approved===true||d.is_approved===true||
+        d.device_approved===true||d.approval===true||
+        String(d.approved)==='true')?'approved':
        d.blocked===true?'blocked':
-       d.pending===true?'pending':''));
-    dev.status=status||fallbackStatus||dev.status||'pending';
-    if(d.user_id||d.student_id)dev.userId=d.user_id||d.student_id;
+       d.pending===true?'pending':''))||
+      /* Last resort: a plain message reply. */
+      normDeviceStatus(
+        /waiting|pending approval|awaiting approval/i.test(
+          String(d.message||''))?'pending':
+        /\bapproved\b/i.test(String(d.message||''))?'approved':'');
+    if(status==='approved'){
+      /* Approved on the server wins over any ok flag or reason in
+         the same reply: Clock in and Clock out show immediately,
+         never the waiting screen. */
+      dev.reason='';
+      dev.status='approved';
+    }else if(d.ok===false||d.success===false){
+      /* A refused request is not approval and not plain waiting:
+         keep the last known status, remember why, and let the
+         scan screen say what Admin must fix instead of showing
+         Waiting for supervisor approval forever. */
+      dev.reason=String(d.reason||d.error||'');
+      if(status)dev.status=status;
+      else if(!dev.status)dev.status='pending';
+    }else{
+      dev.reason='';
+      dev.status=status||fallbackStatus||dev.status||'pending';
+    }
+    /* Ownership chain: locked full name matches one approved
+       student profile case insensitively, that profile id is
+       stored as timesheet_devices.user_id for this phone, and
+       clock_timesheet_device writes each entry with that same
+       user_id. So Ajaya Thapa QR entries belong to Ajaya Thapa
+       profile, appear in his own Timesheet account by profile id
+       match, and in Admin individual view for that same id.
+       Keep the linked profile id from the reply or its entry. */
+    var entryUserId=(d.entry&&typeof d.entry==='object')
+      ?(d.entry.user_id||d.entry.student_id):'';
+    if(d.user_id||d.student_id||entryUserId)
+      dev.userId=d.user_id||d.student_id||entryUserId;
     var openEntry=(d.open_entry&&typeof d.open_entry==='object')
       ?d.open_entry:null;
     var openIn=d.open_clock_in||d.open_in||d.current_clock_in||
@@ -27310,6 +27447,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function requestScanDevice(name,fallbackStatus){
     var c=client();
+    /* Saved to this phone first, exactly as sent below, so the
+       phone Admin approves is the phone that keeps checking. */
     var dev=ensureScanDevice(name);
     if(!c)return Promise.reject(new Error(
       'The timesheet service could not load. Check your connection and scan the QR code again.'));
@@ -27325,6 +27464,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       scanCheckBusy=false;scanCheckPromise=null;
       if(res.error)throw res.error;
       var applied=applyDeviceResponse(res.data,fallbackStatus);
+      /* Approved: Clock in and Clock out show immediately, with
+         no tap and no leftover waiting message. Refused: say why
+         instead of leaving the waiting message up. */
+      if(applied.dev.status==='approved'&&!applied.dev.reason){
+        scanMsgText='';scanMsgOk=true;
+      }else if(applied.dev.reason){
+        scanMsgText=deviceReasonMsg(applied.dev.reason);
+        scanMsgOk=false;
+      }
       if(scanMode)renderScan(true);
       return applied.dev;
     }).catch(function(err){
@@ -27353,9 +27501,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       name=clean(dev.name)||clean(p.username)||'Student';
     scanAutoFor=p.id;
     scanAutoAt=Date.now();
-    /* Already logged in approved student: the database registers
-       this phone as approved, with no name or password asked. */
-    return requestScanDevice(name,'approved').then(function(updated){
+    /* Logged in student with no name saved on this phone yet:
+       request approval for this exact phone with no name or
+       password asked. Supervisor approval still decides, so the
+       fallback is the last known status, never approved. */
+    return requestScanDevice(name,dev.status||'pending')
+      .then(function(updated){
       if(updated.status==='approved'){
         scanMsgText='';scanSig='';
         if(scanMode)renderScan(true);
@@ -27368,20 +27519,36 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function checkScanDevice(force){
     var dev=readScanDevice();
-    if(!dev.name)return Promise.resolve(dev);
-    if(loggedStudent()){
-      autoRegisterLoggedStudent();
-      return Promise.resolve(readScanDevice());
+    if(!dev.name){
+      if(loggedStudent())return autoRegisterLoggedStudent();
+      return Promise.resolve(dev);
     }
-    if(scanCheckBusy&&!force)return scanCheckPromise||Promise.resolve(dev);
+    /* Always check the exact saved name, device_id and secret
+       with request_timesheet_device, logged in or not. That call
+       returns the current status for this phone, so the moment
+       Admin approves it, the reply is approved and the clock
+       screen replaces the waiting screen by itself. A logged in
+       session must never skip or replace this check. */
+    if(scanCheckBusy){
+      if(force&&scanCheckPromise)
+        return scanCheckPromise.then(
+          function(){return checkScanDevice(true);},
+          function(){return checkScanDevice(true);});
+      return scanCheckPromise||Promise.resolve(dev);
+    }
     return requestScanDevice(dev.name,dev.status||'pending')
       .then(function(updated){
-        if(updated.status==='approved')scanMsgText='';
+        if(updated.status==='approved'&&!updated.reason)
+          scanMsgText='';
         if(scanMode)renderScan(true);
         return updated;
       }).catch(function(err){
-        if(dev.status!=='approved'&&scanMode)
-          setScanMsg(dbError(err),false);
+        if(dev.status==='approved'){
+          /* Silent verify failed: stay on Clock in and Clock out
+             and verify again shortly. Never drop an approved
+             phone back to the waiting screen on a network error. */
+          scanApprovedChecked=false;
+        }else if(scanMode)setScanMsg(dbError(err),false);
         return readScanDevice();
       });
   }
@@ -27411,14 +27578,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var student=loggedStudent();
     var kind;
     if(dev.status==='approved')kind='clock';
-    else if(dev.status==='pending')kind='pending';
+    else if(dev.status==='pending'||dev.reason)kind='pending';
     else if(dev.status==='blocked')kind='blocked';
     else if(scanRequestFailed&&dev.name)kind='retry';
     else if(student)kind='checking';
     else if(!scanSessionChecked&&!dev.name)kind='loading';
     else if(dev.name)kind='checking';
     else kind='name';
-    var sig=[kind,dev.name,dev.status,dev.openIn||'',
+    if(kind==='clock'&&/waiting|approval/i.test(scanMsgText))
+      scanMsgText='';
+    var sig=[kind,dev.name,dev.status,dev.reason||'',dev.openIn||'',
       dev.isOpenKnown?(dev.isOpen?'open':'closed'):'unknown',
       state.clockBusy?'busy':'',scanMsgText,scanMsgOk?'ok':'err',
       scanNameBusy?'namebusy':'',scanCheckBusy?'checkbusy':'',
@@ -27447,6 +27616,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         '<label for="tsScanFullName">Full name</label>'+
         '<input id="tsScanFullName" type="text" autocomplete="name" '+
         'autocapitalize="words" spellcheck="false" maxlength="60" '+
+        'value="'+esc(dev.name||'')+'" '+
         'placeholder="e.g. Ajaya Thapa" required>'+
         '<button type="submit" class="ts-scan-login" '+
         (scanNameBusy?'disabled':'')+'>'+
@@ -27454,10 +27624,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }else if(kind==='pending'){
       html+='<h2>'+esc(dev.name||'Placement Timesheet')+'</h2>'+
         '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
-        '<p class="ts-scan-status">Waiting for supervisor approval. '+
-        'Ask Admin to approve this phone in Timesheet, Phone '+
-        'approvals. This screen updates when approved. After that, '+
-        'scanning shows Clock in and Clock out only.</p>'+msgHtml+
+        '<p class="ts-scan-status">'+
+        (dev.reason
+          ?'This phone needs Admin to fix its approval in '+
+           'Timesheet, Phone approvals. This screen checks every '+
+           '3 seconds and shows Clock in and Clock out by itself '+
+           'once fixed.'
+          :'Waiting for supervisor approval. '+
+           'Ask Admin to approve this phone in Timesheet, Phone '+
+           'approvals. This screen checks every 3 seconds and '+
+           'shows Clock in and Clock out by itself once approved, '+
+           'with no tap needed.')+
+        '</p>'+msgHtml+
         '<div class="ts-scan-btns">'+
         '<button type="button" class="ts-scan-login" id="tsScanCheck" '+
         (scanCheckBusy?'disabled':'')+'>'+
@@ -27482,12 +27660,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         (scanCheckBusy?'disabled':'')+'>'+
         (scanCheckBusy?'Sending':'Try again')+'</button></div>';
     }else{
-      /* Approved phone: name shown, Clock in and Clock out only.
-         Both buttons stay visible morning and evening. */
+      /* Approved phone, every later scan: Clock in and Clock out
+         only. No name, no approval screen, no login. Both
+         buttons stay visible morning and evening. Any leftover
+         waiting message is dropped. */
+      if(/waiting|approval/i.test(scanMsgText))scanMsgText='';
       var canIn=!state.clockBusy&&(!dev.isOpenKnown||!dev.isOpen);
       var canOut=!state.clockBusy&&(!dev.isOpenKnown||dev.isOpen);
-      html+='<h2>'+esc(dev.name||'Placement Timesheet')+'</h2>'+
-        '<div class="ts-scan-btns">'+
+      html+='<div class="ts-scan-btns">'+
         '<button type="button" class="ts-big-btn in" id="tsScanClockIn" '+
         (canIn?'':'disabled')+'>Clock in<small>Entry time</small></button>'+
         '<button type="button" class="ts-big-btn out" id="tsScanClockOut" '+
@@ -27509,11 +27689,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(input)input.focus();
         return;
       }
-      scanNameBusy=true;scanMsgText='';renderScan(true);
+      /* First name on this phone: locked to this phone from
+         here, with this exact device_id and secret. */
       ensureScanDevice(name);
+      scanNameBusy=true;scanMsgText='';renderScan(true);
       requestScanDevice(name,'pending').then(function(dev){
         scanNameBusy=false;scanSig='';
-        if(dev.status==='pending')
+        if(dev.reason)renderScan(true);
+        else if(dev.status==='pending')
           setScanMsg('Request sent. Waiting for supervisor approval.',true);
         else{
           scanMsgText='';
@@ -27539,17 +27722,30 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!scanMode)return;
     keepTokenInUrl();
     var dev=readScanDevice();
-    if(loggedStudent()){
+    if(dev.name&&dev.status==='approved'){
+      /* Approved phone opens on Clock in and Clock out straight
+         away from the saved approved state. The server is
+         verified silently in the background: it updates clocked
+         in state, or shows pending or blocked only if Admin
+         changed this phone. A failed verify retries shortly and
+         never replaces the clock buttons with waiting. */
+      if(!scanCheckBusy&&
+         (!scanApprovedChecked||scanRequestFailed)&&
+         Date.now()-scanLastCheck>=(scanApprovedChecked?10000:0)){
+        scanApprovedChecked=true;
+        checkScanDevice(false);
+      }
+    }else if(dev.name&&
+             (dev.status!=='approved'||dev.reason)&&
+             !scanCheckBusy&&Date.now()-scanLastCheck>=3000){
+      /* Waiting phone checks itself every 3 seconds with the
+         exact saved name, device_id and secret, logged in or
+         not. As soon as Admin approval lands, the reply is
+         approved and Clock in and Clock out replace this screen
+         immediately, with no tap on Check again. */
+      checkScanDevice(false);
+    }else if(!dev.name&&loggedStudent()){
       autoRegisterLoggedStudent();
-    }else if(dev.name&&dev.status==='approved'&&!scanApprovedChecked){
-      /* Approved phone opens on the clock buttons straight away.
-         One silent check updates clocked in state, or shows
-         pending or blocked if Admin changed this phone. */
-      scanApprovedChecked=true;
-      checkScanDevice(false);
-    }else if(dev.name&&dev.status!=='approved'&&!scanCheckBusy&&
-             Date.now()-scanLastCheck>5000){
-      checkScanDevice(false);
     }
     renderScan(false);
   }
@@ -27594,12 +27790,29 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
     },3000);
     scanPoll();
+    /* Coming back to the scan screen rechecks straight away, so
+       an approval made while the phone was locked or in another
+       app shows Clock in and Clock out immediately. */
+    var recheckScan=function(){
+      if(!scanMode||document.hidden)return;
+      var dev=readScanDevice();
+      if(dev.name&&(dev.status!=='approved'||dev.reason))
+        checkScanDevice(true);
+      else if(dev.name&&!scanApprovedChecked)scanPoll();
+      renderScan(false);
+    };
+    document.addEventListener('visibilitychange',recheckScan);
+    window.addEventListener('focus',recheckScan);
+    window.addEventListener('pageshow',recheckScan);
   }
 
   /* ----- student view ----- */
   function ownEntries(){
     var p=profile();
-    return state.entries.filter(function(e){return e.userId===p.id;});
+    /* QR entries carry the approved device linked profile
+       user_id, so they show in that student account here. */
+    return state.entries.filter(function(e){
+      return String(e.userId)===String(p.id);});
   }
   function sumMins(list){return list.reduce(function(t,e){return t+mins(e);},0);}
   /* A 30 minute break comes off once for each student, each day
@@ -27632,7 +27845,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function fmtHours2(m){return (m/60).toFixed(2)+'h';}
   function reportFor(userId){
     var prof=state.profiles[userId]||profile()||{};
-    var list=state.entries.filter(function(e){return e.userId===userId;});
+    var list=state.entries.filter(function(e){
+      return String(e.userId)===String(userId);});
     var days=dayGroups(list);
     var gross=sumMins(list),net=netMins(list);
     var target=prof.program==='bcs'?200:500;
@@ -28222,7 +28436,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return state.entries.filter(function(e){
       if(f.from&&e.date<f.from)return false;
       if(f.to&&e.date>f.to)return false;
-      if(f.student!=='all'&&e.userId!==f.student)return false;
+      if(f.student!=='all'&&String(e.userId)!==String(f.student))
+        return false;
       if(f.program!=='all'&&((state.profiles[e.userId]||{}).program||'')!==f.program)return false;
       return true;
     });
@@ -28485,7 +28700,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         rows.map(function(d){
           var status=phoneStatus(d);
           var key=phoneKey(d);
-          var name=clean(d.full_name||d.name)||'Student';
+          /* Show the linked student profile name first, so Admin
+             approves the right phone: Ajaya Thapa phone row is
+             linked to Ajaya Thapa profile user_id, and its clock
+             entries are written against that same user_id. */
+          var linkedProfile=d.user_id?state.profiles[d.user_id]:null;
+          var name=clean((linkedProfile&&linkedProfile.full_name)||
+            d.full_name||d.entered_name||d.name)||'Student';
           var when=d.created_at||d.requested_at||d.last_seen_at||'';
           var label=clean(d.device_label||d.label||'');
           var linked=d.user_id&&state.profiles[d.user_id]
@@ -28977,18 +29198,29 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function clock(action){
     if(state.clockBusy)return;
     var dev=readScanDevice();
-    if(dev.status==='approved'){doClock(action);return;}
+    if(dev.status==='approved'){
+      doClock(action);return;
+    }
+    if(dev.name){
+      /* Check the exact locked name, device_id and secret. If
+         Admin has approved this phone, clock straight away. */
+      checkScanDevice(true).then(function(updated){
+        if(updated&&updated.status==='approved')
+          doClock(action);
+        else if(scanMode)renderScan(true);
+        else clockMsg('Waiting for Admin to approve this phone in Timesheet, Phone approvals.',false);
+      });
+      return;
+    }
     if(loggedStudent()){
-      /* Existing logged in student: register this phone as
-         approved automatically, then clock. No name or password. */
       autoRegisterLoggedStudent().then(function(updated){
-        if(updated&&updated.status==='approved')doClock(action);
+        if(updated&&updated.status==='approved')
+          doClock(action);
         else if(scanMode)renderScan(true);
         else clockMsg('Waiting for Admin to approve this phone in Timesheet, Phone approvals.',false);
       }).catch(function(){
-        /* doClock keeps the old logged in fallback until the
-           device database function is live. */
-        doClock(action);
+        if(scanMode)renderScan(true);
+        else clockMsg('Waiting for Admin to approve this phone in Timesheet, Phone approvals.',false);
       });
       return;
     }
