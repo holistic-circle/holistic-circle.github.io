@@ -1340,6 +1340,119 @@ body:not(.hc-bcs):not(.hc-admin) .access-bcs{display:none!important}
 .doc-slot .doc-ic{background:#fff;color:var(--orange);margin:0 0 12px}
 .doc-slot b{color:var(--purple);font-size:1.08rem}
 .doc-slot p{color:var(--muted);margin:6px 0 0;max-width:26ch}
+
+/* Documents drive: upload, folders, share, OneDrive style. */
+.drive-wrap{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 4px 14px rgba(135,83,35,.08)}
+.drive-wrap.dragging{outline:3px dashed var(--purple2);outline-offset:-10px;background:#faf5ff}
+.drive-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drive-btn{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:11px 20px;font-weight:850;border:1.5px solid var(--purple);background:#fff;color:var(--purple);cursor:pointer}
+.drive-btn svg{width:18px;height:18px}
+.drive-btn.primary{background:var(--purple);color:#fff}
+.drive-btn.primary:hover{background:var(--purple2)}
+.drive-btn:hover{background:var(--peach)}
+.drive-btn.primary:hover{background:var(--purple2)}
+.drive-btn:disabled{opacity:.45;cursor:not-allowed}
+.drive-search{flex:1 1 200px;min-width:160px;border:1.5px solid var(--line);border-radius:99px;padding:11px 18px;font:inherit;background:#fffdf9;color:var(--ink)}
+.drive-sort{border:1.5px solid var(--line);border-radius:99px;padding:11px 14px;font:inherit;background:#fff;color:var(--purple);font-weight:700;cursor:pointer}
+.drive-view-toggle{display:inline-flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden}
+.drive-view-toggle button{border:0;background:#fff;color:var(--purple);padding:10px 16px;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.drive-view-toggle button svg{width:17px;height:17px}
+.drive-view-toggle button.active{background:var(--purple);color:#fff}
+.drive-subbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:16px 2px 4px}
+.drive-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-weight:800;color:var(--purple)}
+.drive-crumbs button{border:0;background:none;color:var(--purple2);font:inherit;font-weight:800;cursor:pointer;padding:4px 6px;border-radius:8px}
+.drive-crumbs button:hover{background:var(--peach)}
+.drive-crumbs .crumb-sep{color:var(--muted);font-weight:400}
+.drive-crumbs .crumb-here{color:var(--ink);padding:4px 6px}
+.drive-usage{color:var(--muted);font-size:.92rem;font-weight:700}
+.drive-msg{margin:10px 2px 0;font-weight:700;color:#b00020}
+.drive-msg.success{color:#1d5c38}
+.drive-msg:empty{display:none}
+.drive-uploads{margin-top:12px;display:grid;gap:8px}
+.drive-uploads:empty{display:none}
+.drive-upload-row{display:flex;align-items:center;gap:12px;background:#faf5ff;border:1.5px solid #e6d7f5;border-radius:14px;padding:10px 14px;font-weight:700;color:var(--purple)}
+.drive-upload-row .up-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drive-upload-row .up-state{font-size:.9rem;color:var(--muted);white-space:nowrap}
+.drive-upload-row.error{background:#fff1f1;border-color:#f3c2c2;color:#8c1d1d}
+.drive-upload-row.done{background:#eef7f0;border-color:#bfe3cc;color:#1d5c38}
+.drive-bar{flex:0 0 110px;height:8px;border-radius:99px;background:#e6d7f5;overflow:hidden}
+.drive-bar i{display:block;height:100%;width:40%;border-radius:99px;background:var(--purple2);animation:driveSlide 1.1s ease-in-out infinite alternate}
+.drive-upload-row.done .drive-bar i{width:100%;animation:none;background:var(--green)}
+.drive-upload-row.error .drive-bar i{width:100%;animation:none;background:#b00020}
+@keyframes driveSlide{from{margin-left:0}to{margin-left:60%}}
+@media(prefers-reduced-motion:reduce){.drive-bar i{animation:none;width:100%}}
+.drive-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;margin-top:14px}
+.drive-card{position:relative;background:#fffdf9;border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.drive-card:hover{border-color:#d9b8f0;box-shadow:0 6px 18px rgba(61,12,87,.1)}
+.drive-card-main{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;font:inherit;color:inherit;min-width:0}
+.drive-ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:.82rem;letter-spacing:.02em}
+.drive-ic svg{width:32px;height:32px}
+.drive-ic.folder{background:#fdf0d5;color:#c25e10}
+.drive-ic.pdf{background:#fde8e8;color:#b00020}
+.drive-ic.doc{background:#e8f1fc;color:#2568b8}
+.drive-ic.xls{background:#e2f2e6;color:#1d7a3f}
+.drive-ic.ppt{background:#fdeadd;color:#c25e10}
+.drive-ic.img{background:#f1eafa;color:#6a4fb3}
+.drive-ic.txt{background:#f0ece6;color:#656565}
+.drive-ic.other{background:#f3eafb;color:var(--purple2)}
+.drive-name{font-weight:850;color:var(--purple);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.drive-meta{color:var(--muted);font-size:.88rem;line-height:1.45}
+.drive-owner{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:.88rem;font-weight:700;min-width:0}
+.drive-owner .student-avatar{width:24px;height:24px;font-size:.62rem;flex:0 0 24px}
+.drive-owner span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drive-chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:850;width:fit-content}
+.drive-chip.private{background:#f0ece6;color:#5f5566}
+.drive-chip.shared{background:#e2f2e6;color:#1d5c38}
+.drive-chip svg{width:13px;height:13px}
+.drive-dots{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;color:var(--purple);font-size:1.25rem;font-weight:900;cursor:pointer;line-height:1}
+.drive-dots:hover{background:var(--peach)}
+.drive-list{display:grid;gap:8px;margin-top:14px}
+.drive-list .drive-card{flex-direction:row;align-items:center;padding:10px 52px 10px 14px;gap:14px}
+.drive-list .drive-card-main{flex-direction:row;align-items:center;flex:1;gap:14px}
+.drive-list .drive-ic{width:44px;height:44px;border-radius:13px;flex:0 0 44px}
+.drive-list .drive-ic svg{width:26px;height:26px}
+.drive-list .drive-texts{flex:1;min-width:0}
+.drive-list .drive-side{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.drive-empty{border:2px dashed #e4a96a;background:rgba(253,234,221,.45);border-radius:18px;padding:34px 22px;text-align:center;margin-top:14px}
+.drive-empty b{color:var(--purple);font-size:1.1rem}
+.drive-empty p{color:var(--muted);margin:6px auto 0;max-width:44ch}
+.drive-note{color:var(--muted);font-size:.92rem;margin:14px 2px 0}
+.drive-menu{position:fixed;z-index:260;min-width:215px;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(33,5,47,.28);padding:6px}
+.drive-menu[hidden]{display:none!important}
+.drive-menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:11px 14px;border-radius:11px;font:inherit;font-weight:750;color:var(--ink);cursor:pointer;text-align:left}
+.drive-menu button svg{width:18px;height:18px;color:var(--purple2);flex:0 0 18px}
+.drive-menu button:hover{background:var(--peach)}
+.drive-menu button.danger{color:#b00020}
+.drive-menu button.danger svg{color:#b00020}
+.drive-modal-card{width:min(520px,100%)}
+.drive-modal-card.wide{width:min(860px,100%)}
+.drive-field{margin-top:16px}
+.drive-field label{display:block;font-weight:850;color:var(--purple);margin-bottom:7px}
+.drive-input{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;font:inherit;background:#fffdf9;color:var(--ink)}
+.drive-radio{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;cursor:pointer;background:#fffdf9}
+.drive-radio input{margin-top:4px;width:19px;height:19px;accent-color:var(--purple2)}
+.drive-radio b{color:var(--purple);display:block}
+.drive-radio span{color:var(--muted);font-size:.93rem}
+.drive-radio:has(input:checked){border-color:var(--purple2);background:#faf5ff}
+.drive-link-row{display:flex;gap:10px;margin-top:16px}
+.drive-link-row .drive-input{flex:1;min-width:0}
+.drive-preview-body{margin-top:16px;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:#faf7f2;min-height:180px;display:grid;place-items:center}
+.drive-preview-body iframe{width:100%;height:min(62vh,560px);border:0;display:block;background:#fff}
+.drive-preview-body img{max-width:100%;max-height:min(62vh,560px);display:block}
+.drive-preview-body pre{margin:0;padding:18px;width:100%;max-height:min(62vh,560px);overflow:auto;white-space:pre-wrap;word-break:break-word;font:inherit;color:var(--ink);text-align:left}
+.drive-preview-none{padding:30px 22px;text-align:center;color:var(--muted)}
+.drive-move-list{display:grid;gap:8px;margin-top:14px;max-height:46vh;overflow:auto}
+.drive-move-list button{display:flex;align-items:center;gap:11px;border:1.5px solid var(--line);background:#fffdf9;border-radius:14px;padding:12px 16px;font:inherit;font-weight:800;color:var(--purple);cursor:pointer;text-align:left}
+.drive-move-list button svg{width:22px;height:22px;color:#c25e10;flex:0 0 22px}
+.drive-move-list button:hover{background:var(--peach)}
+.drive-move-list button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){
+  .drive-wrap{padding:14px}
+  .drive-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .drive-search{flex-basis:100%;order:5}
+  .drive-list .drive-side{display:none}
+  .drive-link-row{flex-direction:column}
+}
 @media(max-width:560px){.doc-grid{grid-template-columns:minmax(0,1fr)}}
 
 <style>
@@ -3521,25 +3634,112 @@ body.hc-print-view .sv-results-detail{margin-top:0}
 </section>
 
 <!-- ===== Documents =====
-     To add a document later: save the file under assets/, then replace
-     one .doc-slot below with a .doc-card like this:
-     <article class="doc-card"><span class="doc-ic" aria-hidden="true">ICON</span>
-       <h4>Document name</h4><p>One line about what it is for.</p>
-       <div class="doc-actions">
-         <a class="doc-open" href="assets/file.pdf" target="_blank" rel="noopener">Open</a>
-         <a class="doc-download" href="assets/file.pdf" download>Download</a>
-       </div></article> -->
+     OneDrive style drive backed by Supabase. Files upload to the
+     documents storage bucket and metadata lives in public.documents
+     and public.document_folders. Private items stay with the owner,
+     shared items are visible to everyone in the handbook, and Admin
+     can see and manage everything. -->
 <section class="portal-section" id="section-documents">
-  <div class="sec-head sec-head-plain"><div class="sec-head-txt"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg></span><h2>Documents</h2><p class="sec-lead">Your placement documents in one place. Open a document to read it, or download it to keep on your device.</p><p class="sec-pill">Open in the handbook · Download to your device</p></div></div>
+  <div class="sec-head sec-head-plain"><div class="sec-head-txt"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg></span><h2>Documents</h2><p class="sec-lead">Upload, organise and share your placement documents in one place.</p><p class="sec-pill">Private by default · Share when you choose</p></div></div>
 
-  <h3>Placement documents</h3>
-  <p class="lead">Documents will be added here soon. Each document will sit in its own card below, ready to open or download in one tap.</p>
-  <div class="doc-grid">
-    <div class="doc-slot"><span class="doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><b>Coming soon</b><p>This place is ready for a document.</p></div>
-    <div class="doc-slot"><span class="doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><b>Coming soon</b><p>This place is ready for a document.</p></div>
-    <div class="doc-slot"><span class="doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span><b>Coming soon</b><p>This place is ready for a document.</p></div>
+  <div class="drive-wrap" id="driveWrap">
+    <div class="drive-toolbar">
+      <button type="button" class="drive-btn primary" id="driveUploadBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>Upload files</button>
+      <button type="button" class="drive-btn" id="driveNewFolderBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6M9 14h6"/></svg>New folder</button>
+      <input type="search" class="drive-search" id="driveSearch" placeholder="Search documents and folders" aria-label="Search documents and folders">
+      <select class="drive-sort" id="driveSort" aria-label="Sort documents">
+        <option value="name">Sort by name</option>
+        <option value="date">Sort by date</option>
+        <option value="size">Sort by size</option>
+      </select>
+      <span class="drive-view-toggle" role="group" aria-label="View">
+        <button type="button" id="driveGridBtn" class="active" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Grid</button>
+        <button type="button" id="driveListBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>List</button>
+      </span>
+      <input type="file" id="driveFileInput" multiple hidden>
+    </div>
+    <div class="drive-subbar">
+      <nav class="drive-crumbs" id="driveCrumbs" aria-label="Folder path"></nav>
+      <span class="drive-usage" id="driveUsage"></span>
+    </div>
+    <p class="drive-msg" id="driveMsg" role="status"></p>
+    <div class="drive-uploads" id="driveUploads"></div>
+    <div id="driveBody"></div>
+    <p class="drive-note">Drag and drop files anywhere in this box to upload. Each file can be up to 25 MB. Private documents are only visible to you and Admin. Shared documents are visible to every student and Admin in the handbook.</p>
   </div>
-  <div class="sec-note"><strong>Need a document now?</strong> Ask Ashwin through <button type="button" class="linklike" data-goto="contact">Contact and Support</button> and it can be added here for everyone.</div>
+
+  <div class="drive-menu" id="driveMenu" hidden role="menu"></div>
+
+  <div class="ann-modal" id="driveNameModal" hidden>
+    <div class="ann-modal-card drive-modal-card" role="dialog" aria-modal="true" aria-labelledby="driveNameTitle">
+      <h2 id="driveNameTitle">New folder</h2>
+      <p id="driveNameLead">Give the folder a clear name.</p>
+      <form id="driveNameForm">
+        <div class="drive-field"><label for="driveNameInput">Name</label><input class="drive-input" id="driveNameInput" maxlength="120" autocomplete="off"></div>
+        <p class="drive-msg" id="driveNameMsg" role="alert"></p>
+        <div class="ann-modal-actions">
+          <button type="button" class="ann-modal-cancel" id="driveNameCancel">Cancel</button>
+          <button type="submit" class="drive-btn primary" id="driveNameSave">Create folder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="ann-modal" id="driveShareModal" hidden>
+    <div class="ann-modal-card drive-modal-card" role="dialog" aria-modal="true" aria-labelledby="driveShareTitle">
+      <h2 id="driveShareTitle">Share</h2>
+      <p id="driveShareLead"></p>
+      <label class="drive-radio"><input type="radio" name="driveVisibility" value="private"><span><b>Private, only me</b><span>Only you and Admin can see this.</span></span></label>
+      <label class="drive-radio"><input type="radio" name="driveVisibility" value="shared"><span><b>Share with everyone in the handbook</b><span>Every Social Work student, BCS student and Admin can open and download this.</span></span></label>
+      <div class="drive-link-row" id="driveLinkRow">
+        <input class="drive-input" id="driveShareLink" readonly aria-label="Share link">
+        <button type="button" class="drive-btn" id="driveCopyLink">Copy file link</button>
+      </div>
+      <p class="drive-note" id="driveLinkNote">Anyone with the link can open the file, so only share the link with people you trust.</p>
+      <p class="drive-msg" id="driveShareMsg" role="alert"></p>
+      <div class="ann-modal-actions">
+        <button type="button" class="ann-modal-cancel" id="driveShareCancel">Cancel</button>
+        <button type="button" class="drive-btn primary" id="driveShareSave">Save sharing</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ann-modal" id="drivePreviewModal" hidden>
+    <div class="ann-modal-card drive-modal-card wide" role="dialog" aria-modal="true" aria-labelledby="drivePreviewTitle">
+      <h2 id="drivePreviewTitle">Preview</h2>
+      <p id="drivePreviewMeta"></p>
+      <div class="drive-preview-body" id="drivePreviewBody"></div>
+      <div class="ann-modal-actions">
+        <button type="button" class="ann-modal-cancel" id="drivePreviewClose">Close</button>
+        <button type="button" class="drive-btn" id="drivePreviewOpen">Open in new tab</button>
+        <button type="button" class="drive-btn primary" id="drivePreviewDownload">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ann-modal" id="driveMoveModal" hidden>
+    <div class="ann-modal-card drive-modal-card" role="dialog" aria-modal="true" aria-labelledby="driveMoveTitle">
+      <h2 id="driveMoveTitle">Move to folder</h2>
+      <p id="driveMoveLead"></p>
+      <div class="drive-move-list" id="driveMoveList"></div>
+      <p class="drive-msg" id="driveMoveMsg" role="alert"></p>
+      <div class="ann-modal-actions">
+        <button type="button" class="ann-modal-cancel" id="driveMoveCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ann-modal" id="driveDeleteModal" hidden>
+    <div class="ann-modal-card drive-modal-card" role="dialog" aria-modal="true" aria-labelledby="driveDeleteTitle">
+      <h2 id="driveDeleteTitle">Delete</h2>
+      <p id="driveDeleteLead"></p>
+      <p class="drive-msg" id="driveDeleteMsg" role="alert"></p>
+      <div class="ann-modal-actions">
+        <button type="button" class="ann-modal-cancel" id="driveDeleteCancel">Cancel</button>
+        <button type="button" class="ann-modal-delete" id="driveDeleteConfirm">Delete</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ===== 8. Assessments & Submissions ===== -->
@@ -7700,7 +7900,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       loggingOut=true;
       var done=function(){
         sessionUser=null;profile=null;entered=false;
-        stopAnnouncements(true);stopSurveys(true);stopStudentVoice(true);
+        stopAnnouncements(true);stopSurveys(true);stopStudentVoice(true);stopDocuments(true);
         window.__HC_ADMIN_AUTHED__=false;
         /* Keep the remembered Admin unlock: it is tied to that Admin
            account and only used after that Admin logs in again with
@@ -7797,7 +7997,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   };
   window.__HC_ACCOUNT_ON_SHOW_ENTRY__=function(){
     entered=false;
-    stopAnnouncements(true);stopSurveys(true);stopStudentVoice(true);
+    stopAnnouncements(true);stopSurveys(true);stopStudentVoice(true);stopDocuments(true);
     ownTaskFeedback={};ownSubmissions={};taskFeedbackByStudent={};
     window.__HC_ADMIN_AUTHED__=false;
     if(recoveryMode){showResetForm();return;}
@@ -12849,6 +13049,1083 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
 
 
+  /* ----- Documents drive -----
+     OneDrive style files and folders for Social Work students, BCS
+     students and Admin. File bytes upload to the documents storage
+     bucket at userId/timestamp_filename. Metadata lives in
+     public.documents (id, owner_id, folder_id, name, storage_path,
+     mime_type, size_bytes, visibility, created_at) and folders in
+     public.document_folders (id, owner_id, parent_id, name,
+     visibility, created_at). Visibility is private or shared:
+     shared rows are visible to every approved handbook account,
+     owners see all of their own, and Admin sees and can delete
+     everything. Row level security enforces the same rules. */
+  var driveWrap=$('driveWrap'),driveBody=$('driveBody'),driveCrumbs=$('driveCrumbs');
+  var driveUsage=$('driveUsage'),driveMsg=$('driveMsg'),driveUploads=$('driveUploads');
+  var driveUploadBtn=$('driveUploadBtn'),driveNewFolderBtn=$('driveNewFolderBtn');
+  var driveSearch=$('driveSearch'),driveSort=$('driveSort'),driveFileInput=$('driveFileInput');
+  var driveGridBtn=$('driveGridBtn'),driveListBtn=$('driveListBtn'),driveMenu=$('driveMenu');
+  var driveNameModal=$('driveNameModal'),driveNameForm=$('driveNameForm');
+  var driveNameTitle=$('driveNameTitle'),driveNameLead=$('driveNameLead');
+  var driveNameInput=$('driveNameInput'),driveNameMsg=$('driveNameMsg'),driveNameSave=$('driveNameSave');
+  var driveShareModal=$('driveShareModal'),driveShareLead=$('driveShareLead');
+  var driveShareLink=$('driveShareLink'),driveLinkRow=$('driveLinkRow'),driveLinkNote=$('driveLinkNote');
+  var driveShareMsg=$('driveShareMsg'),driveShareSave=$('driveShareSave');
+  var drivePreviewModal=$('drivePreviewModal'),drivePreviewTitle=$('drivePreviewTitle');
+  var drivePreviewMeta=$('drivePreviewMeta'),drivePreviewBody=$('drivePreviewBody');
+  var driveMoveModal=$('driveMoveModal'),driveMoveLead=$('driveMoveLead');
+  var driveMoveList=$('driveMoveList'),driveMoveMsg=$('driveMoveMsg');
+  var driveDeleteModal=$('driveDeleteModal'),driveDeleteLead=$('driveDeleteLead');
+  var driveDeleteMsg=$('driveDeleteMsg'),driveDeleteConfirm=$('driveDeleteConfirm');
+  var driveFiles=[],driveFolders=[],driveProfiles={};
+  var driveLoaded=false,driveLoading=false,driveLoadPromise=null,driveLoadError=false;
+  var driveFolderId=null,driveView='grid',driveSortBy='name',driveQuery='';
+  var driveNameAction=null,driveShareItem=null,drivePreviewItem=null;
+  var driveMoveItem=null,driveDeleteItem=null,driveMenuItem=null;
+  var DRIVE_MAX_BYTES=25*1024*1024;
+  var DRIVE_FOLDER_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" opacity=".28"/><path d="M3 9.5h18V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  var DRIVE_LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  var DRIVE_PEOPLE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20.5c0-3.6 2.8-5.8 6.2-5.8s6.2 2.2 6.2 5.8"/><path d="M15.8 4.9a3.6 3.6 0 0 1 0 6.4M18.3 14.9c1.8.9 2.9 2.7 2.9 5.6"/></svg>';
+  function canUseDocuments(){
+    if(!client||!entered||!sessionUser||!profile)return false;
+    if(profile.role==='admin')return isApprovedAdmin(profile);
+    return profile.status==='approved';
+  }
+  function driveIsAdmin(){return isApprovedAdmin(profile);}
+  function driveOwns(item){return !!(item&&profile&&item.owner_id===profile.id);}
+  function driveCanManage(item){return driveOwns(item)||driveIsAdmin();}
+  function setDriveMsg(text,type){
+    if(!driveMsg)return;
+    driveMsg.textContent=text||'';
+    driveMsg.className='drive-msg'+(type==='success'?' success':'');
+  }
+  function driveEsc(v){
+    return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function driveSize(bytes){
+    var n=Number(bytes)||0;
+    if(n<1024)return n+' B';
+    if(n<1024*1024)return (n/1024).toFixed(n<10240?1:0)+' KB';
+    if(n<1024*1024*1024)return (n/(1024*1024)).toFixed(n<10*1024*1024?1:0)+' MB';
+    return (n/(1024*1024*1024)).toFixed(2)+' GB';
+  }
+  function driveDate(iso){
+    var d=new Date(iso||'');
+    if(isNaN(d.getTime()))return '';
+    var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+  }
+  function driveExt(name){
+    var m=String(name||'').toLowerCase().match(/\.([a-z0-9]+)$/);
+    return m?m[1]:'';
+  }
+  function driveKind(file){
+    var ext=driveExt(file.name),mime=String(file.mime_type||'');
+    if(ext==='pdf'||mime==='application/pdf')return {cls:'pdf',label:'PDF'};
+    if(['doc','docx','odt','rtf'].indexOf(ext)>-1||mime.indexOf('word')>-1)return {cls:'doc',label:'DOC'};
+    if(['xls','xlsx','csv','ods'].indexOf(ext)>-1||mime.indexOf('sheet')>-1||mime.indexOf('excel')>-1)return {cls:'xls',label:'XLS'};
+    if(['ppt','pptx','odp'].indexOf(ext)>-1||mime.indexOf('presentation')>-1||mime.indexOf('powerpoint')>-1)return {cls:'ppt',label:'PPT'};
+    if(['png','jpg','jpeg','gif','webp','svg','heic'].indexOf(ext)>-1||mime.indexOf('image/')===0)return {cls:'img',label:'IMG'};
+    if(['txt','md'].indexOf(ext)>-1||mime.indexOf('text/')===0)return {cls:'txt',label:'TXT'};
+    return {cls:'other',label:(ext?ext.slice(0,4).toUpperCase():'FILE')};
+  }
+  function driveFolderById(id){
+    for(var i=0;i<driveFolders.length;i++)if(String(driveFolders[i].id)===String(id))return driveFolders[i];
+    return null;
+  }
+  function driveFileById(id){
+    for(var i=0;i<driveFiles.length;i++)if(String(driveFiles[i].id)===String(id))return driveFiles[i];
+    return null;
+  }
+  function driveCurrentFolder(){return driveFolderId?driveFolderById(driveFolderId):null;}
+  function driveCanWriteHere(){
+    var folder=driveCurrentFolder();
+    if(!folder)return true;
+    return driveCanManage(folder);
+  }
+  function driveOwnerProfile(item){
+    if(!item)return null;
+    if(profile&&item.owner_id===profile.id)return profile;
+    return driveProfiles[item.owner_id]||profilesById[item.owner_id]||null;
+  }
+  function driveOwnerName(item){
+    var owner=driveOwnerProfile(item);
+    if(owner){
+      var name=clean(owner.full_name);
+      if(name)return name;
+      if(owner.role==='admin')return 'Admin';
+      return profileUsername(owner)||'Student';
+    }
+    return 'Student';
+  }
+  /* The documents bucket is private. Files open through short lived
+     signed links that Supabase only issues when storage policies
+     allow this account: the owner, Admin, or anyone approved for a
+     shared file. Private files never get a permanent public link. */
+  function driveSignedUrl(file,seconds,downloadName){
+    if(!client||!file||!file.storage_path)return Promise.reject(new Error('File unavailable'));
+    var options=downloadName?{download:downloadName}:undefined;
+    return client.storage.from('documents')
+      .createSignedUrl(file.storage_path,seconds||3600,options)
+      .then(function(res){
+        if(res.error)throw res.error;
+        return res.data.signedUrl;
+      });
+  }
+  function driveFolderPath(folder){
+    var path=[],seen={},current=folder;
+    while(current&&!seen[current.id]){
+      seen[current.id]=true;
+      path.unshift(current);
+      current=current.parent_id?driveFolderById(current.parent_id):null;
+    }
+    return path;
+  }
+  function driveDescendantFolderIds(folderId){
+    var out=[],queue=[folderId],seen={};
+    while(queue.length){
+      var id=queue.shift();
+      driveFolders.forEach(function(f){
+        if(String(f.parent_id||'')===String(id)&&!seen[f.id]){
+          seen[f.id]=true;out.push(f.id);queue.push(f.id);
+        }
+      });
+    }
+    return out;
+  }
+  function fetchDriveProfiles(ids){
+    var seen={},list=[];
+    (ids||[]).forEach(function(id){
+      if(id&&!seen[id]){seen[id]=true;list.push(id);}
+    });
+    if(profile)driveProfiles[profile.id]=profile;
+    if(!list.length||!client)return Promise.resolve();
+    var merge=function(rows){
+      (rows||[]).forEach(function(p){if(p&&p.id)driveProfiles[p.id]=p;});
+    };
+    return client.from('profiles')
+      .select('id,full_name,role,program,status,avatar_url')
+      .in('id',list)
+      .then(function(res){
+        if(res.error)throw res.error;
+        merge(res.data);
+      })
+      .catch(function(){
+        return client.from('profiles').select('*').in('id',list)
+          .then(function(res){if(!res.error)merge(res.data);})
+          .catch(function(){});
+      });
+  }
+  function loadDocuments(opts){
+    opts=opts||{};
+    if(!canUseDocuments()){paintDrive();return Promise.resolve();}
+    if(driveLoading&&driveLoadPromise)return driveLoadPromise;
+    driveLoading=true;
+    if(!driveLoaded)paintDrive();
+    driveLoadPromise=Promise.all([
+      client.from('document_folders')
+        .select('id,owner_id,parent_id,name,visibility,created_at')
+        .order('name',{ascending:true}),
+      client.from('documents')
+        .select('id,owner_id,folder_id,name,storage_path,mime_type,size_bytes,visibility,created_at')
+        .order('created_at',{ascending:false})
+    ]).then(function(results){
+      if(results[0].error)throw results[0].error;
+      if(results[1].error)throw results[1].error;
+      driveFolders=results[0].data||[];
+      driveFiles=results[1].data||[];
+      driveLoaded=true;driveLoadError=false;
+      if(driveFolderId&&!driveFolderById(driveFolderId))driveFolderId=null;
+      var owners=driveFolders.concat(driveFiles).map(function(r){return r.owner_id;});
+      return fetchDriveProfiles(owners);
+    }).then(function(){
+      driveLoading=false;driveLoadPromise=null;
+      paintDrive();
+    }).catch(function(err){
+      driveLoading=false;driveLoadPromise=null;driveLoadError=true;
+      paintDrive();
+      if(!opts.quiet){
+        setDriveMsg('Could not load your documents'+(err&&err.message?': '+err.message:'')+'. Check your connection and open Documents again to retry.');
+      }
+    });
+    return driveLoadPromise;
+  }
+  function stopDocuments(clear){
+    if(clear){
+      driveFiles=[];driveFolders=[];driveProfiles={};
+      driveLoaded=false;driveLoadError=false;driveFolderId=null;driveQuery='';
+      if(driveSearch)driveSearch.value='';
+      closeDriveMenu();
+      [driveNameModal,driveShareModal,drivePreviewModal,driveMoveModal,driveDeleteModal]
+        .forEach(function(m){if(m)m.hidden=true;});
+      paintDrive();
+    }
+  }
+  function driveSorted(items,isFolder){
+    var list=items.slice();
+    list.sort(function(a,b){
+      if(driveSortBy==='date')return String(b.created_at||'').localeCompare(String(a.created_at||''));
+      if(driveSortBy==='size'&&!isFolder)return (Number(b.size_bytes)||0)-(Number(a.size_bytes)||0);
+      return String(a.name||'').localeCompare(String(b.name||''),undefined,{sensitivity:'base'});
+    });
+    return list;
+  }
+  function driveVisibleItems(){
+    var q=clean(driveQuery).toLowerCase();
+    var folders,files;
+    if(q){
+      folders=driveFolders.filter(function(f){return String(f.name||'').toLowerCase().indexOf(q)>-1;});
+      files=driveFiles.filter(function(f){return String(f.name||'').toLowerCase().indexOf(q)>-1;});
+    }else{
+      folders=driveFolders.filter(function(f){
+        return String(f.parent_id||'')===String(driveFolderId||'');
+      });
+      files=driveFiles.filter(function(f){
+        return String(f.folder_id||'')===String(driveFolderId||'');
+      });
+    }
+    return {folders:driveSorted(folders,true),files:driveSorted(files,false),searching:!!q};
+  }
+  function driveChip(item){
+    if(item.visibility==='shared'){
+      return '<span class="drive-chip shared">'+DRIVE_PEOPLE_SVG+'Shared</span>';
+    }
+    return '<span class="drive-chip private">'+DRIVE_LOCK_SVG+'Private</span>';
+  }
+  function driveCard(item,isFolder){
+    var card=document.createElement('article');
+    card.className='drive-card';
+    var main=document.createElement('button');
+    main.type='button';main.className='drive-card-main';
+    main.setAttribute('aria-label',(isFolder?'Open folder ':'Open ')+item.name);
+    var icon=document.createElement('span');
+    if(isFolder){
+      icon.className='drive-ic folder';icon.innerHTML=DRIVE_FOLDER_SVG;
+    }else{
+      var kind=driveKind(item);
+      icon.className='drive-ic '+kind.cls;icon.textContent=kind.label;
+    }
+    var texts=document.createElement('span');
+    texts.className='drive-texts';
+    var itemCount=isFolder?driveFolders.filter(function(f){
+      return String(f.parent_id||'')===String(item.id);
+    }).length+driveFiles.filter(function(f){
+      return String(f.folder_id||'')===String(item.id);
+    }).length:0;
+    var meta=isFolder
+      ?(itemCount===1?'1 item':itemCount+' items')+' · '+driveDate(item.created_at)
+      :driveSize(item.size_bytes)+' · '+driveDate(item.created_at);
+    texts.innerHTML='<span class="drive-name" title="'+driveEsc(item.name)+'">'+driveEsc(item.name)+'</span>'
+      +'<span class="drive-meta" style="display:block">'+driveEsc(meta)+'</span>';
+    main.appendChild(icon);main.appendChild(texts);
+    main.addEventListener('click',function(){
+      if(isFolder)openDriveFolder(item.id);
+      else openDrivePreview(item);
+    });
+    card.appendChild(main);
+    var side=document.createElement('div');
+    side.className='drive-side';
+    var owner=document.createElement('span');
+    owner.className='drive-owner';
+    owner.appendChild(makeAvatar(driveOwnerProfile(item)||{full_name:driveOwnerName(item)}));
+    var ownerName=document.createElement('span');
+    ownerName.textContent=driveOwns(item)?'You':driveOwnerName(item);
+    owner.appendChild(ownerName);
+    side.appendChild(owner);
+    var chipWrap=document.createElement('span');
+    chipWrap.innerHTML=driveChip(item);
+    side.appendChild(chipWrap.firstChild);
+    card.appendChild(side);
+    var dots=document.createElement('button');
+    dots.type='button';dots.className='drive-dots';
+    dots.textContent='⋯';
+    dots.setAttribute('aria-label','Options for '+item.name);
+    dots.setAttribute('aria-haspopup','menu');
+    dots.addEventListener('click',function(e){
+      e.stopPropagation();
+      openDriveMenu(item,isFolder,dots);
+    });
+    card.appendChild(dots);
+    return card;
+  }
+  function paintDriveCrumbs(searching){
+    if(!driveCrumbs)return;
+    driveCrumbs.innerHTML='';
+    if(searching){
+      var label=document.createElement('span');
+      label.className='crumb-here';
+      label.textContent='Search results';
+      driveCrumbs.appendChild(label);
+      return;
+    }
+    var folder=driveCurrentFolder();
+    var path=folder?driveFolderPath(folder):[];
+    var rootBtn=document.createElement('button');
+    rootBtn.type='button';rootBtn.textContent='Documents';
+    rootBtn.addEventListener('click',function(){openDriveFolder(null);});
+    if(!path.length){
+      var here=document.createElement('span');
+      here.className='crumb-here';here.textContent='Documents';
+      driveCrumbs.appendChild(here);
+      return;
+    }
+    driveCrumbs.appendChild(rootBtn);
+    path.forEach(function(step,index){
+      var sep=document.createElement('span');
+      sep.className='crumb-sep';sep.textContent='›';
+      driveCrumbs.appendChild(sep);
+      if(index===path.length-1){
+        var current=document.createElement('span');
+        current.className='crumb-here';current.textContent=step.name;
+        driveCrumbs.appendChild(current);
+      }else{
+        var btn=document.createElement('button');
+        btn.type='button';btn.textContent=step.name;
+        btn.addEventListener('click',function(){openDriveFolder(step.id);});
+        driveCrumbs.appendChild(btn);
+      }
+    });
+  }
+  function paintDrive(){
+    if(!driveBody)return;
+    var usable=canUseDocuments();
+    var writeHere=usable&&driveCanWriteHere()&&!clean(driveQuery);
+    if(driveUploadBtn)driveUploadBtn.disabled=!writeHere;
+    if(driveNewFolderBtn)driveNewFolderBtn.disabled=!writeHere;
+    if(driveGridBtn){
+      driveGridBtn.classList.toggle('active',driveView==='grid');
+      driveGridBtn.setAttribute('aria-pressed',driveView==='grid'?'true':'false');
+    }
+    if(driveListBtn){
+      driveListBtn.classList.toggle('active',driveView==='list');
+      driveListBtn.setAttribute('aria-pressed',driveView==='list'?'true':'false');
+    }
+    var ownBytes=0,ownCount=0,sharedCount=0;
+    driveFiles.forEach(function(f){
+      if(driveOwns(f)){ownBytes+=Number(f.size_bytes)||0;ownCount++;}
+      if(f.visibility==='shared')sharedCount++;
+    });
+    if(driveUsage){
+      driveUsage.textContent=usable&&driveLoaded
+        ?driveSize(ownBytes)+' used by your '+ownCount+(ownCount===1?' file':' files')
+          +' · '+sharedCount+' shared with the handbook'
+        :'';
+    }
+    var items=driveVisibleItems();
+    paintDriveCrumbs(items.searching);
+    driveBody.innerHTML='';
+    if(!usable){
+      driveBody.innerHTML='<div class="drive-empty"><b>Log in to see your documents</b>'
+        +'<p>Your private documents and everything shared with the handbook will appear here once you are logged in.</p></div>';
+      return;
+    }
+    if(driveLoading&&!driveLoaded){
+      driveBody.innerHTML='<div class="drive-empty"><b>Loading your documents</b><p>One moment while your folders and files load.</p></div>';
+      return;
+    }
+    if(driveLoadError&&!driveLoaded){
+      var retry=document.createElement('div');
+      retry.className='drive-empty';
+      retry.innerHTML='<b>Documents could not load</b><p>Check your connection, then try again.</p>';
+      var retryBtn=document.createElement('button');
+      retryBtn.type='button';retryBtn.className='drive-btn primary';
+      retryBtn.textContent='Try again';retryBtn.style.marginTop='14px';
+      retryBtn.addEventListener('click',function(){loadDocuments({});});
+      retry.appendChild(retryBtn);
+      driveBody.appendChild(retry);
+      return;
+    }
+    if(!items.folders.length&&!items.files.length){
+      var empty=document.createElement('div');
+      empty.className='drive-empty';
+      if(items.searching){
+        empty.innerHTML='<b>No matches</b><p>Nothing matches that search. Try a shorter word from the file or folder name.</p>';
+      }else if(driveCurrentFolder()&&!driveCanWriteHere()){
+        empty.innerHTML='<b>This shared folder is empty</b><p>Files shared into this folder will appear here.</p>';
+      }else if(driveCurrentFolder()){
+        empty.innerHTML='<b>This folder is empty</b><p>Upload files into this folder, or create a folder inside it.</p>';
+      }else{
+        empty.innerHTML='<b>No documents yet</b><p>Upload your first document, or create a folder to organise your placement files. Everything starts private until you share it.</p>';
+      }
+      driveBody.appendChild(empty);
+      return;
+    }
+    var list=document.createElement('div');
+    list.className=driveView==='list'?'drive-list':'drive-grid';
+    items.folders.forEach(function(f){list.appendChild(driveCard(f,true));});
+    items.files.forEach(function(f){list.appendChild(driveCard(f,false));});
+    driveBody.appendChild(list);
+  }
+  function openDriveFolder(id){
+    driveFolderId=id||null;
+    driveQuery='';
+    if(driveSearch)driveSearch.value='';
+    closeDriveMenu();
+    setDriveMsg('');
+    paintDrive();
+  }
+  /* ----- three dot menu ----- */
+  var DRIVE_MENU_ICONS={
+    open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg>',
+    download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>',
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/></svg>',
+    rename:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5l3 3L8 19l-4 1 1-4z"/></svg>',
+    move:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6M9.5 13.5L12 16l2.5-2.5"/></svg>',
+    trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>'
+  };
+  function closeDriveMenu(){
+    if(driveMenu)driveMenu.hidden=true;
+    driveMenuItem=null;
+  }
+  function openDriveMenu(item,isFolder,anchor){
+    if(!driveMenu)return;
+    if(driveMenuItem&&driveMenuItem.item===item&&!driveMenu.hidden){closeDriveMenu();return;}
+    driveMenuItem={item:item,isFolder:isFolder};
+    driveMenu.innerHTML='';
+    var add=function(icon,label,action,danger){
+      var btn=document.createElement('button');
+      btn.type='button';btn.setAttribute('role','menuitem');
+      if(danger)btn.className='danger';
+      btn.innerHTML=DRIVE_MENU_ICONS[icon]+'<span></span>';
+      btn.querySelector('span').textContent=label;
+      btn.addEventListener('click',function(){
+        closeDriveMenu();
+        action();
+      });
+      driveMenu.appendChild(btn);
+    };
+    if(isFolder){
+      add('open','Open folder',function(){openDriveFolder(item.id);});
+    }else{
+      add('open','Open preview',function(){openDrivePreview(item);});
+      add('download','Download',function(){downloadDriveFile(item);});
+    }
+    if(driveCanManage(item)){
+      add('share','Share',function(){openDriveShare(item,isFolder);});
+      add('rename','Rename',function(){openDriveRename(item,isFolder);});
+      add('move','Move to folder',function(){openDriveMove(item,isFolder);});
+      add('trash','Delete',function(){openDriveDelete(item,isFolder);},true);
+    }
+    driveMenu.hidden=false;
+    var rect=anchor.getBoundingClientRect();
+    var menuWidth=driveMenu.offsetWidth||230;
+    var menuHeight=driveMenu.offsetHeight||260;
+    var left=Math.min(rect.right-menuWidth,window.innerWidth-menuWidth-10);
+    var top=rect.bottom+6;
+    if(top+menuHeight>window.innerHeight-10)top=Math.max(10,rect.top-menuHeight-6);
+    driveMenu.style.left=Math.max(10,left)+'px';
+    driveMenu.style.top=top+'px';
+    var first=driveMenu.querySelector('button');
+    if(first)first.focus();
+  }
+  document.addEventListener('click',function(e){
+    if(driveMenu&&!driveMenu.hidden&&!driveMenu.contains(e.target))closeDriveMenu();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')closeDriveMenu();
+  });
+  window.addEventListener('resize',closeDriveMenu);
+  /* ----- upload ----- */
+  function driveUploadRow(name){
+    var row=document.createElement('div');
+    row.className='drive-upload-row';
+    row.innerHTML='<span class="up-name"></span><span class="drive-bar"><i></i></span><span class="up-state">Uploading</span>';
+    row.querySelector('.up-name').textContent=name;
+    if(driveUploads)driveUploads.appendChild(row);
+    return {
+      done:function(){
+        row.className='drive-upload-row done';
+        row.querySelector('.up-state').textContent='Uploaded ✓';
+        setTimeout(function(){if(row.parentNode)row.parentNode.removeChild(row);},4500);
+      },
+      error:function(message){
+        row.className='drive-upload-row error';
+        row.querySelector('.up-state').textContent=message;
+        var dismiss=document.createElement('button');
+        dismiss.type='button';dismiss.className='drive-dots';
+        dismiss.style.position='static';dismiss.textContent='×';
+        dismiss.setAttribute('aria-label','Dismiss upload error for '+name);
+        dismiss.addEventListener('click',function(){
+          if(row.parentNode)row.parentNode.removeChild(row);
+        });
+        row.appendChild(dismiss);
+      }
+    };
+  }
+  function uploadDriveFiles(fileList){
+    var files=[].slice.call(fileList||[]);
+    if(!files.length)return;
+    if(!canUseDocuments()){
+      setDriveMsg('Log in first, then upload your documents.');
+      return;
+    }
+    if(!driveCanWriteHere()){
+      setDriveMsg('This is a shared folder from someone else, so uploads go to your own folders. Open Documents or one of your folders to upload.');
+      return;
+    }
+    setDriveMsg('');
+    var folderId=driveFolderId;
+    var chain=Promise.resolve();
+    var uploaded=0,failed=0;
+    files.forEach(function(file){
+      chain=chain.then(function(){
+        var row=driveUploadRow(file.name);
+        if(file.size>DRIVE_MAX_BYTES){
+          failed++;
+          row.error('Too large. Files can be up to 25 MB.');
+          return null;
+        }
+        var safeName=String(file.name||'document').replace(/[^\w.\-]+/g,'_');
+        var path=profile.id+'/'+Date.now()+'_'+safeName;
+        return client.storage.from('documents').upload(path,file,{
+          contentType:file.type||'application/octet-stream',
+          cacheControl:'3600',
+          upsert:false
+        }).then(function(res){
+          if(res.error)throw res.error;
+          return client.from('documents').insert({
+            owner_id:profile.id,
+            folder_id:folderId,
+            name:file.name,
+            storage_path:path,
+            mime_type:file.type||'application/octet-stream',
+            size_bytes:file.size,
+            visibility:'private'
+          }).select('id').single();
+        }).then(function(res){
+          if(res&&res.error){
+            return client.storage.from('documents').remove([path])
+              .catch(function(){})
+              .then(function(){throw res.error;});
+          }
+          uploaded++;
+          row.done();
+        }).catch(function(err){
+          failed++;
+          row.error('Upload failed'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+        });
+      });
+    });
+    chain.then(function(){
+      if(uploaded&&!failed){
+        setDriveMsg(uploaded===1?'Document uploaded. It is private until you share it.':uploaded+' documents uploaded. They are private until you share them.','success');
+      }else if(uploaded&&failed){
+        setDriveMsg(uploaded+' uploaded, '+failed+' could not upload. See the messages above.');
+      }
+      return loadDocuments({quiet:true});
+    });
+  }
+  if(driveUploadBtn&&driveFileInput){
+    driveUploadBtn.addEventListener('click',function(){driveFileInput.click();});
+    driveFileInput.addEventListener('change',function(){
+      uploadDriveFiles(driveFileInput.files);
+      driveFileInput.value='';
+    });
+  }
+  if(driveWrap){
+    var dragDepth=0;
+    driveWrap.addEventListener('dragenter',function(e){
+      e.preventDefault();dragDepth++;
+      driveWrap.classList.add('dragging');
+    });
+    driveWrap.addEventListener('dragover',function(e){e.preventDefault();});
+    driveWrap.addEventListener('dragleave',function(e){
+      e.preventDefault();dragDepth=Math.max(0,dragDepth-1);
+      if(!dragDepth)driveWrap.classList.remove('dragging');
+    });
+    driveWrap.addEventListener('drop',function(e){
+      e.preventDefault();dragDepth=0;
+      driveWrap.classList.remove('dragging');
+      if(e.dataTransfer)uploadDriveFiles(e.dataTransfer.files);
+    });
+  }
+  /* ----- new folder and rename ----- */
+  function setDriveNameMsg(text){
+    if(driveNameMsg)driveNameMsg.textContent=text||'';
+  }
+  function openDriveNameModal(action){
+    driveNameAction=action;
+    setDriveNameMsg('');
+    if(driveNameModal)driveNameModal.hidden=false;
+    setTimeout(function(){
+      if(driveNameInput){driveNameInput.focus();driveNameInput.select();}
+    },40);
+  }
+  function closeDriveNameModal(){
+    if(driveNameModal)driveNameModal.hidden=true;
+    driveNameAction=null;
+  }
+  if(driveNewFolderBtn){
+    driveNewFolderBtn.addEventListener('click',function(){
+      if(!canUseDocuments()||!driveCanWriteHere())return;
+      if(driveNameTitle)driveNameTitle.textContent='New folder';
+      if(driveNameLead)driveNameLead.textContent='Give the folder a clear name. It starts private, and you can share it from its three dot menu.';
+      if(driveNameInput)driveNameInput.value='';
+      if(driveNameSave)driveNameSave.textContent='Create folder';
+      openDriveNameModal({type:'create'});
+    });
+  }
+  function openDriveRename(item,isFolder){
+    if(driveNameTitle)driveNameTitle.textContent=isFolder?'Rename folder':'Rename document';
+    if(driveNameLead)driveNameLead.textContent='Choose a clear name so everyone can find it again.';
+    if(driveNameInput)driveNameInput.value=item.name||'';
+    if(driveNameSave)driveNameSave.textContent='Save name';
+    openDriveNameModal({type:'rename',item:item,isFolder:isFolder});
+  }
+  if(driveNameForm){
+    driveNameForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!driveNameAction||!canUseDocuments())return;
+      var name=clean(driveNameInput?driveNameInput.value:'');
+      if(!name){setDriveNameMsg('Enter a name first.');return;}
+      var action=driveNameAction;
+      setBusy(driveNameSave,true,'Saving');
+      var job;
+      if(action.type==='create'){
+        job=client.from('document_folders').insert({
+          owner_id:profile.id,
+          parent_id:driveFolderId,
+          name:name,
+          visibility:'private'
+        }).select('id').single();
+      }else{
+        job=client.from(action.isFolder?'document_folders':'documents')
+          .update({name:name}).eq('id',action.item.id).select('id').single();
+      }
+      job.then(function(res){
+        if(res.error)throw res.error;
+        setBusy(driveNameSave,false);
+        closeDriveNameModal();
+        setDriveMsg(action.type==='create'?'Folder created. It is private until you share it.':'Renamed to '+name+'.','success');
+        return loadDocuments({quiet:true});
+      }).catch(function(err){
+        setBusy(driveNameSave,false);
+        setDriveNameMsg('Could not save'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+      });
+    });
+  }
+  var driveNameCancel=$('driveNameCancel');
+  if(driveNameCancel)driveNameCancel.addEventListener('click',closeDriveNameModal);
+  if(driveNameModal){
+    driveNameModal.addEventListener('click',function(e){
+      if(e.target===driveNameModal)closeDriveNameModal();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!driveNameModal.hidden)closeDriveNameModal();
+    });
+  }
+  /* ----- share ----- */
+  function setDriveShareMsg(text,type){
+    if(!driveShareMsg)return;
+    driveShareMsg.textContent=text||'';
+    driveShareMsg.className='drive-msg'+(type==='success'?' success':'');
+  }
+  function openDriveShare(item,isFolder){
+    driveShareItem={item:item,isFolder:isFolder};
+    if(driveShareLead){
+      driveShareLead.textContent='Choose who can see '+(isFolder?'the folder ':'')+'“'+item.name+'”.';
+    }
+    var radios=document.querySelectorAll('input[name="driveVisibility"]');
+    radios.forEach(function(r){r.checked=r.value===(item.visibility==='shared'?'shared':'private');});
+    if(driveShareLink)driveShareLink.value='';
+    paintDriveShareLink();
+    setDriveShareMsg('');
+    if(driveShareModal)driveShareModal.hidden=false;
+  }
+  function paintDriveShareLink(){
+    if(!driveShareItem)return;
+    var picked=document.querySelector('input[name="driveVisibility"]:checked');
+    var shared=picked&&picked.value==='shared';
+    var savedShared=driveShareItem.item.visibility==='shared';
+    /* A copy link is only created once sharing has been saved, so a
+       private document can never gain a working external link. */
+    var showLink=!driveShareItem.isFolder&&shared&&savedShared;
+    if(driveLinkRow)driveLinkRow.hidden=!showLink;
+    if(!showLink&&driveShareLink)driveShareLink.value='';
+    if(driveLinkNote){
+      driveLinkNote.hidden=driveShareItem.isFolder;
+      if(showLink){
+        driveLinkNote.textContent='The link works for 7 days for anyone who has it, so only share it with people you trust.';
+      }else if(shared&&!savedShared){
+        driveLinkNote.textContent='Save sharing first. The copy link appears here once sharing is saved.';
+      }else if(!shared&&savedShared){
+        driveLinkNote.textContent='Saving Private stops handbook access straight away. Links copied earlier keep working until they expire, up to 7 days after they were created.';
+      }else{
+        driveLinkNote.textContent='Private documents have no link. Share with everyone in the handbook and save to get a copy link.';
+      }
+    }
+    if(showLink&&driveShareLink&&!driveShareLink.value){
+      driveShareLink.value='Creating link';
+      driveSignedUrl(driveShareItem.item,7*24*3600).then(function(url){
+        if(driveShareLink)driveShareLink.value=url;
+      }).catch(function(){
+        if(driveShareLink)driveShareLink.value='';
+        setDriveShareMsg('The share link could not be created. Save sharing first, then open Share again.');
+      });
+    }
+  }
+  document.querySelectorAll('input[name="driveVisibility"]').forEach(function(radio){
+    radio.addEventListener('change',paintDriveShareLink);
+  });
+  function closeDriveShare(){
+    if(driveShareModal)driveShareModal.hidden=true;
+    driveShareItem=null;
+  }
+  var driveShareCancel=$('driveShareCancel'),driveCopyLink=$('driveCopyLink');
+  if(driveShareCancel)driveShareCancel.addEventListener('click',closeDriveShare);
+  if(driveCopyLink){
+    driveCopyLink.addEventListener('click',function(){
+      if(!driveShareLink||!driveShareLink.value)return;
+      var done=function(){setDriveShareMsg('Link copied. It works for 7 days for anyone who has it.','success');};
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(driveShareLink.value).then(done).catch(function(){
+          driveShareLink.focus();driveShareLink.select();
+          setDriveShareMsg('Copy the selected link to share this file.');
+        });
+      }else{
+        driveShareLink.focus();driveShareLink.select();
+        setDriveShareMsg('Copy the selected link to share this file.');
+      }
+    });
+  }
+  if(driveShareSave){
+    driveShareSave.addEventListener('click',function(){
+      if(!driveShareItem||!canUseDocuments())return;
+      var picked=document.querySelector('input[name="driveVisibility"]:checked');
+      var visibility=picked?picked.value:'private';
+      var share=driveShareItem;
+      setBusy(driveShareSave,true,'Saving');
+      client.from(share.isFolder?'document_folders':'documents')
+        .update({visibility:visibility})
+        .eq('id',share.item.id)
+        .select('id').single()
+        .then(function(res){
+          if(res.error)throw res.error;
+          setBusy(driveShareSave,false);
+          closeDriveShare();
+          setDriveMsg(visibility==='shared'
+            ?'Shared. Everyone in the handbook can now see “'+share.item.name+'”.'
+            :'Private. Only you and Admin can see “'+share.item.name+'” now.','success');
+          return loadDocuments({quiet:true});
+        })
+        .catch(function(err){
+          setBusy(driveShareSave,false);
+          setDriveShareMsg('Could not save sharing'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+        });
+    });
+  }
+  if(driveShareModal){
+    driveShareModal.addEventListener('click',function(e){
+      if(e.target===driveShareModal)closeDriveShare();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!driveShareModal.hidden)closeDriveShare();
+    });
+  }
+  /* ----- preview and download ----- */
+  function downloadDriveFile(file){
+    driveSignedUrl(file,3600,file.name||'document').then(function(url){
+      var a=document.createElement('a');
+      a.href=url;
+      a.download=file.name||'document';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }).catch(function(){
+      setDriveMsg('This document could not be downloaded. Check your connection and try again.');
+    });
+  }
+  function openDrivePreview(file){
+    drivePreviewItem=file;
+    if(drivePreviewTitle)drivePreviewTitle.textContent=file.name||'Preview';
+    if(drivePreviewMeta){
+      drivePreviewMeta.textContent=driveSize(file.size_bytes)+' · '+driveDate(file.created_at)
+        +' · '+(driveOwns(file)?'Your document':'Shared by '+driveOwnerName(file))
+        +' · '+(file.visibility==='shared'?'Shared':'Private');
+    }
+    if(drivePreviewBody){
+      drivePreviewBody.innerHTML='';
+      var kind=driveKind(file);
+      if(kind.cls==='pdf'||kind.cls==='img'||kind.cls==='txt'){
+        var loading=document.createElement('div');
+        loading.className='drive-preview-none';
+        loading.textContent='Loading preview';
+        drivePreviewBody.appendChild(loading);
+        driveSignedUrl(file,3600).then(function(url){
+          if(drivePreviewItem!==file)return;
+          drivePreviewBody.innerHTML='';
+          if(kind.cls==='pdf'){
+            var frame=document.createElement('iframe');
+            frame.src=url;frame.title='Preview of '+file.name;
+            drivePreviewBody.appendChild(frame);
+            return null;
+          }
+          if(kind.cls==='img'){
+            var img=document.createElement('img');
+            img.src=url;img.alt=file.name||'Document image';
+            drivePreviewBody.appendChild(img);
+            return null;
+          }
+          var pre=document.createElement('pre');
+          pre.textContent='Loading preview';
+          drivePreviewBody.appendChild(pre);
+          return fetch(url).then(function(res){
+          if(!res.ok)throw new Error('Preview unavailable');
+          return res.text();
+        }).then(function(text){
+            pre.textContent=text.length>60000?text.slice(0,60000)+'\n\nPreview shortened. Download the file to read the rest.':text;
+          }).catch(function(){
+            pre.textContent='This file could not be previewed here. Download it to read it on your device.';
+          });
+        }).catch(function(){
+          if(drivePreviewItem!==file)return;
+          drivePreviewBody.innerHTML='<div class="drive-preview-none"><b style="color:var(--purple)">Preview could not load</b><p>Check your connection, or download the file to read it on your device.</p></div>';
+        });
+      }else{
+        var none=document.createElement('div');
+        none.className='drive-preview-none';
+        none.innerHTML='<b style="color:var(--purple)">Preview is not available for this file type</b>'
+          +'<p>Download it to open it on your device, or open it in a new tab.</p>';
+        drivePreviewBody.appendChild(none);
+      }
+    }
+    if(drivePreviewModal)drivePreviewModal.hidden=false;
+  }
+  function closeDrivePreview(){
+    if(drivePreviewModal)drivePreviewModal.hidden=true;
+    if(drivePreviewBody)drivePreviewBody.innerHTML='';
+    drivePreviewItem=null;
+  }
+  var drivePreviewClose=$('drivePreviewClose');
+  var drivePreviewOpen=$('drivePreviewOpen');
+  var drivePreviewDownload=$('drivePreviewDownload');
+  if(drivePreviewClose)drivePreviewClose.addEventListener('click',closeDrivePreview);
+  if(drivePreviewOpen){
+    drivePreviewOpen.addEventListener('click',function(){
+      if(!drivePreviewItem)return;
+      var target=window.open('','_blank');
+      driveSignedUrl(drivePreviewItem,3600).then(function(url){
+        if(target)target.location=url;
+        else window.open(url,'_blank','noopener');
+      }).catch(function(){
+        if(target)target.close();
+        setDriveMsg('This document could not be opened. Check your connection and try again.');
+      });
+    });
+  }
+  if(drivePreviewDownload){
+    drivePreviewDownload.addEventListener('click',function(){
+      if(drivePreviewItem)downloadDriveFile(drivePreviewItem);
+    });
+  }
+  if(drivePreviewModal){
+    drivePreviewModal.addEventListener('click',function(e){
+      if(e.target===drivePreviewModal)closeDrivePreview();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!drivePreviewModal.hidden)closeDrivePreview();
+    });
+  }
+  /* ----- move ----- */
+  function setDriveMoveMsg(text){
+    if(driveMoveMsg)driveMoveMsg.textContent=text||'';
+  }
+  function openDriveMove(item,isFolder){
+    driveMoveItem={item:item,isFolder:isFolder};
+    if(driveMoveLead){
+      driveMoveLead.textContent='Choose where “'+item.name+'” should live. You can move it into your own folders'
+        +(driveIsAdmin()?' or any folder':'')+'.';
+    }
+    setDriveMoveMsg('');
+    if(driveMoveList){
+      driveMoveList.innerHTML='';
+      var blocked=isFolder?[item.id].concat(driveDescendantFolderIds(item.id)):[];
+      var targets=driveFolders.filter(function(f){
+        return driveCanManage(f)&&blocked.indexOf(f.id)===-1;
+      });
+      targets=driveSorted(targets,true);
+      var currentParent=isFolder?(item.parent_id||null):(item.folder_id||null);
+      var addTarget=function(id,label,depth){
+        var btn=document.createElement('button');
+        btn.type='button';
+        btn.innerHTML=DRIVE_FOLDER_SVG+'<span></span>';
+        var span=btn.querySelector('span');
+        span.textContent=label;
+        span.style.paddingLeft=(depth*18)+'px';
+        if(String(currentParent||'')===String(id||'')){
+          btn.disabled=true;
+          span.textContent=label+' (current location)';
+        }
+        btn.addEventListener('click',function(){moveDriveItem(id);});
+        driveMoveList.appendChild(btn);
+      };
+      addTarget(null,'Documents (top level)',0);
+      targets.forEach(function(f){
+        addTarget(f.id,f.name,Math.max(0,driveFolderPath(f).length-1));
+      });
+      if(!targets.length){
+        var note=document.createElement('p');
+        note.className='drive-note';
+        note.textContent='You have no folders yet. Create a folder first, then move this into it.';
+        driveMoveList.appendChild(note);
+      }
+    }
+    if(driveMoveModal)driveMoveModal.hidden=false;
+  }
+  function moveDriveItem(targetFolderId){
+    if(!driveMoveItem||!canUseDocuments())return;
+    var move=driveMoveItem;
+    var payload=move.isFolder?{parent_id:targetFolderId}:{folder_id:targetFolderId};
+    client.from(move.isFolder?'document_folders':'documents')
+      .update(payload).eq('id',move.item.id).select('id').single()
+      .then(function(res){
+        if(res.error)throw res.error;
+        if(driveMoveModal)driveMoveModal.hidden=true;
+        driveMoveItem=null;
+        var target=targetFolderId?driveFolderById(targetFolderId):null;
+        setDriveMsg('Moved “'+move.item.name+'” to '+(target?'“'+target.name+'”':'Documents')+'.','success');
+        return loadDocuments({quiet:true});
+      })
+      .catch(function(err){
+        setDriveMoveMsg('Could not move it'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+      });
+  }
+  var driveMoveCancel=$('driveMoveCancel');
+  if(driveMoveCancel){
+    driveMoveCancel.addEventListener('click',function(){
+      if(driveMoveModal)driveMoveModal.hidden=true;
+      driveMoveItem=null;
+    });
+  }
+  if(driveMoveModal){
+    driveMoveModal.addEventListener('click',function(e){
+      if(e.target===driveMoveModal){driveMoveModal.hidden=true;driveMoveItem=null;}
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!driveMoveModal.hidden){driveMoveModal.hidden=true;driveMoveItem=null;}
+    });
+  }
+  /* ----- delete ----- */
+  function setDriveDeleteMsg(text){
+    if(driveDeleteMsg)driveDeleteMsg.textContent=text||'';
+  }
+  function openDriveDelete(item,isFolder){
+    driveDeleteItem={item:item,isFolder:isFolder};
+    if(driveDeleteLead){
+      if(isFolder){
+        var ids=[item.id].concat(driveDescendantFolderIds(item.id));
+        var inside=driveFiles.filter(function(f){return ids.indexOf(f.folder_id)>-1;}).length;
+        driveDeleteLead.textContent='Delete the folder “'+item.name+'”'
+          +(inside?' and the '+inside+(inside===1?' document':' documents')+' inside it':'')
+          +'? This cannot be undone.';
+      }else{
+        driveDeleteLead.textContent='Delete “'+item.name+'”? This cannot be undone'
+          +(item.visibility==='shared'?', and everyone in the handbook will lose access':'')+'.';
+      }
+    }
+    setDriveDeleteMsg('');
+    if(driveDeleteModal)driveDeleteModal.hidden=false;
+  }
+  function closeDriveDelete(){
+    if(driveDeleteModal)driveDeleteModal.hidden=true;
+    driveDeleteItem=null;
+  }
+  function deleteDriveRows(table,ids){
+    if(!ids.length)return Promise.resolve();
+    return client.from(table).delete().in('id',ids).select('id')
+      .then(function(res){if(res.error)throw res.error;});
+  }
+  if(driveDeleteConfirm){
+    driveDeleteConfirm.addEventListener('click',function(){
+      if(!driveDeleteItem||!canUseDocuments())return;
+      var del=driveDeleteItem;
+      setBusy(driveDeleteConfirm,true,'Deleting');
+      var job;
+      if(del.isFolder){
+        var folderIds=[del.item.id].concat(driveDescendantFolderIds(del.item.id));
+        var filesInside=driveFiles.filter(function(f){return folderIds.indexOf(f.folder_id)>-1;});
+        var paths=filesInside.map(function(f){return f.storage_path;}).filter(Boolean);
+        job=deleteDriveRows('documents',filesInside.map(function(f){return f.id;}))
+          .then(function(){
+            if(!paths.length)return null;
+            return client.storage.from('documents').remove(paths).catch(function(){});
+          })
+          .then(function(){
+            /* Deepest folders first so parent links never block. */
+            var ordered=folderIds.slice().sort(function(a,b){
+              var fa=driveFolderById(a),fb=driveFolderById(b);
+              return driveFolderPath(fb||{id:b}).length-driveFolderPath(fa||{id:a}).length;
+            });
+            var chain=Promise.resolve();
+            ordered.forEach(function(id){
+              chain=chain.then(function(){return deleteDriveRows('document_folders',[id]);});
+            });
+            return chain;
+          });
+      }else{
+        job=deleteDriveRows('documents',[del.item.id])
+          .then(function(){
+            if(!del.item.storage_path)return null;
+            return client.storage.from('documents').remove([del.item.storage_path]).catch(function(){});
+          });
+      }
+      job.then(function(){
+        setBusy(driveDeleteConfirm,false);
+        var wasCurrent=del.isFolder&&String(driveFolderId||'')===String(del.item.id);
+        closeDriveDelete();
+        if(wasCurrent)driveFolderId=null;
+        setDriveMsg('Deleted “'+del.item.name+'”.','success');
+        return loadDocuments({quiet:true});
+      }).catch(function(err){
+        setBusy(driveDeleteConfirm,false);
+        setDriveDeleteMsg('Could not delete'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+        loadDocuments({quiet:true});
+      });
+    });
+  }
+  var driveDeleteCancel=$('driveDeleteCancel');
+  if(driveDeleteCancel)driveDeleteCancel.addEventListener('click',closeDriveDelete);
+  if(driveDeleteModal){
+    driveDeleteModal.addEventListener('click',function(e){
+      if(e.target===driveDeleteModal)closeDriveDelete();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!driveDeleteModal.hidden)closeDriveDelete();
+    });
+  }
+  /* ----- toolbar wiring ----- */
+  if(driveSearch){
+    driveSearch.addEventListener('input',function(){
+      driveQuery=driveSearch.value;
+      paintDrive();
+    });
+  }
+  if(driveSort){
+    driveSort.addEventListener('change',function(){
+      driveSortBy=driveSort.value;
+      paintDrive();
+    });
+  }
+  if(driveGridBtn)driveGridBtn.addEventListener('click',function(){driveView='grid';paintDrive();});
+  if(driveListBtn)driveListBtn.addEventListener('click',function(){driveView='list';paintDrive();});
+  document.addEventListener('click',function(e){
+    var go=e.target&&e.target.closest?e.target.closest('[data-goto="documents"]'):null;
+    if(!go)return;
+    setTimeout(function(){
+      if(!canUseDocuments()){paintDrive();return;}
+      loadDocuments(driveLoaded?{quiet:true}:{});
+    },0);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&canUseDocuments()&&driveLoaded){
+      loadDocuments({quiet:true});
+    }
+  });
+  paintDrive();
+
+
   /* ----- start ----- */
   if(hasRecoveryLink){
     showResetForm();
@@ -12878,7 +14155,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         return;
       }
       if(event==='SIGNED_OUT'){
-        sessionUser=null;profile=null;entered=false;stopAnnouncements(true);stopSurveys(true);stopStudentVoice(true);
+        sessionUser=null;profile=null;entered=false;stopAnnouncements(true);stopSurveys(true);stopStudentVoice(true);stopDocuments(true);
         window.__HC_ADMIN_AUTHED__=false;paintAccountLabel();
         return;
       }
