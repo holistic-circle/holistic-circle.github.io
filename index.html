@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.11">
+<meta name="hc-build" content="20261218.12">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -10444,10 +10444,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
   }
   function loadSubmissions(){
-    return client.from('submissions').select('item_key,writing,submitted,created_at,updated_at')
+    return client.from('submissions').select('item_key,writing,submitted,updated_at')
       .eq('user_id',sessionUser.id)
       .then(function(res){
-        if(res.error)throw res.error;
+        if(res.error){
+          try{console.error('[HC] Student task writing load failed',res.error);}catch(e){}
+          throw res.error;
+        }
         applySubmissions(res.data||[]);
         return true;
       });
@@ -19851,6 +19854,163 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(!typingIn(studentDetail))renderStudentDetail(selectedStudentId,false);
     }
   }
+  /* Admin Students loading is split into separate queries so one
+     failing table never blocks the rest. public.submissions has no
+     created_at column (asking for it returns Postgres 42703 and was
+     the "task progress could not load" banner), so only columns
+     that exist are requested, with a select('*') fallback and then
+     one query per student if the bulk query still fails. A partial
+     result keeps the last good cache for the students it could not
+     reach, shows no banner, logs the exact error to the console,
+     and retries quietly. */
+  var adminLoadRetryTimer=null;
+  function logAdminLoadError(label,error,extra){
+    var info={
+      label:label,
+      code:error&&error.code?String(error.code):'',
+      message:error&&error.message?String(error.message):String(error||'Unknown error'),
+      details:error&&error.details?String(error.details):'',
+      hint:error&&error.hint?String(error.hint):'',
+      status:error&&error.status?error.status:'',
+      at:new Date().toISOString()
+    };
+    if(extra)Object.keys(extra).forEach(function(k){info[k]=extra[k];});
+    try{console.error('[HC Admin] '+label+' load failed',info,error);}catch(e){}
+    try{
+      window.__HC_ADMIN_LOAD_ERRORS__=window.__HC_ADMIN_LOAD_ERRORS__||[];
+      window.__HC_ADMIN_LOAD_ERRORS__.push(info);
+      if(window.__HC_ADMIN_LOAD_ERRORS__.length>20)
+        window.__HC_ADMIN_LOAD_ERRORS__.splice(0,window.__HC_ADMIN_LOAD_ERRORS__.length-20);
+    }catch(e){}
+    return info;
+  }
+  function isColumnLoadError(error){
+    if(!error)return false;
+    var code=String(error.code||'');
+    var text=String(error.message||'')+' '+String(error.details||'');
+    return code==='42703'||code==='PGRST204'||
+      /does not exist|Could not find the .* column|column .* does not/i.test(text);
+  }
+  function adminLoadDelay(ms){
+    return new Promise(function(resolve){setTimeout(resolve,ms);});
+  }
+  /* One query attempt with a firm timeout. Resolves, never rejects,
+     with {data,error}. Transient failures retry once; a missing
+     column never retries the same query, the caller falls back. */
+  function runAdminQuery(label,makeQuery,allowRetry){
+    var attempt=function(triesLeft){
+      var timedOut=false;
+      var queryPromise;
+      try{queryPromise=Promise.resolve(makeQuery());}
+      catch(e){queryPromise=Promise.reject(e);}
+      var timeoutPromise=new Promise(function(resolve){
+        setTimeout(function(){
+          timedOut=true;
+          resolve({data:null,error:{code:'HC_TIMEOUT',
+            message:label+' query timed out after 12 seconds'}});
+        },12000);
+      });
+      return Promise.race([queryPromise,timeoutPromise]).then(function(res){
+        if(!res)res={data:null,error:{message:label+' query returned no result'}};
+        if(res.error&&triesLeft>0&&!isColumnLoadError(res.error)){
+          logAdminLoadError(label,res.error,{retrying:true});
+          return adminLoadDelay(800).then(function(){return attempt(triesLeft-1);});
+        }
+        return res;
+      },function(err){
+        var error=err&&err.message?err:{message:String(err||label+' query failed')};
+        if(triesLeft>0&&!isColumnLoadError(error)){
+          logAdminLoadError(label,error,{retrying:true});
+          return adminLoadDelay(800).then(function(){return attempt(triesLeft-1);});
+        }
+        return {data:null,error:error};
+      });
+    };
+    return attempt(allowRetry?1:0);
+  }
+  /* Page through a table 1000 rows at a time so a growing class
+     never silently truncates at the PostgREST row limit. Rows read
+     before a later page fails are kept as a partial result. */
+  function fetchAdminRows(label,makePage){
+    var rows=[],pageSize=1000;
+    var next=function(from){
+      return runAdminQuery(label,function(){return makePage(from,from+pageSize-1);},true)
+        .then(function(res){
+          if(res.error)return {data:rows,error:res.error,partial:rows.length>0};
+          var batch=res.data||[];
+          rows=rows.concat(batch);
+          if(batch.length<pageSize)return {data:rows,error:null,partial:false};
+          return next(from+pageSize);
+        });
+    };
+    return next(0);
+  }
+  /* Last resort: one small query per student, a few at a time.
+     Students who load replace their cached rows; students who do
+     not keep the cache, so progress never drops back to zero. */
+  function fetchRowsPerStudent(label,students,makeQuery){
+    var rows=[],okIds={},firstError=null,index=0;
+    var worker=function(){
+      if(index>=students.length)return Promise.resolve();
+      var student=students[index++];
+      return runAdminQuery(label+' for one student',function(){
+        return makeQuery(student.id);
+      },false).then(function(res){
+        if(res.error){
+          if(!firstError)firstError=res.error;
+          logAdminLoadError(label,res.error,{studentId:student.id,perStudent:true});
+        }else{
+          okIds[student.id]=true;
+          rows=rows.concat(res.data||[]);
+        }
+        return worker();
+      });
+    };
+    var workers=[];
+    for(var i=0;i<Math.min(5,students.length);i++)workers.push(worker());
+    return Promise.all(workers).then(function(){
+      return {data:rows,error:firstError,okIds:okIds,
+        okCount:Object.keys(okIds).length};
+    });
+  }
+  function buildSubmissionMaps(rows,profileById){
+    var byUser={},counts={},lastActivity={};
+    (rows||[]).forEach(function(row){
+      if(!row||!clean(row.writing))return;
+      /* Only the student's own program tasks count: Social Work
+         keys are social_work/hd<week>_<day>, BCS keys start bcs/. */
+      var ownerProfile=profileById[row.user_id];
+      if(!ownerProfile||ownerProfile.role==='admin')return;
+      var parsedKey=parseItemKey(row.item_key);
+      if(!parsedKey)return;
+      if(ownerProfile.program==='bcs'&&parsedKey.program!=='bcs')return;
+      if(ownerProfile.program!=='bcs'&&parsedKey.program!=='social_work')return;
+      if(!byUser[row.user_id])byUser[row.user_id]=[];
+      byUser[row.user_id].push(row);
+      /* Progress counts submitted=true only. Draft writing shows
+         for feedback but never completes a task. */
+      if(row.submitted)counts[row.user_id]=(counts[row.user_id]||0)+1;
+      var stamp=row.updated_at||row.created_at||'';
+      if(stamp&&(!lastActivity[row.user_id]||stamp>lastActivity[row.user_id]))
+        lastActivity[row.user_id]=stamp;
+    });
+    return {byUser:byUser,counts:counts,lastActivity:lastActivity};
+  }
+  function cachedRowsForStudents(byUser,students,skipIds){
+    var rows=[];
+    students.forEach(function(p){
+      if(skipIds&&skipIds[p.id])return;
+      (byUser[p.id]||[]).forEach(function(row){rows.push(row);});
+    });
+    return rows;
+  }
+  function scheduleAdminLoadRetry(){
+    if(adminLoadRetryTimer)return;
+    adminLoadRetryTimer=setTimeout(function(){
+      adminLoadRetryTimer=null;
+      if(window.__HC_ADMIN_AUTHED__&&entered&&!document.hidden)loadStudents(true);
+    },6000);
+  }
   function loadStudents(quiet){
     if(!client||!window.__HC_ADMIN_AUTHED__||!studentGrid)return;
     startSubmissionWatcher();
@@ -19867,92 +20027,166 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(btn)setBusy(btn,true,'Refreshing');
       });
     }
-    Promise.all([
-      client.from('profiles').select('*').order('created_at',{ascending:true}),
-      /* All task writing, submitted or not: a completed task whose
-         Submit never set submitted=true must still show in Admin
-         for feedback instead of disappearing. */
-      client.from('submissions')
-        .select('user_id,item_key,writing,submitted,created_at,updated_at')
-        .order('updated_at',{ascending:false}),
-      client.from('grades').select('student_id,item_key,feedback,status,updated_at'),
-      client.from('account_credentials').select('user_id,full_name,username,password,program,role,account_type,university')
-    ]).then(function(results){
+    var finishBusy=function(){
       loadStudentsBusy=false;
       [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
         if(btn)setBusy(btn,false);
       });
-      if(results[0].error)throw results[0].error;
-      submittedCounts={};submissionsByUser={};lastActivityByUser={};
-      if(!results[1].error){
-        var profileById={};
-        (results[0].data||[]).forEach(function(pr){profileById[pr.id]=pr;});
-        (results[1].data||[]).forEach(function(row){
-          if(!clean(row.writing))return;
-          /* Only the student's own program tasks count: Social
-             Work keys are social_work/hd<week>_<day> with week 0
-             shown as Week 1, BCS keys start with bcs/. */
-          var ownerProfile=profileById[row.user_id];
-          if(!ownerProfile||ownerProfile.role==='admin')return;
-          var parsedKey=parseItemKey(row.item_key);
-          if(!parsedKey)return;
-          if(ownerProfile.program==='bcs'&&parsedKey.program!=='bcs')return;
-          if(ownerProfile.program!=='bcs'&&parsedKey.program!=='social_work')return;
-          if(!submissionsByUser[row.user_id])submissionsByUser[row.user_id]=[];
-          submissionsByUser[row.user_id].push(row);
-          /* Progress and the certificate count submitted=true only.
-             Draft writing shows for feedback but never completes
-             a task. */
-          if(row.submitted)
-            submittedCounts[row.user_id]=(submittedCounts[row.user_id]||0)+1;
-          var stamp=row.updated_at||row.created_at||'';
-          if(stamp&&(!lastActivityByUser[row.user_id]||stamp>lastActivityByUser[row.user_id])){
-            lastActivityByUser[row.user_id]=stamp;
-          }
-        });
-      }
-      taskFeedbackByStudent={};
-      if(!results[2].error){
-        (results[2].data||[]).forEach(function(row){
-          if(!taskFeedbackByStudent[row.student_id])taskFeedbackByStudent[row.student_id]={};
-          taskFeedbackByStudent[row.student_id][row.item_key]=row;
-        });
-      }
-      accountCredentialsByUser={};
-      accountCredentialsError=!!(results[3]&&results[3].error);
-      if(results[3]&&!results[3].error){
-        var liveIds={};
-        (results[0].data||[]).forEach(function(p){liveIds[p.id]=true;});
-        (results[3].data||[]).forEach(function(row){
-          if(liveIds[row.user_id]){
-            accountCredentialsByUser[row.user_id]=row;
-          }else{
-            /* The account is gone, so its saved row goes too. */
-            client.from('account_credentials').delete().eq('user_id',row.user_id)
-              .then(function(){},function(){});
-          }
-        });
-      }
-      renderStudents(results[0].data||[]);
-      if(!results[1].error&&!results[2].error)notifyNewSubmissions();
-      var problems=[];
-      if(results[1].error)problems.push('task progress');
-      if(results[2].error)problems.push('task feedback');
-      if(problems.length&&!quiet){
-        setMsg(studentsMsg,'Student accounts loaded, but '+problems.join(', ')+' could not load. Tap Refresh list to try again.');
-      }
       if(loadStudentsQueued){loadStudentsQueued=false;loadStudents(true);}
-    }).catch(function(){
-      loadStudentsBusy=false;
-      [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
-        if(btn)setBusy(btn,false);
+    };
+    runAdminQuery('Student accounts',function(){
+      return client.from('profiles').select('*').order('created_at',{ascending:true});
+    },true).then(function(profilesRes){
+      if(profilesRes.error)throw profilesRes.error;
+      var profiles=profilesRes.data||[];
+      var profileById={};
+      profiles.forEach(function(pr){profileById[pr.id]=pr;});
+      var students=profiles.filter(function(p){return p.role!=='admin';});
+      var SUB_COLS='user_id,item_key,writing,submitted,updated_at';
+      var GRADE_COLS='student_id,item_key,feedback,status,updated_at';
+      /* Task progress, task feedback and the Accounts sheet each
+         load on their own; none can block or blank the others. */
+      var submissionsJob=fetchAdminRows('Task progress',function(from,to){
+        return client.from('submissions').select(SUB_COLS)
+          .order('user_id',{ascending:true}).order('item_key',{ascending:true})
+          .range(from,to);
+      }).then(function(res){
+        if(!res.error)return {rows:res.data,complete:true,okIds:null};
+        logAdminLoadError('Task progress',res.error,{fallback:'select all columns'});
+        return fetchAdminRows('Task progress',function(from,to){
+          return client.from('submissions').select('*')
+            .order('user_id',{ascending:true}).order('item_key',{ascending:true})
+            .range(from,to);
+        }).then(function(fallbackRes){
+          if(!fallbackRes.error)
+            return {rows:fallbackRes.data,complete:true,okIds:null};
+          logAdminLoadError('Task progress',fallbackRes.error,
+            {fallback:'one query per student'});
+          return fetchRowsPerStudent('Task progress',students,function(id){
+            return client.from('submissions').select(SUB_COLS).eq('user_id',id);
+          }).then(function(perStudent){
+            if(perStudent.okCount)
+              return {rows:perStudent.data,complete:false,okIds:perStudent.okIds};
+            return {rows:null,complete:false,okIds:null,error:perStudent.error};
+          });
+        });
       });
-      if(loadStudentsQueued){loadStudentsQueued=false;loadStudents(true);return;}
-      if(quiet)return;
-      studentsSummary.textContent='Could not load students.';
-      setMsg(studentsMsg,'Could not load student accounts. Check your connection and tap Refresh list.');
-      setMsg(unlockMsg,'Could not load students. Check your connection and tap Refresh list.');
-      setMsg(adminsMsg,'Could not load Admin accounts. Check your connection and tap Refresh list.');
+      var gradesJob=fetchAdminRows('Task feedback',function(from,to){
+        return client.from('grades').select(GRADE_COLS)
+          .order('student_id',{ascending:true}).order('item_key',{ascending:true})
+          .range(from,to);
+      }).then(function(res){
+        if(!res.error)return {rows:res.data,complete:true,okIds:null};
+        logAdminLoadError('Task feedback',res.error,{fallback:'select all columns'});
+        return fetchAdminRows('Task feedback',function(from,to){
+          return client.from('grades').select('*')
+            .order('student_id',{ascending:true}).order('item_key',{ascending:true})
+            .range(from,to);
+        }).then(function(fallbackRes){
+          if(!fallbackRes.error)
+            return {rows:fallbackRes.data,complete:true,okIds:null};
+          logAdminLoadError('Task feedback',fallbackRes.error,
+            {fallback:'one query per student'});
+          return fetchRowsPerStudent('Task feedback',students,function(id){
+            return client.from('grades').select(GRADE_COLS).eq('student_id',id);
+          }).then(function(perStudent){
+            if(perStudent.okCount)
+              return {rows:perStudent.data,complete:false,okIds:perStudent.okIds};
+            return {rows:null,complete:false,okIds:null,error:perStudent.error};
+          });
+        });
+      });
+      var credentialsJob=runAdminQuery('Accounts sheet',function(){
+        return client.from('account_credentials')
+          .select('user_id,full_name,username,password,program,role,account_type,university');
+      },true);
+      return Promise.all([submissionsJob,gradesJob,credentialsJob])
+        .then(function(results){
+          var subRes=results[0],gradeRes=results[1],credRes=results[2];
+          var partial=false;
+          if(subRes.rows){
+            var subRows=subRes.rows;
+            if(!subRes.complete){
+              partial=true;
+              /* Students the fallback could not reach keep their
+                 last good rows instead of showing zero progress. */
+              subRows=subRows.concat(
+                cachedRowsForStudents(submissionsByUser,students,subRes.okIds));
+            }
+            var maps=buildSubmissionMaps(subRows,profileById);
+            submissionsByUser=maps.byUser;
+            submittedCounts=maps.counts;
+            lastActivityByUser=maps.lastActivity;
+          }else{
+            partial=true;
+            logAdminLoadError('Task progress',subRes.error,
+              {fallback:'keeping last good cache'});
+          }
+          if(gradeRes.rows){
+            var nextFeedback={};
+            if(!gradeRes.complete){
+              partial=true;
+              students.forEach(function(p){
+                if(gradeRes.okIds&&gradeRes.okIds[p.id])return;
+                if(taskFeedbackByStudent[p.id])
+                  nextFeedback[p.id]=taskFeedbackByStudent[p.id];
+              });
+            }
+            gradeRes.rows.forEach(function(row){
+              if(!row||!profileById[row.student_id])return;
+              if(!nextFeedback[row.student_id])nextFeedback[row.student_id]={};
+              nextFeedback[row.student_id][row.item_key]=row;
+            });
+            taskFeedbackByStudent=nextFeedback;
+          }else{
+            partial=true;
+            logAdminLoadError('Task feedback',gradeRes.error,
+              {fallback:'keeping last good cache'});
+          }
+          accountCredentialsError=!!credRes.error;
+          if(credRes.error){
+            partial=true;
+            logAdminLoadError('Accounts sheet',credRes.error,
+              {fallback:'keeping last good cache'});
+          }else{
+            var nextCredentials={};
+            (credRes.data||[]).forEach(function(row){
+              if(profileById[row.user_id]){
+                nextCredentials[row.user_id]=row;
+              }else{
+                /* The account is gone, so its saved row goes too. */
+                client.from('account_credentials').delete().eq('user_id',row.user_id)
+                  .then(function(){},function(){});
+              }
+            });
+            accountCredentialsByUser=nextCredentials;
+          }
+          renderStudents(profiles);
+          if(subRes.complete&&gradeRes.complete)notifyNewSubmissions();
+          /* Partial data is still useful data: no banner over the
+             student list. The exact error is in the console and a
+             quiet retry (plus the 10 second poll) heals it. */
+          if(studentsMsg&&/could not load/i.test(studentsMsg.textContent||''))
+            setMsg(studentsMsg,'');
+          if(partial)scheduleAdminLoadRetry();
+          finishBusy();
+        });
+    }).catch(function(error){
+      logAdminLoadError('Student accounts',error,{});
+      var hadCache=allProfiles&&allProfiles.length;
+      if(hadCache){
+        /* Keep the list Admin is looking at and retry quietly. */
+        renderStudents(allProfiles);
+        scheduleAdminLoadRetry();
+      }else if(!quiet){
+        studentsSummary.textContent='Could not load students.';
+        setMsg(studentsMsg,'Could not load student accounts. Check your connection and tap Refresh list.');
+        setMsg(unlockMsg,'Could not load students. Check your connection and tap Refresh list.');
+        setMsg(adminsMsg,'Could not load Admin accounts. Check your connection and tap Refresh list.');
+      }else{
+        scheduleAdminLoadRetry();
+      }
+      finishBusy();
     });
   }
   /* ----- Live submitted tasks for Admin -----
@@ -20425,7 +20659,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return Promise.all([
       client.from('grades').select('item_key,feedback,status,updated_at').eq('student_id',sessionUser.id),
       includeSubmissions
-        ?client.from('submissions').select('item_key,writing,submitted,created_at,updated_at')
+        ?client.from('submissions').select('item_key,writing,submitted,updated_at')
           .eq('user_id',sessionUser.id)
         :Promise.resolve({data:null,error:null})
     ]).then(function(results){
