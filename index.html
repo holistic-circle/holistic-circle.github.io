@@ -5360,7 +5360,6 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
       <button type="button" class="drive-tab active" data-drive-tab="all" role="tab" aria-selected="true">All</button>
       <button type="button" class="drive-tab" data-drive-tab="recent" role="tab" aria-selected="false">Recent</button>
       <button type="button" class="drive-tab" data-drive-tab="starred" role="tab" aria-selected="false">Starred</button>
-      <button type="button" class="drive-tab" data-drive-tab="shared" role="tab" aria-selected="false">Shared with me</button>
     </div>
     <div class="drive-subbar">
       <nav class="drive-crumbs" id="driveCrumbs" aria-label="Folder path"></nav>
@@ -22925,13 +22924,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }else if(driveTab==='starred'){
       folders=driveFolders.filter(function(f){return driveIsStarred(f,true);});
       files=driveFiles.filter(function(f){return driveIsStarred(f,false);});
-    }else if(driveTab==='shared'){
-      folders=driveFolders.filter(function(f){
-        return !driveOwns(f)&&(f.visibility==='shared'||!!driveMyAccess(f,true));
-      });
-      files=driveFiles.filter(function(f){
-        return !driveOwns(f)&&(f.visibility==='shared'||!!driveMyAccess(f,false));
-      });
     }else if(q){
       folders=driveFolders.slice();
       files=driveFiles.slice();
@@ -23057,7 +23049,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(driveTab!=='all'&&!searching){
       var tabLabel=document.createElement('span');
       tabLabel.className='crumb-here';
-      tabLabel.textContent={recent:'Recent',starred:'Starred',shared:'Shared with me'}[driveTab]||'Documents';
+      tabLabel.textContent={recent:'Recent',starred:'Starred'}[driveTab]||'Documents';
       driveCrumbs.appendChild(tabLabel);
       return;
     }
@@ -23186,8 +23178,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         empty.innerHTML='<b>Nothing recent</b><p>Documents you open and share will show here, newest first.</p>';
       }else if(driveTab==='starred'){
         empty.innerHTML='<b>No starred documents</b><p>Tap the three dots on a file or folder and choose Add star to keep it here.</p>';
-      }else if(driveTab==='shared'){
-        empty.innerHTML='<b>Nothing shared with you yet</b><p>Documents other people share with you will show here.</p>';
       }else if(driveCurrentFolder()&&!driveCanWriteHere()){
         empty.innerHTML='<b>This shared folder is empty</b><p>Files shared into this folder will appear here.</p>';
       }else if(driveCurrentFolder()){
