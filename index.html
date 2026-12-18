@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.12">
+<meta name="hc-build" content="20261218.14">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -493,6 +493,10 @@ body.hc-admin .hc-edit-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:cent
 .hc-mini-btn{background:var(--hc-tint);color:var(--purple);border:0;border-radius:99px;padding:8px 15px;font:inherit;font-weight:850;cursor:pointer}
 .hc-mini-btn.danger{background:#fdecec;color:#b00020}
 .hc-add-task-btn{width:100%;background:#eef8f1;color:#14663f;border:2px dashed #8fceaa;border-radius:14px;padding:14px;font:inherit;font-weight:900;cursor:pointer;margin:0 0 16px}
+.hc-mini-btn:disabled{opacity:.38;cursor:not-allowed}
+.hc-task-admin-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;padding-top:12px;border-top:1.5px dashed #e8dcf5}
+.hc-task-admin-row .hc-task-admin-label{font-weight:850;color:var(--purple2);margin-right:2px}
+.hc-module-lead{margin:0 0 16px;color:#5b4a6e;line-height:1.5}
 @media(max-width:560px){.hc-form-row{grid-template-columns:1fr}.bcs-add-module-btn{flex:1 1 100%}}
 .content-edit-card{width:min(680px,100%)}
 @media(max-width:560px){.hc-edit-btn{flex:1 1 100%}}
@@ -4472,6 +4476,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
 <div class="avatar-modal" id="bcsModuleModal" hidden>
   <div class="avatar-card content-edit-card hc-module-form-card" role="dialog" aria-modal="true" aria-labelledby="bcsModuleModalTitle">
     <h2 id="bcsModuleModalTitle">Add module</h2>
+    <p class="hc-module-lead" id="bcsModuleLead"></p>
     <div id="bcsModuleFields"></div>
     <p class="avatar-msg" id="bcsModuleMsg" aria-live="polite"></p>
     <div class="avatar-footer">
@@ -4605,11 +4610,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
 <section class="portal-section" id="section-bcs-welcome">
   <div class="hero hero2 bcs-hero"><svg viewBox="0 0 340 340" role="img" aria-label="Illustration of an NDIS participant in a wheelchair with a support worker"><circle cx="170" cy="180" r="155" fill="#ffc000" opacity=".25"/><circle cx="170" cy="195" r="110" fill="#ff5a43" opacity=".3"/><ellipse cx="170" cy="305" rx="140" ry="9" fill="#000" opacity=".2"/><path d="M40 300c-4-30 0-60 12-80 8 22 14 48 10 80zM300 300c6-28 2-52-10-72-8 20-14 46-10 72z" fill="#2fb67c" opacity=".7"/><path d="M232 62h46a10 10 0 010 0v28a10 10 0 01-10 10h-18l-12 12v-12h-6a10 10 0 01-10-10V72a10 10 0 0110-10z" fill="#fff"/><path d="M255 93c-10-7-14-11-14-16a7 7 0 0114-3 7 7 0 0114 3c0 5-4 9-14 16z" fill="#ff5a43" transform="translate(-2 -6) scale(.9)"/><g stroke-linecap="round" stroke-linejoin="round"><path d="M118 215h58l16 66" fill="none" stroke="#14213d" stroke-width="15"/><path d="M186 284h20" stroke="#14213d" stroke-width="10" fill="none"/><path d="M104 210l-8-62" stroke="#fff" stroke-width="6" fill="none"/><path d="M100 148l-12-8" stroke="#fff" stroke-width="6" fill="none"/><path d="M98 146q24-12 40 0l8 70h-50z" fill="#ff5a43" stroke="none"/><path d="M128 164l34 34" stroke="#ff5a43" stroke-width="11" fill="none"/><circle cx="165" cy="200" r="7" fill="#f2b48c"/><circle cx="119" cy="125" r="19" fill="#f2b48c" stroke="none"/><path d="M100 124c0-20 14-26 28-22 10 3 12 10 10 18-6-8-18-10-38 4z" fill="#2a1b12" stroke="none"/><circle cx="125" cy="128" r="2" fill="#2a1b12" stroke="none"/><path d="M120 136q6 5 12 0" stroke="#2a1b12" stroke-width="2" fill="none"/><circle cx="118" cy="258" r="46" fill="none" stroke="#fff" stroke-width="7"/><circle cx="118" cy="258" r="37" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/><circle cx="118" cy="258" r="6" fill="#ffc000"/><circle cx="192" cy="294" r="9" fill="none" stroke="#fff" stroke-width="4"/></g><g stroke-linecap="round"><rect x="236" y="205" width="17" height="84" rx="7" fill="#14213d"/><rect x="258" y="205" width="17" height="84" rx="7" fill="#14213d"/><rect x="228" y="120" width="54" height="92" rx="16" fill="#ffc000"/><path d="M234 140l-46 38" stroke="#ffc000" stroke-width="11" fill="none"/><circle cx="184" cy="181" r="7" fill="#c98b5e"/><path d="M274 140l12 40" stroke="#ffc000" stroke-width="11" fill="none"/><circle cx="255" cy="98" r="20" fill="#c98b5e"/><path d="M235 96c0-24 22-28 36-18 8 6 8 14 6 20-8-10-22-12-42-2z" fill="#14213d"/><circle cx="262" cy="100" r="2" fill="#14213d"/><path d="M255 108q7 5 14 0" stroke="#14213d" stroke-width="2" fill="none"/><rect x="236" y="150" width="22" height="28" rx="3" fill="#fff"/><path d="M241 158h12M241 164h12M241 170h8" stroke="#439b6a" stroke-width="2"/></g></svg><span class="tagp">Student Handbook · Dandenong, Victoria</span><h2>Welcome to your placement</h2>
   <p class="hero-actions"><button type="button" class="btn" data-goto="bcs">Open Tasks <span aria-hidden="true">→</span></button><button type="button" class="btn hero-ghost" data-goto="research">Research Hub</button></p></div>
-  <div class="stats"><div class="stat"><b data-n="200">200</b><span>placement hours in total</span></div><div class="stat"><b data-n="10">10</b><span>learning modules</span></div><div class="stat"><b data-n="30">30</b><span>module tasks to submit</span></div><div class="stat"><b data-n="7">7</b><span>days a week to choose from</span></div></div><div class="card dash"><svg class="ring" viewBox="0 0 140 140" role="img" aria-label="Overall progress"><circle cx="70" cy="70" r="56" fill="none" stroke="#f0e1cf" stroke-width="14"/><circle id="bcsRingArc" cx="70" cy="70" r="56" fill="none" stroke="#439b6a" stroke-width="14" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset .5s"/><text class="t" x="70" y="72" text-anchor="middle" id="bcsRingPct">0%</text><text class="s" x="70" y="90" text-anchor="middle">complete</text></svg>
+  <div class="stats"><div class="stat"><b data-n="200">200</b><span>placement hours in total</span></div><div class="stat"><b data-n="10" id="bcsWelcomeModuleTotal">10</b><span>learning modules</span></div><div class="stat"><b data-n="30" id="bcsWelcomeTaskTotal">30</b><span>module tasks to submit</span></div><div class="stat"><b data-n="7">7</b><span>days a week to choose from</span></div></div><div class="card dash"><svg class="ring" viewBox="0 0 140 140" role="img" aria-label="Overall progress"><circle cx="70" cy="70" r="56" fill="none" stroke="#f0e1cf" stroke-width="14"/><circle id="bcsRingArc" cx="70" cy="70" r="56" fill="none" stroke="#439b6a" stroke-width="14" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset .5s"/><text class="t" x="70" y="72" text-anchor="middle" id="bcsRingPct">0%</text><text class="s" x="70" y="90" text-anchor="middle">complete</text></svg>
 <div><h3 style="margin:0 0 6px">Your progress</h3><div id="bcsPhases"><div class="ph"><span>Modules 1–2</span><i><b id="bpb0" style="background:#439b6a"></b></i><span id="bpt0">0/6</span></div><div class="ph"><span>Modules 3–4</span><i><b id="bpb1" style="background:#2b7bd6"></b></i><span id="bpt1">0/6</span></div><div class="ph"><span>Modules 5–6</span><i><b id="bpb2" style="background:#6a4fb3"></b></i><span id="bpt2">0/6</span></div><div class="ph"><span>Modules 7–8</span><i><b id="bpb3" style="background:#e8570f"></b></i><span id="bpt3">0/6</span></div><div class="ph"><span>Modules 9–10</span><i><b id="bpb4" style="background:#b0306a"></b></i><span id="bpt4">0/6</span></div></div><p style="margin:12px 0 0"><button type="button" class="btn orange" id="bcsWelcomeContinue" data-bcs-welcome-module="0">Continue: Module 1</button></p></div></div><div class="announce"><strong>Before you begin</strong>
     <ul><li>Your placement is <strong>200 hours on the days you choose</strong>. Agree your attendance days with your supervisor and sign the office register every day, only signed timesheet hours count.</li>
     <li>Running late or sick on a chosen day? <strong>Call Ashwin first</strong>, then text, then email if there is no reply.</li>
-    <li>Admin unlocks each module for you. Open your unlocked module, write in the <strong>Type Here</strong> box and tap Submit to complete each task. Finish all 30 module tasks and your signed Holistic Circle certificate is generated for you.</li></ul></div>
+    <li>Admin unlocks each module for you. Open your unlocked module, write in the <strong>Type Here</strong> box and tap Submit to complete each task. Finish all <span data-bcs-task-total>30</span> module tasks and your signed Holistic Circle certificate is generated for you.</li></ul></div>
 <h3>Explore your handbook</h3><div class="explore-grid"><button type="button" class="explore-card" data-goto="timesheet"><span class="explore-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><strong>Timesheet</strong><em>Open <span aria-hidden="true">→</span></em></button><button type="button" class="explore-card" data-goto="bcs"><span class="explore-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8.5 15.5l2.5 2.5 4.5-4.5"/></svg></span><strong data-bcs-tasks-name>Tasks</strong><em>Open <span aria-hidden="true">→</span></em></button><button type="button" class="explore-card" data-goto="research"><span class="explore-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.6-5-2.2-8-2.2v14.4c3 0 6 .6 8 2.2 2-1.6 5-2.2 8-2.2V3.8c-3 0-6 .6-8 2.2z"/><path d="M12 6v14.4"/></svg></span><strong>Research Hub</strong><em>Open <span aria-hidden="true">→</span></em></button><button type="button" class="explore-card" data-goto="voice"><span class="explore-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5h16v11H9.5L4 19.5z"/><path d="M8 8.5h8M8 11.8h5"/></svg></span><strong>Student Voice</strong><em>Open <span aria-hidden="true">→</span></em></button><button type="button" class="explore-card" data-goto="contact"><span class="explore-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h4l1.8 4.8L8.2 10a12.5 12.5 0 005.8 5.8l1.7-2.6 4.8 1.8v4a2 2 0 01-2.1 2A16.5 16.5 0 013 5.6a2 2 0 012-2.1z"/></svg></span><strong>Contact and Support</strong><em>Open <span aria-hidden="true">→</span></em></button><button type="button" class="explore-card" data-goto="tutorial" data-tutorial-open="quizzes"><span class="explore-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg></span><strong>Tutorial Quizzes</strong><em>Open <span aria-hidden="true">→</span></em></button></div><h3>About Hope Circle and Holistic Circle</h3>
 <p class="lead">Hope Circle is a registered NDIS provider supporting people with disability across Melbourne, Adelaide and Perth. Holistic Circle is its Melbourne sister organisation, focused on capacity building. Our vision is to empower people with disability to live the life they want, by instilling hope and shaping futures. As a placement student you will observe, participate and assist under supervision, and learn how person centred practice works in real services.</p>
 <div class="grid"><div class="card"><div class="ic" style="background:#439b6a"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.5-9 9-9 9z"/></svg></div><h4>Person centred support</h4><p>Every service is built around the person’s preferences, values and goals.</p></div><div class="card"><div class="ic" style="background:#b96c27"><svg viewBox="0 0 24 24"><path d="M4 20l6-6 4 3 6-10M14 7h6v6"/></svg></div><h4>Empowerment and independence</h4><p>We build capacity so people can live confidently and make their own choices.</p></div><div class="card"><div class="ic" style="background:#6a4fb3"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h4>Cultural diversity and inclusion</h4><p>Culturally safe, inclusive practice for people from many national backgrounds.</p></div><div class="card"><div class="ic" style="background:#2b7bd6"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><h4>Communication is the key</h4><p>Stay engaged, share updates early, ask questions freely. Ask your supervisor how you can contribute.</p></div></div>
@@ -6241,8 +6246,8 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     <div class="vis-step" style="--c:#2e7d52;--bg:#eef8f1"><span class="vis-step-num"><small>Step 1</small></span><div class="vis-step-card"><h4>Choose your attendance days</h4><p>Open Tasks in the menu and choose the days you attend. Your 200 hours run on your chosen days, in the order that suits your placement.</p></div></div>
     <div class="vis-step" style="--c:#b7791f;--bg:#fff7e6"><span class="vis-step-num"><small>Step 2</small></span><div class="vis-step-card"><h4>Open your module</h4><p>Open your current module card. Locked module names stay blurred until Admin unlocks the module for you.</p></div></div>
     <div class="vis-step" style="--c:#57157a;--bg:#faf5ff"><span class="vis-step-num"><small>Step 3</small></span><div class="vis-step-card"><h4>Admin unlocks your module</h4><p>You do not need a code. Admin unlocks each module for you in Students, and unlocked modules open automatically when you enter the handbook. If Admin has just unlocked a module, refresh the page and tap your program card again.</p><div class="vis-pinrow" aria-hidden="true"><span>🔓 Admin unlocks · opens automatically</span></div></div></div>
-    <div class="vis-step" style="--c:#0e7c86;--bg:#eefafb"><span class="vis-step-num"><small>Step 4</small></span><div class="vis-step-card"><h4>Write and submit each task</h4><p>Each module has three tasks. Write your evidence in the Type Here box, then select Submit. Your writing saves to your account as you type. Your account is linked to one phone only; ask Admin to reset your device if you change phones. Your progress shows in the menu.</p></div></div>
-    <div class="vis-step" style="--c:#c25e1e;--bg:#fdf1e7"><span class="vis-step-num"><small>Step 5</small></span><div class="vis-step-card"><h4>Complete all 10 modules</h4><p>When all 30 module tasks show Submitted, your Holistic Circle certificate for 200 hours of Bachelor of Community Services placement is generated with your name, the completion date and your supervisor signature.</p></div></div>
+    <div class="vis-step" style="--c:#0e7c86;--bg:#eefafb"><span class="vis-step-num"><small>Step 4</small></span><div class="vis-step-card"><h4>Write and submit each task</h4><p>Write your evidence in the Type Here box, then select Submit. Your writing saves to your account as you type. Your account is linked to one phone only; ask Admin to reset your device if you change phones. Your progress shows in the menu.</p></div></div>
+    <div class="vis-step" style="--c:#c25e1e;--bg:#fdf1e7"><span class="vis-step-num"><small>Step 5</small></span><div class="vis-step-card"><h4>Complete all <span data-bcs-module-total>10</span> modules</h4><p>When all <span data-bcs-task-total>30</span> module tasks show Submitted, your Holistic Circle certificate for 200 hours of Bachelor of Community Services placement is generated with your name, the completion date and your supervisor signature.</p></div></div>
   </div>
   <div class="vis-callout admin-only" style="--c:#57157a;--bg:#faf5ff"><span class="vis-info-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6V11c0 4.6-3 7.8-7 9.4C8 18.8 5 15.6 5 11V5.6Z"/><circle cx="12" cy="10.6" r="2.1"/><path d="M12 12.7v2.6"/></svg></span><p><strong>Admin on this device.</strong> Admin opens with username and password only, and stays signed in on this device. Unlock weeks and modules for each student in Unlock Tasks, create accounts in Create Account, and track students and feedback in Students. Do not use Admin on a shared device.</p></div>
   <p class="confidentiality-note"><strong>Confidentiality.</strong> This handbook is for Holistic Circle placement students and authorised staff only. Please do not share the link, content or student writing with external people. Keep client information deidentified and confidential.</p>
@@ -7174,7 +7179,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         var bb=document.querySelector('input[data-id="'+id+'"]');
         if(isAdminMode())return;
         if(!tt||tt.value.trim().length===0)return;
-        if(bb){bb.checked=true;try{localStorage.setItem(bb.getAttribute('data-id'),'1');localStorage.setItem('hc-submit-'+id,'1');}catch(ex){}}
+        if(bb){bb.checked=true;try{localStorage.setItem(bb.getAttribute('data-id'),'1');localStorage.setItem('hc-note-'+id,tt.value);localStorage.setItem('hc-submit-'+id,'1');}catch(ex){}}
         if(bb)bb.dispatchEvent(new Event('change',{bubbles:true}));
         refresh();});
     }
@@ -8235,6 +8240,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     var gridTitle=document.getElementById('bcsGridTitle');
     if(gridTitle)gridTitle.textContent='Your '+TOTAL_MODULES+' learning modules';
+    var wModTotal=document.getElementById('bcsWelcomeModuleTotal');
+    if(wModTotal){wModTotal.textContent=TOTAL_MODULES;wModTotal.setAttribute('data-n',TOTAL_MODULES);}
+    var wTaskTotal=document.getElementById('bcsWelcomeTaskTotal');
+    if(wTaskTotal){wTaskTotal.textContent=TOTAL_TASKS;wTaskTotal.setAttribute('data-n',TOTAL_TASKS);}
+    document.querySelectorAll('[data-bcs-task-total]').forEach(function(el){el.textContent=TOTAL_TASKS;});
+    document.querySelectorAll('[data-bcs-module-total]').forEach(function(el){el.textContent=TOTAL_MODULES;});
     var continueBtn=document.getElementById('bcsContinue');
     if(continueBtn&&target){
       continueBtn.textContent=allDone?'Review Module '+target.number+' \u2192':'Open Module '+target.number+' \u2192';
@@ -10363,7 +10374,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
        (!repairOwner||repairOwner===sessionUser.id)){
       for(var rw=0;rw<14;rw++)for(var rd=0;rd<5;rd++){
         var rid='hd'+rw+'_'+rd;
-        var rnote=getKey('hc-note-'+rid)||'';
+        var rta=document.querySelector('textarea[data-note="'+rid+'"]');
+        var rnote=(rta&&rta.value.trim())?rta.value:(getKey('hc-note-'+rid)||'');
         if(getKey('hc-submit-'+rid)==='1'&&rnote.trim())
           repairSubmitted['social_work/'+rid]=rnote;
       }
@@ -10419,10 +10431,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       repairKeys.forEach(function(key){
         var server=serverByKey[key];
         if(server&&server.submitted)return;
-        /* Only repair the exact writing the student submitted.
-           Different account writing means the task was edited
-           after submitting, so it stays a draft until Submit. */
-        if(server&&String(server.writing||'')!==repairSubmitted[key])return;
+        /* The local submitted mark only survives while the writing
+           is unedited (typing clears it), so an account draft with
+           different writing is a stale autosave that landed after
+           Submit. The submitted writing wins, so the student count
+           and the Admin count agree at 1 of 5, not 0 of 5. */
         var id=key.slice('social_work/'.length);
         setKey('hc-note-'+id,repairSubmitted[key]);
         setKey('hc-submit-'+id,'1');setKey(id,'1');
@@ -11626,9 +11639,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(swBtn&&profile&&profile.role!=='admin'&&profile.program!=='bcs'){
       var swId=swBtn.getAttribute('data-submit');
       var swTa=document.querySelector('textarea[data-note="'+swId+'"]');
-      if(swTa&&swTa.value.trim().length&&
-         !alreadySubmitted('social_work/'+swId,swTa.value))
-        queueSync('social_work/'+swId,swTa.value,true,true);
+      if(swTa&&swTa.value.trim().length){
+        setKey('hc-note-'+swId,swTa.value);
+        setKey('hc-submit-'+swId,'1');setKey(swId,'1');
+        if(!alreadySubmitted('social_work/'+swId,swTa.value))
+          queueSync('social_work/'+swId,swTa.value,true,true);
+        paintProgress();paintTaskFeedback();
+      }
       return;
     }
     var bcsBtn=e.target.closest('[data-bcs-submit]');
@@ -23013,7 +23030,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     card.appendChild(ul);
     return card;
   }
-  function customTaskEl(moduleId,task,index,pillText){
+  function customTaskEl(moduleId,task,index,pillText,adminTaskCount){
     var taskId='bcsc-'+moduleId+'-'+task.id;
     var wrap=document.createElement('div');
     wrap.className='bcs-task';
@@ -23056,6 +23073,29 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     btn.textContent='Submit';
     row.appendChild(state);row.appendChild(btn);
     body.appendChild(row);
+    if(adminTaskCount){
+      var arow=document.createElement('div');
+      arow.className='hc-task-admin-row';
+      var alabel=document.createElement('span');
+      alabel.className='hc-task-admin-label';alabel.textContent='Admin:';
+      arow.appendChild(alabel);
+      [['Edit task','edit',false],['Move up','up',index===0],
+       ['Move down','down',index>=adminTaskCount-1],
+       ['Delete task','delete',adminTaskCount<=1]].forEach(function(triple){
+        var abtn=document.createElement('button');
+        abtn.type='button';
+        abtn.className='hc-mini-btn'+(triple[1]==='delete'?' danger':'');
+        abtn.textContent=triple[0];
+        abtn.disabled=!!triple[2];
+        if(triple[1]==='delete'&&adminTaskCount<=1)
+          abtn.title='A module needs at least one task';
+        abtn.setAttribute('data-custom-task-action',triple[1]);
+        abtn.setAttribute('data-custom-module-id',moduleId);
+        abtn.setAttribute('data-custom-task-id',task.id||'');
+        arow.appendChild(abtn);
+      });
+      body.appendChild(arow);
+    }
     wrap.appendChild(body);
     return wrap;
   }
@@ -23064,6 +23104,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var grid=document.getElementById('bcsModuleGrid');
     var section=document.getElementById('section-bcs');
     if(!grid||!section)return;
+    var openCustomDetail=section.querySelector('.bcs-custom-detail:not([hidden])');
+    var openCustomIndex=openCustomDetail?openCustomDetail.id.replace('bcs-module-',''):null;
     grid.querySelectorAll('.bcs-custom-card').forEach(function(el){el.remove();});
     var finishKeep=section.querySelector('.admin-finish');
     if(finishKeep&&finishKeep.closest('.bcs-custom-detail'))
@@ -23168,12 +23210,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(admin){
         var abar=document.createElement('div');
         abar.className='hc-edit-bar';
-        [['Edit module','edit'],['Duplicate module','duplicate'],
+        [['+ Add task','add-task'],['Edit module','edit'],['Duplicate module','duplicate'],
          [mod.hidden?'Show module to students':'Hide module from students','toggle-hide'],
          ['Delete module','delete']].forEach(function(pair){
           var btn=document.createElement('button');
           btn.type='button';
-          btn.className=pair[1]==='edit'?'hc-edit-btn':'hc-mini-btn'+(pair[1]==='delete'?' danger':'');
+          btn.className=(pair[1]==='edit'||pair[1]==='add-task')?'hc-edit-btn':'hc-mini-btn'+(pair[1]==='delete'?' danger':'');
           btn.textContent=pair[0];
           btn.setAttribute('data-custom-module-action',pair[1]);
           btn.setAttribute('data-custom-module-id',mod.id);
@@ -23230,8 +23272,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var videos=linkListEl('Videos',content.videoLinks);
         if(videos)body.appendChild(videos);
         (content.tasks||[]).forEach(function(task,ti){
-          body.appendChild(customTaskEl(mod.id,task,ti));
+          body.appendChild(customTaskEl(mod.id,task,ti,null,
+            admin?(content.tasks||[]).length:0));
         });
+        if(admin){
+          var addAnother=document.createElement('button');
+          addAnother.type='button';addAnother.className='hc-add-task-btn';
+          addAnother.textContent='+ Add another task';
+          addAnother.setAttribute('data-custom-module-action','add-task');
+          addAnother.setAttribute('data-custom-module-id',mod.id);
+          body.appendChild(addAnother);
+        }
         if(content.reflection&&clean(content.reflection.prompt)){
           body.appendChild(customTaskEl(mod.id,{
             id:content.reflection.id||'reflection',
@@ -23250,6 +23301,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       detail.appendChild(body);
       section.appendChild(detail);
     });
+    if(openCustomIndex!==null){
+      var reopened=document.getElementById('bcs-module-'+openCustomIndex);
+      if(reopened&&reopened.classList.contains('bcs-custom-detail')){
+        grid.hidden=true;
+        var gridHead=document.getElementById('bcsGridHead');
+        if(gridHead)gridHead.hidden=true;
+        reopened.hidden=false;
+      }
+    }
     customMetaPublish();
     if(window.__HC_BCS_WIRE__)window.__HC_BCS_WIRE__(section);
     paintProgress();
@@ -23263,6 +23323,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   /* ----- Add / Edit module form ----- */
   var moduleModal=$('bcsModuleModal'),moduleFields=$('bcsModuleFields');
   var moduleModalTitle=$('bcsModuleModalTitle'),moduleMsg=$('bcsModuleMsg');
+  var moduleLead=$('bcsModuleLead');
   var moduleSaveBtn=$('bcsModuleSaveBtn'),moduleCancelBtn=$('bcsModuleCancelBtn');
   var moduleDeleteBtn=$('bcsModuleDeleteBtn');
   var moduleFormTarget=null,moduleDeleteArmed=false,moduleReturnFocus=null;
@@ -23309,7 +23370,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     h.textContent='Task '+(index+1);
     head.appendChild(h);
     var actions=document.createElement('div');
-    [['Move up','up'],['Move down','down'],['Remove task','remove']].forEach(function(pair){
+    actions.className='hc-task-block-actions';
+    [['Move up','up'],['Move down','down'],['Delete task','remove']].forEach(function(pair){
       var btn=document.createElement('button');
       btn.type='button';
       btn.className='hc-mini-btn'+(pair[1]==='remove'?' danger':'');
@@ -23326,19 +23388,27 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return block;
   }
   function renumberTaskBlocks(){
-    moduleFields.querySelectorAll('[data-task-block]').forEach(function(block,i){
+    var blocks=moduleFields.querySelectorAll('[data-task-block]');
+    blocks.forEach(function(block,i){
       var h=block.querySelector('.hc-task-block-head h3');
       if(h)h.textContent='Task '+(i+1);
+      block.querySelectorAll('[data-task-block-action]').forEach(function(btn){
+        var action=btn.getAttribute('data-task-block-action');
+        btn.disabled=(action==='up'&&i===0)||
+          (action==='down'&&i===blocks.length-1)||
+          (action==='remove'&&blocks.length<=1);
+        if(action==='remove')
+          btn.title=blocks.length<=1?'A module needs at least one task':'';
+      });
     });
-    var countInput=moduleFields.querySelector('[data-module-field="taskCount"]');
-    if(countInput)countInput.value=moduleFields.querySelectorAll('[data-task-block]').length;
+    var head=moduleFields.querySelector('[data-task-count-head]');
+    if(head)head.textContent='Tasks \u00B7 '+blocks.length+
+      (blocks.length===1?' task':' tasks');
   }
   function blankModuleContent(){
     return {title:'',theme:'',objective:'',glance:'',attendanceDays:'',
       readingLinks:[],videoLinks:[],reflection:{prompt:'',evidence:'',typeHere:'Type Here'},
-      tasks:[{title:'',activities:'',evidence:'',typeHere:'Type Here'},
-             {title:'',activities:'',evidence:'',typeHere:'Type Here'},
-             {title:'',activities:'',evidence:'',typeHere:'Type Here'}]};
+      tasks:[{title:'',activities:'',evidence:'',typeHere:'Type Here'}]};
   }
   function templateFromBuiltIn(n){
     var current=extractContent('bcs',n);
@@ -23367,6 +23437,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       moduleDeleteBtn.hidden=mode!=='edit';
       moduleDeleteBtn.textContent='Delete module';
     }
+    if(moduleSaveBtn)moduleSaveBtn.textContent='Save module';
+    if(moduleLead)moduleLead.textContent=mode==='edit'
+      ?'Change the module details, or add, edit, move or delete tasks one at a time.'
+      :'Fill in the module details and Task 1. Tap Add another task only if you need more.';
     var existing=null,content;
     if(mode==='edit'){
       existing=customIndex.modules.filter(function(m){return m.id===id;})[0]||null;
@@ -23442,17 +23516,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     moduleFields.appendChild(moduleField('Module theme',content.theme||'',0,'theme'));
     moduleFields.appendChild(moduleField('Objective',content.objective||'',4,'objective'));
     moduleFields.appendChild(moduleField('Your module at a glance (one line for each point)',content.glance||'',5,'glance'));
-    var row2=document.createElement('div');row2.className='hc-form-row';
-    row2.appendChild(moduleField('Attendance days',content.attendanceDays||'',0,'attendanceDays'));
-    var countField=moduleField('Number of tasks',String((content.tasks||[]).length||3),0,'taskCount','number');
-    var countInput=countField.querySelector('input');
-    countInput.min='1';countInput.max='12';countInput.step='1';
-    row2.appendChild(countField);
-    moduleFields.appendChild(row2);
+    moduleFields.appendChild(moduleField('Attendance days',content.attendanceDays||'',0,'attendanceDays'));
     moduleFields.appendChild(moduleField('Reading links (one each line: Title | https://...)',linksToText(content.readingLinks),3,'readingLinks'));
     moduleFields.appendChild(moduleField('Video links (one each line: Title | https://...)',linksToText(content.videoLinks),3,'videoLinks'));
     var tasksHead=document.createElement('h3');
     tasksHead.className='hc-edit-task-head';
+    tasksHead.setAttribute('data-task-count-head','');
     tasksHead.textContent='Tasks';
     moduleFields.appendChild(tasksHead);
     var tasksWrap=document.createElement('div');
@@ -23462,24 +23531,28 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     moduleFields.appendChild(tasksWrap);
     var addTaskBtn=document.createElement('button');
     addTaskBtn.type='button';addTaskBtn.className='hc-add-task-btn';
-    addTaskBtn.textContent='+ Add task';
+    addTaskBtn.textContent='+ Add another task';
     addTaskBtn.setAttribute('data-add-task','');
     moduleFields.appendChild(addTaskBtn);
     var reflection=content.reflection||{};
-    var refHead=document.createElement('h3');
-    refHead.className='hc-edit-task-head';
-    refHead.textContent='Reflection';
-    moduleFields.appendChild(refHead);
-    moduleFields.appendChild(moduleField('Reflection prompt',reflection.prompt||'',4,'reflectionPrompt'));
-    moduleFields.appendChild(moduleField('Reflection evidence to submit',reflection.evidence||'',2,'reflectionEvidence'));
-    moduleFields.appendChild(moduleField('Reflection Type Here box prompt',reflection.typeHere||'Type Here',0,'reflectionTypeHere'));
+    if(mode==='edit'||clean(reflection.prompt)){
+      var refHead=document.createElement('h3');
+      refHead.className='hc-edit-task-head';
+      refHead.textContent='Reflection';
+      moduleFields.appendChild(refHead);
+      moduleFields.appendChild(moduleField('Reflection prompt',reflection.prompt||'',4,'reflectionPrompt'));
+      moduleFields.appendChild(moduleField('Reflection evidence to submit',reflection.evidence||'',2,'reflectionEvidence'));
+      moduleFields.appendChild(moduleField('Reflection Type Here box prompt',reflection.typeHere||'Type Here',0,'reflectionTypeHere'));
+    }
     if(existing&&existing.id)moduleFields.setAttribute('data-reflection-id',
       (customContent[id]&&customContent[id].reflection&&customContent[id].reflection.id)||'');
     else moduleFields.removeAttribute('data-reflection-id');
+    renumberTaskBlocks();
     setModuleMsg('');
     moduleReturnFocus=document.activeElement;
     moduleModal.hidden=false;
-    var first=moduleFields.querySelector('select,input,textarea');
+    var first=moduleFields.querySelector('[data-module-field="title"]')||
+      moduleFields.querySelector('select,input,textarea');
     if(first)first.focus();
   }
   function closeModuleForm(){
@@ -23498,11 +23571,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var el=block.querySelector('[data-module-field="'+name+'"]');
         return el?el.value.trim():'';
       };
-      tasks.push({
+      var task={
         id:block.getAttribute('data-task-id')||newCustomId(),
         title:field('task-title'),activities:field('task-activities'),
         evidence:field('task-evidence'),typeHere:field('task-typehere')||'Type Here'
-      });
+      };
+      if(task.title||task.activities||task.evidence)tasks.push(task);
     });
     var reflectionPrompt=get('reflectionPrompt');
     return {
@@ -23526,11 +23600,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function saveModuleForm(){
     if(!moduleFormTarget||!client||!sessionUser)return;
+    if(moduleFormTarget.mode==='task-add'||moduleFormTarget.mode==='task-edit'){
+      saveSingleTask();return;
+    }
     var collected=collectModuleForm();
     var content=collected.content;
     if(!content.title&&!content.theme){setModuleMsg('Enter the module title.');return;}
-    if(!content.tasks.length||content.tasks.some(function(t){return !t.title;})){
-      setModuleMsg('Enter a title for every task.');return;
+    if(!content.tasks.length){
+      setModuleMsg('Enter a title for Task 1.');return;
+    }
+    if(content.tasks.some(function(t){return !t.title;})){
+      setModuleMsg('Enter a title for every task you added, or delete the empty one.');return;
     }
     var id=moduleFormTarget.mode==='edit'?moduleFormTarget.id:newCustomId();
     var taskIds=content.tasks.map(function(t){return 'bcsc-'+id+'-'+t.id;});
@@ -23554,8 +23634,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         customContent[id]=content;
         customMetaPublish();
         renderCustomModules(profile);
+        if(window.__HC_BCS_OPEN__)
+          window.__HC_BCS_OPEN__(10+customIndex.modules.findIndex(function(m){return m.id===id;}),false,true);
         setBusy(moduleSaveBtn,false);
-        setModuleMsg('Saved. Module '+customModuleNumber(id)+' is ready in BCS Tasks. Unlock it for students in Unlock Tasks.','success');
+        setModuleMsg('Saved. Module '+customModuleNumber(id)+' now has '+content.tasks.length+(content.tasks.length===1?' task':' tasks')+'. Unlock it for students in Unlock Tasks.','success');
         setTimeout(closeModuleForm,1100);
       })
       .catch(function(err){
@@ -23564,6 +23646,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
   }
   function deleteModuleForm(){
+    if(moduleFormTarget&&moduleFormTarget.mode==='task-edit'&&client){
+      if(!moduleDeleteArmed){
+        moduleDeleteArmed=true;
+        if(moduleDeleteBtn)moduleDeleteBtn.textContent='Tap again to delete';
+        setModuleMsg('Deleting removes this task for all BCS students and updates their task totals. Student writing for it stays in their account records.');
+        return;
+      }
+      var delId=moduleFormTarget.id,delTaskId=moduleFormTarget.taskId;
+      setBusy(moduleDeleteBtn,true,'Deleting...');
+      deleteSingleTask(delId,delTaskId).then(function(){
+        setBusy(moduleDeleteBtn,false);
+        closeModuleForm();
+      }).catch(function(err){
+        setBusy(moduleDeleteBtn,false);
+        moduleDeleteArmed=false;
+        if(moduleDeleteBtn)moduleDeleteBtn.textContent='Delete task';
+        setModuleMsg('Could not delete the task'+(err&&err.message?': '+err.message:'')+'.');
+      });
+      return;
+    }
     if(!moduleFormTarget||moduleFormTarget.mode!=='edit'||!client)return;
     if(!moduleDeleteArmed){
       moduleDeleteArmed=true;
@@ -23583,6 +23685,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         delete customContent[id];
         customMetaPublish();
         renderCustomModules(profile);
+        if(window.__HC_BCS_CLOSE__)window.__HC_BCS_CLOSE__();
         setBusy(moduleDeleteBtn,false);
         closeModuleForm();
       })
@@ -23592,6 +23695,183 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(moduleDeleteBtn)moduleDeleteBtn.textContent='Delete module';
         setModuleMsg('Could not delete the module'+(err&&err.message?': '+err.message:'')+'.');
       });
+  }
+  /* ----- One task at a time inside an existing custom module -----
+     Add, edit, move or delete a single task without reopening the
+     whole module form. Every change saves the module content and
+     its task id list, then re-renders, so module cards, progress,
+     certificate and Admin student totals update straight away.
+     Task ids never change on edit or move, so student writing,
+     submissions and feedback stay attached. */
+  var customTaskBusy=false,armedTaskDelete=null,armedTaskDeleteTimer=null;
+  function customTaskIds(id,content){
+    var ids=(content.tasks||[]).map(function(t){return 'bcsc-'+id+'-'+t.id;});
+    if(content.reflection&&clean(content.reflection.prompt)&&content.reflection.id)
+      ids.push('bcsc-'+id+'-'+content.reflection.id);
+    return ids;
+  }
+  function persistCustomContent(id,content){
+    content._meta={byName:currentDisplayName(),at:new Date().toISOString()};
+    return client.from('content_edits')
+      .upsert({item_key:'bcs-custom-'+id,content:content,updated_by:sessionUser.id},{onConflict:'item_key'})
+      .then(function(res){
+        if(res.error)throw res.error;
+        var entry=customIndex.modules.filter(function(m){return m.id===id;})[0];
+        if(entry)entry.taskIds=customTaskIds(id,content);
+        return saveCustomIndex();
+      })
+      .then(function(){
+        customContent[id]=content;
+        customMetaPublish();
+        renderCustomModules(profile);
+      });
+  }
+  function openTaskForm(mode,id,taskId){
+    if(!isApprovedAdmin(profile)||!moduleModal)return;
+    var content=customContent[id];
+    if(!content){
+      setSyncStatus('This module is still loading. Wait a moment and tap Add task again.',true);
+      return;
+    }
+    var tasks=content.tasks||[];
+    var index=mode==='task-edit'
+      ?tasks.findIndex(function(t){return t.id===taskId;})
+      :tasks.length;
+    if(mode==='task-edit'&&index<0)return;
+    var task=mode==='task-edit'?tasks[index]:null;
+    moduleDeleteArmed=false;
+    if(moduleDeleteBtn){
+      moduleDeleteBtn.hidden=mode!=='task-edit';
+      moduleDeleteBtn.textContent='Delete task';
+    }
+    if(moduleSaveBtn)
+      moduleSaveBtn.textContent=mode==='task-add'?'Add task':'Save task';
+    moduleModalTitle.textContent=mode==='task-add'
+      ?'Add task to Module '+customModuleNumber(id)
+      :'Edit Task '+(index+1)+' \\u00B7 Module '+customModuleNumber(id);
+    if(moduleLead)moduleLead.textContent=mode==='task-add'
+      ?'One task at a time. Save this task, then tap Add another task in the module if you need more.'
+      :'Change this task only. Student writing and feedback for it stay as they are.';
+    moduleFormTarget={mode:mode,id:id,taskId:task?task.id:null};
+    moduleFields.innerHTML='';
+    moduleFields.removeAttribute('data-reflection-id');
+    var block=taskBlockEl(task,index);
+    var actions=block.querySelector('.hc-task-block-actions');
+    if(actions)actions.remove();
+    moduleFields.appendChild(block);
+    setModuleMsg('');
+    moduleReturnFocus=document.activeElement;
+    moduleModal.hidden=false;
+    var titleInput=block.querySelector('[data-module-field="task-title"]');
+    if(titleInput)titleInput.focus();
+  }
+  function saveSingleTask(){
+    var target=moduleFormTarget;
+    var block=moduleFields.querySelector('[data-task-block]');
+    if(!target||!block||!customContent[target.id])return;
+    var field=function(name){
+      var el=block.querySelector('[data-module-field="'+name+'"]');
+      return el?el.value.trim():'';
+    };
+    var title=field('task-title');
+    if(!title){
+      setModuleMsg('Enter the task title.');
+      var titleInput=block.querySelector('[data-module-field="task-title"]');
+      if(titleInput)titleInput.focus();
+      return;
+    }
+    var content=JSON.parse(JSON.stringify(customContent[target.id]));
+    content.tasks=Array.isArray(content.tasks)?content.tasks:[];
+    var savedTaskId=target.taskId;
+    if(target.mode==='task-add'){
+      savedTaskId=newCustomId();
+      content.tasks.push({id:savedTaskId,title:title,
+        activities:field('task-activities'),evidence:field('task-evidence'),
+        typeHere:field('task-typehere')||'Type Here'});
+    }else{
+      var index=content.tasks.findIndex(function(t){return t.id===target.taskId;});
+      if(index<0){setModuleMsg('This task could not be found. Close this and try again.');return;}
+      content.tasks[index]={id:target.taskId,title:title,
+        activities:field('task-activities'),evidence:field('task-evidence'),
+        typeHere:field('task-typehere')||'Type Here'};
+    }
+    var count=content.tasks.length,number=customModuleNumber(target.id);
+    var added=target.mode==='task-add';
+    setBusy(moduleSaveBtn,true,'Saving...');
+    setModuleMsg('');
+    persistCustomContent(target.id,content).then(function(){
+      setBusy(moduleSaveBtn,false);
+      closeModuleForm();
+      setSyncStatus((added?'Task added to Module ':'Task saved in Module ')+number+
+        '. It now has '+count+(count===1?' task':' tasks')+
+        ', and student task totals are updated.',false);
+      var el=document.querySelector('[data-bcs-task="bcsc-'+target.id+'-'+savedTaskId+'"]');
+      if(el){try{el.scrollIntoView({block:'center'});}catch(err){}}
+    }).catch(function(err){
+      setBusy(moduleSaveBtn,false);
+      setModuleMsg('Could not save the task'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+    });
+  }
+  function deleteSingleTask(id,taskId){
+    var content=JSON.parse(JSON.stringify(customContent[id]||{}));
+    content.tasks=(content.tasks||[]).filter(function(t){return t.id!==taskId;});
+    if(!content.tasks.length)
+      return Promise.reject(new Error('A module needs at least one task'));
+    var count=content.tasks.length,number=customModuleNumber(id);
+    return persistCustomContent(id,content).then(function(){
+      setSyncStatus('Task deleted from Module '+number+'. It now has '+count+
+        (count===1?' task':' tasks')+
+        ', and student task totals are updated. Student writing for the deleted task stays in their account records.',false);
+    });
+  }
+  function moveCustomTask(id,taskId,dir,btn){
+    if(customTaskBusy||!customContent[id])return;
+    var content=JSON.parse(JSON.stringify(customContent[id]));
+    content.tasks=Array.isArray(content.tasks)?content.tasks:[];
+    var index=content.tasks.findIndex(function(t){return t.id===taskId;});
+    var swap=index+dir;
+    if(index<0||swap<0||swap>=content.tasks.length)return;
+    var held=content.tasks[index];
+    content.tasks[index]=content.tasks[swap];
+    content.tasks[swap]=held;
+    customTaskBusy=true;
+    if(btn)btn.disabled=true;
+    persistCustomContent(id,content).then(function(){
+      customTaskBusy=false;
+      setSyncStatus('Task moved. Module '+customModuleNumber(id)+' task order is updated for students.',false);
+      var el=document.querySelector('[data-bcs-task="bcsc-'+id+'-'+taskId+'"]');
+      if(el){try{el.scrollIntoView({block:'center'});}catch(err){}}
+    }).catch(function(){
+      customTaskBusy=false;
+      if(btn)btn.disabled=false;
+      setSyncStatus('Could not move the task. Check your connection and try again.',true);
+    });
+  }
+  function deleteTaskFromModule(id,taskId,btn){
+    if(customTaskBusy)return;
+    var key=id+'/'+taskId;
+    if(armedTaskDelete!==key){
+      armedTaskDelete=key;
+      if(btn)btn.textContent='Tap again to delete';
+      setSyncStatus('Tap Delete task again to remove this task for all BCS students. Task totals will update.',false);
+      if(armedTaskDeleteTimer)clearTimeout(armedTaskDeleteTimer);
+      armedTaskDeleteTimer=setTimeout(function(){
+        armedTaskDelete=null;
+        if(btn&&btn.isConnected)btn.textContent='Delete task';
+      },6000);
+      return;
+    }
+    armedTaskDelete=null;
+    if(armedTaskDeleteTimer)clearTimeout(armedTaskDeleteTimer);
+    customTaskBusy=true;
+    if(btn){btn.disabled=true;btn.textContent='Deleting...';}
+    deleteSingleTask(id,taskId).then(function(){
+      customTaskBusy=false;
+    }).catch(function(err){
+      customTaskBusy=false;
+      if(btn&&btn.isConnected){btn.disabled=false;btn.textContent='Delete task';}
+      setSyncStatus('Could not delete the task'+(err&&err.message?': '+err.message:'')+'.',true);
+    });
   }
   function toggleHideCustom(id){
     var entry=customIndex.modules.filter(function(m){return m.id===id;})[0];
@@ -23644,8 +23924,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var addTask=e.target.closest('[data-add-task]');
       if(addTask){
         var wrap=moduleFields.querySelector('[data-task-blocks]');
-        wrap.appendChild(taskBlockEl(null,wrap.children.length));
+        var block=taskBlockEl(null,wrap.children.length);
+        wrap.appendChild(block);
         renumberTaskBlocks();
+        var titleInput=block.querySelector('[data-module-field="task-title"]');
+        if(titleInput)titleInput.focus();
+        try{block.scrollIntoView({block:'center'});}catch(err){}
         return;
       }
       var actionBtn=e.target.closest('[data-task-block-action]');
@@ -23677,14 +23961,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         }
         return;
       }
-      var count=e.target.closest('[data-module-field="taskCount"]');
-      if(count){
-        var wanted=Math.min(12,Math.max(1,parseInt(count.value,10)||1));
-        var wrap=moduleFields.querySelector('[data-task-blocks]');
-        while(wrap.children.length<wanted)wrap.appendChild(taskBlockEl(null,wrap.children.length));
-        while(wrap.children.length>wanted)wrap.lastElementChild.remove();
-        renumberTaskBlocks();
-      }
     });
   }
   document.addEventListener('click',function(e){
@@ -23694,11 +23970,23 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       toggleHideBuiltIn(Number(hideBuiltIn.getAttribute('data-hide-builtin')));
       return;
     }
+    var taskBtn=e.target.closest('[data-custom-task-action]');
+    if(taskBtn){
+      var taskModuleId=taskBtn.getAttribute('data-custom-module-id');
+      var taskId=taskBtn.getAttribute('data-custom-task-id');
+      var taskAction=taskBtn.getAttribute('data-custom-task-action');
+      if(taskAction==='edit')openTaskForm('task-edit',taskModuleId,taskId);
+      else if(taskAction==='up')moveCustomTask(taskModuleId,taskId,-1,taskBtn);
+      else if(taskAction==='down')moveCustomTask(taskModuleId,taskId,1,taskBtn);
+      else if(taskAction==='delete')deleteTaskFromModule(taskModuleId,taskId,taskBtn);
+      return;
+    }
     var actionBtn=e.target.closest('[data-custom-module-action]');
     if(!actionBtn)return;
     var id=actionBtn.getAttribute('data-custom-module-id');
     var action=actionBtn.getAttribute('data-custom-module-action');
-    if(action==='edit')openModuleForm('edit',id);
+    if(action==='add-task')openTaskForm('task-add',id);
+    else if(action==='edit')openModuleForm('edit',id);
     else if(action==='duplicate')openModuleForm('add',null,customContent[id]);
     else if(action==='toggle-hide')toggleHideCustom(id);
     else if(action==='delete'){
