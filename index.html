@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.9">
+<meta name="hc-build" content="20261218.11">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -3187,16 +3187,6 @@ button{-webkit-tap-highlight-color:transparent}
 .hc-profile-menu-chev{flex:0 0 auto;color:#ffd9a8;font-size:1.25rem;font-weight:900;line-height:1}
 .sidebar-profile .sidebar-logout{margin-top:0}
 .sidebar-profile .sync-status{margin:0 0 12px}
-.hc-profile-edit{display:grid;gap:12px;margin-top:18px;text-align:left}
-.hc-profile-edit label{display:grid;gap:6px;font-weight:850;color:var(--purple);font-size:.92rem}
-.hc-profile-edit input{width:100%;box-sizing:border-box;min-height:50px;padding:11px 14px;border:1.5px solid var(--line);border-radius:13px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
-.hc-profile-edit input:focus{outline:none;border-color:var(--purple2);box-shadow:0 0 0 4px color-mix(in srgb,var(--purple2) 14%,transparent)}
-.hc-profile-edit input[readonly]{background:var(--hc-tint2);color:var(--muted)}
-.hc-profile-save{min-height:50px;border-radius:14px;border:1.5px solid var(--purple);background:var(--purple);color:#fff;font-weight:850;padding:12px 16px;cursor:pointer}
-.hc-profile-save:disabled{opacity:.6;cursor:wait}
-.hc-profile-msg{min-height:1.4em;margin:0;font-weight:750}
-.hc-profile-msg.error{color:#b00020}
-.hc-profile-msg.success{color:#2e7d52}
 @media(min-width:861px){
   .topbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:65px;padding:10px 20px;position:sticky;top:0;z-index:55}
   .topbar #menuBtn,.topbar>strong{display:none}
@@ -10362,6 +10352,22 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(window.__HC_SEARCH_RESET__)window.__HC_SEARCH_RESET__();
   }
   function applySubmissions(rows){
+    /* Capture tasks this student already completed on this device
+       before the cache is cleared. Older Social Work Submit taps
+       marked the task Submitted here but never reached the account,
+       so Admin could not see them for feedback. They are repaired
+       below once the account rows are known. */
+    var repairSubmitted={};
+    var repairOwner=getKey('hc-account-owner');
+    if(sessionUser&&profile&&profile.program!=='bcs'&&
+       (!repairOwner||repairOwner===sessionUser.id)){
+      for(var rw=0;rw<14;rw++)for(var rd=0;rd<5;rd++){
+        var rid='hd'+rw+'_'+rd;
+        var rnote=getKey('hc-note-'+rid)||'';
+        if(getKey('hc-submit-'+rid)==='1'&&rnote.trim())
+          repairSubmitted['social_work/'+rid]=rnote;
+      }
+    }
     clearTaskCache();
     ownSubmissions={};
     (rows||[]).forEach(function(row){
@@ -10403,6 +10409,32 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(sessionUser)setKey('hc-account-owner',sessionUser.id);
     paintProgress();
     paintTaskFeedback();
+    var repairKeys=Object.keys(repairSubmitted);
+    if(repairKeys.length){
+      var serverByKey={};
+      (rows||[]).forEach(function(row){
+        if(row&&row.item_key)serverByKey[row.item_key]=row;
+      });
+      var repaired=false;
+      repairKeys.forEach(function(key){
+        var server=serverByKey[key];
+        if(server&&server.submitted)return;
+        /* Only repair the exact writing the student submitted.
+           Different account writing means the task was edited
+           after submitting, so it stays a draft until Submit. */
+        if(server&&String(server.writing||'')!==repairSubmitted[key])return;
+        var id=key.slice('social_work/'.length);
+        setKey('hc-note-'+id,repairSubmitted[key]);
+        setKey('hc-submit-'+id,'1');setKey(id,'1');
+        var ta=document.querySelector('textarea[data-note="'+id+'"]');
+        if(ta)ta.value=repairSubmitted[key];
+        var box=document.querySelector('input[data-id="'+id+'"]');
+        if(box)box.checked=true;
+        queueSync(key,repairSubmitted[key],true,true);
+        repaired=true;
+      });
+      if(repaired){paintProgress();paintTaskFeedback();}
+    }
     if(profile&&profile.program==='bcs'&&sessionUser&&
        (!ownerBefore||ownerBefore===sessionUser.id)&&
        !ownSubmissions['bcs/attendance-days']){
@@ -11483,6 +11515,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     entered=false;heavyStarted={};
     stopAnnouncements(true);stopSurveys(true);stopQuizzes(true);stopTutorialItems(true);stopStudentVoice(true);stopGallery(true);stopResearchItems(true);stopDocuments(true);stopCustomSections(true);
     ownTaskFeedback={};ownSubmissions={};taskFeedbackByStudent={};
+    if(typeof stopSubmissionWatcher==='function')stopSubmissionWatcher();
     window.__HC_ADMIN_AUTHED__=false;
     if(recoveryMode){showResetForm();return;}
     if(suppressAutoEntry){
@@ -11557,30 +11590,53 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     Object.keys(syncTimers).forEach(function(k){clearTimeout(syncTimers[k]);delete syncTimers[k];});
     return Promise.all(Object.keys(pendingSync).map(flushSyncKey));
   }
+  function alreadySubmitted(key,writing){
+    var row=ownSubmissions[key];
+    return !!(row&&row.submitted&&String(row.writing||'')===String(writing||''));
+  }
   document.addEventListener('input',function(e){
     var ta=e.target;
     if(!ta||!ta.getAttribute)return;
     var swId=ta.getAttribute('data-note');
-    if(swId&&profile&&profile.program!=='bcs'){queueSync('social_work/'+swId,ta.value,false,false);return;}
+    if(swId&&profile&&profile.program!=='bcs'){
+      /* Autosave must never flip an unchanged submitted task back
+         to submitted=false. Editing the writing still unsubmits
+         it until the student taps Submit again. */
+      if(!alreadySubmitted('social_work/'+swId,ta.value))
+        queueSync('social_work/'+swId,ta.value,false,false);
+      return;
+    }
     var bcsId=ta.getAttribute('data-bcs-note');
-    if(bcsId&&profile&&profile.program==='bcs'){queueSync('bcs/'+bcsId,ta.value,false,false);}
+    if(bcsId&&profile&&profile.program==='bcs'&&
+       !alreadySubmitted('bcs/'+bcsId,ta.value)){
+      queueSync('bcs/'+bcsId,ta.value,false,false);
+    }
   });
+  /* Capture phase, not bubble: the Social Work Submit button stops
+     the click reaching the document, which is why completed Social
+     Work tasks stayed drafts in the account and never showed in
+     Admin for feedback. Capture sees the tap first. Tapping an
+     unchanged Submitted task again does not resubmit it. */
   document.addEventListener('click',function(e){
     if(!e.target.closest)return;
     var swBtn=e.target.closest('[data-submit]');
-    if(swBtn&&profile&&profile.program!=='bcs'){
+    if(swBtn&&profile&&profile.role!=='admin'&&profile.program!=='bcs'){
       var swId=swBtn.getAttribute('data-submit');
       var swTa=document.querySelector('textarea[data-note="'+swId+'"]');
-      if(swTa&&swTa.value.trim().length)queueSync('social_work/'+swId,swTa.value,true,true);
+      if(swTa&&swTa.value.trim().length&&
+         !alreadySubmitted('social_work/'+swId,swTa.value))
+        queueSync('social_work/'+swId,swTa.value,true,true);
       return;
     }
     var bcsBtn=e.target.closest('[data-bcs-submit]');
-    if(bcsBtn&&profile&&profile.program==='bcs'){
+    if(bcsBtn&&profile&&profile.role!=='admin'&&profile.program==='bcs'){
       var bcsId=bcsBtn.getAttribute('data-bcs-submit');
       var bcsTa=document.querySelector('textarea[data-bcs-note="'+bcsId+'"]');
-      if(bcsTa&&bcsTa.value.trim().length)queueSync('bcs/'+bcsId,bcsTa.value,true,true);
+      if(bcsTa&&bcsTa.value.trim().length&&
+         !alreadySubmitted('bcs/'+bcsId,bcsTa.value))
+        queueSync('bcs/'+bcsId,bcsTa.value,true,true);
     }
-  });
+  },true);
   document.addEventListener('hc-bcs-days',function(e){
     if(!profile||profile.program!=='bcs')return;
     var days=e&&e.detail&&Array.isArray(e.detail.days)?e.detail.days:[];
@@ -19137,6 +19193,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var studentChip='all',studentDetailTab='overview',studentsListScrollY=0;
   var studentTimesheetCache={};
   var taskFeedbackByStudent={},ownTaskFeedback={},ownSubmissions={};
+  var loadStudentsBusy=false,loadStudentsQueued=false;
+  var submissionChannel=null,submissionPollTimer=null;
+  var submissionRealtimeOk=false,submissionQueueTimer=null;
+  var knownAwaitingSubmissions=null;
   var assignmentStatusFilter='all',assignmentSearch='';
   var deleteCandidate=null;
   var selectedStudentIds={};
@@ -19352,6 +19412,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         c.setAttribute('aria-pressed',c===chip?'true':'false');
       });
       paintStudentGrid();
+      loadStudents(true);
     });
   });
   ['unlockSearch','unlockProgramFilter'].forEach(function(id){
@@ -19433,7 +19494,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function studentMenuItems(p){
     var items=[
       {label:'Give feedback',action:function(){
-        studentDetailTab='feedback';renderStudentDetail(p.id,true);}},
+        assignmentStatusFilter='all';assignmentSearch='';
+        studentDetailTab='feedback';renderStudentDetail(p.id,true);
+        loadStudents(true);}},
       {label:'Reset device',keepOpen:true,action:function(btn){
         if(btn.dataset.armed!=='1'){
           btn.dataset.armed='1';btn.textContent='Tap again to reset device';
@@ -19770,44 +19833,78 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return clean(a.full_name).localeCompare(clean(b.full_name));
     });
     paintDashboard();
-    paintStudentGrid();
-    paintUnlockGrid();
-    paintAdminGrid();
-    paintAccountsSheet();
+    /* Live refreshes must never wipe what Admin is typing, for
+       example feedback, a reset password or an Accounts sheet
+       password. That part repaints on the next refresh instead. */
+    var activeEl=document.activeElement;
+    var typingIn=function(el){
+      return !!(activeEl&&el&&el.contains(activeEl)&&
+        /TEXTAREA|INPUT|SELECT/.test(activeEl.tagName||''));
+    };
+    if(!typingIn(studentGrid))paintStudentGrid();
+    if(!typingIn(unlockGrid))paintUnlockGrid();
+    if(!typingIn(adminGrid))paintAdminGrid();
+    if(!typingIn($('accountsSheetBody')))paintAccountsSheet();
     try{refreshAutoUsernames();}catch(e){}
     try{paintAnnouncements({scroll:'preserve'});}catch(e){}
     if(selectedStudentId&&profilesById[selectedStudentId]&&studentDetail&&!studentDetail.hidden){
-      renderStudentDetail(selectedStudentId,false);
+      if(!typingIn(studentDetail))renderStudentDetail(selectedStudentId,false);
     }
   }
-  function loadStudents(){
+  function loadStudents(quiet){
     if(!client||!window.__HC_ADMIN_AUTHED__||!studentGrid)return;
-    studentsSummary.textContent='Loading…';
-    var unlockSummaryEl=$('unlockSummary');
-    if(unlockSummaryEl)unlockSummaryEl.textContent='Loading students.';
-    var adminsSummaryEl=$('adminsSummary');
-    if(adminsSummaryEl)adminsSummaryEl.textContent='Loading Admin accounts.';
-    setMsg(studentsMsg,'');setMsg(unlockMsg,'');setMsg(adminsMsg,'');
-    [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
-      if(btn)setBusy(btn,true,'Refreshing');
-    });
+    startSubmissionWatcher();
+    if(loadStudentsBusy){loadStudentsQueued=true;return;}
+    loadStudentsBusy=true;
+    if(!quiet){
+      studentsSummary.textContent='Loading…';
+      var unlockSummaryEl=$('unlockSummary');
+      if(unlockSummaryEl)unlockSummaryEl.textContent='Loading students.';
+      var adminsSummaryEl=$('adminsSummary');
+      if(adminsSummaryEl)adminsSummaryEl.textContent='Loading Admin accounts.';
+      setMsg(studentsMsg,'');setMsg(unlockMsg,'');setMsg(adminsMsg,'');
+      [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
+        if(btn)setBusy(btn,true,'Refreshing');
+      });
+    }
     Promise.all([
       client.from('profiles').select('*').order('created_at',{ascending:true}),
-      client.from('submissions').select('*').eq('submitted',true),
+      /* All task writing, submitted or not: a completed task whose
+         Submit never set submitted=true must still show in Admin
+         for feedback instead of disappearing. */
+      client.from('submissions')
+        .select('user_id,item_key,writing,submitted,created_at,updated_at')
+        .order('updated_at',{ascending:false}),
       client.from('grades').select('student_id,item_key,feedback,status,updated_at'),
       client.from('account_credentials').select('user_id,full_name,username,password,program,role,account_type,university')
     ]).then(function(results){
+      loadStudentsBusy=false;
       [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
         if(btn)setBusy(btn,false);
       });
       if(results[0].error)throw results[0].error;
       submittedCounts={};submissionsByUser={};lastActivityByUser={};
       if(!results[1].error){
+        var profileById={};
+        (results[0].data||[]).forEach(function(pr){profileById[pr.id]=pr;});
         (results[1].data||[]).forEach(function(row){
           if(!clean(row.writing))return;
+          /* Only the student's own program tasks count: Social
+             Work keys are social_work/hd<week>_<day> with week 0
+             shown as Week 1, BCS keys start with bcs/. */
+          var ownerProfile=profileById[row.user_id];
+          if(!ownerProfile||ownerProfile.role==='admin')return;
+          var parsedKey=parseItemKey(row.item_key);
+          if(!parsedKey)return;
+          if(ownerProfile.program==='bcs'&&parsedKey.program!=='bcs')return;
+          if(ownerProfile.program!=='bcs'&&parsedKey.program!=='social_work')return;
           if(!submissionsByUser[row.user_id])submissionsByUser[row.user_id]=[];
           submissionsByUser[row.user_id].push(row);
-          submittedCounts[row.user_id]=(submittedCounts[row.user_id]||0)+1;
+          /* Progress and the certificate count submitted=true only.
+             Draft writing shows for feedback but never completes
+             a task. */
+          if(row.submitted)
+            submittedCounts[row.user_id]=(submittedCounts[row.user_id]||0)+1;
           var stamp=row.updated_at||row.created_at||'';
           if(stamp&&(!lastActivityByUser[row.user_id]||stamp>lastActivityByUser[row.user_id])){
             lastActivityByUser[row.user_id]=stamp;
@@ -19837,21 +19934,165 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         });
       }
       renderStudents(results[0].data||[]);
+      if(!results[1].error&&!results[2].error)notifyNewSubmissions();
       var problems=[];
       if(results[1].error)problems.push('task progress');
       if(results[2].error)problems.push('task feedback');
-      if(problems.length){
+      if(problems.length&&!quiet){
         setMsg(studentsMsg,'Student accounts loaded, but '+problems.join(', ')+' could not load. Tap Refresh list to try again.');
       }
+      if(loadStudentsQueued){loadStudentsQueued=false;loadStudents(true);}
     }).catch(function(){
+      loadStudentsBusy=false;
       [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
         if(btn)setBusy(btn,false);
       });
+      if(loadStudentsQueued){loadStudentsQueued=false;loadStudents(true);return;}
+      if(quiet)return;
       studentsSummary.textContent='Could not load students.';
       setMsg(studentsMsg,'Could not load student accounts. Check your connection and tap Refresh list.');
       setMsg(unlockMsg,'Could not load students. Check your connection and tap Refresh list.');
       setMsg(adminsMsg,'Could not load Admin accounts. Check your connection and tap Refresh list.');
     });
+  }
+  /* ----- Live submitted tasks for Admin -----
+     A student Submit lands in public.submissions. Admin watches
+     that table (and grades) with realtime, plus a quiet 10 second
+     poll fallback, so Students, Awaiting feedback counts and an
+     open student Tasks or Feedback tab update with no refresh.
+     A new submission pops up like a message with Open feedback.
+     The first load only sets the baseline, so tasks already
+     waiting when Admin opens do not pop up again. */
+  function awaitingSubmissionItems(){
+    var items=[];
+    allProfiles.forEach(function(p){
+      if(p.role==='admin')return;
+      var map=studentFeedbackMap(p.id);
+      (submissionsByUser[p.id]||[]).forEach(function(sub){
+        if(sub.submitted&&feedbackState(sub,map[sub.item_key])==='awaiting'){
+          items.push({key:p.id+'|'+sub.item_key+'|'+
+            String(sub.updated_at||sub.created_at||''),
+            student:p,sub:sub});
+        }
+      });
+    });
+    return items;
+  }
+  function notifyNewSubmissions(){
+    var items=awaitingSubmissionItems();
+    var now={};
+    items.forEach(function(item){now[item.key]=item;});
+    if(knownAwaitingSubmissions===null){
+      knownAwaitingSubmissions=now;return;
+    }
+    var fresh=items.filter(function(item){
+      return !knownAwaitingSubmissions[item.key];
+    });
+    knownAwaitingSubmissions=now;
+    var studentsSec=document.getElementById('section-students');
+    fresh.filter(function(item){
+      var alreadyOpen=studentsSec&&studentsSec.classList.contains('active')&&
+        selectedStudentId===item.student.id&&studentDetail&&
+        !studentDetail.hidden&&
+        (studentDetailTab==='feedback'||studentDetailTab==='tasks');
+      return !alreadyOpen;
+    }).slice(0,3).forEach(showSubmissionPopup);
+  }
+  function showSubmissionPopup(item){
+    var box=document.getElementById('hcSubmissionToasts');
+    if(!box){
+      box=document.createElement('div');
+      box.id='hcSubmissionToasts';
+      box.className='ts-approval-toasts';
+      box.setAttribute('aria-live','polite');
+      document.body.appendChild(box);
+    }
+    if(box.querySelector('[data-submission-key="'+item.key+'"]'))return;
+    var info=taskInfo(item.sub.item_key);
+    var name=clean(item.student.full_name)||'Student';
+    var card=document.createElement('div');
+    card.className='ts-approval-toast';
+    card.setAttribute('data-submission-key',item.key);
+    card.setAttribute('role','alert');
+    var head=makeEl('div','ts-approval-toast-head');
+    var dot=makeEl('span','ts-approval-dot');
+    dot.setAttribute('aria-hidden','true');
+    head.appendChild(dot);
+    var textWrap=document.createElement('div');
+    textWrap.appendChild(makeEl('h4','','New task submitted'));
+    textWrap.appendChild(makeEl('p','',name+' · '+info.groupLabel+
+      (info.title?' · '+info.title:'')+' · waiting for feedback'));
+    head.appendChild(textWrap);
+    var dismiss=makeEl('button','ts-approval-x','×');
+    dismiss.type='button';
+    dismiss.setAttribute('aria-label','Dismiss');
+    head.appendChild(dismiss);
+    card.appendChild(head);
+    var actions=makeEl('div','ts-approval-actions');
+    var open=makeEl('button','approve','Open feedback');
+    open.type='button';
+    actions.appendChild(open);
+    card.appendChild(actions);
+    var timer=setTimeout(function(){card.remove();},15000);
+    function close(){clearTimeout(timer);card.remove();}
+    dismiss.addEventListener('click',function(e){
+      e.stopPropagation();close();
+    });
+    open.addEventListener('click',function(e){
+      e.stopPropagation();close();
+      assignmentStatusFilter='awaiting';assignmentSearch='';
+      studentDetailTab='feedback';
+      if(window.__HC_SHOW__)window.__HC_SHOW__('students');
+      renderStudentDetail(item.student.id,true);
+    });
+    box.appendChild(card);
+    try{if(navigator.vibrate)navigator.vibrate(120);}catch(e){}
+  }
+  function startSubmissionWatcher(){
+    if(!client||!window.__HC_ADMIN_AUTHED__)return;
+    if(!submissionPollTimer){
+      submissionPollTimer=setInterval(function(){
+        if(!window.__HC_ADMIN_AUTHED__||!entered){
+          stopSubmissionWatcher();return;
+        }
+        if(document.hidden)return;
+        loadStudents(true);
+      },10000);
+    }
+    if(!submissionChannel&&client.channel){
+      try{
+        var queue=function(){
+          if(submissionQueueTimer)clearTimeout(submissionQueueTimer);
+          submissionQueueTimer=setTimeout(function(){
+            submissionQueueTimer=null;loadStudents(true);
+          },350);
+        };
+        submissionChannel=client.channel('hc-submissions-admin')
+          .on('postgres_changes',
+            {event:'*',schema:'public',table:'submissions'},queue)
+          .on('postgres_changes',
+            {event:'*',schema:'public',table:'grades'},queue)
+          .subscribe(function(status){
+            submissionRealtimeOk=status==='SUBSCRIBED';
+            if(submissionRealtimeOk)loadStudents(true);
+          });
+      }catch(e){submissionChannel=null;submissionRealtimeOk=false;}
+    }
+  }
+  function stopSubmissionWatcher(){
+    if(submissionPollTimer){
+      clearInterval(submissionPollTimer);submissionPollTimer=null;
+    }
+    if(submissionQueueTimer){
+      clearTimeout(submissionQueueTimer);submissionQueueTimer=null;
+    }
+    if(submissionChannel&&client&&client.removeChannel){
+      try{client.removeChannel(submissionChannel);}catch(e){}
+    }
+    submissionChannel=null;submissionRealtimeOk=false;
+    knownAwaitingSubmissions=null;
+    var box=document.getElementById('hcSubmissionToasts');
+    if(box)box.remove();
   }
   /* ----- Admin student detail and delete ----- */
   function breakdownCounts(p){
@@ -19864,6 +20105,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       (c.taskIds||[]).forEach(function(tid){customGroup[tid]=10+ci;});
     });
     (submissionsByUser[p.id]||[]).forEach(function(row){
+      if(!row.submitted)return;
       var key=String(row.item_key||'');
       if(p.program==='bcs'){
         var match=key.match(/^bcs\/bcs(\d+)_\d+$/);
@@ -20038,6 +20280,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         rowEl.appendChild(makeEl('span','',groupCount+'/'+perGroup));
         tasksPanel.appendChild(rowEl);
       });
+      /* Submitted writing and the feedback box live here too, so
+         Admin can review from Tasks or Feedback. */
+      tasksPanel.appendChild(assignmentsPanel(p));
       studentDetail.appendChild(tasksPanel);
     }else if(studentDetailTab==='feedback'){
       var feedbackPanel=makeEl('div','');
@@ -20194,6 +20439,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
     }).catch(function(){});
   }
+  /* Supervisor feedback shows under the task without a refresh. */
+  setInterval(function(){
+    if(document.hidden||!canUseTracking())return;
+    loadOwnTracking();
+  },20000);
   document.addEventListener('click',function(e){
     if(!e.target.closest)return;
     var go=e.target.closest('[data-goto]');
@@ -20265,7 +20515,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      what shows the student has sent new writing. */
   function feedbackState(sub,row){
     if(!row)return 'awaiting';
-    if(sub&&sub.submitted&&sub.updated_at&&row.updated_at&&
+    if(sub&&sub.updated_at&&row.updated_at&&
        new Date(sub.updated_at).getTime()>new Date(row.updated_at).getTime()){
       return 'awaiting';
     }
@@ -20313,7 +20563,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var subs=sortByTask(submissionsByUser[p.id]||[]);
     if(!subs.length){
       var empty=makeEl('div','track-empty');
-      empty.appendChild(makeEl('h4','','No submitted tasks yet'));
+      empty.appendChild(makeEl('h4','','No task writing yet'));
       empty.appendChild(makeEl('p','','Nothing to review yet.'));
       panel.appendChild(empty);
       return panel;
@@ -20391,15 +20641,20 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var submittedWhen=formatDateTime(sub.updated_at||sub.created_at);
     titleWrap.appendChild(makeEl('p','assignment-meta',
       info.groupLabel+' · '+words+' word'+(words===1?'':'s')+
-      (submittedWhen?' · Submitted '+submittedWhen:'')));
+      (submittedWhen?(sub.submitted?' · Submitted ':' · Writing saved ')+
+        submittedWhen:'')+
+      (sub.submitted?'':' · Not submitted yet')));
     head.appendChild(titleWrap);
-    head.appendChild(makeEl('span','status-chip '+state,feedbackStateLabel(state)));
+    head.appendChild(makeEl('span','status-chip '+state,
+      !sub.submitted&&state==='awaiting'
+        ?'Draft · Awaiting feedback':feedbackStateLabel(state)));
     card.appendChild(head);
     var writing=document.createElement('details');
     writing.className='assignment-writing';
     if(state==='awaiting')writing.open=true;
     var writingSummary=document.createElement('summary');
-    writingSummary.textContent='Read submitted writing';
+    writingSummary.textContent=sub.submitted
+      ?'Read submitted writing':'Read saved writing';
     writing.appendChild(writingSummary);
     writing.appendChild(makeEl('div','',String(sub.writing||'')));
     card.appendChild(writing);
@@ -20505,20 +20760,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!container)return;
     var sub=ownSubmissions[key]||null;
     var row=ownTaskFeedback[key]||null;
-    var state=feedbackState(sub,row);
-    var hasFeedback=!!(row&&clean(row.feedback));
-    if(state==='awaiting'||(!hasFeedback&&state!=='needs_resubmission')){
+    if(!sub||!sub.submitted||!clean(sub.writing)){
       var old=container.querySelector('[data-task-feedback-panel="'+key+'"]');
       if(old)old.remove();
       return;
     }
-    var sig=state+'|'+String(row.feedback||'')+'|'+String(row.updated_at||'');
+    var state=feedbackState(sub,row);
+    var hasFeedback=!!(row&&clean(row.feedback)&&state!=='awaiting');
+    var sig=state+'|'+String(sub.updated_at||'')+'|'+
+      String(row?row.feedback||'':'')+'|'+String(row?row.updated_at||'':'');
     var panel=taskFeedbackPanel(key,container);
     if(panel.dataset.sig===sig)return;
     panel.dataset.sig=sig;
     panel.innerHTML='';
     if(state==='needs_resubmission'){
       panel.appendChild(makeEl('span','feedback-chip needs_resubmission','Needs resubmission'));
+    }else if(state==='feedback_given'){
+      panel.appendChild(makeEl('span','feedback-chip','Feedback given'));
+    }else{
+      panel.appendChild(makeEl('span','feedback-chip awaiting',
+        'Submitted · Awaiting feedback'));
     }
     if(hasFeedback){
       var note=document.createElement('p');
@@ -20529,6 +20790,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(state==='needs_resubmission'){
       panel.appendChild(makeEl('p','',
         'Edit your writing above and tap Submit to resubmit this task.'));
+    }else if(state==='awaiting'){
+      panel.appendChild(makeEl('p','',
+        'Your supervisor can see this submitted task in Admin. Feedback will show here.'));
     }
   }
   function paintTaskFeedback(){
@@ -20562,19 +20826,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var swBtn=e.target.closest('[data-submit]');
     var bcsBtn=e.target.closest('[data-bcs-submit]');
     var key=null,ta=null;
-    if(swBtn&&profile&&profile.program!=='bcs'){
+    if(swBtn&&profile&&profile.role!=='admin'&&profile.program!=='bcs'){
       key='social_work/'+swBtn.getAttribute('data-submit');
       ta=document.querySelector('textarea[data-note="'+swBtn.getAttribute('data-submit')+'"]');
-    }else if(bcsBtn&&profile&&profile.program==='bcs'){
+    }else if(bcsBtn&&profile&&profile.role!=='admin'&&profile.program==='bcs'){
       key='bcs/'+bcsBtn.getAttribute('data-bcs-submit');
       ta=document.querySelector('textarea[data-bcs-note="'+bcsBtn.getAttribute('data-bcs-submit')+'"]');
     }
     if(key&&ta&&ta.value.trim().length){
-      ownSubmissions[key]={item_key:key,writing:ta.value,submitted:true,
-        updated_at:new Date().toISOString()};
+      if(!alreadySubmitted(key,ta.value)){
+        ownSubmissions[key]={item_key:key,writing:ta.value,submitted:true,
+          updated_at:new Date().toISOString()};
+      }
       setTimeout(function(){paintTaskFeedback();},60);
     }
-  });
+  },true);
   /* ----- Accounts sheet -----
      Admin only sheet of saved login details: name, username,
      password, program, role, account type and university.
@@ -27100,87 +27366,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(hcProfileReturnFocus&&document.contains(hcProfileReturnFocus))hcProfileReturnFocus.focus();
     hcProfileReturnFocus=null;
   }
-  /* Own name sheet: only Change photo (choose an avatar or upload
-     a photo, in the actions above) and Name. Nothing else. */
+  /* The full name is locked forever once Admin creates the
+     account. Nobody can change it, not the student and not any
+     Admin, so the own profile sheet offers Change photo only
+     (in the actions below) and no name field at all. The name
+     itself still shows at the top of the sheet. */
   function hcBuildProfileEdit(own){
     var host=$('hcProfileEdit');
-    if(!host)return;
-    host.innerHTML='';
-    if(!own||!profile)return;
-    var form=makeEl('form','hc-profile-edit');
-    form.setAttribute('aria-label','Edit your name');
-    var label=makeEl('label','','Name');
-    var nameInput=document.createElement('input');
-    nameInput.type='text';
-    nameInput.value=clean(profile.full_name);
-    nameInput.maxLength=60;
-    nameInput.autocomplete='name';
-    label.appendChild(nameInput);
-    form.appendChild(label);
-    var msg=makeEl('p','hc-profile-msg');
-    msg.setAttribute('aria-live','polite');
-    var save=makeEl('button','hc-profile-save','Save name');
-    save.type='submit';
-    form.appendChild(msg);
-    form.appendChild(save);
-    form.addEventListener('submit',function(e){
-      e.preventDefault();
-      var name=clean(nameInput.value).slice(0,60);
-      msg.className='hc-profile-msg';
-      if(!name){
-        msg.className='hc-profile-msg error';
-        msg.textContent='Please enter your name.';
-        nameInput.focus();
-        return;
-      }
-      if(name===clean(profile.full_name)){
-        msg.className='hc-profile-msg success';
-        msg.textContent='Name saved.';
-        return;
-      }
-      if(!client||!sessionUser){
-        msg.className='hc-profile-msg error';
-        msg.textContent='Could not save your name. Check your connection and try again.';
-        return;
-      }
-      save.disabled=true;save.textContent='Saving...';msg.textContent='';
-      client.from('profiles').update({full_name:name}).eq('id',sessionUser.id)
-        .select('id,full_name').maybeSingle()
-        .then(function(res){
-          if(res.error)throw res.error;
-          if(!res.data)throw new Error('profile row could not be updated');
-          profile.full_name=name;
-          if(profilesById[profile.id])profilesById[profile.id].full_name=name;
-          try{
-            var cached=JSON.parse(localStorage.getItem('hc-profile-cache')||'null');
-            if(cached&&cached.id===profile.id){
-              cached.full_name=name;
-              localStorage.setItem('hc-profile-cache',JSON.stringify(cached));
-            }
-          }catch(err){}
-          var nameEl=$('hcProfileName');
-          if(nameEl)nameEl.textContent=name;
-          var sideName=$('accountLabel');
-          if(sideName){sideName.textContent=name;sideName.title=name;}
-          var sideAvatar=$('accountAvatar');
-          if(sideAvatar&&!sideAvatar.querySelector('img'))sideAvatar.textContent=initials(name);
-          ['hcBnAvatar','hcTopAvatar'].forEach(function(id){
-            var el=$(id);
-            if(el){el.innerHTML='';delete el.dataset.hcFor;}
-          });
-          hcPaintBottomNav();
-          msg.className='hc-profile-msg success';
-          msg.textContent='Name saved.';
-        })
-        .catch(function(){
-          msg.className='hc-profile-msg error';
-          msg.textContent='Could not save your name. Check your connection and try again.';
-        })
-        .then(function(){
-          save.disabled=false;save.textContent='Save name';
-        });
-    });
-    host.appendChild(form);
+    if(host)host.innerHTML='';
   }
   function hcOpenProfile(personId){
     var sheet=$('hcProfileSheet');
