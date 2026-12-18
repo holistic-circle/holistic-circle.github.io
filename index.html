@@ -3793,6 +3793,25 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
 .ts-chip.blocked{background:#fdecec;color:#b91c1c}
 .ts-qr-link{word-break:break-all;background:#faf5ff;border:1px solid #e4d4f5;border-radius:12px;padding:10px 12px;font-weight:700;color:var(--purple);margin-top:12px;font-size:.9rem;text-align:left}
 .ts-qr-link span{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.ts-phone-requested{display:block;margin-top:4px;color:var(--purple);font-weight:850}
+.ts-phone-list{display:grid;gap:12px;margin-top:14px}
+.ts-phone-card{border:1px solid #eadff5;background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(61,12,87,.06)}
+.ts-phone-card.pending{border-color:#f0c36d;background:#fffaf0}
+.ts-phone-card.blocked{border-color:#fecdd3;background:#fff7f7}
+.ts-phone-head{display:flex;align-items:center;gap:12px}
+.ts-phone-head .ts-avatar{width:50px;height:50px;flex-basis:50px;font-size:1rem}
+.ts-phone-person{flex:1;min-width:0}
+.ts-phone-person strong{display:block;color:var(--purple);font-size:1.08rem;line-height:1.25}
+.ts-phone-person span{display:block;color:var(--muted);font-weight:650;margin-top:2px}
+.ts-phone-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ts-phone-meta div{background:#faf5ff;border:1px solid #eadff5;border-radius:13px;padding:9px 11px;min-width:0}
+.ts-phone-meta span{display:block;color:var(--muted);font-size:.74rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.ts-phone-meta b{display:block;color:var(--ink);margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
+.ts-phone-card .ts-phone-actions{margin-top:14px}
+.ts-phone-card .ts-phone-actions .ts-mini{flex:1;min-height:46px;font-size:1rem}
+.ts-phone-card .ts-phone-actions .ts-mini.reset{flex:0 1 auto;font-size:.9rem}
+@media(max-width:560px){.ts-phone-meta{grid-template-columns:1fr}.ts-phone-head{align-items:flex-start}.ts-phone-card .ts-phone-actions .ts-mini.reset{flex:1}}
+.ts-scan-requested{margin:12px 0 0;color:#ffd9a8;font-weight:850;line-height:1.45}
 .ts-phone-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ts-phone-actions .ts-mini.approve{background:#1d6b40;border-color:#1d6b40;color:#fff}
 .ts-phone-actions .ts-mini.block{background:#fff;border-color:#f3b8b8;color:#b91c1c}
@@ -3830,6 +3849,94 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
 .ts-mini{border:1.5px solid #d9c6ee;background:#fff;color:var(--purple2);font-weight:800;border-radius:10px;padding:7px 12px}
 .ts-mini.danger{border-color:#f3b8b8;color:#b91c1c}
 .ts-mini.danger.confirm{background:#b91c1c;color:#fff}
+/* Organized timesheet tables: student register and daily records */
+.ts-section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ts-section-head h3{margin-bottom:2px}
+.ts-section-head .ts-actions{margin-top:0}
+.ts-stat.alert{background:#fff1f2;border-color:#fecdd3}
+.ts-stat.alert b{color:#b91c1c}
+.ts-stat.good{background:#eefaf2;border-color:#bfe3cc}
+.ts-stat.good b{color:#14532d}
+.ts-register-filters{display:grid;grid-template-columns:minmax(220px,2fr) 1fr 1fr 1fr;gap:12px;margin-top:14px}
+.ts-register-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
+.ts-register-tools .ts-quick{margin-top:0}
+.ts-register-tools .ts-actions{margin-top:0}
+.ts-results-note{color:var(--muted);font-weight:700;margin:12px 0 0}
+.ts-table-wrap{margin-top:14px;border:1px solid #eadff5;border-radius:16px;overflow:hidden;background:#fff}
+.ts-table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem}
+.ts-table th{background:#f3eafd;color:var(--purple);font-size:.76rem;font-weight:900;letter-spacing:.045em;text-transform:uppercase;text-align:left;padding:11px 12px;border-bottom:1px solid #e0cdf2;white-space:nowrap}
+.ts-table td{padding:12px;border-bottom:1px solid #f1e7f8;vertical-align:middle;color:var(--ink)}
+.ts-table tbody tr:last-child td{border-bottom:none}
+.ts-table tbody tr{transition:background .15s}
+.ts-table tbody tr:hover{background:#fcfaff}
+.ts-table tr.ts-selected{background:#f6efff;box-shadow:inset 0 0 0 2px #c9a6ea}
+.ts-table tr.ts-missing-row{background:#fff1f2}
+.ts-table tr.ts-missing-row:hover{background:#ffe4e6}
+.ts-table tr.ts-missing-row td{border-bottom-color:#fecdd3}
+.ts-table tfoot td{background:#f6efff;color:var(--purple);font-weight:900;border-top:2px solid #d9c6ee;border-bottom:none}
+.ts-table .ts-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ts-table th.ts-num{text-align:right}
+.ts-table .ts-time{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:750}
+.ts-table .ts-muted{color:var(--muted);font-weight:650}
+.ts-student-cell{display:flex;align-items:center;gap:11px;min-width:190px}
+.ts-avatar{position:relative;width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#7b2d9e,#3d0c57);color:#ffd9a8;font-weight:900;font-size:.88rem}
+.ts-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ts-student-open{border:0;background:none;padding:0;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.ts-student-open strong{display:block;color:var(--purple);line-height:1.25}
+.ts-student-open span{display:block;color:var(--muted);font-size:.86rem;font-weight:650;line-height:1.35;margin-top:2px}
+.ts-student-open:hover strong{text-decoration:underline;text-underline-offset:3px}
+.ts-view-label{display:inline-block;margin-top:5px;color:var(--purple2);font-size:.8rem;font-weight:900}
+.ts-progress-cell{min-width:150px}
+.ts-progress-cell .ts-progress{display:block;height:9px;margin-top:6px}
+.ts-progress-text{display:flex;justify-content:space-between;gap:8px;font-weight:850;color:var(--purple);white-space:nowrap}
+.ts-progress-text small{color:var(--muted);font-weight:750}
+.ts-detail{margin-top:18px;border-top:2px solid #eadff5;padding-top:18px}
+.ts-detail-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ts-detail-person{display:flex;align-items:center;gap:12px;min-width:0}
+.ts-detail-person h4{margin:0;color:var(--purple);font-size:1.18rem}
+.ts-detail-person p{margin:2px 0 0;color:var(--muted);font-weight:650}
+.ts-detail .ts-actions{margin-top:0}
+.ts-detail-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ts-detail-summary div{background:#fffaf4;border:1px solid #f0e2d2;border-radius:14px;padding:10px 12px}
+.ts-detail-summary span{display:block;color:var(--muted);font-size:.76rem;font-weight:850;text-transform:uppercase;letter-spacing:.04em}
+.ts-detail-summary b{display:block;color:var(--purple);font-size:1.12rem;margin-top:2px}
+.ts-session-list{display:grid;gap:4px;margin-top:5px;color:var(--muted);font-size:.84rem;font-weight:650}
+.ts-entry-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ts-entry-actions .ts-mini{padding:6px 9px;min-height:36px}
+.ts-date-main{font-weight:850;color:var(--purple);white-space:nowrap}
+.ts-empty-state{padding:22px 16px;text-align:center;color:var(--muted);font-weight:700}
+@media(max-width:980px){
+  .ts-register-filters{grid-template-columns:1fr 1fr}
+  .ts-register-filters .ts-search-field{grid-column:1/-1}
+  .ts-detail-summary{grid-template-columns:1fr 1fr}
+  .ts-table-wrap{border:none;overflow:visible;background:transparent}
+  .ts-table,.ts-table tbody,.ts-table tfoot,.ts-table tr,.ts-table td{display:block;width:100%}
+  .ts-table thead{display:none}
+  .ts-table tbody tr,.ts-table tfoot tr{border:1px solid #eadff5;border-radius:16px;background:#fff;padding:8px 14px;margin:0 0 12px;box-shadow:0 5px 16px rgba(61,12,87,.05)}
+  .ts-table tr.ts-selected{border-color:#a970d6;background:#fcfaff}
+  .ts-table tr.ts-missing-row{border-color:#fda4af;background:#fff1f2}
+  .ts-table td{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px dashed #eadff5;text-align:right;min-width:0}
+  .ts-table td:last-child{border-bottom:none}
+  .ts-table td::before{content:attr(data-label);color:var(--muted);font-size:.76rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase;text-align:left;flex:0 0 auto}
+  .ts-table td.ts-student-td,.ts-table td.ts-date-td{text-align:left}
+  .ts-table td.ts-student-td::before,.ts-table td.ts-date-td::before{display:none}
+  .ts-student-cell{min-width:0;width:100%}
+  .ts-progress-cell{min-width:0;flex:1}
+  .ts-table .ts-num{text-align:right}
+  .ts-entry-actions{justify-content:flex-end}
+  .ts-session-list{text-align:left}
+  .ts-table tfoot td.ts-total-spacer{display:none}
+}
+@media(max-width:560px){
+  .ts-register-filters{grid-template-columns:minmax(0,1fr)}
+  .ts-register-tools{align-items:stretch}
+  .ts-register-tools .ts-actions{width:100%}
+  .ts-detail-head{align-items:stretch}
+  .ts-detail-head .ts-actions{width:100%}
+  .ts-detail-summary{grid-template-columns:1fr 1fr;gap:8px}
+  .ts-table td{gap:10px}
+  .ts-table .ts-time{white-space:normal}
+}
 /* Live location search in Admin Timesheet */
 .ts-loc-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
 .ts-loc-row .ts-field{flex:1;min-width:230px}
@@ -26974,8 +27081,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     qrToken:'',calMonth:'',selDay:'',clockBusy:false,
     loc:{address:'Level 10, 14 Mason Street, Dandenong VIC 3175',
       latitude:-37.98765,longitude:145.21155,radius_m:200},
-    filters:{from:'',to:'',student:'all',program:'all',quick:'all'},
-    editId:null,regenArmed:false,dlStudent:'',
+    filters:{from:'',to:'',student:'all',program:'all',quick:'all',search:''},
+    editId:null,regenArmed:false,dlStudent:'',detailStudent:'',
     phoneDevices:[],phoneError:'',phoneBusy:'',phoneResetArmed:''
   };
 
@@ -27020,6 +27127,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!iso)return '';
     return new Intl.DateTimeFormat('en-AU',{timeZone:TZ,hour:'numeric',
       minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(iso));
+  }
+  /* Exact request moment in Melbourne time, to the second. */
+  function fmtDateTimeExact(iso){
+    if(!iso)return '';
+    var date=new Date(iso);
+    if(isNaN(date.getTime()))return '';
+    return new Intl.DateTimeFormat('en-AU',{timeZone:TZ,weekday:'long',
+      day:'numeric',month:'long',year:'numeric'}).format(date)+', '+
+      fmtTimeExact(iso);
   }
   function fmtDayLong(date){
     return new Intl.DateTimeFormat('en-AU',{timeZone:TZ,weekday:'long',
@@ -27128,7 +27244,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
     var jobs=[entriesJob];
     if(isAdmin()){
-      jobs.push(c.from('profiles').select('id,full_name,username,program,role,status,university'));
+      jobs.push(c.from('profiles').select('id,full_name,username,program,role,status,university,avatar_url'));
       jobs.push(c.from('timesheet_qr').select('*').eq('id',1).maybeSingle());
       jobs.push(c.from('timesheet_devices').select('*')
         .order('created_at',{ascending:false}).limit(500)
@@ -27167,7 +27283,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           var pseudo={id:d.user_id,
             full_name:clean(d.full_name||d.entered_name||d.name)||'Student',
             username:'',program:d.program||'social_work',role:'student',
-            status:'approved',university:clean(d.university||'')};
+            status:'approved',university:clean(d.university||''),avatar_url:''};
           state.profiles[d.user_id]=pseudo;
           state.students.push(pseudo);
         });
@@ -27256,6 +27372,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         dev.status=localStorage.getItem('hc-timesheet-status')||'';
       if(!dev.userId)
         dev.userId=localStorage.getItem('hc-timesheet-user-id')||'';
+      if(!dev.requestedAt)
+        dev.requestedAt=localStorage.getItem('hc-timesheet-requested-at')||'';
       if(dev.status==='approved')dev.reason='';
     }catch(e){}
     /* Older scan flow saved the confirmed name on this phone.
@@ -27289,6 +27407,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(dev.userId)
         localStorage.setItem('hc-timesheet-user-id',String(dev.userId));
       else localStorage.removeItem('hc-timesheet-user-id');
+      if(dev.requestedAt)
+        localStorage.setItem('hc-timesheet-requested-at',dev.requestedAt);
+      else localStorage.removeItem('hc-timesheet-requested-at');
     }catch(e){}
     return dev;
   }
@@ -27439,28 +27560,111 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       dev.isOpen=isOpen;
       dev.openIn=isOpen?openIn:'';
     }
+    if(clean(d.device_label||d.label))
+      dev.deviceLabel=clean(d.device_label||d.label);
+    var requestedAt=d.requested_at||d.request_time||d.requested_time||
+      d.created_at||d.device_created_at||'';
+    if(requestedAt&&!isNaN(new Date(requestedAt).getTime()))
+      dev.requestedAt=requestedAt;
     if(d.location&&typeof d.location==='object')applyLoc(d.location);
     else if(d.address||d.latitude||d.longitude)applyLoc(d);
     dev.updatedAt=Date.now();
     saveScanDevice(dev);
     return {dev:dev,data:d};
   }
+  /* Phone model and browser from the user agent, Facebook new
+     login style: iPhone Safari, Samsung Galaxy S24 Ultra Chrome,
+     Google Pixel 8 Pro Chrome. Apple does not expose the exact
+     iPhone model to websites, so iPhone plus iOS version is the
+     honest label there. Android model codes are mapped for common
+     Samsung phones and shown as the model code otherwise. */
+  function parseUserAgent(ua){
+    ua=String(ua||'');
+    var browser=/EdgiOS|EdgA|Edg\//.test(ua)?'Edge':
+      /SamsungBrowser/.test(ua)?'Samsung Internet':
+      /CriOS|Chrome\//.test(ua)?'Chrome':
+      /FxiOS|Firefox\//.test(ua)?'Firefox':
+      /OPR\/|Opera/.test(ua)?'Opera':
+      /Safari\//.test(ua)?'Safari':'Browser';
+    var phone='',m;
+    if(/iPhone/.test(ua)){
+      phone='iPhone';
+      m=ua.match(/OS (\d+)[_.](\d+)/);
+      if(m)phone+=' · iOS '+m[1]+'.'+m[2];
+    }else if(/iPad/.test(ua)){
+      phone='iPad';
+      m=ua.match(/OS (\d+)[_.](\d+)/);
+      if(m)phone+=' · iOS '+m[1]+'.'+m[2];
+    }else if(/Android/.test(ua)){
+      var models={
+        'SM-S918':'Samsung Galaxy S23 Ultra','SM-S916':'Samsung Galaxy S23+',
+        'SM-S911':'Samsung Galaxy S23','SM-S928':'Samsung Galaxy S24 Ultra',
+        'SM-S926':'Samsung Galaxy S24+','SM-S921':'Samsung Galaxy S24',
+        'SM-S938':'Samsung Galaxy S25 Ultra','SM-S936':'Samsung Galaxy S25+',
+        'SM-S931':'Samsung Galaxy S25','SM-A556':'Samsung Galaxy A55',
+        'SM-A546':'Samsung Galaxy A54','SM-A356':'Samsung Galaxy A35',
+        'SM-A256':'Samsung Galaxy A25','SM-A156':'Samsung Galaxy A15',
+        'SM-F956':'Samsung Galaxy Z Fold6','SM-F946':'Samsung Galaxy Z Fold5',
+        'SM-F741':'Samsung Galaxy Z Flip6','SM-F731':'Samsung Galaxy Z Flip5'};
+      m=ua.match(/Android [^;)]*;\s*([^;)]+?)(?:\s+Build\/|\))/);
+      var model=m?clean(m[1]):'';
+      var code=model.match(/SM-[A-Z]\d{3}/);
+      if(code&&models[code[0]])phone=models[code[0]];
+      else if(/^SM-/i.test(model))phone='Samsung '+model;
+      else if(/Pixel/i.test(model))phone='Google '+model;
+      else if(model&&model.toLowerCase()!=='k')phone=model;
+      else phone='Android phone';
+      m=ua.match(/Android (\d+(?:\.\d+)?)/);
+      if(m)phone+=' · Android '+m[1];
+    }else if(/Macintosh/.test(ua))phone='Mac';
+    else if(/Windows/.test(ua))phone='Windows computer';
+    else phone='Phone';
+    return {phone:phone,browser:browser,label:phone+' · '+browser};
+  }
+  function scanDeviceLabel(){
+    return parseUserAgent(navigator.userAgent||'').label;
+  }
   function requestScanDevice(name,fallbackStatus){
     var c=client();
     /* Saved to this phone first, exactly as sent below, so the
        phone Admin approves is the phone that keeps checking. */
     var dev=ensureScanDevice(name);
+    if(!dev.requestedAt&&!dev.status){
+      dev.requestedAt=new Date().toISOString();
+      saveScanDevice(dev);
+    }
     if(!c)return Promise.reject(new Error(
       'The timesheet service could not load. Check your connection and scan the QR code again.'));
     if(scanCheckPromise)return scanCheckPromise;
     scanCheckBusy=true;
     scanLastCheck=Date.now();
     scanRequestFailed=false;
-    scanCheckPromise=c.rpc('request_timesheet_device',{
-      p_full_name:dev.name,
-      p_device_id:dev.deviceId,
-      p_secret:dev.secret
-    }).then(function(res){
+    dev.deviceLabel=scanDeviceLabel();
+    saveScanDevice(dev);
+    var labelUnsupported=false;
+    try{labelUnsupported=
+      localStorage.getItem('hc-timesheet-label-unsupported')==='1';}catch(e){}
+    function callRequest(withLabel){
+      var params={p_full_name:dev.name,p_device_id:dev.deviceId,
+        p_secret:dev.secret};
+      if(withLabel)params.p_device_label=dev.deviceLabel;
+      return c.rpc('request_timesheet_device',params);
+    }
+    /* Send the phone model and browser as p_device_label when the
+       backend accepts it. If that function signature does not
+       exist yet, fall back to the original request so approval
+       never breaks, and remember not to retry the label. */
+    scanCheckPromise=(labelUnsupported?callRequest(false):callRequest(true))
+      .then(function(res){
+        if(res.error&&!labelUnsupported&&
+           /p_device_label|could not find the function|function .*request_timesheet_device|schema cache/i
+             .test(String(res.error.message||''))){
+          try{localStorage.setItem(
+            'hc-timesheet-label-unsupported','1');}catch(e){}
+          return callRequest(false);
+        }
+        return res;
+      }).then(function(res){
       scanCheckBusy=false;scanCheckPromise=null;
       if(res.error)throw res.error;
       var applied=applyDeviceResponse(res.data,fallbackStatus);
@@ -27587,7 +27791,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     else kind='name';
     if(kind==='clock'&&/waiting|approval/i.test(scanMsgText))
       scanMsgText='';
-    var sig=[kind,dev.name,dev.status,dev.reason||'',dev.openIn||'',
+    var sig=[kind,dev.name,dev.status,dev.reason||'',dev.requestedAt||'',dev.openIn||'',
       dev.isOpenKnown?(dev.isOpen?'open':'closed'):'unknown',
       state.clockBusy?'busy':'',scanMsgText,scanMsgOk?'ok':'err',
       scanNameBusy?'namebusy':'',scanCheckBusy?'checkbusy':'',
@@ -27635,7 +27839,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
            'approvals. This screen checks every 3 seconds and '+
            'shows Clock in and Clock out by itself once approved, '+
            'with no tap needed.')+
-        '</p>'+msgHtml+
+        '</p>'+
+        (dev.requestedAt?'<p class="ts-scan-requested">Requested '+
+          esc(fmtDateTimeExact(dev.requestedAt))+'</p>':'')+
+        '<p class="ts-scan-requested">'+esc(scanDeviceLabel())+'</p>'+
+        msgHtml+
         '<div class="ts-scan-btns">'+
         '<button type="button" class="ts-scan-login" id="tsScanCheck" '+
         (scanCheckBusy?'disabled':'')+'>'+
@@ -28054,51 +28262,107 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     downloadBlob(new Blob([pdf],{type:'application/pdf'}),
       'timesheet-'+slugName(r.name)+'-'+todayYmd()+'.pdf');
   }
-  /* Student view is read only: exact clock in and out for the day,
-     gross time, the 30 minute break deducted once that day, and the
-     net time that counts. There is no add, edit or delete here;
-     only Admin can correct an entry. */
-  function studentDayRow(g){
-    var today=todayYmd();
-    var chip;
-    if(g.open&&g.date<today)chip='<span class="ts-chip missing">Missing clock out</span>';
-    else if(g.open)chip='<span class="ts-chip open">Clocked in</span>';
-    else chip='<span class="ts-chip done">Complete</span>';
-    var sessions=g.entries.map(function(e){
-      return '<span class="ts-session"><span><small>Clock in</small><b>'+
-        esc(fmtTimeExact(e.in))+'</b></span><span class="ts-session-arrow" aria-hidden="true">→</span>'+
-        '<span><small>Clock out</small><b>'+
-        (e.out?esc(fmtTimeExact(e.out)):'Not clocked out')+'</b></span></span>';
-    }).join('');
-    var breakTxt=g.gross>0?'-'+fmtDur(g.breakMins):'—';
-    var netTxt=g.gross>0?fmtDur(g.net):'—';
-    return '<div class="ts-row ts-day-row"><div class="ts-row-main"><strong>'+
-      esc(fmtDateYmd(g.date))+'</strong>'+sessions+'</div>'+chip+
-      '<div class="ts-breakdown" aria-label="Day hours">'+
-      '<div><span>Gross</span><b>'+esc(g.gross>0?fmtDur(g.gross):'—')+'</b></div>'+
-      '<div><span>Break</span><b>'+esc(breakTxt)+'</b></div>'+
-      '<div class="ts-net"><span>Net</span><b>'+esc(netTxt)+'</b></div>'+
-      '</div></div>';
+  /* Organized daily table shared by the student view and the
+     Admin student detail. One row per placement day: date, day,
+     first clock in, last clock out, gross, break, net and status.
+     A day with no clock out before today is highlighted. Admin
+     rows also carry Edit and Delete for each recorded session, so
+     manual correction stays in the same organized table. */
+  function fmtWeekday(ymd){
+    return new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',weekday:'long'})
+      .format(new Date(ymdToUTC(ymd)));
   }
-  function entryRow(e,showStudent){
-    var today=todayYmd();
-    var chip,dur;
-    if(e.out){chip='<span class="ts-chip done">Complete</span>';dur=fmtDur(mins(e));}
-    else if(e.date<today){chip='<span class="ts-chip missing">Missing clock out</span>';dur='—';}
-    else{chip='<span class="ts-chip open">Clocked in</span>';dur='In progress';}
-    var who=showStudent?esc(studentName(e.userId))+' · '+
-      esc(programLabel((state.profiles[e.userId]||{}).program))+'<br>':'';
-    return '<div class="ts-row"><div class="ts-row-main"><strong>'+
-      esc(fmtDateYmd(e.date))+'</strong><span>'+who+
-      esc(fmtTimeExact(e.in))+' → '+(e.out?esc(fmtTimeExact(e.out)):'not clocked out')+
-      ' · '+esc(sourceLabel(e.source))+
-      (e.distance!==null?' · '+esc(fmtDist(e.distance))+' from placement':'')+
-      (e.note?' · '+esc(e.note):'')+'</span></div>'+chip+
-      '<span class="ts-dur">'+esc(dur)+'</span>'+
-      (showStudent?'<span class="ts-row-actions">'+
-        '<button type="button" class="ts-mini" data-ts-edit="'+esc(e.id)+'">Edit</button>'+
-        '<button type="button" class="ts-mini danger" data-ts-del="'+esc(e.id)+'">Delete</button></span>':'')+
-      '</div>';
+  function fmtDateShort(ymd){
+    return new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',day:'numeric',
+      month:'short',year:'numeric'}).format(new Date(ymdToUTC(ymd)));
+  }
+  function statusChip(g){
+    var status=dayStatus(g);
+    var cls=status==='Complete'?'done':status==='Clocked in'?'open':'missing';
+    return '<span class="ts-chip '+cls+'">'+esc(status)+'</span>';
+  }
+  function initialsOf(name){
+    var parts=clean(name).split(' ').filter(Boolean);
+    if(!parts.length)return 'S';
+    return (parts[0].charAt(0)+
+      (parts.length>1?parts[parts.length-1].charAt(0):'')).toUpperCase();
+  }
+  function avatarHtml(prof,name){
+    var value=clean(prof&&prof.avatar_url);
+    if(/^https:\/\//i.test(value))
+      return '<span class="ts-avatar" aria-hidden="true">'+
+        esc(initialsOf(name))+'<img src="'+esc(value)+
+        '" alt="" loading="lazy"></span>';
+    var bg='';
+    if(value==='preset:orange-initials')
+      bg=' style="background:linear-gradient(145deg,#ff9a3d,#c25e1e);color:#fff"';
+    else if(value==='preset:teal-initials')
+      bg=' style="background:linear-gradient(145deg,#2aa198,#14665e);color:#fff"';
+    else if(value==='preset:green-initials')
+      bg=' style="background:linear-gradient(145deg,#439b6a,#1d5c38);color:#fff"';
+    return '<span class="ts-avatar" aria-hidden="true"'+bg+'>'+
+      esc(initialsOf(name))+'</span>';
+  }
+  function dailyTableHtml(days,adminActions,emptyText){
+    if(!days.length)
+      return '<div class="ts-table-wrap"><p class="ts-empty-state">'+
+        esc(emptyText||'No timesheet days recorded yet.')+'</p></div>';
+    var gross=0,breakTotal=0,net=0;
+    var rows=days.map(function(g){
+      gross+=g.gross;breakTotal+=g.breakMins;net+=g.net;
+      var missing=g.open&&g.date<todayYmd();
+      var sessions='';
+      if(g.entries.length>1){
+        sessions='<span class="ts-session-list">'+g.entries.map(function(e,i){
+          return '<span>Session '+(i+1)+': '+esc(fmtTimeExact(e.in))+
+            ' to '+(e.out?esc(fmtTimeExact(e.out)):'not clocked out')+'</span>';
+        }).join('')+'</span>';
+      }
+      var actions='';
+      if(adminActions){
+        actions='<td data-label="Correct"><span class="ts-entry-actions">'+
+          g.entries.map(function(e,i){
+            var suffix=g.entries.length>1?' '+(i+1):'';
+            return '<button type="button" class="ts-mini" data-ts-edit="'+
+              esc(e.id)+'">Edit'+suffix+'</button>'+
+              '<button type="button" class="ts-mini danger" data-ts-del="'+
+              esc(e.id)+'">Delete'+suffix+'</button>';
+          }).join('')+'</span></td>';
+      }
+      return '<tr'+(missing?' class="ts-missing-row"':'')+'>'+
+        '<td class="ts-date-td" data-label="Date"><span><span class="ts-date-main">'+
+          esc(fmtDateShort(g.date))+'</span>'+sessions+'</span></td>'+
+        '<td data-label="Day">'+esc(fmtWeekday(g.date))+'</td>'+
+        '<td class="ts-time" data-label="Clock in">'+
+          esc(g.firstIn?fmtTimeExact(g.firstIn):'—')+'</td>'+
+        '<td class="ts-time" data-label="Clock out">'+
+          (g.lastOut?esc(fmtTimeExact(g.lastOut)):
+            '<span class="ts-chip '+(missing?'missing':'open')+'">Not clocked out</span>')+'</td>'+
+        '<td class="ts-num" data-label="Gross">'+
+          esc(g.gross>0?fmtDur(g.gross):'—')+'</td>'+
+        '<td class="ts-num" data-label="Break">'+
+          esc(g.gross>0?'-'+fmtDur(g.breakMins):'—')+'</td>'+
+        '<td class="ts-num" data-label="Net"><strong>'+
+          esc(g.gross>0?fmtDur(g.net):'—')+'</strong></td>'+
+        '<td data-label="Status">'+statusChip(g)+'</td>'+actions+'</tr>';
+    }).join('');
+    return '<div class="ts-table-wrap"><table class="ts-table">'+
+      '<thead><tr><th>Date</th><th>Day</th><th>Clock in</th><th>Clock out</th>'+
+      '<th class="ts-num">Gross</th><th class="ts-num">Break</th>'+
+      '<th class="ts-num">Net</th><th>Status</th>'+
+      (adminActions?'<th class="ts-num">Correct</th>':'')+'</tr></thead>'+
+      '<tbody>'+rows+'</tbody>'+
+      '<tfoot><tr><td class="ts-date-td" data-label="Total">Total · '+
+        days.length+' day'+(days.length===1?'':'s')+'</td>'+
+        '<td class="ts-total-spacer" data-label="Day"></td>'+
+        '<td class="ts-total-spacer" data-label="Clock in"></td>'+
+        '<td class="ts-total-spacer" data-label="Clock out"></td>'+
+        '<td class="ts-num" data-label="Gross">'+esc(fmtHours2(gross))+'</td>'+
+        '<td class="ts-num" data-label="Break">-'+esc(fmtHours2(breakTotal))+'</td>'+
+        '<td class="ts-num" data-label="Net">'+esc(fmtHours2(net))+'</td>'+
+        '<td class="ts-total-spacer" data-label="Status"></td>'+
+        (adminActions?'<td class="ts-total-spacer" data-label="Correct"></td>':'')+
+      '</tr></tfoot></table></div>';
   }
   function calendarHtml(list){
     if(!state.calMonth)state.calMonth=todayYmd().slice(0,7);
@@ -28158,7 +28422,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var canClock=!!scanToken&&!state.clockBusy;
     var shown=state.selDay?list.filter(function(e){return e.date===state.selDay;}):list;
     var shownDays=dayGroups(shown).slice().reverse();
-    var grossTotal=sumMins(list),breakTotal=breakMinsTotal(list);
     body.innerHTML='<div class="ts-wrap">'+
       '<div class="ts-card ts-clock"><h3>'+esc(name)+'</h3>'+
       '<p class="ts-clock-date">'+esc(fmtDayLong())+' · '+esc(programLabel(p.program))+' placement</p>'+
@@ -28182,23 +28445,24 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       '<div class="ts-card"><div class="ts-progress-label"><span>Placement progress</span><span>'+
         fmtHours(totalMins)+' / '+target+' hours · '+pct+'%</span></div>'+
       '<div class="ts-progress"><i style="width:'+pct+'%"></i></div></div>'+
+      '<div class="ts-card" id="tsDailyCard"><div class="ts-section-head"><div>'+
+      '<h3>'+(state.selDay?esc(fmtDateYmd(state.selDay)):'My daily timesheet')+'</h3>'+
+      '<p class="ts-empty">Exact clock in and clock out times, gross hours, '+
+      'the 30 minute break deducted once each day, and net hours that count '+
+      'toward your placement total. Tap a calendar day to see that day only.</p></div>'+
+      (state.selDay?'<div class="ts-actions"><button type="button" class="ts-mini" id="tsShowAll">Show all days</button></div>':'')+
+      '</div>'+
+      dailyTableHtml(shownDays.slice(0,366),false,
+        state.selDay?'No clock in recorded on this day.':
+          'No entries yet. Your first clock in will appear here.')+
+      '<p class="ts-empty">Students cannot add, edit or delete timesheet entries. '+
+      'If a time is wrong or a clock out is missing, ask Admin to fix it.</p></div>'+
+      '<div class="ts-card">'+calendarHtml(list)+'</div>'+
       '<div class="ts-card"><h3>My timesheet download</h3>'+
       dlSummaryHtml(reportFor(p.id))+
       '<div class="ts-actions"><button type="button" class="ts-btn" id="tsOwnPdf">Download PDF</button>'+
       '<button type="button" class="ts-btn ghost" id="tsOwnCsv">Download CSV</button></div></div>'+
-      '<div class="ts-card">'+calendarHtml(list)+'</div>'+
-      '<div class="ts-card"><h3>'+(state.selDay?esc(fmtDateYmd(state.selDay)):'Your timesheet')+'</h3>'+
-      '<p class="ts-empty">Exact clock in and clock out times are saved automatically when you scan the QR code. '+
-      'A 30 minute break is deducted once every day, and the net time counts toward your placement total. '+
-      'Students cannot add, edit or delete timesheet entries. If a time is wrong or a clock out is missing, ask Admin to fix it.</p>'+
-      '<div class="ts-breakdown ts-total-breakdown" aria-label="Total hours">'+
-      '<div><span>Total gross</span><b>'+esc(fmtHours2(grossTotal))+'</b></div>'+
-      '<div><span>Total break deducted</span><b>-'+esc(fmtHours2(breakTotal))+'</b></div>'+
-      '<div class="ts-net"><span>Total net</span><b>'+esc(fmtHours2(totalMins))+'</b></div></div>'+
-      (state.selDay?'<div class="ts-actions" style="margin:12px 0"><button type="button" class="ts-mini" id="tsShowAll">Show all days</button></div>':'')+
-      (shownDays.length?'<div class="ts-list" style="margin-top:14px">'+shownDays.slice(0,100).map(studentDayRow).join('')+'</div>'
-        :'<p class="ts-empty">No entries yet. Your first clock in will appear here.</p>')+
-      '</div></div>';
+      '</div>';
     wireStudent();
   }
   function wireStudent(){
@@ -28221,6 +28485,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var d=btn.getAttribute('data-ts-day');
         state.selDay=state.selDay===d?'':d;
         renderStudent();
+        var card=document.getElementById('tsDailyCard');
+        if(card)card.scrollIntoView({behavior:'smooth',block:'start'});
       });
     });
     var ownPdf=document.getElementById('tsOwnPdf');
@@ -28439,6 +28705,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(f.student!=='all'&&String(e.userId)!==String(f.student))
         return false;
       if(f.program!=='all'&&((state.profiles[e.userId]||{}).program||'')!==f.program)return false;
+      if(f.search&&(!state.profiles[e.userId]||!matchesSearch(state.profiles[e.userId])))return false;
       return true;
     });
   }
@@ -28679,8 +28946,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var rank={pending:0,approved:1,blocked:2};
       var byStatus=rank[phoneStatus(a)]-rank[phoneStatus(b)];
       if(byStatus)return byStatus;
-      return String(b.created_at||b.requested_at||'')
-        .localeCompare(String(a.created_at||a.requested_at||''));
+      return String(b.requested_at||b.created_at||'')
+        .localeCompare(String(a.requested_at||a.created_at||''));
     });
     var pending=rows.filter(function(d){
       return phoneStatus(d)==='pending';}).length;
@@ -28696,33 +28963,72 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         'scans the QR code first time and enters their full name, '+
         'their phone appears here for approval.</p>';
     }else{
-      html+='<div class="ts-list" style="margin-top:14px">'+
+      html+='<div class="ts-phone-list">'+
         rows.map(function(d){
           var status=phoneStatus(d);
           var key=phoneKey(d);
-          /* Show the linked student profile name first, so Admin
-             approves the right phone: Ajaya Thapa phone row is
-             linked to Ajaya Thapa profile user_id, and its clock
-             entries are written against that same user_id. */
+          /* Facebook new login style card: who is asking, which
+             phone and browser, exactly when they asked, and where
+             from when the request carries a location. */
           var linkedProfile=d.user_id?state.profiles[d.user_id]:null;
           var name=clean((linkedProfile&&linkedProfile.full_name)||
             d.full_name||d.entered_name||d.name)||'Student';
-          var when=d.created_at||d.requested_at||d.last_seen_at||'';
-          var label=clean(d.device_label||d.label||'');
-          var linked=d.user_id&&state.profiles[d.user_id]
-            ?programLabel(state.profiles[d.user_id].program)+' student'
-            :(d.program?programLabel(d.program)+' student':'');
-          var detail=[linked,label,
-            when?'Requested '+fmtDateYmd(ymdOf(new Date(when))):'',
-            d.device_id?'Phone '+String(d.device_id).slice(0,8):'']
+          var program=linkedProfile?programLabel(linkedProfile.program):
+            (d.program?programLabel(d.program):'');
+          var sub=[program?program+' student':'',
+            clean(linkedProfile&&linkedProfile.university)]
             .filter(Boolean).join(' · ');
+          var when=d.requested_at||d.created_at||'';
+          var label=clean(d.device_label||d.label||d.phone_model||d.model||'');
+          var ua=clean(d.user_agent||d.useragent||'');
+          var parsed=ua?parseUserAgent(ua):null;
+          var phone='',browser=clean(d.browser||'');
+          if(label){
+            var bits=label.split('·').map(function(x){return clean(x);})
+              .filter(Boolean);
+            phone=bits[0]||label;
+            if(!browser&&bits.length>1)browser=bits[bits.length-1];
+            if(bits.length>2)phone=bits.slice(0,-1).join(' · ');
+          }
+          if(parsed){
+            if(!phone)phone=parsed.phone;
+            if(!browser)browser=parsed.browser;
+          }
+          if(!phone)phone='Phone model not shared yet';
+          if(!browser)browser='Browser not shared yet';
+          var lat=Number(d.latitude!=null?d.latitude:d.lat);
+          var lng=Number(d.longitude!=null?d.longitude:
+            (d.lng!=null?d.lng:d.lon));
+          var dist=(d.distance_m!=null&&isFinite(Number(d.distance_m)))
+            ?Number(d.distance_m)
+            :(isFinite(lat)&&isFinite(lng)&&lat!==0&&lng!==0
+              ?haversineM(lat,lng,state.loc.latitude,state.loc.longitude)
+              :null);
+          var place=clean(d.location_address||d.address||d.suburb||
+            d.city||(typeof d.location==='string'?d.location:''));
+          var location=place||(dist!==null
+            ?fmtDist(dist)+' from placement':'');
+          if(place&&dist!==null)
+            location=place+' · '+fmtDist(dist)+' from placement';
           var busy=state.phoneBusy===key;
-          return '<div class="ts-row"><div class="ts-row-main">'+
-            '<strong>'+esc(name)+'</strong><span>'+esc(detail)+
-            '</span></div>'+
+          return '<div class="ts-phone-card '+esc(status)+'">'+
+            '<div class="ts-phone-head">'+
+            avatarHtml(linkedProfile||{avatar_url:d.avatar_url||''},name)+
+            '<div class="ts-phone-person"><strong>'+esc(name)+'</strong>'+
+            (sub?'<span>'+esc(sub)+'</span>':'')+'</div>'+
             '<span class="ts-chip '+esc(status)+'">'+
-            esc(status.charAt(0).toUpperCase()+status.slice(1))+
-            '</span><div class="ts-phone-actions">'+
+            esc(status==='pending'?'Waiting':
+              status.charAt(0).toUpperCase()+status.slice(1))+
+            '</span></div>'+
+            '<div class="ts-phone-meta">'+
+            '<div><span>Phone</span><b>'+esc(phone)+'</b></div>'+
+            '<div><span>Browser</span><b>'+esc(browser)+'</b></div>'+
+            '<div><span>Requested</span><b>'+
+              esc(when?fmtDateTimeExact(when):'Time not recorded')+'</b></div>'+
+            '<div><span>Location</span><b>'+
+              esc(location||'Shown when the student clocks in')+'</b></div>'+
+            '</div>'+
+            '<div class="ts-phone-actions">'+
             (status!=='approved'
               ?'<button type="button" class="ts-mini approve" '+
                 'data-phone-action="approve" data-phone-key="'+
@@ -28733,7 +29039,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
                 'data-phone-action="block" data-phone-key="'+
                 esc(key)+'" '+(busy?'disabled':'')+'>Block</button>'
               :'')+
-            '<button type="button" class="ts-mini danger'+
+            '<button type="button" class="ts-mini danger reset'+
             (state.phoneResetArmed===key?' confirm':'')+'" '+
             'data-phone-action="reset" data-phone-key="'+esc(key)+'" '+
             (busy?'disabled':'')+'>'+
@@ -28804,28 +29110,309 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       setMsg('tsPhoneMsg',dbError(err),false);
     });
   }
-  function renderAdmin(){
+  /* ----- Admin student register -----
+     One clean row per student: avatar, name, program, today
+     status, today clock in and out, break, net total for the
+     filtered period, and placement progress. Tapping a student
+     opens that student daily table underneath, with downloads
+     and Edit/Delete correction for every recorded session. */
+  function matchesSearch(prof){
+    var q=clean(state.filters.search).toLowerCase();
+    if(!q)return true;
+    var hay=[studentName(prof.id),programLabel(prof.program),
+      clean(prof.university),clean(prof.username)].join(' ').toLowerCase();
+    return q.split(' ').every(function(word){return hay.indexOf(word)>=0;});
+  }
+  function registerStudents(){
+    return state.students.filter(function(prof){
+      if(state.filters.program!=='all'&&prof.program!==state.filters.program)
+        return false;
+      return matchesSearch(prof);
+    });
+  }
+  function periodLabel(){
+    var f=state.filters;
+    if(f.from&&f.to)return fmtDateShort(f.from)+' to '+fmtDateShort(f.to);
+    if(f.from)return 'From '+fmtDateShort(f.from);
+    if(f.to)return 'To '+fmtDateShort(f.to);
+    return 'All dates';
+  }
+  function studentDetailHtml(prof){
+    var r=reportFor(prof.id);
+    var list=filtered().filter(function(e){
+      return String(e.userId)===String(prof.id);});
+    var days=dayGroups(list).slice().reverse();
+    var name=studentName(prof.id);
+    var sub=[programLabel(prof.program)+' placement',
+      clean(prof.university),periodLabel()].filter(Boolean).join(' · ');
+    return '<div class="ts-detail" id="tsStudentDetail">'+
+      '<div class="ts-detail-head"><div class="ts-detail-person">'+
+      avatarHtml(prof,name)+'<div><h4>'+esc(name)+'</h4><p>'+esc(sub)+'</p></div></div>'+
+      '<div class="ts-actions">'+
+      '<button type="button" class="ts-btn" data-ts-dl-pdf="'+esc(prof.id)+'">Download PDF</button>'+
+      '<button type="button" class="ts-btn ghost" data-ts-dl-csv="'+esc(prof.id)+'">Download CSV</button>'+
+      '<button type="button" class="ts-btn ghost" data-ts-close-student>Close</button>'+
+      '</div></div>'+
+      '<div class="ts-detail-summary">'+
+      '<div><span>Net · '+esc(periodLabel())+'</span><b>'+esc(fmtHours2(netMins(list)))+'</b></div>'+
+      '<div><span>Total net hours</span><b>'+esc(fmtHours2(r.net))+'</b></div>'+
+      '<div><span>Remaining of '+r.target+'h</span><b>'+esc(fmtHours2(r.remaining))+'</b></div>'+
+      '<div><span>Missing clock out</span><b>'+r.missing+'</b></div></div>'+
+      dailyTableHtml(days,true,'No timesheet days match these filters for '+name+'.')+
+      '<p class="ts-empty">Downloads contain the full timesheet. '+
+      'Use Edit or Delete to correct a recorded session, or add a missing day in Add entry manually below.</p>'+
+      '<p class="ts-msg" id="tsListMsg" aria-live="polite"></p></div>';
+  }
+  function registerHtml(){
     var f=state.filters;
     var list=filtered();
+    var students=registerStudents();
     var today=todayYmd();
-    var presentToday={};
-    state.entries.forEach(function(e){if(e.date===today)presentToday[e.userId]=1;});
-    var missing=state.entries.filter(function(e){return !e.out&&e.date<today;});
+    var byStudent={};
+    list.forEach(function(e){
+      if(!byStudent[e.userId])byStudent[e.userId]=[];
+      byStudent[e.userId].push(e);
+    });
+    var rows=students.map(function(prof){
+      var name=studentName(prof.id);
+      var all=state.entries.filter(function(e){
+        return String(e.userId)===String(prof.id);});
+      var todayGroup=dayGroups(all.filter(function(e){
+        return e.date===today;}))[0]||null;
+      var missingDays=dayGroups(all).filter(function(g){
+        return g.open&&g.date<today;}).length;
+      var chip;
+      if(todayGroup&&todayGroup.open)
+        chip='<span class="ts-chip open">Clocked in</span>';
+      else if(missingDays)
+        chip='<span class="ts-chip missing">Missing clock out</span>';
+      else if(todayGroup)
+        chip='<span class="ts-chip done">Complete today</span>';
+      else chip='<span class="ts-chip">Not clocked in</span>';
+      if(missingDays&&todayGroup&&todayGroup.open)
+        chip+='<span class="ts-session-list"><span>'+missingDays+
+          ' earlier day'+(missingDays===1?'':'s')+' missing clock out</span></span>';
+      var r=reportFor(prof.id);
+      var pct=Math.min(100,Math.round(r.net/60/r.target*100));
+      var selected=String(state.detailStudent)===String(prof.id);
+      var sub=[programLabel(prof.program),clean(prof.university)]
+        .filter(Boolean).join(' · ');
+      var rowCls=(missingDays?'ts-missing-row ':'')+(selected?'ts-selected':'');
+      return '<tr'+(rowCls?' class="'+rowCls.trim()+'"':'')+'>'+
+        '<td class="ts-student-td" data-label="Student"><div class="ts-student-cell">'+
+        avatarHtml(prof,name)+
+        '<button type="button" class="ts-student-open" data-ts-student="'+
+          esc(prof.id)+'" aria-expanded="'+selected+'"><strong>'+esc(name)+
+          '</strong><span>'+esc(sub)+'</span>'+
+          '<span class="ts-view-label">'+(selected?'Hide daily timesheet':'View daily timesheet')+'</span>'+
+        '</button></div></td>'+
+        '<td data-label="Today">'+chip+'</td>'+
+        '<td class="ts-time" data-label="Clock in">'+
+          esc(todayGroup&&todayGroup.firstIn?fmtTimeExact(todayGroup.firstIn):'—')+'</td>'+
+        '<td class="ts-time" data-label="Clock out">'+
+          (todayGroup&&todayGroup.lastOut?esc(fmtTimeExact(todayGroup.lastOut)):
+            todayGroup?'<span class="ts-chip open">Not clocked out</span>':'—')+'</td>'+
+        '<td class="ts-num" data-label="Break">'+
+          esc(todayGroup&&todayGroup.gross>0?'-'+fmtDur(todayGroup.breakMins):'—')+'</td>'+
+        '<td class="ts-num" data-label="Net total"><strong>'+
+          esc(fmtHours2(netMins(byStudent[prof.id]||[])))+'</strong>'+
+          '<span class="ts-session-list"><span>'+esc(periodLabel())+'</span></span></td>'+
+        '<td data-label="Progress"><div class="ts-progress-cell">'+
+          '<span class="ts-progress-text"><span>'+esc(fmtHours(r.net))+
+          ' / '+r.target+'h</span><small>'+pct+'%</small></span>'+
+          '<span class="ts-progress"><i style="width:'+pct+'%"></i></span>'+
+        '</div></td></tr>';
+    }).join('');
+    var table=students.length
+      ?'<div class="ts-table-wrap"><table class="ts-table"><thead><tr>'+
+        '<th>Student</th><th>Today</th><th>Clock in</th><th>Clock out</th>'+
+        '<th class="ts-num">Break</th><th class="ts-num">Net total</th>'+
+        '<th>Progress</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
+      :'<div class="ts-table-wrap"><p class="ts-empty-state">'+
+        'No students match this search and program filter.</p></div>';
+    var detailProf=students.filter(function(prof){
+      return String(prof.id)===String(state.detailStudent);})[0]||null;
+    var anyFilter=f.search||f.from||f.to||f.program!=='all';
+    return '<div class="ts-register-tools"><div class="ts-quick">'+
+      [['today','Today'],['week','This week'],['month','This month'],['all','All dates']]
+        .map(function(q){return '<button type="button" data-ts-quick="'+q[0]+'"'+
+          (f.quick===q[0]?' class="on"':'')+'>'+q[1]+'</button>';}).join('')+
+      '</div><div class="ts-actions">'+
+      (anyFilter?'<button type="button" class="ts-btn ghost" id="tsClearFilters">Clear filters</button>':'')+
+      '<button type="button" class="ts-btn ghost" id="tsCsv">Export filtered CSV</button>'+
+      '<button type="button" class="ts-btn ghost" id="tsRefresh">Refresh</button>'+
+      '</div></div>'+
+      '<p class="ts-results-note">'+students.length+' student'+
+        (students.length===1?'':'s')+' · '+esc(periodLabel())+' · '+
+        esc(fmtHours2(netMins(list)))+' net in filtered period · '+
+        'tap a student for the daily table</p>'+
+      table+(detailProf?studentDetailHtml(detailProf):'');
+  }
+  function refreshRegister(scrollToDetail){
+    var box=document.getElementById('tsRegisterResults');
+    if(!box)return;
+    box.innerHTML=registerHtml();
+    wireRegister();
+    if(scrollToDetail){
+      var detail=document.getElementById('tsStudentDetail');
+      if(detail)detail.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  }
+  function wireRegister(){
+    body.querySelectorAll('[data-ts-student]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var id=btn.getAttribute('data-ts-student');
+        var opening=String(state.detailStudent)!==String(id);
+        state.detailStudent=opening?id:'';
+        state.dlStudent=opening?id:state.dlStudent;
+        var formStudent=document.getElementById('tsFormStudent');
+        if(opening&&formStudent)formStudent.value=id;
+        refreshRegister(opening);
+      });
+    });
+    body.querySelectorAll('[data-ts-close-student]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        state.detailStudent='';refreshRegister(false);
+      });
+    });
+    body.querySelectorAll('[data-ts-dl-pdf]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        downloadStudentPdf(btn.getAttribute('data-ts-dl-pdf'));});
+    });
+    body.querySelectorAll('[data-ts-dl-csv]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        downloadStudentCsv(btn.getAttribute('data-ts-dl-csv'));});
+    });
+    body.querySelectorAll('[data-ts-quick]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var q=btn.getAttribute('data-ts-quick'),today=todayYmd();
+        state.filters.quick=q;
+        if(q==='today'){state.filters.from=today;state.filters.to=today;}
+        else if(q==='week'){state.filters.from=weekStart(today);
+          state.filters.to=addDays(weekStart(today),6);}
+        else if(q==='month'){state.filters.from=today.slice(0,7)+'-01';
+          state.filters.to=today;}
+        else{state.filters.from='';state.filters.to='';}
+        var from=document.getElementById('tsFrom');
+        var to=document.getElementById('tsTo');
+        if(from)from.value=state.filters.from;
+        if(to)to.value=state.filters.to;
+        refreshRegister(false);
+      });
+    });
+    var clear=document.getElementById('tsClearFilters');
+    if(clear)clear.addEventListener('click',function(){
+      state.filters={from:'',to:'',student:'all',program:'all',
+        quick:'all',search:''};
+      ['tsSearch','tsFrom','tsTo'].forEach(function(id){
+        var el=document.getElementById(id);if(el)el.value='';});
+      var program=document.getElementById('tsProgramFilter');
+      if(program)program.value='all';
+      refreshRegister(false);
+    });
+    var csv=document.getElementById('tsCsv');
+    if(csv)csv.addEventListener('click',exportCsv);
+    var ref=document.getElementById('tsRefresh');
+    if(ref)ref.addEventListener('click',load);
+    body.querySelectorAll('[data-ts-edit]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        state.editId=btn.getAttribute('data-ts-edit');
+        var entry=state.entries.filter(function(e){
+          return String(e.id)===String(state.editId);})[0];
+        if(entry)state.detailStudent=entry.userId;
+        renderAdmin();
+        var form=document.getElementById('tsManualForm');
+        if(form)form.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
+    body.querySelectorAll('[data-ts-del]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(!btn.classList.contains('confirm')){
+          btn.classList.add('confirm');btn.textContent='Confirm delete';
+          setTimeout(function(){btn.classList.remove('confirm');
+            btn.textContent='Delete';},4000);
+          return;
+        }
+        var c=client();if(!c)return;
+        btn.disabled=true;
+        c.from('timesheet_entries').delete().eq('id',btn.getAttribute('data-ts-del'))
+          .then(function(res){
+            if(res.error)throw res.error;
+            if(String(state.editId)===btn.getAttribute('data-ts-del'))state.editId=null;
+            load();
+          }).catch(function(err){
+            btn.disabled=false;setMsg('tsListMsg',dbError(err),false);
+          });
+      });
+    });
+  }
+  function renderAdmin(){
+    var f=state.filters;
+    var today=todayYmd();
+    var presentToday={},clockedInNow={};
+    state.entries.forEach(function(e){
+      if(e.date===today){
+        presentToday[e.userId]=1;
+        if(!e.out)clockedInNow[e.userId]=1;
+      }
+    });
+    var missingDays=dayGroups(state.entries).filter(function(g){
+      return g.open&&g.date<today;}).length;
+    var pendingPhones=(state.phoneDevices||[]).filter(function(d){
+      return phoneStatus(d)==='pending';}).length;
     var editEntry=state.editId?state.entries.filter(function(e){
       return String(e.id)===String(state.editId);})[0]:null;
-    var studentOptions='<option value="all">All students</option>'+state.students.map(function(s){
-      return '<option value="'+esc(s.id)+'"'+(f.student===s.id?' selected':'')+'>'+
-        esc(studentName(s.id))+' · '+esc(programLabel(s.program))+'</option>';}).join('');
     var formStudents=state.students.map(function(s){
-      var sel=editEntry&&editEntry.userId===s.id?' selected':'';
+      var wanted=editEntry?editEntry.userId:state.detailStudent;
+      var sel=String(wanted)===String(s.id)?' selected':'';
       return '<option value="'+esc(s.id)+'"'+sel+'>'+esc(studentName(s.id))+
         ' · '+esc(programLabel(s.program))+'</option>';}).join('');
     body.innerHTML='<div class="ts-wrap">'+
+      '<div class="ts-stats">'+
+      '<div class="ts-stat good"><span>Present today</span><b>'+
+        Object.keys(presentToday).length+'</b><small>'+esc(fmtDateYmd(today))+'</small></div>'+
+      '<div class="ts-stat"><span>Clocked in now</span><b>'+
+        Object.keys(clockedInNow).length+'</b><small>Still at placement</small></div>'+
+      '<div class="ts-stat'+(missingDays?' alert':' good')+'"><span>Missing clock out</span><b>'+
+        missingDays+'</b><small>'+(missingDays?'Highlighted in the table below':'All days complete')+'</small></div>'+
+      '<div class="ts-stat"><span>Students</span><b>'+state.students.length+
+        '</b><small>Approved accounts'+(pendingPhones?' · '+pendingPhones+' phone'+(pendingPhones===1?'':'s')+' waiting':'')+'</small></div>'+
+      '</div>'+
+      '<div class="ts-card"><div class="ts-section-head"><div>'+
+      '<h3>Student timesheets</h3>'+
+      '<p class="ts-empty">Today status, clock in, clock out, break, net total and placement progress for every student.</p></div></div>'+
+      '<div class="ts-register-filters">'+
+      '<div class="ts-field ts-search-field"><label for="tsSearch">Search student</label>'+
+      '<input type="search" id="tsSearch" placeholder="Name, program or university" value="'+esc(f.search)+'"></div>'+
+      '<div class="ts-field"><label for="tsFrom">From date</label><input type="date" id="tsFrom" value="'+esc(f.from)+'"></div>'+
+      '<div class="ts-field"><label for="tsTo">To date</label><input type="date" id="tsTo" value="'+esc(f.to)+'"></div>'+
+      '<div class="ts-field"><label for="tsProgramFilter">Program</label><select id="tsProgramFilter">'+
+        '<option value="all"'+(f.program==='all'?' selected':'')+'>All programs</option>'+
+        '<option value="social_work"'+(f.program==='social_work'?' selected':'')+'>Social Work</option>'+
+        '<option value="bcs"'+(f.program==='bcs'?' selected':'')+'>BCS</option></select></div>'+
+      '</div><div id="tsRegisterResults">'+registerHtml()+'</div></div>'+
+      '<div class="ts-card"><h3>'+(editEntry?'Edit entry':'Add entry manually')+'</h3>'+
+      '<form id="tsManualForm"><div class="ts-form-grid">'+
+      '<div class="ts-field"><label for="tsFormStudent">Student</label><select id="tsFormStudent" required>'+formStudents+'</select></div>'+
+      '<div class="ts-field"><label for="tsFormDate">Date</label><input type="date" id="tsFormDate" required value="'+
+        esc(editEntry?editEntry.date:today)+'"></div>'+
+      '<div class="ts-field"><label for="tsFormNote">Note</label><input type="text" id="tsFormNote" placeholder="Optional" value="'+
+        esc(editEntry?editEntry.note:'')+'"></div>'+
+      '<div class="ts-field"><label for="tsFormIn">Entry time</label><input type="time" id="tsFormIn" required value="'+
+        esc(editEntry&&editEntry.in?hmInTz(editEntry.in):'09:00')+'"></div>'+
+      '<div class="ts-field"><label for="tsFormOut">Exit time</label><input type="time" id="tsFormOut" value="'+
+        esc(editEntry&&editEntry.out?hmInTz(editEntry.out):'')+'"></div>'+
+      '</div>'+
+      '<div class="ts-actions"><button type="submit" class="ts-btn">'+
+        (editEntry?'Save changes':'Add entry')+'</button>'+
+      (editEntry?'<button type="button" class="ts-btn ghost" id="tsCancelEdit">Cancel</button>':'')+
+      '</div><p class="ts-msg" id="tsFormMsg" aria-live="polite"></p></form></div>'+
+      phoneApprovalsHtml()+
       '<div class="ts-card"><h3>Placement QR code</h3>'+
       (state.qrToken
         ?'<div class="ts-qr-grid"><div>'+posterHtml('tsQrCanvas')+
           '<div class="ts-qr-link"><span>QR link</span>'+esc(qrUrl())+'</div></div><div>'+
-          '<p class="ts-empty">Put this poster where students arrive. Scanning opens Clock in and Clock out only. No handbook login. First scan asks full name once, then approve the phone below.</p>'+
+          '<p class="ts-empty">Put this poster where students arrive. Scanning opens Clock in and Clock out only. No handbook login. First scan asks full name once, then approve the phone in Phone approvals.</p>'+
           '<div class="ts-actions">'+
           '<button type="button" class="ts-btn" id="tsDownload">Download poster PNG</button>'+
           '<button type="button" class="ts-btn ghost" id="tsCopy">Copy link</button>'+
@@ -28835,7 +29422,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         :'<p class="ts-empty">No QR code yet. Generate one, print the poster and put it at placement.</p>'+
           '<div class="ts-actions"><button type="button" class="ts-btn" id="tsGenerate">Generate QR code</button></div>')+
       '<p class="ts-msg" id="tsAdminMsg" aria-live="polite"></p></div>'+
-      phoneApprovalsHtml()+
       '<div class="ts-card"><h3>Timesheet location</h3>'+
       '<p class="ts-empty">Students can only clock in and out within the radius of this location. Manual entries you add are exempt.</p>'+
       '<form id="tsLocForm" autocomplete="off">'+
@@ -28868,65 +29454,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       '</div>'+
       '<div class="ts-actions"><button type="submit" class="ts-btn" id="tsLocSave">Save location</button></div>'+
       '<p class="ts-msg" id="tsLocMsg" aria-live="polite"></p></form></div>'+
-      '<div class="ts-stats">'+
-      '<div class="ts-stat"><span>At placement today</span><b>'+Object.keys(presentToday).length+'</b><small>'+esc(fmtDateYmd(today))+'</small></div>'+
-      '<div class="ts-stat"><span>Filtered hours (net)</span><b>'+fmtHours(netMins(list))+'</b><small>'+list.length+' entries · after 30 min break each day</small></div>'+
-      '<div class="ts-stat"><span>Missing clock out</span><b>'+missing.length+'</b><small>'+(missing.length?'Fix in the list below':'All days complete')+'</small></div>'+
-      '<div class="ts-stat"><span>Students</span><b>'+state.students.length+'</b><small>Approved accounts</small></div>'+
-      '</div>'+
-      '<div class="ts-card"><h3>Download individual timesheet</h3>'+
-      (state.students.length
-        ?'<div class="ts-dl-grid"><div class="ts-field"><label for="tsDlStudent">Student</label>'+
-          '<select id="tsDlStudent">'+state.students.map(function(s){
-            var sel=(state.dlStudent||(f.student!=='all'?f.student:state.students[0].id))===s.id?' selected':'';
-            return '<option value="'+esc(s.id)+'"'+sel+'>'+esc(studentName(s.id))+
-              ' · '+esc(programLabel(s.program))+'</option>';}).join('')+'</select></div>'+
-          '<div class="ts-actions" style="margin-top:0">'+
-          '<button type="button" class="ts-btn" id="tsDlPdf">Download PDF</button>'+
-          '<button type="button" class="ts-btn ghost" id="tsDlCsv">Download CSV</button></div></div>'+
-          '<div id="tsDlSummary">'+dlSummaryHtml(reportFor(
-            state.dlStudent||(f.student!=='all'?f.student:state.students[0].id)))+'</div>'
-        :'<p class="ts-empty">No approved students yet.</p>')+
-      '</div>'+
-      '<div class="ts-card"><h3>Entries</h3>'+
-      '<p class="ts-empty">Day totals deduct a 30 minute break once each day. Net hours count toward the placement total.</p>'+
-      '<div class="ts-filters">'+
-      '<div class="ts-field"><label for="tsFrom">From date</label><input type="date" id="tsFrom" value="'+esc(f.from)+'"></div>'+
-      '<div class="ts-field"><label for="tsTo">To date</label><input type="date" id="tsTo" value="'+esc(f.to)+'"></div>'+
-      '<div class="ts-field"><label for="tsStudentFilter">Student</label><select id="tsStudentFilter">'+studentOptions+'</select></div>'+
-      '<div class="ts-field"><label for="tsProgramFilter">Program</label><select id="tsProgramFilter">'+
-        '<option value="all"'+(f.program==='all'?' selected':'')+'>All programs</option>'+
-        '<option value="social_work"'+(f.program==='social_work'?' selected':'')+'>Social Work</option>'+
-        '<option value="bcs"'+(f.program==='bcs'?' selected':'')+'>BCS</option></select></div>'+
-      '</div>'+
-      '<div class="ts-quick">'+
-      [['today','Today'],['week','This week'],['month','This month'],['all','All dates']]
-        .map(function(q){return '<button type="button" data-ts-quick="'+q[0]+'"'+
-          (f.quick===q[0]?' class="on"':'')+'>'+q[1]+'</button>';}).join('')+
-      '</div>'+
-      '<div class="ts-actions"><button type="button" class="ts-btn ghost" id="tsCsv">Export CSV</button>'+
-      '<button type="button" class="ts-btn ghost" id="tsRefresh">Refresh</button></div>'+
-      '<p class="ts-msg" id="tsListMsg" aria-live="polite"></p>'+
-      (list.length?'<div class="ts-list" style="margin-top:14px">'+
-        list.slice(0,300).map(function(e){return entryRow(e,true);}).join('')+'</div>'
-        :'<p class="ts-empty">No entries match these filters.</p>')+
-      '</div>'+
-      '<div class="ts-card"><h3>'+(editEntry?'Edit entry':'Add entry manually')+'</h3>'+
-      '<form id="tsManualForm"><div class="ts-form-grid">'+
-      '<div class="ts-field"><label for="tsFormStudent">Student</label><select id="tsFormStudent" required>'+formStudents+'</select></div>'+
-      '<div class="ts-field"><label for="tsFormDate">Date</label><input type="date" id="tsFormDate" required value="'+
-        esc(editEntry?editEntry.date:today)+'"></div>'+
-      '<div class="ts-field"><label for="tsFormNote">Note</label><input type="text" id="tsFormNote" placeholder="Optional" value="'+
-        esc(editEntry?editEntry.note:'')+'"></div>'+
-      '<div class="ts-field"><label for="tsFormIn">Entry time</label><input type="time" id="tsFormIn" required value="'+
-        esc(editEntry&&editEntry.in?hmInTz(editEntry.in):'09:00')+'"></div>'+
-      '<div class="ts-field"><label for="tsFormOut">Exit time</label><input type="time" id="tsFormOut" value="'+
-        esc(editEntry&&editEntry.out?hmInTz(editEntry.out):'')+'"></div>'+
-      '</div>'+
-      '<div class="ts-actions"><button type="submit" class="ts-btn">'+
-        (editEntry?'Save changes':'Add entry')+'</button>'+
-      (editEntry?'<button type="button" class="ts-btn ghost" id="tsCancelEdit">Cancel</button>':'')+
-      '</div><p class="ts-msg" id="tsFormMsg" aria-live="polite"></p></form></div>'+
       '</div>';
     if(state.qrToken)drawQr(document.getElementById('tsQrCanvas'),qrUrl(),720);
     wireAdmin();
@@ -28989,73 +29516,25 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         ta.remove();
       }
     });
+    /* Search, date and program filters refresh only the register
+       table, so typing never loses focus and the QR poster and
+       location map below are not rebuilt. */
+    var search=document.getElementById('tsSearch');
+    if(search)search.addEventListener('input',function(){
+      state.filters.search=search.value;
+      refreshRegister(false);
+    });
     function bind(id,key){
       var el=document.getElementById(id);
       if(el)el.addEventListener('change',function(){
         state.filters[key]=el.value;
         if(key==='from'||key==='to')state.filters.quick='custom';
-        renderAdmin();
+        refreshRegister(false);
       });
     }
     bind('tsFrom','from');bind('tsTo','to');
-    bind('tsStudentFilter','student');bind('tsProgramFilter','program');
-    body.querySelectorAll('[data-ts-quick]').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        var q=btn.getAttribute('data-ts-quick'),today=todayYmd();
-        state.filters.quick=q;
-        if(q==='today'){state.filters.from=today;state.filters.to=today;}
-        else if(q==='week'){state.filters.from=weekStart(today);
-          state.filters.to=addDays(weekStart(today),6);}
-        else if(q==='month'){state.filters.from=today.slice(0,7)+'-01';
-          state.filters.to=today;}
-        else{state.filters.from='';state.filters.to='';}
-        renderAdmin();
-      });
-    });
-    var dlSel=document.getElementById('tsDlStudent');
-    if(dlSel)dlSel.addEventListener('change',function(){
-      state.dlStudent=dlSel.value;
-      var box=document.getElementById('tsDlSummary');
-      if(box)box.innerHTML=dlSummaryHtml(reportFor(dlSel.value));
-    });
-    var dlPdf=document.getElementById('tsDlPdf');
-    if(dlPdf)dlPdf.addEventListener('click',function(){
-      if(dlSel)downloadStudentPdf(dlSel.value);});
-    var dlCsv=document.getElementById('tsDlCsv');
-    if(dlCsv)dlCsv.addEventListener('click',function(){
-      if(dlSel)downloadStudentCsv(dlSel.value);});
-    var csv=document.getElementById('tsCsv');
-    if(csv)csv.addEventListener('click',exportCsv);
-    var ref=document.getElementById('tsRefresh');
-    if(ref)ref.addEventListener('click',load);
-    body.querySelectorAll('[data-ts-edit]').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        state.editId=btn.getAttribute('data-ts-edit');
-        renderAdmin();
-        var form=document.getElementById('tsManualForm');
-        if(form)form.scrollIntoView({behavior:'smooth',block:'start'});
-      });
-    });
-    body.querySelectorAll('[data-ts-del]').forEach(function(btn){
-      btn.addEventListener('click',function(){
-        if(!btn.classList.contains('confirm')){
-          btn.classList.add('confirm');btn.textContent='Confirm delete';
-          setTimeout(function(){btn.classList.remove('confirm');
-            btn.textContent='Delete';},4000);
-          return;
-        }
-        var c=client();if(!c)return;
-        btn.disabled=true;
-        c.from('timesheet_entries').delete().eq('id',btn.getAttribute('data-ts-del'))
-          .then(function(res){
-            if(res.error)throw res.error;
-            if(String(state.editId)===btn.getAttribute('data-ts-del'))state.editId=null;
-            load();
-          }).catch(function(err){
-            btn.disabled=false;setMsg('tsListMsg',dbError(err),false);
-          });
-      });
-    });
+    bind('tsProgramFilter','program');
+    wireRegister();
     var cancel=document.getElementById('tsCancelEdit');
     if(cancel)cancel.addEventListener('click',function(){
       state.editId=null;renderAdmin();
@@ -29127,15 +29606,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return id;
     }catch(e){return 'dev-unknown';}
   }
-  function deviceLabel(){
-    var ua=navigator.userAgent||'';
-    var kind=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':
-      /Android/.test(ua)?'Android phone':/Macintosh/.test(ua)?'Mac':
-      /Windows/.test(ua)?'Windows computer':'Phone';
-    var browser=/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':
-      /Safari/.test(ua)?'Safari':'browser';
-    return kind+' · '+browser;
-  }
+  function deviceLabel(){return scanDeviceLabel();}
   var claimFor='',claimOkFor='',claimPromise=null,claimFailedAt=0;
   function deviceBlocked(){
     claimOkFor='';
