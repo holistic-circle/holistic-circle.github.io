@@ -2638,6 +2638,66 @@ body.hc-print-view .sv-results-detail{margin-top:0}
 @media(prefers-reduced-motion:reduce){.hc-toast{transition:none}}
 @media print{.hc-toast{display:none!important}}
 </style>
+<style>
+/* Long names stay inside their box: wrap to two lines at most, then
+   ellipsis, with the full name on hover/focus (title set in markup or
+   by the tooltip helper at the end of the page). */
+html,body{overflow-x:clip}
+img,video,audio,iframe,table{max-width:100%}
+input,select,textarea,button{max-width:100%;min-width:0}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.vid-grid,.hub-grid{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}
+.two,.hub-cards{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.explore-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.doc-grid{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+.ah-grid{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.drive-grid{grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr))}
+.sv-grid,.qz-grid{grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr))}
+.qz-students{grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
+.voice-wall{grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr))}
+.sv-stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
+.week-card,.bcs-module-card,.qz-card,.qz-admin-card,.sv-card,.student-card,.doc-card,.vid-card,.bookmark-card,.drive-card,.ah-card,.hub-card,.explore-card,.voice-card,.track-stat,.detail-summary>div,.student-metric{min-width:0;max-width:100%}
+.qz-card h3,.qz-admin-head h3,.sv-card h3,.student-card h3,.doc-card h4,.vid-body h4,.bookmark-card h3,.gal figcaption b,.week-card strong,.bcs-module-card strong,.qf-title,.drive-name,.qz-student-txt strong,.student-metric b,.detail-summary b,.drive-preview-modal-title,#drivePreviewTitle,.ann-modal-card h2,.msg-modal-card h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;text-overflow:ellipsis;overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%;line-height:1.35}
+.qz-card-desc,.sv-card-desc,.doc-card p,.vid-body p,.bookmark-card p,.drive-meta{overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%}
+.student-identity,.student-card-head,.qz-admin-head,.detail-head,.msg-conv-main,.msg-thread-txt,.ann-toolbar-txt,.drive-texts,.drive-side,.drive-owner{min-width:0;max-width:100%}
+.student-identity>div,.qz-student-txt{flex:1;min-width:0}
+.msg-conv-name,.msg-thread-txt strong,.msg-thread-txt span,.ann-toolbar-txt strong,.ann-toolbar-txt span,.msg-sender,.ann-name,.nav-label,.topbar strong,.sidebar h1,.drive-owner span:last-child,.drive-crumbs button,.drive-crumbs .crumb-here{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}
+.msg-sender,.ann-name{display:block}
+.drive-crumbs{min-width:0;max-width:100%}
+.drive-crumbs button,.drive-crumbs .crumb-here{max-width:min(260px,62vw)}
+.drive-card{overflow:hidden}
+.drive-card-main{width:100%;max-width:100%;padding-right:36px}
+.drive-list .drive-card-main{width:auto;padding-right:0}
+.drive-texts{display:block;flex:1}
+.drive-name{font-size:1rem}
+.drive-chip{max-width:100%;white-space:normal;line-height:1.3}
+.drive-owner span:last-child{flex:1}
+.drive-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-right:34px;min-width:0;max-width:100%}
+.drive-card-actions button{border-radius:99px;padding:8px 15px;font:inherit;font-weight:850;cursor:pointer;border:1.5px solid var(--purple);background:#fff;color:var(--purple);white-space:normal}
+.drive-card-actions button.preview{background:var(--purple);color:#fff}
+.drive-card-actions button:hover{background:var(--peach)}
+.drive-card-actions button.preview:hover{background:var(--purple2)}
+.drive-card-actions button.danger{border-color:#b00020;color:#b00020}
+.drive-card-actions button.danger:hover{background:#fff1f1}
+.drive-card-actions button:focus-visible{outline:3px solid #ffc000;outline-offset:2px}
+.drive-list .drive-card-actions{margin-top:0;padding-right:0;flex:0 1 auto}
+.drive-menu{max-width:calc(100vw - 20px)}
+.drive-menu button span{min-width:0;overflow-wrap:anywhere}
+.drive-move-list button{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.drive-preview-body video{width:100%;max-height:min(62vh,560px);display:block;background:#000}
+.drive-preview-body audio{width:min(520px,calc(100% - 32px));margin:28px 16px;display:block}
+.drive-ic.vid{background:#fde8f3;color:#a11d63}
+.drive-ic.aud{background:#e6f4fb;color:#176b87}
+.qz-table{table-layout:fixed}
+.qz-table th,.qz-table td{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.ann-modal-card,.msg-modal-card{max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden}
+.ann-modal-card p,.msg-modal-card p{overflow-wrap:anywhere}
+@media(max-width:640px){
+  .drive-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr))}
+  .drive-list .drive-card-actions{flex-basis:100%}
+  .drive-card-actions button{flex:1 1 auto}
+}
+</style>
 </head>
 <body class="hc-entry-open">
 <div class="entry-screen" id="entryScreen" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
@@ -17663,7 +17723,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(['xls','xlsx','csv','ods'].indexOf(ext)>-1||mime.indexOf('sheet')>-1||mime.indexOf('excel')>-1)return {cls:'xls',label:'XLS'};
     if(['ppt','pptx','odp'].indexOf(ext)>-1||mime.indexOf('presentation')>-1||mime.indexOf('powerpoint')>-1)return {cls:'ppt',label:'PPT'};
     if(['png','jpg','jpeg','gif','webp','svg','heic'].indexOf(ext)>-1||mime.indexOf('image/')===0)return {cls:'img',label:'IMG'};
-    if(['txt','md'].indexOf(ext)>-1||mime.indexOf('text/')===0)return {cls:'txt',label:'TXT'};
+    if(['mp4','webm','mov','m4v'].indexOf(ext)>-1||mime.indexOf('video/')===0)return {cls:'vid',label:'VID'};
+    if(['mp3','wav','m4a','ogg','aac'].indexOf(ext)>-1||mime.indexOf('audio/')===0)return {cls:'aud',label:'AUD'};
+    if(['txt','md','csv','log'].indexOf(ext)>-1||mime.indexOf('text/')===0)return {cls:'txt',label:'TXT'};
     return {cls:'other',label:(ext?ext.slice(0,4).toUpperCase():'FILE')};
   }
   function driveFolderById(id){
@@ -17870,6 +17932,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     owner.appendChild(makeAvatar(driveOwnerProfile(item)||{full_name:driveOwnerName(item)}));
     var ownerName=document.createElement('span');
     ownerName.textContent=driveOwns(item)?'You':driveOwnerName(item);
+    ownerName.title=ownerName.textContent;
     owner.appendChild(ownerName);
     side.appendChild(owner);
     var chipWrap=document.createElement('span');
@@ -17886,9 +17949,28 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       openDriveMenu(item,isFolder,dots);
     });
     card.appendChild(dots);
+    var cardActions=document.createElement('div');
+    cardActions.className='drive-card-actions';
+    var previewBtn=document.createElement('button');
+    previewBtn.type='button';previewBtn.className='preview';previewBtn.textContent='Preview';
+    previewBtn.setAttribute('aria-label','Preview '+(isFolder?'folder ':'')+item.name);
+    previewBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      if(isFolder)openDriveFolder(item.id);
+      else openDrivePreview(item);
+    });
+    cardActions.appendChild(previewBtn);
+    if(driveCanManage(item)){
+      var renameBtn=document.createElement('button');
+      renameBtn.type='button';renameBtn.textContent='Rename';
+      renameBtn.setAttribute('aria-label','Rename '+(isFolder?'folder ':'')+item.name);
+      renameBtn.addEventListener('click',function(e){
+        e.stopPropagation();
+        openDriveRename(item,isFolder);
+      });
+      cardActions.appendChild(renameBtn);
+    }
     if(driveIsAdmin()){
-      var adminActions=document.createElement('div');
-      adminActions.className='drive-admin-actions';
       var editBtn=document.createElement('button');
       editBtn.type='button';editBtn.textContent='Edit';
       editBtn.setAttribute('aria-label','Edit '+(isFolder?'folder ':'')+item.name);
@@ -17903,10 +17985,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         e.stopPropagation();
         openDriveDelete(item,isFolder);
       });
-      adminActions.appendChild(editBtn);
-      adminActions.appendChild(deleteBtn);
-      card.appendChild(adminActions);
+      cardActions.appendChild(editBtn);
+      cardActions.appendChild(deleteBtn);
     }
+    card.appendChild(cardActions);
     return card;
   }
   function paintDriveCrumbs(searching){
@@ -17937,11 +18019,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       driveCrumbs.appendChild(sep);
       if(index===path.length-1){
         var current=document.createElement('span');
-        current.className='crumb-here';current.textContent=step.name;
+        current.className='crumb-here';current.textContent=step.name;current.title=step.name;
         driveCrumbs.appendChild(current);
       }else{
         var btn=document.createElement('button');
-        btn.type='button';btn.textContent=step.name;
+        btn.type='button';btn.textContent=step.name;btn.title=step.name;
         btn.addEventListener('click',function(){openDriveFolder(step.id);});
         driveCrumbs.appendChild(btn);
       }
@@ -18062,12 +18144,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       driveMenu.appendChild(btn);
     };
     if(isFolder){
-      add('open','Open folder',function(){openDriveFolder(item.id);});
+      add('open','Preview',function(){openDriveFolder(item.id);});
     }else{
-      add('open','Open preview',function(){openDrivePreview(item);});
+      add('open','Preview',function(){openDrivePreview(item);});
       add('download','Download',function(){downloadDriveFile(item);});
     }
     if(driveIsAdmin()){
+      add('rename','Rename',function(){openDriveRename(item,isFolder);});
       add('rename','Edit',function(){openDriveEdit(item,isFolder);});
       add('share','Visibility',function(){openDriveShare(item,isFolder);});
       add('trash','Delete',function(){openDriveDelete(item,isFolder);},true);
@@ -18555,7 +18638,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function openDrivePreview(file){
     drivePreviewItem=file;
-    if(drivePreviewTitle)drivePreviewTitle.textContent=file.name||'Preview';
+    if(drivePreviewTitle){drivePreviewTitle.textContent=file.name||'Preview';drivePreviewTitle.title=file.name||'Preview';}
     if(drivePreviewMeta){
       drivePreviewMeta.textContent=driveSize(file.size_bytes)+' · '+driveDate(file.created_at)
         +' · '+(driveOwns(file)?'Your document':'Shared by '+driveOwnerName(file))
@@ -18564,7 +18647,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(drivePreviewBody){
       drivePreviewBody.innerHTML='';
       var kind=driveKind(file);
-      if(kind.cls==='pdf'||kind.cls==='img'||kind.cls==='txt'){
+      if(kind.cls==='pdf'||kind.cls==='img'||kind.cls==='txt'||kind.cls==='vid'||kind.cls==='aud'){
         var loading=document.createElement('div');
         loading.className='drive-preview-none';
         loading.textContent='Loading preview';
@@ -18580,8 +18663,25 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           }
           if(kind.cls==='img'){
             var img=document.createElement('img');
-            img.src=url;img.alt=file.name||'Document image';
+            img.alt=file.name||'Document image';
+            img.addEventListener('error',function(){
+              if(drivePreviewItem!==file)return;
+              drivePreviewBody.innerHTML='<div class="drive-preview-none"><b style="color:var(--purple)">Preview is not available for this image</b><p>Download it to open it on your device.</p></div>';
+            });
+            img.src=url;
             drivePreviewBody.appendChild(img);
+            return null;
+          }
+          if(kind.cls==='vid'||kind.cls==='aud'){
+            var media=document.createElement(kind.cls==='vid'?'video':'audio');
+            media.controls=true;media.preload='metadata';
+            media.setAttribute('aria-label','Preview of '+(file.name||'document'));
+            media.addEventListener('error',function(){
+              if(drivePreviewItem!==file)return;
+              drivePreviewBody.innerHTML='<div class="drive-preview-none"><b style="color:var(--purple)">Preview could not load</b><p>Download it to play it on your device.</p></div>';
+            });
+            media.src=url;
+            drivePreviewBody.appendChild(media);
             return null;
           }
           var pre=document.createElement('pre');
@@ -19424,6 +19524,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .observe(document.body,{attributes:true,attributeFilter:['class']});
   }
   setInterval(function(){refreshPins(false);refreshCases(false);},2000);
+})();
+</script>
+
+<script>
+/* Full name tooltip wherever a long name is clipped to its box. */
+(function(){
+  var sel='.drive-name,.qz-card h3,.qz-admin-head h3,.sv-card h3,.student-card h3,.doc-card h4,.vid-body h4,.bookmark-card h3,.gal figcaption b,.week-card strong,.bcs-module-card strong,.qf-title,.qz-student-txt strong,.msg-conv-name,.msg-thread-txt strong,.msg-sender,.ann-name,.nav-label,.sidebar-profile-name,.sidebar-profile-program,.drive-owner span:last-child,.drive-crumbs button,.drive-crumbs .crumb-here,#drivePreviewTitle';
+  function tip(e){
+    var el=e.target&&e.target.closest?e.target.closest(sel):null;
+    if(!el)return;
+    var text=(el.textContent||'').replace(/\s+/g,' ').trim();
+    if(text&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1))el.title=text;
+  }
+  document.addEventListener('mouseover',tip);
+  document.addEventListener('focusin',tip);
 })();
 </script>
 </body>
