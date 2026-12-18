@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.19">
+<meta name="hc-build" content="20261218.20">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -34702,28 +34702,153 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
   .hcbot-bubble{max-width:92%}
 }
 @media print{.hcbot-fab,.hcbot-panel{display:none!important}}
+
+/* AJ ChatGPT style layout: side drawer, plain answers, pill composer */
+.hcbot-panel{right:18px;width:min(880px,calc(100vw - 36px));height:min(840px,calc(100dvh - 112px));border-radius:26px;flex-direction:row}
+.hcbot-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;position:relative}
+.hcbot-head{gap:10px;padding:12px 14px;background:var(--hc-pop-bg);color:var(--hc-pop-ink);border-bottom:1px solid transparent}
+.hcbot-iconbtn{flex:0 0 42px;width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:var(--hc-pop-ink);display:grid;place-items:center;cursor:pointer;font:inherit}
+.hcbot-iconbtn:hover{background:var(--hc-pop-hover)}
+.hcbot-iconbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hcbot-burger{display:flex;flex-direction:column;gap:4.5px;align-items:flex-start}
+.hcbot-burger i{display:block;height:2px;border-radius:2px;background:currentColor}
+.hcbot-burger i:nth-child(1){width:20px}.hcbot-burger i:nth-child(2){width:14px}.hcbot-burger i:nth-child(3){width:20px}
+.hcbot-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--hc-pop-line);background:var(--hc-pop-hover);color:var(--hc-pop-ink);border-radius:99px;padding:9px 16px 9px 12px;font-weight:900;font-size:1rem}
+.hcbot-pill svg{width:18px;height:18px;fill:#ffc000;stroke:var(--purple2);stroke-width:1}
+.hcbot-head h2{color:var(--hc-pop-ink);font-size:1rem}
+.hcbot-close{margin-left:0;background:transparent;color:var(--hc-pop-ink);width:42px;height:42px;font-size:1.05rem}
+.hcbot-close:hover{background:var(--hc-pop-hover)}
+.hcbot-log{padding:10px 18px 14px;gap:18px}
+.hcbot-row{width:min(720px,100%);margin:0 auto}
+.hcbot-bubble{max-width:100%;padding:2px 2px;border-radius:0;font-size:1rem;line-height:1.65}
+.hcbot-row.bot .hcbot-bubble{background:transparent;border:0}
+.hcbot-row.own .hcbot-bubble{max-width:82%;margin-left:auto;padding:11px 16px;border-radius:22px;background:var(--hc-tint);color:var(--hc-pop-ink);border-bottom-right-radius:22px}
+html[data-theme="black"] .hcbot-row.own .hcbot-bubble{background:#333;color:#fff}
+.hcbot-hero{width:min(720px,100%);margin:auto;padding:36px 6px 10px;text-align:left}
+.hcbot-hero h3{margin:0;color:var(--hc-pop-ink);font-size:clamp(1.65rem,4.5vw,2.35rem);line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.hcbot-hero p{margin:10px 0 0;color:var(--hc-pop-sub);font-size:1.05rem}
+.hcbot-quick{width:min(720px,100%);margin:0 auto;padding:6px 18px 8px;flex-direction:column;gap:2px}
+.hcbot-quick button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:transparent;color:var(--hc-pop-ink);border-radius:14px;padding:13px 12px;font-size:1rem;font-weight:600}
+.hcbot-quick button:hover{background:var(--hc-pop-hover)}
+.hcbot-quick .hcbot-qic{flex:0 0 24px;color:var(--hc-pop-sub);display:grid;place-items:center}
+.hcbot-quick .hcbot-qic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hcbot-form{align-items:center;gap:4px;margin:8px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:6px 6px 6px 8px;border:1px solid var(--hc-pop-line);border-radius:30px;background:var(--hc-pop-hover);box-shadow:0 8px 28px rgba(20,5,35,.10)}
+.hcbot-input{border:0;background:transparent;padding:10px 8px;font-size:16px;max-height:130px}
+.hcbot-input:focus-visible{outline:none}
+.hcbot-form:focus-within{border-color:var(--purple2);box-shadow:0 0 0 3px var(--hc-tint)}
+.hcbot-attach,.hcbot-mic{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--hc-pop-ink);display:grid;place-items:center;cursor:pointer}
+.hcbot-attach:hover,.hcbot-mic:hover{background:var(--hc-tint)}
+.hcbot-attach svg,.hcbot-mic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hcbot-mic.listening{background:#b42318;color:#fff}
+.hcbot-send{flex:0 0 42px;width:42px;height:42px;background:var(--purple);color:#fff}
+.hcbot-send:disabled{opacity:.35}
+.hcbot-note-line{min-height:0;margin:0 22px;color:var(--hc-pop-sub);font-size:.83rem}
+.hcbot-note-line:not(:empty){margin-top:6px}
+/* Drawer */
+.hcbot-scrim{position:absolute;inset:0;z-index:6;background:rgba(15,5,25,.42);opacity:0;pointer-events:none;transition:opacity .22s}
+.hcbot-drawer{position:absolute;top:0;left:0;bottom:0;z-index:7;width:min(330px,87vw);display:flex;flex-direction:column;background:var(--hc-pop-hover);color:var(--hc-pop-ink);border-right:1px solid var(--hc-pop-line);box-shadow:18px 0 44px rgba(20,5,35,.22);transform:translateX(-104%);visibility:hidden;transition:transform .24s ease,visibility 0s .24s;padding:14px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.hcbot-panel.drawer-open .hcbot-drawer{transform:none;visibility:visible;transition:transform .24s ease}
+.hcbot-panel.drawer-open .hcbot-scrim{opacity:1;pointer-events:auto}
+.hcbot-drawer-head{display:flex;align-items:center;gap:10px;padding:2px 4px 12px}
+.hcbot-drawer-head b{font-size:1.05rem}
+.hcbot-drawer-head .hcbot-iconbtn{margin-left:auto}
+.hcbot-search{width:100%;box-sizing:border-box;border:1px solid var(--hc-pop-line);border-radius:14px;background:var(--hc-pop-bg);color:var(--hc-pop-ink);padding:11px 14px;font:inherit;font-size:16px}
+.hcbot-newchat{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 6px;border:0;border-radius:14px;background:transparent;color:var(--hc-pop-ink);padding:12px 10px;font:inherit;font-weight:800;cursor:pointer;text-align:left}
+.hcbot-newchat:hover{background:var(--hc-tint)}
+.hcbot-newchat svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hcbot-history{flex:1 1 auto;overflow-y:auto;scrollbar-width:thin;padding-bottom:8px}
+.hcbot-group{margin:16px 8px 6px;color:var(--hc-pop-sub);font-size:.8rem;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+.hcbot-empty{margin:2px 8px;color:var(--hc-pop-sub);font-size:.9rem;line-height:1.45}
+.hcbot-chatitem{position:relative;display:flex;align-items:center;border-radius:14px}
+.hcbot-chatitem:hover,.hcbot-chatitem.active{background:var(--hc-tint)}
+.hcbot-chatmain{flex:1 1 auto;min-width:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:10px 6px 10px 12px;cursor:pointer}
+.hcbot-chatmain b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem;font-weight:700}
+.hcbot-chatmain span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--hc-pop-sub);font-size:.8rem;margin-top:2px}
+.hcbot-dots{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--hc-pop-sub);font:inherit;font-weight:900;cursor:pointer}
+.hcbot-dots:hover{background:var(--hc-pop-bg);color:var(--hc-pop-ink)}
+.hcbot-menu{position:absolute;right:6px;top:calc(100% - 4px);z-index:9;width:190px;background:var(--hc-pop-bg);border:1px solid var(--hc-pop-line);border-radius:16px;box-shadow:0 18px 44px rgba(20,5,35,.28);padding:6px}
+.hcbot-menu button{display:block;width:100%;border:0;background:transparent;color:var(--hc-pop-ink);font:inherit;text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+.hcbot-menu button:hover{background:var(--hc-pop-hover)}
+.hcbot-menu button.danger{color:#b42318}
+html[data-theme-mode="dark"] .hcbot-menu button.danger{color:#fda29b}
+.hcbot-menu p{margin:6px 12px;color:var(--hc-pop-sub);font-size:.88rem;line-height:1.4}
+.hcbot-rename{display:flex;gap:6px;padding:8px 6px}
+.hcbot-rename input{flex:1 1 auto;min-width:0;border:1.5px solid var(--purple2);border-radius:10px;background:var(--hc-pop-bg);color:var(--hc-pop-ink);padding:9px 10px;font:inherit;font-size:16px}
+.hcbot-rename button{border:0;border-radius:10px;background:var(--purple);color:#fff;font:inherit;font-weight:850;padding:0 14px;cursor:pointer}
+.hcbot-drawer-foot{border-top:1px solid var(--hc-pop-line);padding:12px 8px 2px;display:flex;gap:10px;align-items:center}
+.hcbot-avatar{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;font-weight:900;font-size:.85rem}
+.hcbot-drawer-foot b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hcbot-drawer-foot div span{display:block;color:var(--hc-pop-sub);font-size:.78rem;margin-top:1px}
+@media(max-width:760px){
+  .hcbot-panel{left:0;right:0;top:0;bottom:0;width:auto;height:100dvh;border-radius:0;border:0}
+  body.hc-entry-open .hcbot-panel{bottom:0;height:100dvh}
+  .hcbot-log{padding:8px 14px 12px}
+  .hcbot-quick{padding:4px 10px 6px}
+  .hcbot-form{margin-left:10px;margin-right:10px}
+}
+@media(prefers-reduced-motion:reduce){.hcbot-drawer,.hcbot-scrim{transition:none}}
 </style>
 <button type="button" class="hcbot-fab" id="hcBotFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
   <span class="hcbot-fab-aj" aria-hidden="true">AJ</span>
   <span>Ask AJ</span>
 </button>
 <section class="hcbot-panel" id="hcBotPanel" role="dialog" aria-modal="false" aria-labelledby="hcBotTitle" hidden>
-  <div class="hcbot-head">
-    <span class="hcbot-head-ic" aria-hidden="true">AJ</span>
-    <div>
-      <h2 id="hcBotTitle">AJ</h2>
+  <aside class="hcbot-drawer" id="hcBotDrawer" aria-label="AJ chat history">
+    <div class="hcbot-drawer-head">
+      <b>Chats</b>
+      <button type="button" class="hcbot-iconbtn" id="hcBotDrawerClose" aria-label="Close chat history">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
-    <button type="button" class="hcbot-close" id="hcBotClose" aria-label="Close AJ">✕</button>
-  </div>
-  <div class="hcbot-log" id="hcBotLog" aria-live="polite"></div>
-  <div class="hcbot-quick" id="hcBotQuick" aria-label="Quick questions"></div>
-  <form class="hcbot-form" id="hcBotForm">
-    <label class="hcbot-sr" for="hcBotInput" style="position:absolute;left:-9999px">Ask a question</label>
-    <textarea class="hcbot-input" id="hcBotInput" rows="1" maxlength="4000" placeholder="Ask AJ, or tell AJ a task..." autocomplete="off"></textarea>
-    <button type="submit" class="hcbot-send" id="hcBotSend" aria-label="Send question">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>
+    <label class="hcbot-sr" for="hcBotSearch" style="position:absolute;left:-9999px">Search chats</label>
+    <input class="hcbot-search" id="hcBotSearch" type="search" placeholder="Search chats" autocomplete="off">
+    <button type="button" class="hcbot-newchat" id="hcBotNewChat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+      New chat
     </button>
-  </form>
+    <div class="hcbot-history" id="hcBotHistory"></div>
+    <div class="hcbot-drawer-foot">
+      <span class="hcbot-avatar" id="hcBotAvatar" aria-hidden="true">AJ</span>
+      <div style="min-width:0">
+        <b id="hcBotAccount">Guest</b>
+        <span>Chats saved on this device for your account</span>
+      </div>
+    </div>
+  </aside>
+  <div class="hcbot-scrim" id="hcBotScrim"></div>
+  <div class="hcbot-main">
+    <div class="hcbot-head">
+      <button type="button" class="hcbot-iconbtn" id="hcBotMenu" aria-label="Open chat history" aria-expanded="false" aria-controls="hcBotDrawer">
+        <span class="hcbot-burger" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <span class="hcbot-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+        <h2 id="hcBotTitle">AJ</h2>
+      </span>
+      <span style="flex:1 1 auto"></span>
+      <button type="button" class="hcbot-iconbtn" id="hcBotNewTop" aria-label="New chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+      </button>
+      <button type="button" class="hcbot-close" id="hcBotClose" aria-label="Close AJ">✕</button>
+    </div>
+    <div class="hcbot-log" id="hcBotLog" aria-live="polite"></div>
+    <div class="hcbot-quick" id="hcBotQuick" aria-label="Suggestions"></div>
+    <p class="hcbot-note-line" id="hcBotNote" aria-live="polite"></p>
+    <form class="hcbot-form" id="hcBotForm">
+      <button type="button" class="hcbot-attach" id="hcBotAttach" aria-label="Attach a text file">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <input type="file" id="hcBotFile" accept=".txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json" hidden>
+      <label class="hcbot-sr" for="hcBotInput" style="position:absolute;left:-9999px">Ask AJ</label>
+      <textarea class="hcbot-input" id="hcBotInput" rows="1" maxlength="4000" placeholder="Ask AJ" autocomplete="off"></textarea>
+      <button type="button" class="hcbot-mic" id="hcBotMic" aria-label="Voice input">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>
+      </button>
+      <button type="submit" class="hcbot-send" id="hcBotSend" aria-label="Send message" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
+    </form>
+  </div>
 </section>
 <script>
 /* Handbook chatbot.
@@ -34743,11 +34868,17 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
   var form=document.getElementById('hcBotForm');
   var input=document.getElementById('hcBotInput');
   var sendBtn=document.getElementById('hcBotSend');
+  var drawer=document.getElementById('hcBotDrawer');
+  var historyEl=document.getElementById('hcBotHistory');
+  var searchEl=document.getElementById('hcBotSearch');
+  var noteEl=document.getElementById('hcBotNote');
   if(!fab||!panel||!log||!form||!input)return;
 
   var SUPABASE_URL='https://lhkcjszpbufyqhdxeige.supabase.co';
   var SUPABASE_KEY='sb_publishable_QWj-pYjYsYMDJRXYTEa48A_AtPFnNpt';
-  var greeted=false,busy=false,lastFocus=null;
+  var busy=false,lastFocus=null;
+  var chats=[],currentId=null,chatsKey='',restoring=false;
+  var menuId=null,renameId=null,deleteId=null;
 
   function clean(v){return String(v||'').replace(/\s+/g,' ').trim();}
   function norm(v){return clean(String(v||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' '));}
@@ -34764,6 +34895,224 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
   function openSection(id){
     closePanel();
     if(window.__HC_SHOW__)window.__HC_SHOW__(id);
+  }
+
+  /* ---------- chat history, saved on this device per account ---------- */
+  function profileNow(){return window.__HC_PROFILE__?window.__HC_PROFILE__():null;}
+  function accountKey(){
+    var pr=profileNow();
+    if(pr&&(pr.id||pr.email||pr.username))
+      return String(pr.id||pr.email||pr.username).toLowerCase();
+    return entryOpen()?'guest':role();
+  }
+  function redactSecrets(text){
+    return String(text||'')
+      .replace(/(new password for [^:\n]+:\s*)\S+/gi,'$1[hidden]')
+      .replace(/((?:temporary |generated )?password\s*(?:is|:|=)\s*)\S+/gi,'$1[hidden]');
+  }
+  function saveChats(){
+    try{
+      localStorage.setItem('hc-aj-chats-v1:'+chatsKey,
+        JSON.stringify(chats.slice(0,60)));
+    }catch(e){}
+  }
+  function loadChats(){
+    var key=accountKey();
+    if(key===chatsKey)return;
+    chatsKey=key;chats=[];currentId=null;menuId=renameId=deleteId=null;
+    try{
+      var raw=localStorage.getItem('hc-aj-chats-v1:'+key);
+      var parsed=raw?JSON.parse(raw):[];
+      if(Array.isArray(parsed))chats=parsed.filter(function(c){
+        return c&&c.id&&Array.isArray(c.messages);
+      });
+    }catch(e){chats=[];}
+    paintAccount();renderHistory();
+  }
+  function paintAccount(){
+    var pr=profileNow();
+    var name=pr?clean(pr.full_name):'';
+    var label=name||(entryOpen()?'Guest':'Student');
+    var acc=document.getElementById('hcBotAccount');
+    var av=document.getElementById('hcBotAvatar');
+    if(acc)acc.textContent=label;
+    if(av)av.textContent=label.split(' ').map(function(w){return w[0];})
+      .join('').slice(0,2).toUpperCase()||'AJ';
+  }
+  function currentChat(){
+    for(var i=0;i<chats.length;i++)if(chats[i].id===currentId)return chats[i];
+    return null;
+  }
+  function ensureChat(firstText){
+    var chat=currentChat();
+    if(chat)return chat;
+    chat={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      title:clean(firstText).slice(0,60)||'New chat',pinned:false,
+      created:Date.now(),updated:Date.now(),messages:[]};
+    chats.unshift(chat);currentId=chat.id;
+    return chat;
+  }
+  function recordMessage(kind,text,links,sources,note){
+    if(restoring)return;
+    var chat=ensureChat(kind==='own'?text:'');
+    if(kind==='own'&&chat.messages.filter(function(m){
+      return m.role==='own';}).length===0)
+      chat.title=clean(text).slice(0,60)||chat.title;
+    chat.messages.push({role:kind,text:redactSecrets(text).slice(0,8000),
+      links:(links||[]).slice(0,6),sources:(sources||[]).slice(0,4),
+      note:note?redactSecrets(note).slice(0,1000):'',at:Date.now()});
+    if(chat.messages.length>200)chat.messages=chat.messages.slice(-200);
+    chat.updated=Date.now();
+    chats.sort(function(a,b){return b.updated-a.updated;});
+    saveChats();renderHistory();paintQuick();
+  }
+  function dateLabel(ts){
+    var d=new Date(ts),now=new Date();
+    var day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();};
+    var diff=Math.round((day(now)-day(d))/86400000);
+    if(diff===0)return 'Today';
+    if(diff===1)return 'Yesterday';
+    return d.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+  }
+  function chatMatches(chat,q){
+    if(!q)return true;
+    if(norm(chat.title).indexOf(q)>-1)return true;
+    return chat.messages.some(function(m){return norm(m.text).indexOf(q)>-1;});
+  }
+  function renderHistory(){
+    if(!historyEl)return;
+    var q=norm(searchEl?searchEl.value:'');
+    historyEl.innerHTML='';
+    [['Pinned',true],['Recent',false]].forEach(function(group){
+      var items=chats.filter(function(c){
+        return !!c.pinned===group[1]&&chatMatches(c,q);
+      });
+      var head=document.createElement('div');
+      head.className='hcbot-group';head.textContent=group[0];
+      historyEl.appendChild(head);
+      if(!items.length){
+        var empty=document.createElement('p');
+        empty.className='hcbot-empty';
+        empty.textContent=q?'No chats match your search.'
+          :(group[1]?'Pin a chat to keep it here.':'Your chats will appear here.');
+        historyEl.appendChild(empty);return;
+      }
+      items.forEach(function(chat){historyEl.appendChild(chatItem(chat));});
+    });
+  }
+  function chatItem(chat){
+    var wrap=document.createElement('div');
+    wrap.className='hcbot-chatitem'+(chat.id===currentId?' active':'');
+    if(renameId===chat.id){
+      var formEl=document.createElement('form');
+      formEl.className='hcbot-rename';formEl.style.flex='1 1 auto';
+      var field=document.createElement('input');
+      field.value=chat.title;field.maxLength=80;
+      field.setAttribute('aria-label','Chat name');
+      var save=document.createElement('button');
+      save.type='submit';save.textContent='Save';
+      formEl.appendChild(field);formEl.appendChild(save);
+      formEl.addEventListener('submit',function(e){
+        e.preventDefault();
+        chat.title=clean(field.value).slice(0,80)||chat.title;
+        renameId=null;saveChats();renderHistory();
+      });
+      wrap.appendChild(formEl);
+      setTimeout(function(){field.focus();field.select();},30);
+      return wrap;
+    }
+    var main=document.createElement('button');
+    main.type='button';main.className='hcbot-chatmain';
+    var title=document.createElement('b');title.textContent=chat.title;
+    var last=chat.messages[chat.messages.length-1];
+    var sub=document.createElement('span');
+    sub.textContent=dateLabel(chat.updated)+
+      (last?' · '+clean(last.text).slice(0,60):'');
+    main.appendChild(title);main.appendChild(sub);
+    main.addEventListener('click',function(){openChat(chat.id);});
+    var dots=document.createElement('button');
+    dots.type='button';dots.className='hcbot-dots';
+    dots.textContent='···';
+    dots.setAttribute('aria-label','Chat options for '+chat.title);
+    dots.addEventListener('click',function(e){
+      e.stopPropagation();
+      menuId=menuId===chat.id?null:chat.id;deleteId=null;renderHistory();
+    });
+    wrap.appendChild(main);wrap.appendChild(dots);
+    if(menuId===chat.id){
+      var menu=document.createElement('div');menu.className='hcbot-menu';
+      if(deleteId===chat.id){
+        var askDel=document.createElement('p');
+        askDel.textContent='Delete this chat?';
+        menu.appendChild(askDel);
+        menu.appendChild(menuBtn('Delete','danger',function(){
+          chats=chats.filter(function(c){return c.id!==chat.id;});
+          menuId=deleteId=null;saveChats();
+          if(currentId===chat.id)newChat(true);else renderHistory();
+        }));
+        menu.appendChild(menuBtn('Keep chat','',function(){
+          deleteId=null;renderHistory();
+        }));
+      }else{
+        menu.appendChild(menuBtn(chat.pinned?'Unpin':'Pin','',function(){
+          chat.pinned=!chat.pinned;menuId=null;saveChats();renderHistory();
+        }));
+        menu.appendChild(menuBtn('Rename','',function(){
+          renameId=chat.id;menuId=null;renderHistory();
+        }));
+        menu.appendChild(menuBtn('Delete','danger',function(){
+          deleteId=chat.id;renderHistory();
+        }));
+      }
+      wrap.appendChild(menu);
+    }
+    return wrap;
+  }
+  function menuBtn(label,cls,fn){
+    var b=document.createElement('button');
+    b.type='button';b.textContent=label;
+    if(cls)b.className=cls;
+    b.addEventListener('click',fn);
+    return b;
+  }
+  function clearPending(){
+    if(typeof pendingAction!=='undefined')pendingAction=null;
+    if(typeof awaitingAnswer!=='undefined')awaitingAnswer=null;
+  }
+  function newChat(keepDrawer){
+    if(busy)return;
+    clearPending();
+    currentId=null;menuId=renameId=deleteId=null;
+    log.innerHTML='';showHero();paintQuick();renderHistory();
+    if(!keepDrawer)closeDrawer();
+    setTimeout(function(){input.focus();},40);
+  }
+  function openChat(id){
+    if(busy)return;
+    var chat=null;
+    chats.forEach(function(c){if(c.id===id)chat=c;});
+    if(!chat)return;
+    clearPending();
+    currentId=id;menuId=renameId=deleteId=null;
+    log.innerHTML='';restoring=true;
+    chat.messages.forEach(function(m){
+      if(m.role==='own')userSay(m.text);
+      else botSay(m.text,m.links,m.sources,m.note);
+    });
+    restoring=false;
+    if(!chat.messages.length)showHero();
+    paintQuick();renderHistory();closeDrawer();scrollLog();
+  }
+  function openDrawer(){
+    loadChats();paintAccount();renderHistory();
+    panel.classList.add('drawer-open');
+    document.getElementById('hcBotMenu')
+      .setAttribute('aria-expanded','true');
+  }
+  function closeDrawer(){
+    panel.classList.remove('drawer-open');
+    var btn=document.getElementById('hcBotMenu');
+    if(btn)btn.setAttribute('aria-expanded','false');
   }
   function addRow(kind){
     var row=document.createElement('div');
@@ -34817,11 +35166,15 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
       bubble.appendChild(n);
     }
     scrollLog();
+    recordMessage('bot',text,links,sources,note);
     return bubble;
   }
   function userSay(text){
+    var hero=log.querySelector('.hcbot-hero');
+    if(hero)hero.remove();
     var bubble=addRow('own');
     bubble.textContent=text;
+    recordMessage('own',text);
   }
   function typing(){
     var bubble=addRow('bot');
@@ -34839,45 +35192,145 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
     if(r==='bcs')return ['Plan my module','Improve my writing','Summarise my tasks','Create a document','How do I submit a task?','What can you do?'];
     return ['Plan my week','Improve my writing','Summarise my tasks','Create a document','How do I submit a task?','What can you do?'];
   }
+  var QUICK_ICONS=[
+    '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
+    '<path d="M4 19.5A2.5 2.5 0 016.5 17H20V4a2 2 0 00-2-2H6.5A2.5 2.5 0 004 4.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/>',
+    '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+    '<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>',
+    '<path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>',
+    '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 .2c-.7.8-2.5 1.3-2.5 2.8"/><path d="M12 17h.01"/>'
+  ];
   function paintQuick(){
     quick.innerHTML='';
-    quickSet().forEach(function(label){
+    var chat=currentChat();
+    if(chat&&chat.messages.length){quick.style.display='none';return;}
+    quick.style.display='';
+    quickSet().forEach(function(label,i){
       var btn=document.createElement('button');
-      btn.type='button';btn.textContent=label;
+      btn.type='button';
+      var ic=document.createElement('span');
+      ic.className='hcbot-qic';ic.setAttribute('aria-hidden','true');
+      ic.innerHTML='<svg viewBox="0 0 24 24">'+
+        QUICK_ICONS[i%QUICK_ICONS.length]+'</svg>';
+      var text=document.createElement('span');text.textContent=label;
+      btn.appendChild(ic);btn.appendChild(text);
       btn.addEventListener('click',function(){ask(label);});
       quick.appendChild(btn);
     });
   }
-  function greet(){
+  function showHero(){
+    if(log.querySelector('.hcbot-hero'))return;
     var hour=new Date().getHours();
     var part=hour<12?'Good morning':(hour<17?'Good afternoon':'Good evening');
-    var profile=window.__HC_PROFILE__?window.__HC_PROFILE__():null;
+    var profile=profileNow();
     var name=profile?clean(profile.full_name).split(' ')[0]:'';
-    botSay(part+(name?', '+name:'')+". I'm AJ. How can I help you today?");
-    greeted=true;
+    var hero=document.createElement('div');
+    hero.className='hcbot-hero';
+    var h=document.createElement('h3');
+    h.textContent=part+(name?', '+name:'')+'.';
+    var sub=document.createElement('p');
+    sub.textContent="I'm AJ. How can I help you today?";
+    hero.appendChild(h);hero.appendChild(sub);
+    log.appendChild(hero);
   }
   function openPanel(){
     lastFocus=document.activeElement;
+    loadChats();
     panel.hidden=false;
     fab.setAttribute('aria-expanded','true');
-    paintQuick();
-    if(!greeted)greet();
+    var chat=currentChat();
+    if(!chat||!chat.messages.length){log.innerHTML='';showHero();}
+    paintQuick();renderHistory();
     scrollLog();
     setTimeout(function(){input.focus();},60);
   }
   function closePanel(){
+    closeDrawer();
     panel.hidden=true;
     fab.setAttribute('aria-expanded','false');
     if(lastFocus&&lastFocus.focus)lastFocus.focus();
   }
+  function syncSend(){sendBtn.disabled=busy||!clean(input.value);}
   fab.addEventListener('click',function(){panel.hidden?openPanel():closePanel();});
   document.getElementById('hcBotClose').addEventListener('click',closePanel);
+  document.getElementById('hcBotMenu').addEventListener('click',function(){
+    panel.classList.contains('drawer-open')?closeDrawer():openDrawer();
+  });
+  document.getElementById('hcBotDrawerClose')
+    .addEventListener('click',closeDrawer);
+  document.getElementById('hcBotScrim').addEventListener('click',closeDrawer);
+  document.getElementById('hcBotNewChat')
+    .addEventListener('click',function(){newChat(false);});
+  document.getElementById('hcBotNewTop')
+    .addEventListener('click',function(){newChat(false);});
+  if(searchEl)searchEl.addEventListener('input',renderHistory);
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'&&!panel.hidden)closePanel();
+    if(e.key!=='Escape'||panel.hidden)return;
+    if(panel.classList.contains('drawer-open'))closeDrawer();
+    else closePanel();
+  });
+  /* Attach a text file into the message box. */
+  var fileEl=document.getElementById('hcBotFile');
+  document.getElementById('hcBotAttach').addEventListener('click',function(){
+    if(fileEl)fileEl.click();
+  });
+  if(fileEl)fileEl.addEventListener('change',function(){
+    var file=fileEl.files&&fileEl.files[0];
+    fileEl.value='';
+    if(!file)return;
+    if(file.size>512000){
+      if(noteEl)noteEl.textContent='That file is too large. Attach a text file under 500 KB.';
+      return;
+    }
+    file.text().then(function(text){
+      var clipped=String(text||'').slice(0,3500);
+      input.value=(clean(input.value)?input.value+'\n\n':'')+
+        'Attached file: '+file.name+'\n'+clipped;
+      input.dispatchEvent(new Event('input'));
+      if(noteEl)noteEl.textContent='Attached '+file.name+
+        '. Its text is in the message box, ready to send.';
+      input.focus();
+    },function(){
+      if(noteEl)noteEl.textContent='AJ could not read that file. Attach a .txt, .md, .csv or .json file.';
+    });
+  });
+  /* Voice input where the browser supports it. */
+  var micBtn=document.getElementById('hcBotMic');
+  var recognition=null;
+  micBtn.addEventListener('click',function(){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){
+      if(noteEl)noteEl.textContent='Voice input is not available in this browser. Type your message instead.';
+      return;
+    }
+    if(recognition){recognition.stop();return;}
+    recognition=new SR();
+    recognition.lang='en-AU';recognition.interimResults=true;
+    var base=clean(input.value)?input.value+' ':'';
+    micBtn.classList.add('listening');
+    if(noteEl)noteEl.textContent='Listening. Speak now, then tap the microphone again to stop.';
+    recognition.onresult=function(e){
+      var said='';
+      for(var i=0;i<e.results.length;i++)said+=e.results[i][0].transcript;
+      input.value=base+said;
+      input.dispatchEvent(new Event('input'));
+    };
+    recognition.onend=function(){
+      recognition=null;micBtn.classList.remove('listening');
+      if(noteEl)noteEl.textContent='';
+      input.focus();
+    };
+    recognition.onerror=function(){
+      recognition=null;micBtn.classList.remove('listening');
+      if(noteEl)noteEl.textContent='Voice input stopped. Check microphone permission, or type your message.';
+    };
+    try{recognition.start();}catch(e){recognition=null;
+      micBtn.classList.remove('listening');}
   });
   input.addEventListener('input',function(){
     input.style.height='auto';
-    input.style.height=Math.min(input.scrollHeight,110)+'px';
+    input.style.height=Math.min(input.scrollHeight,130)+'px';
+    syncSend();
   });
   input.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}
@@ -34886,7 +35339,8 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
     e.preventDefault();
     var q=clean(input.value);
     if(!q||busy)return;
-    input.value='';input.style.height='auto';
+    input.value='';input.style.height='auto';syncSend();
+    if(noteEl)noteEl.textContent='';
     ask(q);
   });
 
@@ -36427,7 +36881,7 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
         return new Promise(function(resolve){setTimeout(resolve,delay);});
       }).then(function(){
         if(wait.parentElement)wait.remove();
-        busy=false;sendBtn.disabled=false;
+        busy=false;syncSend();
         paintQuick();
         scrollLog();
       });
@@ -36515,7 +36969,7 @@ html[data-theme="black"] .hcbot-quick button{color:#fff}
     /* Keep the typing dots up while the search runs. */
     done.then(function(){
       if(wait.parentElement)wait.remove();
-      busy=false;sendBtn.disabled=false;paintQuick();scrollLog();
+      busy=false;syncSend();paintQuick();scrollLog();
     });
   }
   window.__HC_BOT_ASK__=function(q){openPanel();ask(q);};
