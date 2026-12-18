@@ -5498,8 +5498,8 @@ body.hc-entry-open .hc-offline{display:none!important}
   <div class="hc-sheet" role="dialog" aria-modal="true" aria-labelledby="hcProfileName">
     <div class="hc-sheet-grab" aria-hidden="true"></div>
     <div class="hc-sheet-head"><h2>Profile</h2><button type="button" class="hc-sheet-close" data-hc-close aria-label="Close profile">✕</button></div>
-    <div class="hc-profile-top"><span id="hcProfileAvatar"></span><h2 id="hcProfileName">Student</h2><p class="hc-profile-sub" id="hcProfileSub"></p><p class="hc-profile-sub" id="hcProfileMeta"></p></div>
-    <div id="hcProfileEdit"></div><div class="hc-profile-actions" id="hcProfileActions"></div>
+    <div class="hc-profile-top"><span id="hcProfileAvatar"></span><h2 id="hcProfileName">Student</h2></div>
+    <div class="hc-profile-actions" id="hcProfileActions"></div><div id="hcProfileEdit"></div>
   </div>
 </div>
 <div class="hc-sheet-backdrop" id="hcNotifSheet" hidden>
@@ -23014,46 +23014,32 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(hcProfileReturnFocus&&document.contains(hcProfileReturnFocus))hcProfileReturnFocus.focus();
     hcProfileReturnFocus=null;
   }
-  /* Own profile: edit name and university. Program is set by Admin
-     and shown read only, so a student cannot switch handbooks. */
+  /* Own profile: only Change profile (choose an avatar or upload
+     a photo, in the actions above) and Name. Nothing else. */
   function hcBuildProfileEdit(own){
     var host=$('hcProfileEdit');
     if(!host)return;
     host.innerHTML='';
     if(!own||!profile)return;
     var form=makeEl('form','hc-profile-edit');
-    form.setAttribute('aria-label','Edit your profile');
-    var field=function(labelText,value,opts){
-      opts=opts||{};
-      var label=makeEl('label','',labelText);
-      var input=document.createElement('input');
-      input.type='text';input.value=value||'';
-      input.maxLength=opts.maxLength||80;
-      if(opts.autocomplete)input.autocomplete=opts.autocomplete;
-      if(opts.readOnly){input.readOnly=true;input.setAttribute('aria-readonly','true');}
-      label.appendChild(input);
-      form.appendChild(label);
-      return input;
-    };
-    var nameInput=field('Name',clean(profile.full_name),{maxLength:60,autocomplete:'name'});
-    var programInput=field('Program',
-      profile.role==='admin'?'Admin':(profile.program==='bcs'?'BCS Student':'Social Work Student'),
-      {readOnly:true});
-    programInput.title='Program is set by Admin';
-    var uniInput=null;
-    if(profile.role!=='admin'){
-      uniInput=field('University',clean(profile.university),{maxLength:80,autocomplete:'organization'});
-    }
+    form.setAttribute('aria-label','Edit your name');
+    var label=makeEl('label','','Name');
+    var nameInput=document.createElement('input');
+    nameInput.type='text';
+    nameInput.value=clean(profile.full_name);
+    nameInput.maxLength=60;
+    nameInput.autocomplete='name';
+    label.appendChild(nameInput);
+    form.appendChild(label);
     var msg=makeEl('p','hc-profile-msg');
     msg.setAttribute('aria-live','polite');
-    var save=makeEl('button','hc-profile-save','Save profile');
+    var save=makeEl('button','hc-profile-save','Save name');
     save.type='submit';
     form.appendChild(msg);
     form.appendChild(save);
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var name=clean(nameInput.value).slice(0,60);
-      var uni=uniInput?clean(uniInput.value).slice(0,80):clean(profile.university);
       msg.className='hc-profile-msg';
       if(!name){
         msg.className='hc-profile-msg error';
@@ -23061,46 +23047,33 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         nameInput.focus();
         return;
       }
-      if(name===clean(profile.full_name)&&uni===clean(profile.university)){
+      if(name===clean(profile.full_name)){
         msg.className='hc-profile-msg success';
-        msg.textContent='Profile saved.';
+        msg.textContent='Name saved.';
         return;
       }
       if(!client||!sessionUser){
         msg.className='hc-profile-msg error';
-        msg.textContent='Could not save your profile. Check your connection and try again.';
+        msg.textContent='Could not save your name. Check your connection and try again.';
         return;
       }
       save.disabled=true;save.textContent='Saving...';msg.textContent='';
-      var payload={full_name:name};
-      if(profile.role!=='admin')payload.university=uni;
-      client.from('profiles').update(payload).eq('id',sessionUser.id)
-        .select('id,full_name,university').maybeSingle()
+      client.from('profiles').update({full_name:name}).eq('id',sessionUser.id)
+        .select('id,full_name').maybeSingle()
         .then(function(res){
           if(res.error)throw res.error;
           if(!res.data)throw new Error('profile row could not be updated');
           profile.full_name=name;
-          if(profile.role!=='admin')profile.university=uni;
-          if(profilesById[profile.id]){
-            profilesById[profile.id].full_name=name;
-            if(profile.role!=='admin')profilesById[profile.id].university=uni;
-          }
+          if(profilesById[profile.id])profilesById[profile.id].full_name=name;
           try{
             var cached=JSON.parse(localStorage.getItem('hc-profile-cache')||'null');
             if(cached&&cached.id===profile.id){
               cached.full_name=name;
-              if(profile.role!=='admin')cached.university=uni;
               localStorage.setItem('hc-profile-cache',JSON.stringify(cached));
             }
           }catch(err){}
           var nameEl=$('hcProfileName');
           if(nameEl)nameEl.textContent=name;
-          var sub=$('hcProfileSub');
-          if(sub){
-            sub.textContent=(profile.role==='admin'?'Admin'
-              :(profile.program==='bcs'?'BCS Student':'Social Work Student'))
-              +(uni&&profile.role!=='admin'?' · '+uni:'');
-          }
           var sideName=$('accountLabel');
           if(sideName){sideName.textContent=name;sideName.title=name;}
           var sideAvatar=$('accountAvatar');
@@ -23111,14 +23084,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           });
           hcPaintBottomNav();
           msg.className='hc-profile-msg success';
-          msg.textContent='Profile saved.';
+          msg.textContent='Name saved.';
         })
         .catch(function(){
           msg.className='hc-profile-msg error';
-          msg.textContent='Could not save your profile. Check your connection and try again.';
+          msg.textContent='Could not save your name. Check your connection and try again.';
         })
         .then(function(){
-          save.disabled=false;save.textContent='Save profile';
+          save.disabled=false;save.textContent='Save name';
         });
     });
     host.appendChild(form);
@@ -23135,19 +23108,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(ava){ava.innerHTML='';ava.appendChild(makeAvatar(p));}
       var nameEl=$('hcProfileName');
       if(nameEl)nameEl.textContent=own?(clean(profile.full_name)||'You'):hcPersonName(id);
-      var sub=$('hcProfileSub');
-      if(sub){
-        sub.textContent=p.role==='admin'?'Admin'
-          :(p.program==='bcs'?'BCS Student':'Social Work Student')
-          +(clean(p.university)?' · '+clean(p.university):'');
-      }
-      var meta=$('hcProfileMeta');
-      if(meta){
-        var bits=[];
-        if(clean(p.username))bits.push('@'+clean(p.username));
-        if(!own&&p.last_seen_at)bits.push(msgActiveText(p));
-        meta.textContent=bits.join(' · ');
-      }
       hcBuildProfileEdit(own);
       var actions=$('hcProfileActions');
       if(!actions)return;
@@ -23157,31 +23117,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         b.type='button';b.addEventListener('click',fn);actions.appendChild(b);return b;
       };
       if(own){
-        addBtn('Change photo','primary',function(){
+        addBtn('Change profile','primary',function(){
           hcCloseSheets();
           if(window.__HC_OPEN_AVATAR__)window.__HC_OPEN_AVATAR__();
           else{var btn=$('changePhotoBtn');if(btn)btn.click();}
-        });
-        addBtn('All sections','',function(){
-          hcCloseSheets();
-          var menu=$('menuBtn');
-          var side=$('sidebar');
-          if(menu&&window.innerWidth<=860&&side&&!side.classList.contains('open'))menu.click();
-          else if(side)side.scrollIntoView({block:'start'});
-        });
-        addBtn('Notifications','',function(){hcOpenNotifications();});
-        addBtn('Log out','danger',function(){
-          hcCloseSheets();
-          var out=document.querySelector('.sidebar-logout[data-switch-entry]')
-            ||document.querySelector('[data-switch-entry]');
-          if(out)out.click();
         });
       }else{
         addBtn('Message','primary',function(){
           hcCloseSheets();
           hcGoto('announcements',function(){openThread(id);});
         });
-        addBtn('Close','',hcCloseSheets);
       }
     };
     paint();
