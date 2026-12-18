@@ -13,6 +13,14 @@
 (function(){
   try{
     var link=String(window.location.hash||'')+String(window.location.search||'');
+    /* QR timesheet scan: only the clock screen may show, never the
+       entry choices, sidebar, home or the Admin register. */
+    try{
+      if(new URLSearchParams(window.location.search).get('timesheet')){
+        document.documentElement.classList.add('hc-scan-check');
+        return;
+      }
+    }catch(e){}
     if(link.indexOf('type=recovery')>-1||link.indexOf('error')>-1)return;
     var remembered=!!localStorage.getItem('hc-profile-cache');
     for(var i=0;!remembered&&i<localStorage.length;i++){
@@ -3806,6 +3814,26 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
 .ts-mini.danger{border-color:#f3b8b8;color:#b91c1c}
 .ts-mini.danger.confirm{background:#b91c1c;color:#fff}
 #tsPrintPoster{display:none}
+/* Dedicated QR scan screen: clock in and clock out only. */
+html.hc-scan-check body>*:not(#tsScanScreen),
+body.hc-scan-mode>*:not(#tsScanScreen){display:none!important}
+#tsScanScreen{position:fixed;inset:0;z-index:10000;overflow:auto;background:linear-gradient(160deg,var(--purple),var(--purple2) 60%,#7b2d9e);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.ts-scan-card{width:100%;max-width:520px;text-align:center}
+.ts-scan-card h2{margin:0;font-size:1.9rem;line-height:1.2;color:#fff}
+.ts-scan-date{margin:6px 0 0;color:#ffd9a8;font-weight:700}
+.ts-scan-status{margin:18px 0 0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 14px;font-weight:650}
+.ts-scan-btns{display:grid;gap:14px;margin-top:18px}
+.ts-scan-btns .ts-big-btn{width:100%;padding:26px 12px;font-size:1.5rem}
+.ts-scan-place{margin:16px 0 0;color:#ffe9d6;font-weight:650;font-size:.92rem}
+.ts-scan-open{margin-top:22px;background:none;border:none;color:#ffd9a8;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:8px}
+.ts-scan-form{display:grid;gap:12px;margin-top:20px;text-align:left}
+.ts-scan-form label{font-weight:800;color:#ffd9a8}
+.ts-scan-form input{font:inherit;width:100%;padding:14px;border:1.5px solid rgba(255,255,255,.45);border-radius:12px;background:#fff;color:var(--ink)}
+.ts-scan-login{border:none;border-radius:14px;padding:16px;font-size:1.15rem;font-weight:900;background:#e07a2f;color:#fff}
+.ts-scan-login:disabled{opacity:.55}
+.ts-scan-spinner{width:42px;height:42px;margin:22px auto 0;border-radius:50%;border:5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:tsScanSpin .8s linear infinite}
+@keyframes tsScanSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ts-scan-spinner{animation:none}}
 @media(max-width:820px){
   .ts-stats{grid-template-columns:1fr 1fr}
   .ts-qr-grid{grid-template-columns:1fr}
@@ -8889,6 +8917,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   window.__HC_PROFILE__=function(){return profile;};
   window.__HC_SESSION_USER__=function(){return sessionUser;};
   var entered=false,loggingOut=false,refreshing=false,refreshPromise=null,routingCard=false;
+  /* QR timesheet scan (?timesheet=TOKEN): a dedicated clock screen
+     only. The handbook, sidebar, home and Admin register never open
+     from a scan, not after login and not after clocking. The small
+     Open handbook link on the clock screen is the only way in. */
+  var scanMode=false,scanPassword='';
+  try{scanMode=!!new URLSearchParams(window.location.search).get('timesheet');}catch(e){}
+  window.__HC_SCAN_MODE__=scanMode;
   var autoEntryInFlight=false,autoEntryAttempted=false,autoEntryGeneration=0;
   var suppressAutoEntry=false,entryManual=false;
   var adminLocked=false,adminLockBusy=false;
@@ -10381,6 +10416,82 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     logout();
   });
 
+  /* ----- QR scan clock screen hooks -----
+     Login happens inside the clock screen and stays there. Only the
+     small Open handbook link leaves it, through the normal routing. */
+  window.__HC_SCAN_LOCKED__=function(){return !!readAdminLock();};
+  window.__HC_SCAN_LOGIN__=function(identifier,password){
+    identifier=clean(identifier).toLowerCase().replace(/\s+/g,'');
+    if(!identifier)return Promise.reject(new Error('Enter your username.'));
+    if(!password)return Promise.reject(new Error('Enter your password.'));
+    if(!client)return Promise.reject(new Error('The account service could not load. Check your connection and scan the QR code again.'));
+    var emails=[];
+    function addEmail(v){if(v&&emails.indexOf(v)<0)emails.push(v);}
+    var cached=readCachedProfile();
+    var cachedIsAdmin=!!(cached&&cached.role==='admin'&&
+      profileUsername(cached)===identifier);
+    if(validUsername(identifier)){
+      if(cachedIsAdmin||identifier==='admin'){
+        addEmail(adminLoginEmail(identifier));
+        addEmail(studentLoginEmail(identifier));
+      }else{
+        addEmail(studentLoginEmail(identifier));
+        addEmail(adminLoginEmail(identifier));
+      }
+      if(identifier.indexOf('@')>-1)
+        addEmail(identifier.replace('@','.')+'@'+STUDENT_DOMAIN);
+    }
+    if(validEmail(identifier))addEmail(identifier);
+    if(!emails.length)
+      return Promise.reject(new Error('Enter your username, for example john@stotts. Your account is created by Admin.'));
+    function attempt(index){
+      return client.auth.signInWithPassword({email:emails[index],password:password})
+        .then(function(res){
+          if(res.error){
+            var m=String(res.error.message||'').toLowerCase();
+            if(index+1<emails.length&&m.indexOf('invalid login credentials')>-1)
+              return attempt(index+1);
+            throw res.error;
+          }
+          return res;
+        });
+    }
+    return attempt(0).then(function(res){
+      sessionUser=res.data?res.data.user:null;
+      if(!sessionUser)throw new Error('Could not log in. Try again.');
+      return fetchProfile(sessionUser.id).catch(function(){
+        return cachedProfile(sessionUser.id);
+      });
+    }).then(function(p){
+      if(!p)throw new Error('You are signed in, but your account details could not load. Scan the QR code again in a moment.');
+      profile=p;
+      scanPassword=password;
+      pendingCard=cardForProfile(p);
+      /* The password was just checked, so an Admin lock from before
+         the scan no longer needs its own screen. */
+      clearAdminLock();hideAdminLock();
+      paintAccountLabel();
+      return p;
+    }).catch(function(err){
+      if(err&&err.message&&/Enter your|account service|signed in, but|Could not log in/.test(err.message))throw err;
+      throw new Error(plainError(err,'login'));
+    });
+  };
+  window.__HC_SCAN_OPEN_HANDBOOK__=function(){
+    scanMode=false;
+    window.__HC_SCAN_MODE__=false;
+    document.documentElement.classList.remove('hc-scan-check');
+    if(readAdminLock()){showAdminLock();return;}
+    if(sessionUser&&profile){
+      pendingCard=cardForProfile(profile);
+      routeProfile(profile,'',profile.role==='admin'?scanPassword:'');
+      return;
+    }
+    suppressAutoEntry=true;entryManual=true;cancelAutoEntry();
+    if(window.__HC_SHOW_ENTRY__)window.__HC_SHOW_ENTRY__();
+    showPanel('choices');
+  };
+
   /* Remembered login direct entry. On load, a valid remembered session
      goes straight into its own Admin, Social Work or BCS handbook with
      no entry choices, no login and no status page. No session shows
@@ -10394,6 +10505,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     autoEntryInFlight=false;
   }
   function tryDirectEntry(){
+    if(scanMode){
+      /* Scan: load who is signed in for the clock screen only. */
+      window.__HC_SCAN_SESSION__=client?refreshSession():Promise.resolve(null);
+      return window.__HC_SCAN_SESSION__.then(function(){return false;});
+    }
     if(entered||loggingOut||recoveryMode||hasRecoveryLink||hasAuthLinkError)return Promise.resolve(false);
     var lock=readAdminLock();
     if(lock){showAdminLock(lock);return Promise.resolve(false);}
@@ -10492,6 +10608,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .then(function(){routingCard=false;},function(){routingCard=false;});
   };
   window.__HC_ACCOUNT_ON_SHOW_ENTRY__=function(){
+    if(scanMode)return;
     if(readAdminLock()){showAdminLock();return;}
     entered=false;
     stopAnnouncements(true);stopSurveys(true);stopQuizzes(true);stopTutorialItems(true);stopStudentVoice(true);stopGallery(true);stopResearchItems(true);stopDocuments(true);
@@ -24842,7 +24959,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         /* Session ended on its own while inside the handbook: back to
            the entry screen, where the expired session shows the clean
            login. Log out itself returns to Choose your entry. */
-        if(wasEntered&&!loggingOut&&!adminLocked&&window.__HC_SHOW_ENTRY__)window.__HC_SHOW_ENTRY__();
+        if(scanMode)scanPassword='';
+        else if(wasEntered&&!loggingOut&&!adminLocked&&window.__HC_SHOW_ENTRY__)window.__HC_SHOW_ENTRY__();
         return;
       }
       if(event==='INITIAL_SESSION'&&session&&!entered&&!entryManual&&!recoveryMode){
@@ -26663,8 +26781,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
    Admin generates one placement QR code. The token lives in
    public.timesheet_qr (id 1) and the poster link is
    https://holistic-circle.github.io/?timesheet=TOKEN
-   Scanning opens the handbook; a signed out student logs in first
-   and lands back here. Clock in and Clock out call the database
+   Scanning opens a dedicated clock screen only: name, Clock in,
+   Clock out and the saved time. No sidebar, home or register, and
+   no redirect after login or clocking. A signed out student logs
+   in inside that screen. The first scan on a phone asks the full
+   name once and checks it against the account; after that a
+   remembered login goes straight to the clock buttons. One phone
+   per account and the placement geofence still apply. Clock in and Clock out call the database
    function public.clock_timesheet(p_token, p_action, p_lat, p_lng,
    p_accuracy), which checks the token, the placement geofence and
    stamps the server time, so entry and exit times cannot be faked
@@ -26682,14 +26805,19 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
 
   /* Token from the scanned QR link. Kept for this tab session so a
      student who has to log in first still lands on the clock. */
-  var scanToken='';
+  var scanToken='',scanMode=false;
   try{
     var q=new URLSearchParams(window.location.search);
-    scanToken=(q.get('timesheet')||'').trim();
+    var queryToken=(q.get('timesheet')||'').trim();
+    scanMode=!!queryToken;
+    scanToken=queryToken;
     if(scanToken)sessionStorage.setItem('hc-timesheet-token',scanToken);
     else scanToken=sessionStorage.getItem('hc-timesheet-token')||'';
   }catch(e){}
-  var pendingScan=!!scanToken;
+  var scanChecked=false,scanClaimFor='',scanClaimOk=false;
+  var scanLoadedFor='',scanEntriesError=false,scanSig='';
+  var scanMsgText='',scanMsgOk=true,scanLoginBusy=false,scanNameBusy=false;
+  var scanNameOkFor='',scanBlockedFor='',scanLoadingFor='';
 
   var state={
     userId:'',loading:false,entries:[],profiles:{},students:[],
@@ -26879,6 +27007,329 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     el.className='ts-msg'+(text?' show '+(ok?'ok':'err'):'');
   }
 
+
+  /* ----- dedicated QR scan screen ----- */
+  function scanEl(){return document.getElementById('tsScanScreen');}
+  function setScanMsg(text,ok){
+    scanMsgText=text||'';scanMsgOk=!!ok;
+    if(scanMode)renderScan(true);
+  }
+  function clockMsg(text,ok){
+    if(scanMode)setScanMsg(text,ok);
+    else setMsg('tsClockMsg',text,ok);
+  }
+  function renderClockView(){
+    if(scanMode)renderScan(true);
+    else renderStudent();
+  }
+  function scanDisplayName(p){
+    var name=clean(p&&p.full_name);
+    if(/^(admin|profile|supervisor)$/i.test(name))name='';
+    if(name)return name;
+    if(p&&p.role==='admin')return 'Admin';
+    return clean(p&&p.username)||'Student';
+  }
+  function scanNameConfirmed(p){
+    if(!p)return false;
+    if(scanNameOkFor===p.id)return true;
+    try{
+      var saved=JSON.parse(localStorage.getItem('hc-scan-name')||'null');
+      return !!(saved&&saved.userId===p.id&&saved.deviceId===deviceId());
+    }catch(e){return false;}
+  }
+  function saveScanName(p,name){
+    scanNameOkFor=p.id;
+    try{
+      localStorage.setItem('hc-scan-name',JSON.stringify({
+        userId:p.id,deviceId:deviceId(),name:name,confirmedAt:Date.now()}));
+    }catch(e){}
+  }
+  function nameTokens(v){
+    return clean(v).toLowerCase().replace(/[^a-z0-9 ]+/g,' ')
+      .split(' ').filter(Boolean);
+  }
+  function scanNameMatches(entered,p){
+    var account=clean(p&&p.full_name);
+    /* No real account name to check against yet: the name entered
+       here becomes the confirmed name for this phone and account. */
+    if(!account||/^(admin|profile|supervisor)$/i.test(account))return true;
+    var a=nameTokens(account),b=nameTokens(entered);
+    if(!a.length||!b.length)return false;
+    if(a.length===1)return b.length===1&&a[0]===b[0];
+    return b.length>=2&&a[0]===b[0]&&a[a.length-1]===b[b.length-1];
+  }
+  function scanOpenEntry(){
+    var p=profile();if(!p)return null;
+    return state.entries.filter(function(e){
+      return e.userId===p.id&&!e.out;
+    }).sort(function(a,b){
+      return String(a.in).localeCompare(String(b.in));
+    })[0]||null;
+  }
+  function scanApproved(p){
+    return !!(p&&p.status==='approved');
+  }
+  function scanLocked(){
+    return !!(window.__HC_SCAN_LOCKED__&&window.__HC_SCAN_LOCKED__());
+  }
+  function renderScan(force){
+    if(!scanMode)return;
+    var el=scanEl();
+    if(!el){
+      el=document.createElement('div');
+      el.id='tsScanScreen';
+      el.setAttribute('role','dialog');
+      el.setAttribute('aria-modal','true');
+      el.setAttribute('aria-label','Placement timesheet');
+      document.body.appendChild(el);
+    }
+    document.body.classList.add('hc-scan-mode');
+    var p=profile();
+    var kind,open=null;
+    if(!p&&!scanChecked)kind='loading';
+    else if(!p||scanLocked()||!scanApproved(p)||scanBlockedFor===p.id)kind='login';
+    else if(!scanNameConfirmed(p)&&(scanClaimFor!==p.id||!scanClaimOk))kind='checking';
+    else if(!scanNameConfirmed(p))kind='name';
+    else{kind='clock';open=scanOpenEntry();}
+    var sig=[kind,p?p.id:'',open?open.id+'/'+open.in:'',
+      state.clockBusy?'busy':'',scanMsgText,scanMsgOk?'ok':'err',
+      scanLoadedFor,scanEntriesError?'loaderr':'',
+      scanLoginBusy?'loginbusy':'',scanNameBusy?'namebusy':'',
+      scanClaimOk?'claimok':''].join('|');
+    if(!force&&sig===scanSig)return;
+    scanSig=sig;
+    var msgHtml=scanMsgText
+      ?'<p class="ts-msg show '+(scanMsgOk?'ok':'err')+'" aria-live="polite">'+
+        esc(scanMsgText)+'</p>':'';
+    var openHtml='<div><button type="button" class="ts-scan-open" '+
+      'id="tsScanOpenHandbook">Open handbook</button></div>';
+    var html='<div class="ts-scan-card">';
+    if(kind==='loading'||kind==='checking'){
+      html+='<h2>Placement Timesheet</h2>'+
+        '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
+        '<div class="ts-scan-spinner" aria-hidden="true"></div>'+
+        '<p class="ts-scan-status" role="status">'+
+        (kind==='loading'?'Opening timesheet':'Checking this phone')+
+        '</p>'+msgHtml+openHtml;
+    }else if(kind==='login'){
+      var savedUser='';
+      try{
+        var cached=JSON.parse(localStorage.getItem('hc-profile-cache')||'null');
+        if(cached)savedUser=clean(cached.username);
+      }catch(e){}
+      var lead=!p?'Log in to clock in or out.'
+        :scanLocked()?'Log in to clock in or out.'
+        :'This account is not approved yet. Ask Admin, or log in with a different account.';
+      html+='<h2>Placement Timesheet</h2>'+
+        '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
+        '<p class="ts-scan-status">'+esc(lead)+'</p>'+msgHtml+
+        '<form class="ts-scan-form" id="tsScanLoginForm" novalidate>'+
+        '<label for="tsScanUsername">Username</label>'+
+        '<input id="tsScanUsername" type="text" autocomplete="username" '+
+        'autocapitalize="none" spellcheck="false" placeholder="e.g. john@stotts" '+
+        'value="'+esc(savedUser)+'" required>'+
+        '<label for="tsScanPassword">Password</label>'+
+        '<input id="tsScanPassword" type="password" '+
+        'autocomplete="current-password" autocapitalize="none" '+
+        'spellcheck="false" required>'+
+        '<button type="submit" class="ts-scan-login" '+
+        (scanLoginBusy?'disabled':'')+'>'+
+        (scanLoginBusy?'Logging in':'Log in')+'</button></form>'+openHtml;
+    }else if(kind==='name'){
+      html+='<h2>Your full name</h2>'+
+        '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
+        '<p class="ts-scan-status">Enter your full name once on this '+
+        'phone. It must match your account. After this, scanning '+
+        'shows Clock in and Clock out only.</p>'+msgHtml+
+        '<form class="ts-scan-form" id="tsScanNameForm" novalidate>'+
+        '<label for="tsScanFullName">Full name</label>'+
+        '<input id="tsScanFullName" type="text" autocomplete="name" '+
+        'autocapitalize="words" spellcheck="false" maxlength="60" '+
+        'placeholder="e.g. Ajaya Thapa" required>'+
+        '<button type="submit" class="ts-scan-login" '+
+        (scanNameBusy?'disabled':'')+'>Continue</button></form>'+openHtml;
+    }else{
+      var today=todayYmd(),status;
+      if(open&&open.date===today)
+        status='Clocked in at '+fmtTime(open.in)+' today.';
+      else if(open)
+        status='Clocked in at '+fmtTime(open.in)+' on '+
+          fmtDateYmd(open.date)+'. Tap Clock out when you leave.';
+      else if(!scanClaimOk)status='Checking this phone.';
+      else if(scanLoadedFor!==p.id)status='Loading your timesheet.';
+      else status='Not clocked in.';
+      var scanReady=scanClaimOk&&(scanLoadedFor===p.id||scanEntriesError);
+      var canIn=scanReady&&!state.clockBusy&&(!open||scanEntriesError);
+      var canOut=scanReady&&!state.clockBusy&&(!!open||scanEntriesError);
+      html+='<h2>'+esc(scanDisplayName(p))+'</h2>'+
+        '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
+        '<p class="ts-scan-status">'+esc(status)+'</p>'+
+        '<div class="ts-scan-btns">'+
+        '<button type="button" class="ts-big-btn in" id="tsScanClockIn" '+
+        (canIn?'':'disabled')+'>Clock in<small>Entry time</small></button>'+
+        '<button type="button" class="ts-big-btn out" id="tsScanClockOut" '+
+        (canOut?'':'disabled')+'>Clock out<small>Exit time</small></button>'+
+        '</div>'+msgHtml+
+        '<p class="ts-scan-place">'+esc(state.loc.address)+'</p>'+openHtml;
+    }
+    el.innerHTML=html+'</div>';
+    wireScan();
+  }
+  function wireScan(){
+    var openBtn=document.getElementById('tsScanOpenHandbook');
+    if(openBtn)openBtn.addEventListener('click',openHandbookFromScan);
+    var loginForm=document.getElementById('tsScanLoginForm');
+    if(loginForm)loginForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(scanLoginBusy)return;
+      var user=document.getElementById('tsScanUsername');
+      var pass=document.getElementById('tsScanPassword');
+      if(!window.__HC_SCAN_LOGIN__){
+        setScanMsg('The account service could not load. Check your connection and scan the QR code again.',false);
+        return;
+      }
+      scanLoginBusy=true;scanMsgText='';renderScan(true);
+      window.__HC_SCAN_LOGIN__(user?user.value:'',pass?pass.value:'')
+        .then(function(){
+          scanLoginBusy=false;scanChecked=true;scanBlockedFor='';
+          scanClaimFor='';scanClaimOk=false;scanLoadedFor='';
+          scanMsgText='';scanSig='';scanPoll();
+        }).catch(function(err){
+          scanLoginBusy=false;
+          setScanMsg(String((err&&err.message)||err||
+            'Could not log in. Check your username and password and try again.'),false);
+          var p2=document.getElementById('tsScanPassword');
+          if(p2){p2.focus();p2.select();}
+        });
+    });
+    var nameForm=document.getElementById('tsScanNameForm');
+    if(nameForm)nameForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(scanNameBusy)return;
+      var p=profile();
+      var input=document.getElementById('tsScanFullName');
+      var name=clean(input?input.value:'');
+      if(!p)return;
+      if(nameTokens(name).length<2){
+        setScanMsg('Enter your full name, first name and last name.',false);
+        if(input)input.focus();
+        return;
+      }
+      if(!scanNameMatches(name,p)){
+        setScanMsg('That name does not match this account. Check the spelling, or ask Admin to check your account name.',false);
+        if(input){input.focus();input.select();}
+        return;
+      }
+      scanNameBusy=true;renderScan(true);
+      saveScanName(p,name);
+      var account=clean(p.full_name);
+      var done=function(){
+        scanNameBusy=false;scanMsgText='';scanSig='';
+        renderScan(true);loadScanEntries(false);
+      };
+      var c=client();
+      if(c&&p.role!=='admin'&&
+         (!account||/^(admin|profile|supervisor)$/i.test(account))){
+        c.from('profiles').update({full_name:name}).eq('id',p.id)
+          .then(done,done);
+      }else done();
+    });
+    var inn=document.getElementById('tsScanClockIn');
+    var out=document.getElementById('tsScanClockOut');
+    if(inn)inn.addEventListener('click',function(){clock('in');});
+    if(out)out.addEventListener('click',function(){clock('out');});
+  }
+  function loadScanEntries(force){
+    var p=profile(),c=client();
+    if(!scanMode||!p||!c)return Promise.resolve();
+    if(!force&&scanLoadedFor===p.id)return Promise.resolve();
+    if(scanLoadingFor===p.id&&!force)return Promise.resolve();
+    scanLoadingFor=p.id;
+    var jobs=[
+      c.from('timesheet_entries')
+        .select('id,user_id,clock_in,clock_out,source,note,distance_m')
+        .eq('user_id',p.id)
+        .order('clock_in',{ascending:false}).limit(60)
+        .then(function(res){
+          if(res.error&&/distance_m|schema cache/i.test(String(res.error.message||''))){
+            return c.from('timesheet_entries')
+              .select('id,user_id,clock_in,clock_out,source,note')
+              .eq('user_id',p.id)
+              .order('clock_in',{ascending:false}).limit(60);
+          }
+          return res;
+        }),
+      c.from('timesheet_qr')
+        .select('address,latitude,longitude,radius_m')
+        .eq('id',1).maybeSingle()
+    ];
+    return Promise.all(jobs).then(function(res){
+      scanLoadingFor='';
+      if(profile()&&profile().id!==p.id)return;
+      if(res[0].error){scanEntriesError=true;}
+      else{
+        scanEntriesError=false;
+        state.entries=(res[0].data||[]).map(norm);
+      }
+      applyLoc(res[1]&&res[1].data);
+      scanLoadedFor=p.id;
+      renderScan(true);
+    }).catch(function(){
+      scanLoadingFor='';
+      scanEntriesError=true;scanLoadedFor=p.id;renderScan(true);
+    });
+  }
+  function scanPoll(){
+    if(!scanMode)return;
+    var p=profile();
+    if(!p){renderScan(false);return;}
+    scanChecked=true;
+    if(scanLocked()||!scanApproved(p)||scanBlockedFor===p.id){
+      renderScan(false);return;
+    }
+    if(scanClaimFor!==p.id){
+      scanClaimFor=p.id;scanClaimOk=false;
+      renderScan(true);
+      claimDevice(false).then(function(ok){
+        var now=profile();
+        if(!scanMode||!now||now.id!==p.id)return;
+        scanClaimOk=!!ok;
+        if(!ok){renderScan(true);return;}
+        scanSig='';renderScan(true);
+        if(scanNameConfirmed(p))loadScanEntries(false);
+      });
+      return;
+    }
+    if(scanClaimOk&&scanNameConfirmed(p))loadScanEntries(false);
+    renderScan(false);
+  }
+  function openHandbookFromScan(){
+    scanMode=false;
+    document.body.classList.remove('hc-scan-mode');
+    document.documentElement.classList.remove('hc-scan-check');
+    var el=scanEl();if(el)el.remove();
+    try{
+      window.history.replaceState(null,document.title,
+        window.location.pathname+window.location.hash);
+    }catch(e){}
+    state.userId='';
+    if(window.__HC_SCAN_OPEN_HANDBOOK__)window.__HC_SCAN_OPEN_HANDBOOK__();
+    else if(window.__HC_SHOW_ENTRY__)window.__HC_SHOW_ENTRY__();
+  }
+  function initScanScreen(){
+    if(!scanMode)return;
+    document.body.classList.add('hc-scan-mode');
+    renderScan(true);
+    var session=window.__HC_SCAN_SESSION__;
+    if(session&&session.then){
+      session.then(function(){scanChecked=true;scanPoll();},
+        function(){scanChecked=true;scanPoll();});
+    }
+    setTimeout(function(){
+      if(scanMode&&!scanChecked){scanChecked=true;scanPoll();}
+    },12000);
+  }
+
   /* ----- student view ----- */
   function ownEntries(){
     var p=profile();
@@ -27022,49 +27473,79 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var c=client();
     if(!c||!scanToken||state.clockBusy)return;
     if(!navigator.geolocation){
-      setMsg('tsClockMsg','Location is not available on this phone, so you cannot clock '+
+      clockMsg('Location is not available on this phone, so you cannot clock '+
         action+'. Open the handbook in your phone browser and allow location, or ask Admin.',false);
       return;
     }
-    state.clockBusy=true;renderStudent();
-    setMsg('tsClockMsg','Checking your location…',true);
+    state.clockBusy=true;scanMsgText='';renderClockView();
+    clockMsg('Checking your location…',true);
     navigator.geolocation.getCurrentPosition(function(pos){
       var lat=pos.coords.latitude,lng=pos.coords.longitude;
       var acc=pos.coords.accuracy||0;
       var dist=haversineM(lat,lng,state.loc.latitude,state.loc.longitude);
       if(dist>state.loc.radius_m){
-        state.clockBusy=false;renderStudent();
-        setMsg('tsClockMsg','You are '+fmtDist(dist)+' from placement ('+
+        state.clockBusy=false;renderClockView();
+        clockMsg('You are '+fmtDist(dist)+' from placement ('+
           state.loc.address+'). Clock '+action+' only works within '+
           fmtDist(state.loc.radius_m)+'. Come to placement, scan the QR code and try again.',false);
         return;
       }
-      setMsg('tsClockMsg','You are '+fmtDist(dist)+' from placement. '+
+      clockMsg('You are '+fmtDist(dist)+' from placement. '+
         (action==='in'?'Clocking in…':'Clocking out…'),true);
       c.rpc('clock_timesheet',{p_token:scanToken,p_action:action,
         p_lat:lat,p_lng:lng,p_accuracy:acc}).then(function(res){
-        state.clockBusy=false;
         if(res.error){
-          renderStudent();
-          setMsg('tsClockMsg',dbError(res.error),false);
+          state.clockBusy=false;renderClockView();
+          clockMsg(dbError(res.error),false);
           return;
         }
         var d=res.data||{};
         if(typeof d==='string'){try{d=JSON.parse(d);}catch(e){d={message:d};}}
         var ok=d.ok!==false&&d.success!==false;
+        if(scanMode){
+          /* Stay on this screen. Read the saved entry back and show
+             its time here. Nothing opens the handbook or register. */
+          loadScanEntries(true).then(function(){
+            state.clockBusy=false;
+            if(!ok){
+              renderScan(true);
+              setScanMsg(d.message||'That did not work. Try again.',false);
+              return;
+            }
+            var when=d.clock_in&&action==='in'?d.clock_in
+              :d.clock_out&&action==='out'?d.clock_out
+              :(d.time||d.timestamp||'');
+            if(!when){
+              var open=scanOpenEntry();
+              var mine=state.entries.filter(function(e){
+                var me=profile();return me&&e.userId===me.id;});
+              if(action==='in'&&open)when=open.in;
+              else if(action==='out'&&mine.length)
+                when=mine[0].out||mine[0].in;
+            }
+            var saved=(action==='in'?'Clocked in':'Clocked out')+
+              (when?' at '+fmtTime(when):'')+'. Saved to timesheet.';
+            if(d.distance_m!==undefined&&d.distance_m!==null)
+              saved+=' '+fmtDist(Number(d.distance_m))+' from placement.';
+            renderScan(true);
+            setScanMsg(saved,true);
+          });
+          return;
+        }
+        state.clockBusy=false;
         var msg=d.message||(ok?(action==='in'?'Clocked in. Have a good placement day.':'Clocked out. See you next time.'):'That did not work. Try again.');
         if(ok&&d.distance_m!==undefined&&d.distance_m!==null)
           msg+=' ('+fmtDist(Number(d.distance_m))+' from placement)';
         load();
         setTimeout(function(){setMsg('tsClockMsg',msg,ok);},350);
       }).catch(function(err){
-        state.clockBusy=false;renderStudent();
-        setMsg('tsClockMsg',dbError(err),false);
+        state.clockBusy=false;renderClockView();
+        clockMsg(dbError(err),false);
       });
     },function(err){
-      state.clockBusy=false;renderStudent();
+      state.clockBusy=false;renderClockView();
       var denied=err&&err.code===1;
-      setMsg('tsClockMsg',denied
+      clockMsg(denied
         ?'Location permission was denied, so you cannot clock '+action+
           '. Allow location for this site in your phone settings, scan the QR code at placement and try again.'
         :'Your location could not be checked, so you cannot clock '+action+
@@ -27444,6 +27925,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     claimOkFor='';
     var c=client();
     if(c&&c.auth&&c.auth.signOut)c.auth.signOut().catch(function(){});
+    if(scanMode){
+      /* New phone: blocked here on the clock screen. No name is
+         saved and no clock button is shown for that account. */
+      var blockedProfile=profile();
+      scanBlockedFor=blockedProfile?blockedProfile.id:'';
+      scanClaimFor='';scanClaimOk=false;scanChecked=true;scanLoadedFor='';
+      setScanMsg('This account is already signed in on another phone. Contact Admin to reset device.',false);
+      return;
+    }
     if(window.__HC_SHOW_ENTRY__)window.__HC_SHOW_ENTRY__();
     var old=document.getElementById('hcDeviceBlocked');
     if(old)old.remove();
@@ -27580,20 +28070,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var go=e.target&&e.target.closest?e.target.closest('[data-goto="timesheet"]'):null;
     if(go)setTimeout(load,0);
   });
-  /* After login, and on first entry: if the QR code was scanned,
-     land straight on the clock. Also load once the signed in user
-     is known while this section is open. */
+  initScanScreen();
+  /* A QR scan never redirects into the handbook: the clock screen
+     polls for the signed in account and stays put. In the handbook,
+     load the register once the signed in user is known while this
+     section is open. */
   setInterval(function(){
+    if(scanMode){scanPoll();return;}
     var p=profile();
     var entry=document.getElementById('entryScreen');
     var inside=p&&(!entry||entry.hidden);
     if(!inside)return;
     claimDevice(false);
-    if(pendingScan){
-      pendingScan=false;
-      var nav=document.querySelector('.nav-btn[data-goto="timesheet"]');
-      if(nav){nav.click();return;}
-    }
     var sec=document.getElementById('section-timesheet');
     if(sec&&sec.classList.contains('active')&&state.userId!==p.id){
       state.userId=p.id;load();
