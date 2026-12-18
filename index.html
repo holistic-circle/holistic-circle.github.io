@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.5">
+<meta name="hc-build" content="20261218.7">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -1885,6 +1885,96 @@ body.hc-admin .task-feedback{display:none!important}
 @media(max-width:1100px){#section-students .track-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.student-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.assignment-controls{grid-template-columns:minmax(0,1fr)}.assignment-card{padding:16px}}
 @media(max-width:560px){#section-students .track-stats{grid-template-columns:minmax(0,1fr)}.student-metrics{grid-template-columns:minmax(0,1fr)}}
+@media print{#section-students{display:none!important}}
+</style>
+<style>
+/* Students: minimalist list, chips, rows and tabbed detail */
+.stu-tools{display:flex;gap:10px;align-items:stretch;margin:2px 0 12px}
+.stu-search{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:99px;padding:0 18px;min-height:52px}
+.stu-search svg{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
+.stu-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:1rem;color:var(--ink);min-height:50px}
+.stu-search:focus-within{border-color:var(--purple2);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple2) 18%,transparent)}
+.stu-refresh{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;color:var(--purple);border-radius:99px;padding:0 20px;font:inherit;font-weight:850;cursor:pointer}
+.stu-refresh:disabled{opacity:.55;cursor:default}
+.stu-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.stu-chip{border:1.5px solid var(--line);background:#fff;color:var(--purple2);border-radius:99px;padding:8px 15px;font:inherit;font-size:.92rem;font-weight:850;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.stu-chip[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.stu-chip-count{background:#fff3d6;color:#8a5a00;border-radius:99px;padding:1px 8px;font-size:.8rem;font-weight:900}
+.stu-chip[aria-pressed="true"] .stu-chip-count{background:#ffc000;color:var(--purple)}
+.stu-summary{margin:0 2px 12px;color:var(--muted);font-weight:700;font-size:.92rem}
+.stu-list{background:#fff;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;margin:0 0 22px}
+.stu-list:empty{display:none}
+.stu-row{display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-top:1px solid var(--line)}
+.stu-row:first-child{border-top:0}
+.stu-open{flex:1;min-width:0;display:flex;align-items:center;gap:14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer;padding:10px 8px;border-radius:14px;color:var(--ink)}
+.stu-open:hover{background:var(--hc-tint2)}
+.stu-open .student-avatar{flex:0 0 46px;width:46px;height:46px;font-size:.95rem;box-shadow:none}
+.stu-main{flex:1 1 180px;min-width:0}
+.stu-name{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--purple);font-size:1.02rem;overflow-wrap:anywhere}
+.stu-sub2{display:none;color:var(--muted);font-size:.84rem;font-weight:750;margin-top:2px}
+.stu-sub{display:block;color:var(--muted);font-size:.88rem;font-weight:650;margin-top:2px;overflow-wrap:anywhere}
+.stu-badge{flex:0 0 auto;border-radius:99px;padding:2px 9px;font-size:.74rem;font-weight:900;background:#fff3d6;color:#8a5a00}
+.stu-badge.rejected{background:#fde8e8;color:#a11d1d}
+.stu-progress{flex:0 0 150px;min-width:0}
+.stu-progress-top{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;font-weight:850;color:var(--purple)}
+.stu-progress-top span:last-child{color:var(--muted)}
+.stu-bar{height:7px;border-radius:99px;background:var(--hc-tint);overflow:hidden;margin-top:5px}
+.stu-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple2),#b96c27)}
+.stu-last{flex:0 0 128px;color:var(--muted);font-size:.88rem;font-weight:700;display:flex;align-items:center;gap:7px}
+.stu-dots{flex:0 0 auto;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--purple2);font-size:1.35rem;line-height:1;cursor:pointer}
+.stu-dots:hover{background:var(--hc-tint2)}
+.stu-row .student-card-msg{flex-basis:100%;margin:0;padding:0 14px}
+.stu-row .student-card-msg:empty{display:none}
+.stu-menu{position:fixed;z-index:1200;min-width:230px;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 18px 44px rgba(20,5,35,.28);padding:6px}
+.stu-menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:11px;padding:12px 14px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
+.stu-menu button:hover{background:var(--hc-tint2)}
+.stu-menu button.danger{color:#a11d1d}
+.stu-menu button.confirm{background:#fde8e8;color:#a11d1d}
+.stu-empty{box-shadow:none}
+.stu-detail{border:1.5px solid var(--line);box-shadow:none;padding:20px}
+.stu-back{border:0;background:none;color:var(--purple2);font:inherit;font-weight:900;cursor:pointer;padding:6px 2px;margin:0 0 8px}
+.stu-detail-head{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.stu-detail-head .student-avatar{flex:0 0 56px;width:56px;height:56px;box-shadow:none}
+.stu-detail-head h3{margin:0;font-size:1.45rem}
+.stu-detail-head .stu-main{flex:1}
+.stu-tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin:0 0 18px;overflow-x:auto;scrollbar-width:none}
+.stu-tabs::-webkit-scrollbar{display:none}
+.stu-tab{border:0;background:none;font:inherit;font-weight:850;color:var(--muted);padding:11px 16px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.stu-tab[aria-selected="true"]{color:var(--purple);border-bottom-color:var(--purple2)}
+.stu-info{margin:0}
+.stu-info-row{display:flex;justify-content:space-between;gap:18px;padding:12px 2px;border-top:1px solid var(--line)}
+.stu-info-row:first-child{border-top:0}
+.stu-info-row dt{color:var(--muted);font-weight:750}
+.stu-info-row dd{margin:0;font-weight:850;color:var(--purple);text-align:right;overflow-wrap:anywhere}
+.stu-panel-note{color:var(--muted);font-weight:700;margin:0 0 12px}
+.stu-task-row{display:grid;grid-template-columns:110px minmax(0,1fr) 52px;gap:14px;align-items:center;padding:10px 2px;border-top:1px solid var(--line);font-weight:800;color:var(--purple)}
+.stu-task-row:first-child{border-top:0}
+.stu-task-row span:last-child{text-align:right;color:var(--muted)}
+.stu-ts-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.stu-ts-stat{background:var(--hc-tint2);border:1px solid var(--hc-tint-line);border-radius:15px;padding:14px}
+.stu-ts-stat span{display:block;color:var(--muted);font-size:.82rem;font-weight:800}
+.stu-ts-stat b{display:block;color:var(--purple);font-size:1.35rem;margin-top:3px}
+.stu-ts-day{display:flex;justify-content:space-between;gap:14px;padding:11px 2px;border-top:1px solid var(--line);font-weight:750}
+.stu-ts-day span:last-child{color:var(--muted);text-align:right}
+.stu-open-ts{margin-top:16px;border:0;border-radius:99px;padding:12px 22px;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.stu-approve-row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.stu-approve-row button{border-radius:99px;padding:11px 22px;font:inherit;font-weight:900;cursor:pointer}
+html[data-theme-mode="dark"] :where(.stu-search,.stu-refresh,.stu-chip,.stu-list,.stu-menu){background:#211a2e!important;border-color:#3d3350!important;box-shadow:none}
+html[data-theme="black"] :where(.stu-search,.stu-refresh,.stu-chip,.stu-list,.stu-menu){background:#141414!important;border-color:#2e2e2e!important;box-shadow:none}
+@media(max-width:760px){
+  .stu-progress{flex-basis:110px}
+  .stu-last{display:none}
+}
+@media(max-width:560px){
+  .stu-detail{padding:16px}
+  .stu-open{gap:11px;padding:9px 4px}
+  .stu-open .student-avatar{flex-basis:42px;width:42px;height:42px}
+  .stu-progress{display:none}
+  .stu-sub2{display:block}
+  .stu-ts-stats{grid-template-columns:minmax(0,1fr)}
+  .stu-tab{padding:11px 12px}
+  .stu-refresh{padding:0 16px}
+}
 @media print{#section-students{display:none!important}}
 </style>
 <style>
@@ -4215,7 +4305,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <form id="loginForm" autocomplete="off" novalidate>
           <div class="auth-field">
             <label for="loginEmail" id="loginIdLabel">Username</label>
-            <input id="loginEmail" name="hc-student-id" type="text" autocomplete="off" data-lpignore="true" autocapitalize="none" spellcheck="false" placeholder="e.g. john@stotts" required>
+            <input id="loginEmail" name="hc-student-id" type="text" autocomplete="off" data-lpignore="true" autocapitalize="none" spellcheck="false" placeholder="e.g. parash@holisticcircle" required>
           </div>
           <div class="auth-field">
             <label for="loginPassword">Password</label>
@@ -4244,7 +4334,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <form id="forgotForm" hidden novalidate>
           <div class="auth-field">
             <label for="forgotEmail">Email</label>
-            <input id="forgotEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required>
+            <input id="forgotEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="e.g. parash@holisticcircle.au" required>
           </div>
           <p class="auth-msg" id="forgotMsg" aria-live="polite"></p>
           <button type="submit" class="entry-btn" id="forgotBtn">Send code <span aria-hidden="true">→</span></button>
@@ -4280,7 +4370,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <label for="studentNameInput">Your full name</label>
         <div class="name-input-wrap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-3.8 3.8-5.7 7.5-5.7s6.7 1.9 7.5 5.7"/></svg>
-          <input id="studentNameInput" name="studentName" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Ajaya Thapa" required>
+          <input id="studentNameInput" name="studentName" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Parash Thapa" required>
         </div>
         <p class="entry-error" id="studentNameError" aria-live="polite"></p>
         <button type="submit" class="entry-btn">Continue to my handbook <span aria-hidden="true">→</span></button>
@@ -4904,7 +4994,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     <div class="ri-field"><label for="riCategory">Category</label><select id="riCategory" required></select></div>
     <div class="ri-field wide"><label for="riTitle">Title</label><input id="riTitle" type="text" maxlength="120" required placeholder="Title students will see"></div>
     <div class="ri-field wide"><label for="riDescription">Description</label><textarea id="riDescription" maxlength="500" placeholder="What is this, and how will it help on placement?"></textarea></div>
-    <div class="ri-field wide"><label for="riUrl">Link URL</label><input id="riUrl" type="url" inputmode="url" required placeholder="https://example.org/resource"></div>
+    <div class="ri-field wide"><label for="riUrl">Link URL</label><input id="riUrl" type="url" inputmode="url" required placeholder="e.g. https://www.ndis.gov.au"></div>
     <div class="ri-field"><label for="riType">Type</label><select id="riType" required>
       <option value="resource">Resource</option>
       <option value="training">Training</option>
@@ -6107,12 +6197,12 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="create-student-grid">
         <div class="auth-field">
           <label for="newStudentName">Full name</label>
-          <input id="newStudentName" name="fullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Ajaya Thapa" required>
+          <input id="newStudentName" name="fullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Parash Thapa" required>
         </div>
         <div class="auth-field">
           <label for="newStudentUsername">Username</label>
-          <input id="newStudentUsername" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. john@stotts" required>
-          <p class="auth-hint">Use firstname@college. Example john@stotts.</p>
+          <input id="newStudentUsername" name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. parash@holisticcircle" required>
+          <p class="auth-hint">Made automatically from the first name. Parash Thapa becomes parash@holisticcircle. You can edit it. If that username is already in use, a number is added, for example parash2@holisticcircle.</p>
         </div>
         <div class="auth-field">
           <label for="newStudentProgram">Program</label>
@@ -6148,12 +6238,12 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="create-student-grid">
         <div class="auth-field">
           <label for="newAdminName">Full name</label>
-          <input id="newAdminName" name="adminFullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Ashwin Joshi" required>
+          <input id="newAdminName" name="adminFullName" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="e.g. Parash Thapa" required>
         </div>
         <div class="auth-field">
           <label for="newAdminUsername">Username</label>
-          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. ashwin@holistic" required>
-          <p class="auth-hint">Letters, numbers, dots and @ are allowed, for example ashwin@holistic or ashwin.joshi. The Admin logs in with this exact username.</p>
+          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="e.g. parash@holisticcircle" required>
+          <p class="auth-hint">Made automatically from the first name. Parash Thapa becomes parash@holisticcircle. You can edit it. If that username is already in use, a number is added, for example parash2@holisticcircle. The Admin logs in with this exact username.</p>
         </div>
         <div class="auth-field">
           <label for="newAdminPassword">Temporary password</label>
@@ -6243,28 +6333,28 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
 
 <section class="portal-section admin-only" id="section-students">
   <div class="sec-head sec-head-plain"><div class="sec-head-txt"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20.5c0-3.6 2.8-5.8 6.2-5.8s6.2 2.2 6.2 5.8"/><path d="M15.8 4.9a3.6 3.6 0 010 6.4M18.3 14.9c1.8.9 2.9 2.7 2.9 5.6"/></svg></span><h2>Students</h2></div></div>
-  <div class="track-stats" aria-label="Student tracking summary">
-    <div class="track-stat"><span>Total students</span><b id="statTotalStudents">0</b></div>
-    <div class="track-stat"><span>Active students</span><b id="statActiveStudents">0</b><small>Seen in the last 7 days</small></div>
-    <button type="button" class="track-stat attention" id="statAwaitingCard"><span>Awaiting feedback</span><b id="statAwaitingFeedback">0</b></button>
-    <div class="track-stat"><span>Social Work</span><b id="statSocialWork">0</b></div>
-    <div class="track-stat"><span>BCS</span><b id="statBcs">0</b></div>
-    <div class="track-stat"><span>Average task progress</span><b id="statAverageProgress">0%</b></div>
+  <div id="studentsListView">
+    <div class="stu-tools">
+      <div class="stu-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/></svg>
+        <input id="studentSearch" type="search" autocomplete="off" placeholder="Search students" aria-label="Search students">
+      </div>
+      <button type="button" class="stu-refresh" id="studentsRefresh">Refresh</button>
+    </div>
+    <div class="stu-chips" role="group" aria-label="Filter students">
+      <button type="button" class="stu-chip" data-student-chip="all" aria-pressed="true">All</button>
+      <button type="button" class="stu-chip" data-student-chip="social_work" aria-pressed="false">Social Work</button>
+      <button type="button" class="stu-chip" data-student-chip="bcs" aria-pressed="false">BCS</button>
+      <button type="button" class="stu-chip" data-student-chip="active" aria-pressed="false">Active</button>
+      <button type="button" class="stu-chip" data-student-chip="awaiting" aria-pressed="false">Awaiting feedback <span class="stu-chip-count" id="stuAwaitingCount" hidden>0</span></button>
+      <button type="button" class="stu-chip" data-student-chip="pending" aria-pressed="false">Pending</button>
+    </div>
+    <p class="stu-summary" id="studentsSummary">Loading…</p>
+    <p class="auth-msg" id="studentsMsg" aria-live="polite"></p>
+    <div class="stu-list" id="studentGrid"></div>
+    <div class="students-empty stu-empty" id="studentsEmpty" hidden><h3 id="studentsEmptyTitle">No students yet</h3><p id="studentsEmptyText">Create a student in Create Account.</p></div>
   </div>
-  <div class="student-filters" aria-label="Find students">
-    <div class="auth-field"><label for="studentSearch">Search students</label><input id="studentSearch" type="search" autocomplete="off" placeholder="Name, username or university"></div>
-    <div class="auth-field"><label for="studentProgramFilter">Program</label><select id="studentProgramFilter"><option value="all">All programs</option><option value="social_work">Social Work</option><option value="bcs">BCS</option></select></div>
-    <div class="auth-field"><label for="studentStatusFilter">Status</label><select id="studentStatusFilter"><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending approval</option><option value="rejected">Not approved</option></select></div>
-    <div class="auth-field"><label for="studentActivityFilter">Activity</label><select id="studentActivityFilter"><option value="all">All activity</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
-    <div class="auth-field"><label for="studentFeedbackFilter">Feedback</label><select id="studentFeedbackFilter"><option value="all">All feedback</option><option value="awaiting">Awaiting feedback</option><option value="feedback_given">Feedback given</option><option value="needs_resubmission">Needs resubmission</option></select></div>
-  </div>
-  <div class="student-detail" id="studentDetail" hidden></div>
-  <div class="students-toolbar"><p id="studentsSummary">Loading student accounts.</p><button type="button" class="btn" id="studentsRefresh">Refresh list</button></div>
-  <p class="auth-msg" id="studentsMsg" aria-live="polite"></p>
-  <div class="student-grid" id="studentGrid"></div>
-  <div class="students-empty" id="studentsEmpty" hidden><h3 id="studentsEmptyTitle">No student accounts yet</h3><p id="studentsEmptyText">Create the first student account in Create Account.</p></div>
-
-
+  <div class="student-detail stu-detail" id="studentDetail" hidden></div>
 </section>
 
   <!-- ===== Timesheet: QR clock in and out ===== -->
@@ -6327,7 +6417,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     </div></div>
     <div class="cert-fields">
       <label class="cert-name-edit">Name on certificate
-        <input id="certNameInput" type="text" autocomplete="name" maxlength="60" placeholder="Your full name">
+        <input id="certNameInput" type="text" autocomplete="name" maxlength="60" placeholder="e.g. Parash Thapa">
       </label>
       <label class="cert-name-edit">Date of Issue
         <input id="certDateInput" type="date">
@@ -6880,6 +6970,12 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       scrollTopNow();
     }else if(id==='timesheet'&&window.__HC_TS_OPEN_STUDENT__){
       window.__HC_TS_OPEN_STUDENT__(tsStudent,false);
+    }else if(id==='students'){
+      var stuId=(state&&state.studentId)||
+        (fromHash&&fromHash.studentId)||'';
+      if(stuId&&window.__HC_STU_OPEN__)window.__HC_STU_OPEN__(stuId);
+      else if(window.__HC_STU_CLOSE__)window.__HC_STU_CLOSE__();
+      scrollTopNow();
     }else{
       scrollTopNow();
     }
@@ -9427,14 +9523,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
    Admin creates every student account in Admin, Students and gives
    the student a username and temporary password. Students do not
    use Gmail and cannot create their own account. Usernames use
-   firstname@college, for example john@stotts. The internal account
-   address replaces the @ with __at__ before the student domain
-   (john__at__stotts@students.holistic-circle.github.io) and a
+   firstname@holisticcircle, so Parash Thapa becomes
+   parash@holisticcircle, with a number added when that username
+   is already in use, for example parash2@holisticcircle. Admin
+   usernames are made the same way. The username box stays
+   editable. The internal account address replaces the @ with
+   __at__ before the student domain
+   (parash__at__holisticcircle@students.holistic-circle.github.io) and a
    plain username maps to username@students.holistic-circle.github.io.
    The internal address is never shown; the username is stored and
    displayed exactly as typed, with profiles.username as the
    display username when present. Admin usernames may contain @
-   too, for example ashwin@holistic or a full email address: the
+   too, for example parash@holisticcircle or a full email address: the
    internal address replaces the @ with __at__ and appends
    @handbook.au, while a plain username maps to
    username@handbook.au (so admin is admin@handbook.au). Older
@@ -9582,14 +9682,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(m.indexOf('already registered')>-1||m.indexOf('already exists')>-1)return 'An account with this email already exists. Log in instead.';
     if(m.indexOf('password')>-1&&m.indexOf('at least')>-1)return 'Password must be at least 10 characters.';
     if(isRateLimit(err))return 'Too many tries. Wait a few minutes and try again.';
-    if(m.indexOf('invalid email')>-1||m.indexOf('unable to validate email')>-1)return pendingCard==='admin'?'Enter your Admin username, for example admin or ashwin@holistic.':'Enter a valid email address.';
+    if(m.indexOf('invalid email')>-1||m.indexOf('unable to validate email')>-1)return pendingCard==='admin'?'Enter your Admin username, for example admin or parash@holisticcircle.':'Enter a valid email address.';
     if(isNetworkError(err))return NETWORK_MSG;
     if(context==='login')return 'Could not log in'+(m?': '+String((err&&err.message)||err):'')+'. Check your username and password and try again.';
     return 'Something went wrong. Please try again.';
   }
   function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
   function validUsername(v){
-    /* One optional @ sign: plain ashwin.joshi, ashwin@holistic
+    /* One optional @ sign: plain parash.thapa, parash@holisticcircle
        and a full email address are all valid usernames. */
     return v.length>=3&&v.length<=40&&
       /^[a-z0-9]+([._-][a-z0-9]+)*(@[a-z0-9]+([._-][a-z0-9]+)*)?$/.test(v);
@@ -9597,14 +9697,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function encodeUsername(v){return clean(v).toLowerCase().replace(/@/g,'__at__');}
   function decodeUsername(v){return clean(v).toLowerCase().replace(/__at__/g,'@');}
   function studentLoginEmail(identifier){
-    /* john@stotts -> john__at__stotts@students... ; plain john
-       -> john@students... . The username itself is stored and
+    /* parash@holisticcircle -> parash__at__holisticcircle@students... ;
+       plain parash -> parash@students... . The username itself is stored and
        shown exactly as typed. */
     if(validUsername(identifier))return encodeUsername(identifier)+'@'+STUDENT_DOMAIN;
     return identifier;
   }
   function adminLoginEmail(identifier){
-    /* ashwin@holistic -> ashwin__at__holistic@handbook.au ;
+    /* parash@holisticcircle -> parash__at__holisticcircle@handbook.au ;
        plain admin -> admin@handbook.au, unchanged. */
     return encodeUsername(identifier)+'@handbook.au';
   }
@@ -10446,7 +10546,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(loginIdLabel)loginIdLabel.textContent='Username';
     loginEmail.type='text';
     loginEmail.setAttribute('inputmode','text');
-    loginEmail.placeholder=isAdmin?'e.g. admin or ashwin@holistic':'e.g. john@stotts';
+    loginEmail.placeholder=isAdmin?'e.g. admin or parash@holisticcircle':'e.g. parash@holisticcircle';
     if(isAdmin){
       loginForm.setAttribute('autocomplete','on');
       loginEmail.name='username';
@@ -10657,7 +10757,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }else if(validEmail(identifier)){
         email=identifier;
       }else{
-        setMsg(loginMsg,'Enter your Admin username, for example admin or ashwin@holistic.');
+        setMsg(loginMsg,'Enter your Admin username, for example admin or parash@holisticcircle.');
         loginEmail.focus();return;
       }
     }else if(validUsername(identifier)){
@@ -10669,7 +10769,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(validEmail(identifier))legacyEmails.push(identifier);
       }
     }else if(!validEmail(identifier)){
-      setMsg(loginMsg,'Enter your username, for example john@stotts. Your account is created by Admin.');
+      setMsg(loginMsg,'Enter your username, for example parash@holisticcircle. Your account is created by Admin.');
       loginEmail.focus();return;
     }
     if(!password){setMsg(loginMsg,'Enter your password.');loginPassword.focus();return;}
@@ -10752,7 +10852,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
     authIcon.innerHTML=ICONS.mail;
     authTitle.textContent='Forgot password';
-    authLead.textContent='If your Admin account was made with a real email address, enter it and we will send you a 6 digit code to set a new password. A username such as admin or ashwin@holistic, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.';
+    authLead.textContent='If your Admin account was made with a real email address, enter it and we will send you a 6 digit code to set a new password. A username such as admin or parash@holisticcircle, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.';
     forgotBtn.classList.toggle('admin',pendingCard==='admin');
     if(validEmail(clean(loginEmail.value))&&!isStudentAddress(loginEmail.value)&&clean(loginEmail.value).toLowerCase().slice(-12)!=='@handbook.au'&&!clean(forgotEmail.value))forgotEmail.value=clean(loginEmail.value);
     setMsg(forgotMsg,msg||'',msgType||'error');
@@ -10796,7 +10896,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   forgotForm.addEventListener('submit',function(e){
     e.preventDefault();
     var email=clean(forgotEmail.value).toLowerCase();
-    if(!validEmail(email)||isStudentAddress(email)||email.slice(-12)==='@handbook.au'){setMsg(forgotMsg,'Enter the real email address your Admin account was made with. A username such as admin or ashwin@holistic, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.');forgotEmail.focus();return;}
+    if(!validEmail(email)||isStudentAddress(email)||email.slice(-12)==='@handbook.au'){setMsg(forgotMsg,'Enter the real email address your Admin account was made with. A username such as admin or parash@holisticcircle, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.');forgotEmail.focus();return;}
     if(!client){setMsg(forgotMsg,'The account service could not load. Check your connection and refresh this page.');return;}
     setMsg(forgotMsg,'');
     setBusy(forgotBtn,true,'Sending code');
@@ -11093,7 +11193,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     if(validEmail(identifier))addEmail(identifier);
     if(!emails.length)
-      return Promise.reject(new Error('Enter your username, for example john@stotts. Your account is created by Admin.'));
+      return Promise.reject(new Error('Enter your username, for example parash@holisticcircle. Your account is created by Admin.'));
     function attempt(index){
       return client.auth.signInWithPassword({email:emails[index],password:password})
         .then(function(res){
@@ -18909,6 +19009,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   /* ----- student tracking and feedback ----- */
   var allProfiles=[],submissionsByUser={},lastActivityByUser={};
   var selectedStudentId=null;
+  var studentChip='all',studentDetailTab='overview',studentsListScrollY=0;
+  var studentTimesheetCache={};
   var taskFeedbackByStudent={},ownTaskFeedback={},ownSubmissions={};
   var assignmentStatusFilter='all',assignmentSearch='';
   var deleteCandidate=null;
@@ -18977,6 +19079,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var awaiting=totalAwaitingFeedback();
     var awaitingStat=$('statAwaitingFeedback');
     if(awaitingStat)awaitingStat.textContent=String(awaiting);
+    var chipCount=$('stuAwaitingCount');
+    if(chipCount){chipCount.textContent=String(awaiting);chipCount.hidden=awaiting===0;}
     if(pendingReviewBadge){
       pendingReviewBadge.textContent=String(awaiting);
       pendingReviewBadge.hidden=awaiting===0;
@@ -19007,9 +19111,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       bulkBtn.disabled=bulkCount===0;
     }
     var waiting=students.filter(function(p){return p.status==='pending';}).length;
+    var awaitingNow=totalAwaitingFeedback();
     studentsSummary.textContent=students.length+' student'+(students.length===1?'':'s')+
-      (waiting?' · '+waiting+' waiting for approval':'')+
-      ' · '+awaitingCountText();
+      (waiting?' · '+waiting+' pending':'')+
+      (awaitingNow?' · '+awaitingNow+' awaiting feedback':'');
     var unlockSummary=$('unlockSummary');
     if(unlockSummary){
       var lockedCount=students.filter(function(p){return unlockedUntil(p)===0;}).length;
@@ -19025,22 +19130,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function filteredProfiles(){
     var search=clean(($('studentSearch')||{}).value).toLowerCase();
-    var program=($('studentProgramFilter')||{}).value||'all';
-    var status=($('studentStatusFilter')||{}).value||'all';
-    var activity=($('studentActivityFilter')||{}).value||'all';
-    var feedbackFilter=($('studentFeedbackFilter')||{}).value||'all';
     return allProfiles.filter(function(p){
       if(p.role==='admin')return false;
-      if(program!=='all'&&p.program!==program)return false;
-      if(status!=='all'&&p.status!==status)return false;
-      if(activity==='active'&&!isActiveStudent(p))return false;
-      if(activity==='inactive'&&isActiveStudent(p))return false;
-      if(feedbackFilter!=='all'){
-        var counts=assignmentCounts(p.id);
-        if(feedbackFilter==='awaiting'&&!counts.awaiting)return false;
-        if(feedbackFilter==='feedback_given'&&!counts.feedbackGiven)return false;
-        if(feedbackFilter==='needs_resubmission'&&!counts.needs)return false;
-      }
+      if(studentChip==='social_work'&&p.program==='bcs')return false;
+      if(studentChip==='bcs'&&p.program!=='bcs')return false;
+      if(studentChip==='active'&&!isActiveStudent(p))return false;
+      if(studentChip==='pending'&&p.status==='approved')return false;
+      if(studentChip==='awaiting'&&!assignmentCounts(p.id).awaiting)return false;
       if(search){
         var hay=(clean(p.full_name)+' '+profileUsername(p)+' '+clean(p.username)+' '+clean(p.email)+' '+clean(p.university)).toLowerCase();
         if(hay.indexOf(search)===-1)return false;
@@ -19058,12 +19154,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     studentGrid.innerHTML='';
     rows.forEach(function(p){studentGrid.appendChild(studentCard(p));});
     var emptyTitle=$('studentsEmptyTitle'),emptyText=$('studentsEmptyText');
-    if(!allProfiles.length){
-      if(emptyTitle)emptyTitle.textContent='No student accounts yet';
-      if(emptyText)emptyText.textContent='Create the first student account in Create Account.';
+    if(!allProfiles.some(function(p){return p.role!=='admin';})){
+      if(emptyTitle)emptyTitle.textContent='No students yet';
+      if(emptyText)emptyText.textContent='Create a student in Create Account.';
     }else{
-      if(emptyTitle)emptyTitle.textContent='No students match your search';
-      if(emptyText)emptyText.textContent='Change the search or filters to see more students.';
+      if(emptyTitle)emptyTitle.textContent='No students found';
+      if(emptyText)emptyText.textContent='Try another search or filter.';
     }
     studentsEmpty.hidden=rows.length!==0;
     paintBulkBar();
@@ -19116,14 +19212,22 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     paintUnlockGrid();
     paintAdminGrid();
     paintAccountsSheet();
+    try{refreshAutoUsernames();}catch(e){}
     try{paintAnnouncements({scroll:'preserve'});}catch(e){}
     if(selectedStudentId&&profilesById[selectedStudentId]&&studentDetail&&!studentDetail.hidden){
       renderStudentDetail(selectedStudentId,false);
     }
   }
-  ['studentSearch','studentProgramFilter','studentStatusFilter','studentActivityFilter','studentFeedbackFilter'].forEach(function(id){
-    var el=$(id);
-    if(el)el.addEventListener(id==='studentSearch'?'input':'change',paintStudentGrid);
+  var studentSearchEl=$('studentSearch');
+  if(studentSearchEl)studentSearchEl.addEventListener('input',paintStudentGrid);
+  document.querySelectorAll('[data-student-chip]').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      studentChip=chip.getAttribute('data-student-chip')||'all';
+      document.querySelectorAll('[data-student-chip]').forEach(function(c){
+        c.setAttribute('aria-pressed',c===chip?'true':'false');
+      });
+      paintStudentGrid();
+    });
   });
   ['unlockSearch','unlockProgramFilter'].forEach(function(id){
     var el=$(id);
@@ -19141,107 +19245,174 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         unlockedUntil(p)<unlockMax(p.program);
     });
   }
-  function studentCard(p){
-    var card=document.createElement('article');
-    card.className='student-card';
-    card.setAttribute('data-student-card',p.id);
-    var head=document.createElement('div');head.className='student-card-head';
-    var identity=makeEl('div','student-identity');
-    var avatar=makeAvatar(p,p.program==='bcs'?' bcs':'');
-    var titleWrap=document.createElement('div');
-    var h=document.createElement('h3');h.textContent=clean(p.full_name)||'Student';
-    var em=document.createElement('p');em.className='student-email';
-    em.textContent=profileUsername(p);
-    titleWrap.appendChild(h);titleWrap.appendChild(em);
-    if(p.role!=='admin')titleWrap.appendChild(activityLine(p));
-    identity.appendChild(avatar);identity.appendChild(titleWrap);
-    var pill=document.createElement('span');
-    pill.className='status-pill '+(p.role==='admin'?'admin':p.status==='approved'?'approved':p.status==='rejected'?'rejected':'pending');
-    pill.textContent=statusLabel(p);
-    pill.setAttribute('data-status-pill','');
-    head.appendChild(identity);head.appendChild(pill);
-    card.appendChild(head);
-    var meta=makeEl('div','student-meta-row');
-    var total=taskTotal(p);
-    var count=submittedCounts[p.id]||0;
-    var metaItems=p.role==='admin'?[]:[['Program',programLabel(p.program)]];
-    if(clean(p.university))metaItems.push(['University',clean(p.university)]);
-    metaItems.push(['Joined',joinedText(p).replace(/^Joined /,'')]);
-    metaItems.forEach(function(item){
-      var span=document.createElement('span');
-      span.appendChild(makeEl('b','',item[0]+': '));
-      span.appendChild(document.createTextNode(item[1]));
-      meta.appendChild(span);
+  function lastActiveShort(p){
+    if(!p||!p.last_seen_at)return 'Not seen yet';
+    var seen=new Date(p.last_seen_at).getTime();
+    if(isNaN(seen))return 'Not seen yet';
+    var mins=Math.max(0,Math.round((Date.now()-seen)/60000));
+    if(mins<60)return 'Active now';
+    if(mins<60*24)return 'Active today';
+    var days=Math.floor(mins/(60*24));
+    if(days===1)return 'Active yesterday';
+    if(days<7)return 'Active '+days+' days ago';
+    return 'Last active '+new Date(seen).toLocaleDateString('en-AU',{day:'numeric',month:'short'});
+  }
+  function closeStudentMenu(){
+    var menu=document.getElementById('stuMenu');
+    if(menu)menu.remove();
+    document.querySelectorAll('.stu-dots[aria-expanded="true"]').forEach(function(b){
+      b.setAttribute('aria-expanded','false');
     });
-    card.appendChild(meta);
-    var msg=document.createElement('p');
-    msg.className='student-card-msg';msg.setAttribute('aria-live','polite');msg.setAttribute('data-card-msg','');
-    if(p.role==='admin'){
-      return card;
-    }
-    card.appendChild(progressBlock(count,total,count+' of '+total+' tasks submitted'));
-    var metrics=makeEl('div','student-metrics');
-    [['Awaiting feedback',String(assignmentCounts(p.id).awaiting)],
-     ['Unlocked to',unlockedUntil(p)?unlockUnit(p)+' '+unlockedUntil(p)+' of '+unlockMax(p.program):'None yet']]
-    .forEach(function(item){
-      var box=makeEl('div','student-metric');
-      box.appendChild(makeEl('span','',item[0]));
-      box.appendChild(makeEl('b','',item[1]));
-      metrics.appendChild(box);
-    });
-    card.appendChild(metrics);
-    var actions=document.createElement('div');actions.className='student-actions';
-    var defs=[['view','View student','student-view']];
-    defs.push(['reset','Reset password','student-reset-btn']);
-    if(p.status!=='approved')defs.push(['approve','Approve','student-approve']);
-    if(p.status!=='rejected')defs.push(['reject','Reject','student-reject']);
-    defs.push(['delete','Delete student','student-delete']);
-    defs.forEach(function(def){
+  }
+  var stuMenuOpenedAt=0;
+  function openStudentMenu(btn,items){
+    closeStudentMenu();
+    stuMenuOpenedAt=Date.now();
+    var menu=document.createElement('div');
+    menu.id='stuMenu';menu.className='stu-menu';menu.setAttribute('role','menu');
+    items.forEach(function(item){
       var b=document.createElement('button');
-      b.type='button';b.className=def[2];b.textContent=def[1];
-      if(def[0]==='reset')b.setAttribute('data-reset-action','toggle');
-      else if(def[0]==='view')b.setAttribute('data-view-student','');
-      else if(def[0]==='delete')b.setAttribute('data-delete-student','');
-      else b.setAttribute('data-student-action',def[0]);
-      actions.appendChild(b);
+      b.type='button';b.textContent=item.label;b.setAttribute('role','menuitem');
+      if(item.danger)b.className='danger';
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        if(item.keepOpen){item.action(b);return;}
+        closeStudentMenu();
+        item.action();
+      });
+      menu.appendChild(b);
     });
-    card.appendChild(actions);
-    var reset=document.createElement('div');
-    reset.className='student-reset';reset.hidden=true;reset.setAttribute('data-reset-panel','');
-    var resetLabel=document.createElement('label');
-    resetLabel.textContent='New temporary password';
-    resetLabel.setAttribute('for','resetPass-'+p.id);
-    reset.appendChild(resetLabel);
-    var resetRow=document.createElement('div');resetRow.className='temp-pass-row';
-    var resetInput=document.createElement('input');
-    resetInput.id='resetPass-'+p.id;resetInput.type='text';
-    resetInput.autocomplete='off';resetInput.autocapitalize='none';resetInput.spellcheck=false;
-    resetInput.minLength=10;resetInput.setAttribute('data-reset-password','');
-    var resetGen=document.createElement('button');
-    resetGen.type='button';resetGen.className='temp-pass-btn';resetGen.textContent='Generate';
-    resetGen.setAttribute('data-reset-action','generate');
-    var resetShow=document.createElement('button');
-    resetShow.type='button';resetShow.className='temp-pass-btn';resetShow.textContent='Hide';
-    resetShow.setAttribute('data-reset-action','show');
-    resetShow.setAttribute('aria-pressed','true');resetShow.setAttribute('aria-label','Hide password');
-    resetRow.appendChild(resetInput);resetRow.appendChild(resetGen);resetRow.appendChild(resetShow);
-    reset.appendChild(resetRow);
-    var resetHint=document.createElement('p');resetHint.className='auth-hint';
-    resetHint.textContent='At least 10 characters. Give the new password to the student with their username.';
-    reset.appendChild(resetHint);
-    var resetActions=document.createElement('div');resetActions.className='student-reset-actions';
-    var resetSet=document.createElement('button');
-    resetSet.type='button';resetSet.textContent='Set new password';
-    resetSet.setAttribute('data-reset-action','set');
-    resetActions.appendChild(resetSet);
-    reset.appendChild(resetActions);
-    var resetMsg=document.createElement('p');
-    resetMsg.className='student-card-msg';resetMsg.setAttribute('aria-live','polite');
-    resetMsg.setAttribute('data-reset-msg','');
-    reset.appendChild(resetMsg);
-    card.appendChild(reset);
-    card.appendChild(msg);
-    return card;
+    document.body.appendChild(menu);
+    btn.setAttribute('aria-expanded','true');
+    var r=btn.getBoundingClientRect();
+    var w=menu.offsetWidth,h=menu.offsetHeight;
+    menu.style.left=Math.min(Math.max(12,r.right-w),window.innerWidth-w-12)+'px';
+    var top=r.bottom+6;
+    if(top+h>window.innerHeight-12)top=Math.max(12,r.top-h-6);
+    menu.style.top=top+'px';
+    var first=menu.querySelector('button');
+    if(first){try{first.focus({preventScroll:true});}catch(e){first.focus();}}
+  }
+  document.addEventListener('click',function(e){
+    var menu=document.getElementById('stuMenu');
+    if(menu&&!menu.contains(e.target)&&!(e.target.closest&&e.target.closest('.stu-dots')))
+      closeStudentMenu();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape')closeStudentMenu();
+  });
+  window.addEventListener('scroll',function(){
+    if(Date.now()-stuMenuOpenedAt>400)closeStudentMenu();
+  },{passive:true});
+  window.addEventListener('resize',closeStudentMenu);
+  function studentMenuItems(p){
+    var items=[
+      {label:'Give feedback',action:function(){
+        studentDetailTab='feedback';renderStudentDetail(p.id,true);}},
+      {label:'Reset device',keepOpen:true,action:function(btn){
+        if(btn.dataset.armed!=='1'){
+          btn.dataset.armed='1';btn.textContent='Tap again to reset device';
+          btn.classList.add('confirm');return;
+        }
+        closeStudentMenu();
+        if(!client)return;
+        client.rpc('admin_reset_device',{p_user_id:p.id}).then(function(r){
+          if(r.error)throw r.error;
+          hcToast('Device reset for '+(clean(p.full_name)||'student')+'.','success');
+          if(selectedStudentId===p.id)renderStudentDetail(p.id,false);
+        }).catch(function(){
+          hcToast('Device reset did not work. Check your connection and try again.','error');
+        });
+      }},
+      {label:'Reset password',action:function(){
+        studentDetailTab='overview';renderStudentDetail(p.id,true);
+        setTimeout(function(){
+          var panel=studentDetail?studentDetail.querySelector('[data-reset-panel]'):null;
+          var input=studentDetail?studentDetail.querySelector('[data-reset-password]'):null;
+          var showBtn=studentDetail?studentDetail.querySelector('[data-reset-action="show"]'):null;
+          if(panel){panel.hidden=false;
+            if(input&&!input.value)showGeneratedPassword(input,showBtn);
+            if(panel.scrollIntoView)panel.scrollIntoView({behavior:'smooth',block:'center'});
+            if(input){input.focus();input.select();}
+          }
+        },60);
+      }}
+    ];
+    if(p.status!=='approved')items.push({label:'Approve',action:function(){
+      var host=(studentDetail&&!studentDetail.hidden&&selectedStudentId===p.id)
+        ?studentDetail:studentGrid.querySelector('[data-student-card="'+p.id+'"]');
+      if(host)applyStudentUpdate(host,p.id,{status:'approved'},'Saving.',
+        function(updated){return 'Approved. '+unlockLabel(updated)+'.';});
+    }});
+    if(p.status!=='rejected')items.push({label:'Reject',action:function(){
+      var host=(studentDetail&&!studentDetail.hidden&&selectedStudentId===p.id)
+        ?studentDetail:studentGrid.querySelector('[data-student-card="'+p.id+'"]');
+      if(host)applyStudentUpdate(host,p.id,{status:'rejected'},'Saving.',
+        function(){return 'Rejected and saved.';});
+    }});
+    items.push({label:'Delete student',danger:true,action:function(){
+      openDeleteStudent(p.id);}});
+    return items;
+  }
+  function studentDotsBtn(p){
+    var b=makeEl('button','stu-dots','⋮');
+    b.type='button';
+    b.setAttribute('data-stu-dots','');
+    b.setAttribute('aria-label','More actions for '+(clean(p.full_name)||'student'));
+    b.setAttribute('aria-haspopup','menu');
+    b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      openStudentMenu(b,studentMenuItems(p));
+    });
+    return b;
+  }
+  /* One clean row per student. Tap opens the student inside,
+     actions live in the three dots. */
+  function studentCard(p){
+    var row=document.createElement('article');
+    row.className='stu-row';
+    row.setAttribute('data-student-card',p.id);
+    var total=taskTotal(p),count=submittedCounts[p.id]||0;
+    var percent=progressPercent(count,total);
+    var awaiting=assignmentCounts(p.id).awaiting;
+    var open=document.createElement('button');
+    open.type='button';open.className='stu-open';
+    open.setAttribute('data-view-student','');
+    open.setAttribute('aria-label','Open '+(clean(p.full_name)||'student'));
+    open.appendChild(makeAvatar(p,p.program==='bcs'?' bcs':''));
+    var main=makeEl('span','stu-main');
+    var nameLine=makeEl('span','stu-name',clean(p.full_name)||'Student');
+    if(p.status==='pending')nameLine.appendChild(makeEl('span','stu-badge','Pending'));
+    else if(p.status==='rejected')nameLine.appendChild(makeEl('span','stu-badge rejected','Not approved'));
+    else if(awaiting)nameLine.appendChild(makeEl('span','stu-badge',awaiting+' awaiting'));
+    main.appendChild(nameLine);
+    var sub=[programLabel(p.program),clean(p.university)].filter(Boolean).join(' · ');
+    main.appendChild(makeEl('span','stu-sub',sub));
+    main.appendChild(makeEl('span','stu-sub2',count+' of '+total+' tasks · '+lastActiveShort(p)));
+    open.appendChild(main);
+    var prog=makeEl('span','stu-progress');
+    var progTop=makeEl('span','stu-progress-top');
+    progTop.appendChild(makeEl('span','',count+'/'+total+' tasks'));
+    progTop.appendChild(makeEl('span','',percent+'%'));
+    prog.appendChild(progTop);
+    var bar=makeEl('span','stu-bar');
+    var fill=makeEl('i');fill.style.width=percent+'%';
+    bar.appendChild(fill);prog.appendChild(bar);
+    open.appendChild(prog);
+    var last=makeEl('span','stu-last');
+    var dot=makeEl('span','activity-dot'+(isActiveStudent(p)?' active':''));
+    dot.setAttribute('aria-hidden','true');
+    last.appendChild(dot);
+    last.appendChild(makeEl('span','',lastActiveShort(p)));
+    open.appendChild(last);
+    row.appendChild(open);
+    row.appendChild(studentDotsBtn(p));
+    var msg=document.createElement('p');
+    msg.className='student-card-msg';msg.setAttribute('aria-live','polite');
+    msg.setAttribute('data-card-msg','');
+    row.appendChild(msg);
+    return row;
   }
 
   /* Unlock Tasks card: the only place unlock controls live. */
@@ -19478,6 +19649,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     paintUnlockGrid();
     paintAdminGrid();
     paintAccountsSheet();
+    try{refreshAutoUsernames();}catch(e){}
     try{paintAnnouncements({scroll:'preserve'});}catch(e){}
     if(selectedStudentId&&profilesById[selectedStudentId]&&studentDetail&&!studentDetail.hidden){
       renderStudentDetail(selectedStudentId,false);
@@ -19485,7 +19657,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function loadStudents(){
     if(!client||!window.__HC_ADMIN_AUTHED__||!studentGrid)return;
-    studentsSummary.textContent='Loading student accounts.';
+    studentsSummary.textContent='Loading…';
     var unlockSummaryEl=$('unlockSummary');
     if(unlockSummaryEl)unlockSummaryEl.textContent='Loading students.';
     var adminsSummaryEl=$('adminsSummary');
@@ -19550,7 +19722,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       [studentsRefresh,$('unlockRefresh'),$('adminsRefresh')].forEach(function(btn){
         if(btn)setBusy(btn,false);
       });
-      studentsSummary.textContent='Student accounts could not load.';
+      studentsSummary.textContent='Could not load students.';
       setMsg(studentsMsg,'Could not load student accounts. Check your connection and tap Refresh list.');
       setMsg(unlockMsg,'Could not load students. Check your connection and tap Refresh list.');
       setMsg(adminsMsg,'Could not load Admin accounts. Check your connection and tap Refresh list.');
@@ -19594,105 +19766,225 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var c=(meta.custom||[])[index-10];
     return c?(c.taskIds||[]).length:3;
   }
+  function showStudentsList(restoreScroll){
+    if(studentDetail){studentDetail.hidden=true;delete studentDetail.dataset.hcStudentId;}
+    selectedStudentId=null;
+    var list=$('studentsListView');
+    if(list)list.hidden=false;
+    if(restoreScroll){
+      window.scrollTo(0,studentsListScrollY);
+      if(window.requestAnimationFrame)
+        requestAnimationFrame(function(){window.scrollTo(0,studentsListScrollY);});
+    }
+  }
+  window.__HC_STU_CLOSE__=function(){showStudentsList(false);};
+  window.__HC_STU_OPEN__=function(id){if(id)renderStudentDetail(id,false);};
+  function studentTimesheetPanel(p){
+    var panel=makeEl('div','');
+    panel.setAttribute('data-stu-timesheet','');
+    panel.appendChild(makeEl('p','stu-panel-note','Loading timesheet…'));
+    var cached=studentTimesheetCache[p.id];
+    function paint(rows){
+      panel.innerHTML='';
+      var totalMins=0,days={},pending=0;
+      rows.forEach(function(r){
+        if(r.clock_in&&r.clock_out){
+          var m=(new Date(r.clock_out)-new Date(r.clock_in))/60000;
+          if(m>0)totalMins+=m;
+          if(!r.approved_at)pending++;
+        }
+        if(r.clock_in)days[String(r.clock_in).slice(0,10)]=1;
+      });
+      var stats=makeEl('div','stu-ts-stats');
+      [['Total hours',(Math.round(totalMins/6)/10).toFixed(1)+'h'],
+       ['Days recorded',String(Object.keys(days).length)],
+       ['Pending approval',String(pending)]].forEach(function(item){
+        var box=makeEl('div','stu-ts-stat');
+        box.appendChild(makeEl('span','',item[0]));
+        box.appendChild(makeEl('b','',item[1]));
+        stats.appendChild(box);
+      });
+      panel.appendChild(stats);
+      if(!rows.length){
+        panel.appendChild(makeEl('p','stu-panel-note','No clock in yet.'));
+      }else{
+        rows.slice(0,7).forEach(function(r){
+          var line=makeEl('div','stu-ts-day');
+          var d=r.clock_in?new Date(r.clock_in):null;
+          line.appendChild(makeEl('span','',d&&!isNaN(d.getTime())
+            ?d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}):''));
+          var fmt=function(v){return v?new Date(v).toLocaleTimeString('en-AU',
+            {hour:'numeric',minute:'2-digit'}):'Not clocked out';};
+          line.appendChild(makeEl('span','',fmt(r.clock_in)+' to '+fmt(r.clock_out)+
+            (r.clock_out?(r.approved_at?' · Approved':' · Pending'):'')));
+          panel.appendChild(line);
+        });
+      }
+      var openBtn=makeEl('button','stu-open-ts','Open in Timesheet');
+      openBtn.type='button';
+      openBtn.addEventListener('click',function(){
+        if(window.__HC_SHOW__)window.__HC_SHOW__('timesheet');
+        setTimeout(function(){
+          if(window.__HC_TS_OPEN_STUDENT__)window.__HC_TS_OPEN_STUDENT__(p.id,true);
+        },60);
+      });
+      panel.appendChild(openBtn);
+    }
+    if(cached&&Date.now()-cached.at<60000){paint(cached.rows);return panel;}
+    if(client){
+      client.from('timesheet_entries')
+        .select('clock_in,clock_out,approved_at')
+        .eq('user_id',p.id)
+        .order('clock_in',{ascending:false})
+        .then(function(res){
+          if(res.error)throw res.error;
+          var rows=res.data||[];
+          studentTimesheetCache[p.id]={at:Date.now(),rows:rows};
+          if(selectedStudentId===p.id&&studentDetailTab==='timesheet')paint(rows);
+        }).catch(function(){
+          if(selectedStudentId===p.id&&studentDetailTab==='timesheet'){
+            panel.innerHTML='';
+            panel.appendChild(makeEl('p','stu-panel-note','Timesheet could not load.'));
+          }
+        });
+    }
+    return panel;
+  }
   function renderStudentDetail(id,scroll){
     var p=profilesById[id];
     if(!p||p.role==='admin'||!studentDetail)return;
+    var wasOpen=!studentDetail.hidden&&selectedStudentId===id;
+    if(!wasOpen&&scroll!==false)studentsListScrollY=window.scrollY||0;
     selectedStudentId=id;
     studentDetail.dataset.hcStudentId=String(id);
+    studentDetail.setAttribute('data-student-card',id);
     studentDetail.innerHTML='';
-    var back=makeEl('button','btn ghost','← Back to students');
+    var list=$('studentsListView');
+    if(list)list.hidden=true;
+    var back=makeEl('button','stu-back','‹ Back');
     back.type='button';back.setAttribute('data-detail-back','');
     studentDetail.appendChild(back);
-    var head=makeEl('div','detail-head');
-    var identity=makeEl('div','student-identity');
-    var avatar=makeAvatar(p,p.program==='bcs'?' bcs':'');
-    var titleWrap=document.createElement('div');
+    var head=makeEl('div','detail-head stu-detail-head');
+    head.appendChild(makeAvatar(p,p.program==='bcs'?' bcs':''));
+    var titleWrap=makeEl('div','stu-main');
     titleWrap.appendChild(makeEl('h3','',clean(p.full_name)||'Student'));
-    titleWrap.appendChild(makeEl('p','student-email',profileUsername(p)));
-    titleWrap.appendChild(activityLine(p));
-    identity.appendChild(avatar);identity.appendChild(titleWrap);
-    var pill=makeEl('span','status-pill '+(p.status==='approved'?'approved':p.status==='rejected'?'rejected':'pending'),statusLabel(p));
-    head.appendChild(identity);head.appendChild(pill);
+    titleWrap.appendChild(makeEl('p','student-email',
+      [programLabel(p.program),clean(p.university),profileUsername(p)]
+        .filter(Boolean).join(' · ')));
+    head.appendChild(titleWrap);
+    if(p.status!=='approved'){
+      head.appendChild(makeEl('span','status-pill '+
+        (p.status==='rejected'?'rejected':'pending'),statusLabel(p)));
+    }
+    head.appendChild(studentDotsBtn(p));
     studentDetail.appendChild(head);
-    var summary=makeEl('div','detail-summary');
-    [['Program',programLabel(p.program)],
-     ['University / College',clean(p.university)||'Not recorded'],
-     ['Joined',joinedText(p).replace(/^Joined /,'')],
-     ['Last task activity',lastActivityByUser[p.id]?formatDateTime(lastActivityByUser[p.id]):'No submitted tasks yet']]
-    .forEach(function(item){
-      var box=document.createElement('div');
-      box.appendChild(makeEl('span','',item[0]));
-      box.appendChild(makeEl('b','',item[1]));
-      summary.appendChild(box);
+    var tabs=makeEl('div','stu-tabs');
+    tabs.setAttribute('role','tablist');
+    [['overview','Overview'],['tasks','Tasks'],['feedback','Feedback'],
+     ['timesheet','Timesheet']].forEach(function(def){
+      var tab=makeEl('button','stu-tab',def[1]);
+      tab.type='button';tab.setAttribute('role','tab');
+      tab.setAttribute('data-stu-tab',def[0]);
+      tab.setAttribute('aria-selected',studentDetailTab===def[0]?'true':'false');
+      tab.addEventListener('click',function(){
+        studentDetailTab=def[0];
+        renderStudentDetail(id,false);
+      });
+      tabs.appendChild(tab);
     });
-    studentDetail.appendChild(summary);
-    var total=taskTotal(p),count=submittedCounts[p.id]||0,percent=progressPercent(count,total);
-    var grid=makeEl('div','detail-grid');
-    var progressPanel=makeEl('div','detail-panel');
-    progressPanel.appendChild(makeEl('h4','','Task progress'));
-    progressPanel.appendChild(makeEl('p','',count+' of '+total+' tasks submitted.'));
-    var ringWrap=makeEl('div','progress-ring-wrap');
-    var circumference=2*Math.PI*48;
-    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('class','progress-ring');
-    svg.setAttribute('viewBox','0 0 118 118');
-    svg.setAttribute('role','img');
-    svg.setAttribute('aria-label',percent+' percent of tasks submitted');
-    [['ring-bg',circumference,0],['ring-value',circumference,circumference*(1-percent/100)]].forEach(function(def){
-      var circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      circle.setAttribute('class',def[0]);
-      circle.setAttribute('cx','59');circle.setAttribute('cy','59');circle.setAttribute('r','48');
-      circle.setAttribute('stroke-dasharray',String(def[1]));
-      circle.setAttribute('stroke-dashoffset',String(def[2]));
-      svg.appendChild(circle);
-    });
-    ringWrap.appendChild(svg);
-    var ringText=document.createElement('div');
-    ringText.appendChild(makeEl('b','',percent+'% complete'));
-    ringText.appendChild(makeEl('p','muted',(total-count)+' tasks remaining'));
-    ringWrap.appendChild(ringText);
-    progressPanel.appendChild(ringWrap);
-    progressPanel.appendChild(progressBlock(count,total,count+' of '+total+' submitted'));
-    grid.appendChild(progressPanel);
-    var breakdownPanel=makeEl('div','detail-panel');
-    breakdownPanel.appendChild(makeEl('h4','',p.program==='bcs'?'Module progress':'Week progress'));
-    var breakdown=makeEl('div','breakdown-grid');
-    breakdownCounts(p).forEach(function(groupCount,index){
-      var perGroup=breakdownPerGroup(p,index);
-      var item=makeEl('div','breakdown-item');
-      var block=progressBlock(groupCount,perGroup,(p.program==='bcs'?'Module ':'Week ')+(index+1)+' · '+groupCount+' of '+perGroup);
-      item.appendChild(block);
-      breakdown.appendChild(item);
-    });
-    breakdownPanel.appendChild(breakdown);
-    grid.appendChild(breakdownPanel);
-    studentDetail.appendChild(grid);
-    studentDetail.appendChild(assignmentsPanel(p));
-
-
-
-    var detailActions=makeEl('div','detail-actions student-actions');
-    var deleteBtn=makeEl('button','student-delete','Delete student');
-    deleteBtn.type='button';deleteBtn.setAttribute('data-delete-student-detail','');
-    detailActions.appendChild(deleteBtn);
-    studentDetail.appendChild(detailActions);
+    studentDetail.appendChild(tabs);
+    var total=taskTotal(p),count=submittedCounts[p.id]||0;
+    var percent=progressPercent(count,total);
+    var counts=assignmentCounts(p.id);
+    if(studentDetailTab==='tasks'){
+      var tasksPanel=makeEl('div','');
+      tasksPanel.setAttribute('data-student-tab-panel','tasks');
+      tasksPanel.appendChild(makeEl('p','stu-panel-note',
+        count+' of '+total+' tasks submitted · '+percent+'%'));
+      breakdownCounts(p).forEach(function(groupCount,index){
+        var perGroup=breakdownPerGroup(p,index);
+        var rowEl=makeEl('div','stu-task-row');
+        rowEl.appendChild(makeEl('span','',
+          (p.program==='bcs'?'Module ':'Week ')+(index+1)));
+        var bar=makeEl('span','stu-bar');
+        var fill=makeEl('i');
+        fill.style.width=progressPercent(groupCount,perGroup)+'%';
+        bar.appendChild(fill);rowEl.appendChild(bar);
+        rowEl.appendChild(makeEl('span','',groupCount+'/'+perGroup));
+        tasksPanel.appendChild(rowEl);
+      });
+      studentDetail.appendChild(tasksPanel);
+    }else if(studentDetailTab==='feedback'){
+      var feedbackPanel=makeEl('div','');
+      feedbackPanel.setAttribute('data-student-tab-panel','feedback');
+      feedbackPanel.appendChild(assignmentsPanel(p));
+      studentDetail.appendChild(feedbackPanel);
+    }else if(studentDetailTab==='timesheet'){
+      var tsPanel=makeEl('div','');
+      tsPanel.setAttribute('data-student-tab-panel','timesheet');
+      tsPanel.appendChild(studentTimesheetPanel(p));
+      studentDetail.appendChild(tsPanel);
+    }else{
+      var overview=makeEl('div','');
+      overview.setAttribute('data-student-tab-panel','overview');
+      var info=makeEl('dl','stu-info');
+      [['Program',programLabel(p.program)],
+       ['University',clean(p.university)||'Not recorded'],
+       ['Username',profileUsername(p)],
+       ['Joined',joinedText(p).replace(/^Joined /,'')],
+       ['Last active',lastActiveShort(p)],
+       ['Tasks',count+' of '+total+' submitted · '+percent+'%'],
+       ['Unlocked to',unlockedUntil(p)
+         ?unlockUnit(p)+' '+unlockedUntil(p)+' of '+unlockMax(p.program):'None yet'],
+       ['Awaiting feedback',String(counts.awaiting)]]
+      .forEach(function(item){
+        var rowEl=makeEl('div','stu-info-row');
+        rowEl.appendChild(makeEl('dt','',item[0]));
+        rowEl.appendChild(makeEl('dd','',item[1]));
+        info.appendChild(rowEl);
+      });
+      overview.appendChild(info);
+      if(p.status!=='approved'){
+        var approveRow=makeEl('div','stu-approve-row student-actions');
+        if(p.status!=='approved'){
+          var approveBtn=makeEl('button','student-approve','Approve');
+          approveBtn.type='button';
+          approveBtn.setAttribute('data-student-action','approve');
+          approveRow.appendChild(approveBtn);
+        }
+        if(p.status!=='rejected'){
+          var rejectBtn=makeEl('button','student-reject','Reject');
+          rejectBtn.type='button';
+          rejectBtn.setAttribute('data-student-action','reject');
+          approveRow.appendChild(rejectBtn);
+        }
+        overview.appendChild(approveRow);
+      }
+      var msg=document.createElement('p');
+      msg.className='student-card-msg';msg.setAttribute('aria-live','polite');
+      msg.setAttribute('data-card-msg','');
+      overview.appendChild(msg);
+      overview.appendChild(makeResetPanel(p,'At least 10 characters.'));
+      var detailActions=makeEl('div','detail-actions');
+      detailActions.hidden=true;
+      overview.appendChild(detailActions);
+      studentDetail.appendChild(overview);
+    }
     studentDetail.hidden=false;
-    if(scroll!==false&&studentDetail.scrollIntoView&&
-       !(window.__HC_ROUTE__&&window.__HC_ROUTE__.isRestoring())){
-      studentDetail.scrollIntoView({behavior:'smooth',block:'start'});
+    if(scroll!==false&&!(window.__HC_ROUTE__&&window.__HC_ROUTE__.isRestoring())){
+      if(window.__HC_PUSH_STATE__)
+        window.__HC_PUSH_STATE__({hc:'students',studentId:String(id)});
+      var sec=document.getElementById('section-students');
+      if(sec&&sec.scrollIntoView)sec.scrollIntoView({behavior:'auto',block:'start'});
+      if(window.__HC_ROUTE__)window.__HC_ROUTE__.save(150);
     }
   }
   if(studentDetail){
     studentDetail.addEventListener('click',function(e){
       if(e.target.closest&&e.target.closest('[data-detail-back]')){
-        studentDetail.hidden=true;selectedStudentId=null;
-        delete studentDetail.dataset.hcStudentId;
-        var toolbar=document.querySelector('#section-students .students-toolbar');
-        if(toolbar&&toolbar.scrollIntoView)toolbar.scrollIntoView({behavior:'smooth',block:'start'});
-        return;
-      }
-      if(e.target.closest&&e.target.closest('[data-delete-student-detail]')){
-        if(selectedStudentId)openDeleteStudent(selectedStudentId);
+        showStudentsList(true);
+        if(window.__HC_PUSH_STATE__)window.__HC_PUSH_STATE__({hc:'students'});
+        if(window.__HC_ROUTE__)window.__HC_ROUTE__.save(150);
         return;
       }
     });
@@ -19741,10 +20033,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .then(function(){
         setBusy(deleteConfirm,false);
         closeDeleteStudent();
-        if(selectedStudentId===candidate.id){
-          selectedStudentId=null;
-          if(studentDetail)studentDetail.hidden=true;
-        }
+        if(selectedStudentId===candidate.id)showStudentsList(false);
         if(candidate.role==='admin'){
           setMsg(adminsMsg,'Admin account deleted for '+deleteConfirmName(candidate)+'.','success');
         }else{
@@ -19885,7 +20174,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function assignmentsPanel(p){
     var panel=makeEl('div','detail-panel');
     panel.setAttribute('data-assignments-panel','');
-    panel.appendChild(makeEl('h4','','Assignments'));
+    panel.appendChild(makeEl('h4','','Feedback'));
     var counts=assignmentCounts(p.id);
     var summary=makeEl('div','feedback-summary');
     [counts.awaiting+' awaiting feedback',counts.feedbackGiven+' feedback given',
@@ -19900,7 +20189,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!subs.length){
       var empty=makeEl('div','track-empty');
       empty.appendChild(makeEl('h4','','No submitted tasks yet'));
-      empty.appendChild(makeEl('p','','Submitted tasks will appear here ready for feedback.'));
+      empty.appendChild(makeEl('p','','Nothing to review yet.'));
       panel.appendChild(empty);
       return panel;
     }
@@ -20075,16 +20364,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(btn)saveTaskFeedback(btn);
     });
   }
-  var awaitingCard=$('statAwaitingCard');
-  if(awaitingCard)awaitingCard.addEventListener('click',function(){
-    var filter=$('studentFeedbackFilter');
-    if(filter)filter.value='awaiting';
-    paintStudentGrid();
-    if(studentGrid&&studentGrid.scrollIntoView){
-      studentGrid.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-  });
-
   /* Supervisor feedback under each task, below Type Here and Submit. Tasks appear
      when a week or module is unlocked, so watch for them arriving. */
   function taskFeedbackPanel(key,container){
@@ -20602,17 +20881,91 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var parts=v.replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
     return parts.length?parts[0]:'';
   }
-  function suggestUsername(name,university){
-    var first=usernameToken(name),college=usernameToken(university);
+  /* Username is made automatically from the first name:
+     Parash Thapa becomes parash@holisticcircle. The box stays
+     editable. When that username is already in use, a number is
+     added before the @ sign, for example parash2@holisticcircle,
+     then parash3@holisticcircle. Student and Admin usernames
+     share one list, so the same username is never given twice. */
+  function takenUsernames(){
+    var taken={};
+    (allProfiles||[]).forEach(function(p){
+      var u=profileUsername(p).toLowerCase();
+      if(u)taken[u]=true;
+    });
+    return taken;
+  }
+  function holisticUsername(first,number){
+    var num=number>1?String(number):'';
+    var base=first.slice(0,40-'@holisticcircle'.length-num.length).replace(/[._-]+$/,'');
+    return base?base+num+'@holisticcircle':'';
+  }
+  function suggestUsername(name){
+    var first=usernameToken(name);
     if(!first)return '';
-    if(college==='the')college=usernameToken(clean(university).replace(/^the\s+/i,''));
-    var username=college?first+'@'+college:first;
-    return username.slice(0,40).replace(/[._@-]+$/,'');
+    var taken=takenUsernames();
+    for(var n=1;n<=999;n++){
+      var candidate=holisticUsername(first,n);
+      if(candidate&&!taken[candidate])return candidate;
+    }
+    return holisticUsername(first,1000);
+  }
+  function nextHolisticUsername(username){
+    var m=clean(username).toLowerCase().match(/^([a-z0-9][a-z0-9._-]*?)(\d*)@holisticcircle$/);
+    if(!m)return '';
+    var number=m[2]?parseInt(m[2],10)+1:2;
+    return holisticUsername(m[1],number);
+  }
+  function availableHolisticUsername(username){
+    var candidate=clean(username).toLowerCase(),taken=takenUsernames(),guard=0;
+    while(taken[candidate]&&guard<999){
+      var next=nextHolisticUsername(candidate);
+      if(!next)break;
+      candidate=next;guard++;
+    }
+    return candidate;
+  }
+  function isUsernameTakenError(err){
+    var m=String((err&&err.message)||err||'').toLowerCase();
+    return m.indexOf('already')>-1||m.indexOf('taken')>-1||
+      m.indexOf('exists')>-1||m.indexOf('duplicate')>-1;
+  }
+  /* If the account service says the username is taken, for
+     example because the account list had not loaded yet, add
+     the next number and try again instead of failing. Only a
+     firstname@holisticcircle username is renumbered this way;
+     a custom username the Admin typed still reports the clash. */
+  function createWithNumberedUsername(body,username,input){
+    function attempt(candidate,attemptsLeft){
+      var payload={};
+      Object.keys(body).forEach(function(k){payload[k]=body[k];});
+      payload.username=candidate;
+      return invokeAdminStudents(payload).then(function(data){
+        return {data:data,username:candidate};
+      },function(err){
+        var next=nextHolisticUsername(candidate);
+        if(attemptsLeft>0&&next&&isUsernameTakenError(err)){
+          if(input)input.value=next;
+          return attempt(next,attemptsLeft-1);
+        }
+        throw err;
+      });
+    }
+    return attempt(username,20);
   }
   function refreshSuggestedUsername(){
-    if(newStudentUsername&&!newStudentUsername.dataset.touched){
-      newStudentUsername.value=suggestUsername(newStudentName.value,newStudentUniversity?newStudentUniversity.value:'');
+    if(newStudentName&&newStudentUsername&&!newStudentUsername.dataset.touched){
+      newStudentUsername.value=suggestUsername(newStudentName.value);
     }
+  }
+  function refreshSuggestedAdminUsername(){
+    if(newAdminName&&newAdminUsername&&!newAdminUsername.dataset.touched){
+      newAdminUsername.value=suggestUsername(newAdminName.value);
+    }
+  }
+  function refreshAutoUsernames(){
+    refreshSuggestedUsername();
+    refreshSuggestedAdminUsername();
   }
   function showGeneratedPassword(input,btn){
     input.value=generatePassword();
@@ -20682,7 +21035,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     newStudentPassword.focus();newStudentPassword.select();
   });
   if(newStudentName)newStudentName.addEventListener('input',refreshSuggestedUsername);
-  if(newStudentUniversity)newStudentUniversity.addEventListener('input',refreshSuggestedUsername);
   if(newStudentUsername)newStudentUsername.addEventListener('input',function(){
     var v=newStudentUsername.value.toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._@-]/g,'');
     var at=v.indexOf('@');
@@ -20698,15 +21050,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var program=newStudentProgram.value==='bcs'?'bcs':'social_work';
     var university=clean(newStudentUniversity.value);
     var password=newStudentPassword.value;
-    if(name.length<2){setMsg(createStudentMsg,'Enter the student full name.');newStudentName.focus();return;}
-    if(username.indexOf('__at__')>-1){setMsg(createStudentMsg,'Use the @ sign in the username, for example john@stotts.');newStudentUsername.focus();return;}
-    if(!validUsername(username)){setMsg(createStudentMsg,'Enter a username like john@stotts. Use lowercase letters, numbers, dots and one @ sign.');newStudentUsername.focus();return;}
+    if(name.length<2){setMsg(createStudentMsg,'Enter the student full name, for example Parash Thapa.');newStudentName.focus();return;}
+    if(!username){username=suggestUsername(name);if(username)newStudentUsername.value=username;}
+    if(username.indexOf('__at__')>-1){setMsg(createStudentMsg,'Use the @ sign in the username, for example parash@holisticcircle.');newStudentUsername.focus();return;}
+    if(!validUsername(username)){setMsg(createStudentMsg,'Enter a username like parash@holisticcircle. Use lowercase letters, numbers, dots and one @ sign.');newStudentUsername.focus();return;}
+    username=availableHolisticUsername(username);newStudentUsername.value=username;
+    var requestedStudentUsername=username;
     if(university.length<2){setMsg(createStudentMsg,'Enter the university or college name.');newStudentUniversity.focus();return;}
     if(password.length<10){setMsg(createStudentMsg,'Temporary password must be at least 10 characters. Tap Generate to make one.');newStudentPassword.focus();return;}
     setMsg(createStudentMsg,'');
     setBusy(createStudentBtn,true,'Creating student account');
-    invokeAdminStudents({action:'create',full_name:name,username:username,password:password,program:program,university:university})
-      .then(function(data){
+    createWithNumberedUsername({action:'create',full_name:name,password:password,program:program,university:university},username,newStudentUsername)
+      .then(function(result){
+        var data=result.data;username=result.username;
+        var usernameNote=username!==requestedStudentUsername
+          ?' Username '+username+' was used because '+requestedStudentUsername+' is already in use.':'';
         var returnedUsername=clean(data.username).toLowerCase();
         if(returnedUsername.indexOf('__at__')>-1)returnedUsername=displayUsername(returnedUsername);
         var shownUsername=(returnedUsername&&returnedUsername.indexOf('@')>-1&&!isStudentAddress(returnedUsername))
@@ -20720,9 +21078,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             delete newStudentUsername.dataset.touched;
             newStudentUniversity.value='';
             showGeneratedPassword(newStudentPassword,document.querySelector('[data-toggle-pass="newStudentPassword"]'));
-            setMsg(createStudentMsg,saved
+            setMsg(createStudentMsg,(saved
               ?'Student account created for '+name+'. Login details saved in the Accounts sheet below.'
-              :'Student account created for '+name+'. The password could not be saved in the Accounts sheet. Copy the login details above now.',
+              :'Student account created for '+name+'. The password could not be saved in the Accounts sheet. Copy the login details above now.')+usernameNote,
               saved?'success':undefined);
             loadStudents();
           });
@@ -20750,23 +21108,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var newAdminName=$('newAdminName'),newAdminUsername=$('newAdminUsername');
   var newAdminPassword=$('newAdminPassword'),createAdminMsg=$('createAdminMsg');
   var createAdminBtn=$('createAdminBtn'),generateAdminPasswordBtn=$('generateAdminPasswordBtn');
-  function suggestAdminUsername(name){
-    var v=clean(name).toLowerCase();
-    if(v.normalize)v=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    var parts=v.replace(/['\u2019]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
-    if(!parts.length)return '';
-    return parts.slice(0,2).join('.').slice(0,40).replace(/[._-]+$/,'');
-  }
   if(newAdminPassword)showGeneratedPassword(newAdminPassword,document.querySelector('[data-toggle-pass="newAdminPassword"]'));
   if(generateAdminPasswordBtn)generateAdminPasswordBtn.addEventListener('click',function(){
     showGeneratedPassword(newAdminPassword,document.querySelector('[data-toggle-pass="newAdminPassword"]'));
     newAdminPassword.focus();newAdminPassword.select();
   });
-  if(newAdminName)newAdminName.addEventListener('input',function(){
-    if(newAdminUsername&&!newAdminUsername.dataset.touched){
-      newAdminUsername.value=suggestAdminUsername(newAdminName.value);
-    }
-  });
+  if(newAdminName)newAdminName.addEventListener('input',refreshSuggestedAdminUsername);
   if(newAdminUsername)newAdminUsername.addEventListener('input',function(){
     var v=newAdminUsername.value.toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._@-]/g,'');
     var at=v.indexOf('@');
@@ -20780,20 +21127,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var name=clean(newAdminName.value);
     var username=clean(newAdminUsername.value).toLowerCase();
     var password=newAdminPassword.value;
-    if(name.length<2){setMsg(createAdminMsg,'Enter the Admin full name.');newAdminName.focus();return;}
+    if(name.length<2){setMsg(createAdminMsg,'Enter the Admin full name, for example Parash Thapa.');newAdminName.focus();return;}
+    if(!username){username=suggestUsername(name);if(username)newAdminUsername.value=username;}
     if(username.indexOf('__at__')>-1){
-      setMsg(createAdminMsg,'Use the @ sign in the username, for example ashwin@holistic.');
+      setMsg(createAdminMsg,'Use the @ sign in the username, for example parash@holisticcircle.');
       newAdminUsername.focus();return;
     }
     if(!validUsername(username)){
-      setMsg(createAdminMsg,'Enter a username like ashwin@holistic or ashwin.joshi. Use lowercase letters, numbers, dots and one @ sign.');
+      setMsg(createAdminMsg,'Enter a username like parash@holisticcircle. Use lowercase letters, numbers, dots and one @ sign.');
       newAdminUsername.focus();return;
     }
+    username=availableHolisticUsername(username);newAdminUsername.value=username;
+    var requestedAdminUsername=username;
     if(password.length<10){setMsg(createAdminMsg,'Temporary password must be at least 10 characters. Tap Generate to make one.');newAdminPassword.focus();return;}
     setMsg(createAdminMsg,'');
     setBusy(createAdminBtn,true,'Creating admin account');
-    invokeAdminStudents({action:'create_admin',full_name:name,username:username,password:password})
-      .then(function(data){
+    createWithNumberedUsername({action:'create_admin',full_name:name,password:password},username,newAdminUsername)
+      .then(function(result){
+        var data=result.data;username=result.username;
+        var usernameNote=username!==requestedAdminUsername
+          ?' Username '+username+' was used because '+requestedAdminUsername+' is already in use.':'';
         var shownUsername=clean(data.username).toLowerCase()||username;
         if(shownUsername.indexOf('__at__')>-1)shownUsername=displayUsername(shownUsername);
         return saveCreatedCredential(data,clean(data.full_name)||name,shownUsername,password,'admin','')
@@ -20804,9 +21157,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             newAdminName.value='';newAdminUsername.value='';
             delete newAdminUsername.dataset.touched;
             showGeneratedPassword(newAdminPassword,document.querySelector('[data-toggle-pass="newAdminPassword"]'));
-            setMsg(createAdminMsg,saved
+            setMsg(createAdminMsg,(saved
               ?'Admin account created for '+name+'. Login details saved in the Accounts sheet below.'
-              :'Admin account created for '+name+'. The password could not be saved in the Accounts sheet. Copy the login details above now.',
+              :'Admin account created for '+name+'. The password could not be saved in the Accounts sheet. Copy the login details above now.')+usernameNote,
               saved?'success':undefined);
             loadStudents();
           });
@@ -21168,13 +21521,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .then(function(row){
         mergeProfileRow(row);
         refreshStudentViews();
-        var fresh=(unlockGrid&&unlockGrid.querySelector('[data-student-card="'+id+'"]'))||
-          (studentGrid&&studentGrid.querySelector('[data-student-card="'+id+'"]'));
-        var freshMsg=fresh?fresh.querySelector('[data-card-msg]'):null;
-        if(freshMsg){
-          freshMsg.className='student-card-msg success';
-          freshMsg.textContent=successText(profilesById[id]);
-        }
+        var freshText=successText(profilesById[id]);
+        [unlockGrid,studentGrid,studentDetail].forEach(function(host){
+          if(!host)return;
+          var freshCard=host===studentDetail?host:
+            host.querySelector('[data-student-card="'+id+'"]');
+          if(host===studentDetail&&selectedStudentId!==id)return;
+          var freshMsg=freshCard?freshCard.querySelector('[data-card-msg]'):null;
+          if(freshMsg){
+            freshMsg.className='student-card-msg success';
+            freshMsg.textContent=freshText;
+          }
+        });
       })
       .catch(function(){
         if(onError)onError();
@@ -21388,7 +21746,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     queueUnlock(id,until,successText);
   }
-  [studentGrid,unlockGrid,adminGrid].forEach(function(grid){
+  [studentGrid,unlockGrid,adminGrid,studentDetail].forEach(function(grid){
     if(grid)grid.addEventListener('click',onAdminGridClick);
   });
 
@@ -28854,7 +29212,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         '<input id="tsScanFullName" type="text" autocomplete="name" '+
         'autocapitalize="words" spellcheck="false" maxlength="60" '+
         'value="'+esc(draft)+'" '+
-        'placeholder="e.g. Ajaya Thapa" required>'+
+        'placeholder="e.g. Parash Thapa" required>'+
         (suggestNames.length
           ?'<div class="ts-scan-suggest"><span>Did you mean:</span>'+
            suggestNames.map(function(n){
@@ -31956,7 +32314,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   /* Admin: linked phone status and reset, inside View student. */
   var lastViewedStudent='';
   document.addEventListener('click',function(e){
-    var btn=e.target&&e.target.closest?e.target.closest('[data-view-student]'):null;
+    var btn=e.target&&e.target.closest?e.target.closest('[data-view-student],[data-stu-dots]'):null;
     if(!btn)return;
     var card=btn.closest('[data-student-card]');
     if(card)lastViewedStudent=card.getAttribute('data-student-card')||'';
@@ -31967,7 +32325,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!detail.querySelector('.detail-head'))return;
     if(detail.dataset.hcDeviceBuilding==='1')return;
     detail.dataset.hcDeviceBuilding='1';
-    var id=lastViewedStudent,c=client();
+    var id=detail.dataset.hcStudentId||lastViewedStudent,c=client();
+    lastViewedStudent=id;
     if(!c){detail.dataset.hcDeviceBuilding='';return;}
     c.from('device_bindings').select('*').eq('user_id',id).maybeSingle().then(function(res){
       detail.dataset.hcDeviceBuilding='';
@@ -31992,9 +32351,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         '<div class="ts-actions"><button type="button" class="ts-btn ghost" data-reset-device>'+
         'Reset device</button></div>'+
         '<p class="ts-msg" data-device-msg aria-live="polite"></p>';
-      var actions=detail.querySelector('.detail-actions');
-      if(actions)detail.insertBefore(panel,actions);
-      else detail.appendChild(panel);
+      var overview=detail.querySelector('[data-student-tab-panel="overview"]');
+      if(!overview)return;
+      var actions=overview.querySelector('.detail-actions');
+      if(actions)overview.insertBefore(panel,actions);
+      else overview.appendChild(panel);
       var btn=panel.querySelector('[data-reset-device]');
       var msg=panel.querySelector('[data-device-msg]');
       btn.addEventListener('click',function(){
