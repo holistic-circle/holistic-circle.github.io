@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.27">
+<meta name="hc-build" content="20261218.28">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -22272,6 +22272,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
   function updateProfileRow(id,payload){
+    /* Names are locked after account creation. No screen in this
+       handbook edits a name, and full_name is stripped here so no
+       profile save from this page can ever change one. The
+       database trigger is the final enforcement for direct API
+       calls. */
+    payload=Object.assign({},payload);
+    delete payload.full_name;
     var query=client.from('profiles').update(payload).eq('id',id).select();
     var controller=null;
     try{
@@ -35320,8 +35327,14 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     return b;
   }
   function clearPending(){
-    if(typeof pendingAction!=='undefined')pendingAction=null;
-    if(typeof awaitingAnswer!=='undefined')awaitingAnswer=null;
+    if(typeof pendingAction!=='undefined'&&pendingAction){
+      if(pendingAction.cancelUI)pendingAction.cancelUI();
+      pendingAction=null;
+    }
+    if(typeof awaitingAnswer!=='undefined'&&awaitingAnswer){
+      if(awaitingAnswer.cancel)awaitingAnswer.cancel();
+      awaitingAnswer=null;
+    }
   }
   function newChat(keepDrawer){
     if(busy)return;
@@ -35532,15 +35545,27 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     scrollLog();
     setTimeout(function(){input.focus();},60);
   }
-  function closePanel(){
+  function closePanel(opts){
     if(typeof toggleAttachSheet==='function')toggleAttachSheet(false);
     closeDrawer();
+    clearPending();
     panel.hidden=true;
     fab.setAttribute('aria-expanded','false');
-    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+    if(!(opts&&opts.restoreFocus===false)&&lastFocus&&lastFocus.focus)lastFocus.focus();
   }
   function syncSend(){sendBtn.disabled=busy||(!clean(input.value)&&!(typeof proAttachments!=='undefined'&&proAttachments.length));}
   fab.addEventListener('click',function(){panel.hidden?openPanel():closePanel();});
+  /* Tap or click anywhere outside AJ closes it, with no need for
+     the close button. Clicks inside the panel, and on Ask AJ
+     itself, keep it open. Capture phase so the outside control
+     still gets its own click after AJ closes, and focus stays
+     where the person tapped. Escape also closes AJ. */
+  document.addEventListener('click',function(e){
+    if(panel.hidden||(e.button&&e.button!==0))return;
+    if(panel.contains(e.target)||fab.contains(e.target))return;
+    if(e.target&&e.target.closest&&e.target.closest('a[download]'))return;
+    closePanel({restoreFocus:false});
+  },true);
   document.getElementById('hcBotClose').addEventListener('click',closePanel);
   document.getElementById('hcBotMenu').addEventListener('click',function(){
     panel.classList.contains('drawer-open')?closeDrawer():openDrawer();
@@ -35682,6 +35707,35 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       links:[{label:r==='bcs'?'Open Tasks':'Open Social Work Tasks',section:taskSection()}]};
   }
   var FAQ=[
+    {keys:['database features','database feature','features does this database','features of this database','features does the database','features of the database','features in this database','what can this database do','what does this database do','what is in this database','handbook database','handbook features','features does this handbook','features of this handbook','features in the handbook'],entry:true,
+     answer:function(){
+       var admin=role()==='admin'&&!entryOpen();
+       return {text:'Here is what this handbook database holds and does, organised by area:\n\n'+
+        '**Accounts and access**\n'+
+        '- Student and Admin accounts with usernames, programs and universities\n'+
+        '- Password setup and reset by secure email link, with Admin reset help\n'+
+        '- Locked weeks and modules that Admin unlocks for each student, or for all students\n\n'+
+        '**Placement tasks**\n'+
+        '- Social Work: 14 weeks and 70 daily tasks for 500 hours\n'+
+        '- BCS: 10 modules and 30 tasks for 200 hours, on the days each student chooses\n'+
+        '- Writing saved to the student account, with Submit on every task\n\n'+
+        '**Feedback and progress**\n'+
+        '- Supervisor feedback under each submitted task, with resubmission when changes are needed\n'+
+        '- Progress tracking for every student, and a signed certificate when all tasks are Submitted\n\n'+
+        '**Timesheet**\n'+
+        '- Clock in and clock out, attendance days, hours and Admin approval\n\n'+
+        '**Documents and messages**\n'+
+        '- Documents with folders, upload, preview, download, sharing and access for specific people\n'+
+        '- Announcements and Inbox messages, Student Voice, and profile pictures\n\n'+
+        '**Learning content**\n'+
+        '- Research Hub with the NDIS Learning Centre, videos and resources\n'+
+        '- Tutorial with role plays, group discussion, case studies and quizzes with scores\n'+
+        '- Performance surveys with anonymous responses and results, Photo Gallery, Search and Bookmarks\n\n'+
+        (admin?'**Admin tools in AJ**\n- Tell AJ to unlock weeks, give feedback, create accounts, post announcements, approve timesheets, add content or reset passwords. AJ shows the change and waits for your Confirm before saving.'
+              :'**Help in AJ**\n- Ask AJ to plan your week, improve your writing, summarise your tasks, create a document, or answer handbook and placement questions.'),
+        links:entryOpen()?[]:(admin?[{label:'Open Students',section:'students'},{label:'Open Unlock Tasks',section:'admin'},{label:'Open Documents',section:'documents'}]
+                                   :[{label:'Open Documents',section:'documents'}])};
+     }},
     {keys:['log in','login','sign in','username','how do i get in','cant get in','cannot get in','access my account'],entry:true,
      answer:function(){return {text:'Choose your entry card, Social Work Student, BCS Student or Admin, then log in with the username and password Admin gave you. Student usernames look like firstname@holisticcircle. Your log in stays remembered on this device until you log out.',links:[]};}},
     {keys:['forgot','reset my password','lost my password','change my password','password not working','wrong password'],entry:true,
@@ -35924,6 +35978,14 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
      Supabase row security still applies to every request. Student
      writing is read and assessed on this device only. */
   var pendingAction=null,awaitingAnswer=null,profilesCache=null,profilesCacheAt=0;
+  /* Cancel whatever AJ is waiting on, and grey out its picker or
+     Confirm card so a stale tap cannot run it later. */
+  function ajCancelPending(){
+    if(pendingAction&&pendingAction.cancelUI)pendingAction.cancelUI();
+    pendingAction=null;
+    if(awaitingAnswer&&awaitingAnswer.cancel)awaitingAnswer.cancel();
+    awaitingAnswer=null;
+  }
   function ajClient(){return window.__HC_CLIENT__||null;}
   function ajProfile(){return window.__HC_PROFILE__?window.__HC_PROFILE__():null;}
   function ajUser(){return window.__HC_SESSION_USER__?window.__HC_SESSION_USER__():null;}
@@ -35949,7 +36011,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     botSay(fallback+(m&&m.length<160?' ('+m+')':'')+' Check your connection and try again.');
   }
   function ajConfirm(title,summary,confirmLabel,danger,run){
-    pendingAction={run:run};
+    ajCancelPending();
     var bubble=addRow('bot');
     var card=document.createElement('div');
     card.className='hcbot-confirm-card';
@@ -35982,6 +36044,10 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     ok.textContent=confirmLabel||'Confirm';
     var no=document.createElement('button');
     no.type='button';no.className='hcbot-cancel';no.textContent='Cancel';
+    function cancelUI(){
+      ok.disabled=true;no.disabled=true;no.textContent='Cancelled';
+    }
+    pendingAction={run:run,cancelUI:cancelUI};
     ok.addEventListener('click',function(){
       if(pendingAction&&pendingAction.run===run)pendingAction=null;
       ok.disabled=true;no.disabled=true;ok.textContent='Working...';
@@ -35989,7 +36055,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         ok.textContent='Done';
       },function(err){
         ok.textContent=confirmLabel||'Confirm';ok.disabled=false;no.disabled=false;
-        pendingAction={run:run};
+        pendingAction={run:run,cancelUI:cancelUI};
         ajFail(err,'That did not save.');
       });
     });
@@ -36003,6 +36069,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     scrollLog();
   }
   function ajAsk(prompt,handler){
+    ajCancelPending();
     awaitingAnswer=handler;
     botSay(prompt+'\n\nReply with the details, or reply Cancel.');
   }
@@ -36075,9 +36142,41 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
   }
   window.__HC_AJ_PARSE__=ajParseCommand;
   function ajPicker(prompt,options,onPick){
+    ajCancelPending();
     var bubble=botSay(prompt);
     var wrap=document.createElement('div');
     wrap.className='hcbot-picker';
+    var buttons=[],settled=false;
+    function pick(opt,btn){
+      if(settled)return Promise.resolve();
+      settled=true;
+      if(awaitingAnswer===handler)awaitingAnswer=null;
+      buttons.forEach(function(b){b.disabled=true;});
+      if(btn)btn.textContent=opt.label+' \u2713';
+      return Promise.resolve().then(function(){return onPick(opt.value);})
+        .catch(function(err){ajFail(err,'That did not complete.');});
+    }
+    /* Typed replies continue the picker only when they name one
+       option exactly, by label or alias, for example a student
+       name or all. Anything else returns null, and ask() cancels
+       the picker and answers the new question instead. */
+    function handler(reply){
+      var r=norm(reply).replace(/^(for|to) /,'').replace(/ please$/,'');
+      var matches=[];
+      options.forEach(function(opt,i){
+        var names=[opt.label].concat(opt.aliases||[]);
+        if(typeof opt.value==='string')names.push(opt.value);
+        if(names.some(function(n){return norm(n)===r;}))matches.push(i);
+      });
+      if(matches.length!==1)return null;
+      return pick(options[matches[0]],buttons[matches[0]]);
+    }
+    handler.isPicker=true;
+    handler.cancel=function(){
+      if(settled)return;
+      settled=true;
+      buttons.forEach(function(b){b.disabled=true;});
+    };
     options.forEach(function(opt){
       var btn=document.createElement('button');
       btn.type='button';
@@ -36086,15 +36185,11 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         var small=document.createElement('small');
         small.textContent=opt.sub;btn.appendChild(small);
       }
-      btn.addEventListener('click',function(){
-        awaitingAnswer=null;
-        wrap.querySelectorAll('button').forEach(function(b){b.disabled=true;});
-        btn.textContent=opt.label+' ✓';
-        Promise.resolve().then(function(){return onPick(opt.value);})
-          .catch(function(err){ajFail(err,'That did not complete.');});
-      });
+      btn.addEventListener('click',function(){pick(opt,btn);});
+      buttons.push(btn);
       wrap.appendChild(btn);
     });
+    awaitingAnswer=handler;
     bubble.appendChild(wrap);
     scrollLog();
     return bubble;
@@ -36130,10 +36225,19 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       if(found.person)return callback({person:found.person});
       var pool=profiles.filter(function(p){return (adminsToo||p.role!=='admin')&&(!filterFn||filterFn(p));});
       var options=[];
-      if(allowAll)options.push({label:'All students',sub:'Every student account',value:{all:true}});
+      if(allowAll)options.push({label:'All students',sub:'Every student account',
+        aliases:['all','everyone','every student'],value:{all:true}});
       var list=found.many&&found.many.length?found.many:pool;
+      var firstCounts={};
       list.forEach(function(person){
-        options.push({label:ajName(person),
+        var f=norm(ajName(person)).split(' ')[0];
+        firstCounts[f]=(firstCounts[f]||0)+1;
+      });
+      list.forEach(function(person){
+        var first=norm(ajName(person)).split(' ')[0];
+        var aliases=[ajUsername(person)];
+        if(first&&firstCounts[first]===1)aliases.push(first);
+        options.push({label:ajName(person),aliases:aliases,
           sub:ajProgramLabel(person.program)+(person.role==='admin'?'':' · '+
             (Number(person.unlocked_until||0)?'Unlocked to '+
               (person.program==='bcs'?'Module ':'Week ')+Number(person.unlocked_until):'Locked')),
@@ -36144,11 +36248,6 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         return;
       }
       ajPicker(prompt,options,function(value){return callback(value);});
-      awaitingAnswer=function(reply){
-        if(allowAll&&/^all( students)?$/i.test(clean(reply)))
-          return callback({all:true});
-        return ajResolveOrPick(reply,reply,adminsToo,prompt,allowAll,callback,filterFn);
-      };
     });
   }
   function ajProfiles(force){
@@ -36699,8 +36798,8 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     if(t.until===null){
       var options=[];
       for(var n=1;n<=t.max;n++)
-        options.push({label:t.unit+' '+n,value:n});
-      options.push({label:'All '+t.unit.toLowerCase()+'s',value:'all'});
+        options.push({label:t.unit+' '+n,aliases:[String(n)],value:n});
+      options.push({label:'All '+t.unit.toLowerCase()+'s',aliases:['all'],value:'all'});
       ajPicker('Which '+t.unit.toLowerCase()+' for '+ajName(person)+'?',options,
         function(value){
           var next={locking:parsed.locking,unit:parsed.unit,
@@ -36760,8 +36859,8 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         var unitName=parsed.unit==='module'?'module':'week';
         var maxN=parsed.unit==='module'?10:14;
         var options=[];
-        for(var n=1;n<=maxN;n++)options.push({label:(unitName==='module'?'Module ':'Week ')+n,value:n});
-        options.push({label:'All',value:'all'});
+        for(var n=1;n<=maxN;n++)options.push({label:(unitName==='module'?'Module ':'Week ')+n,aliases:[String(n)],value:n});
+        options.push({label:'All',aliases:['all'],value:'all'});
         ajPicker('Which '+unitName+' for all students?',options,function(value){
           var next={locking:parsed.locking,unit:parsed.unit,
             number:value==='all'?null:value,next:false,
@@ -37190,13 +37289,10 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     var key=Object.keys(AJ_QUIZ_BANK).filter(function(k){return q.indexOf(k)>-1;})[0];
     if(!key){
       ajPicker('Which quiz topic?',Object.keys(AJ_QUIZ_BANK).map(function(topic){
-        return {label:AJ_QUIZ_BANK[topic].title,sub:'4 questions',value:topic};
+        return {label:AJ_QUIZ_BANK[topic].title,sub:'4 questions',aliases:[topic],value:topic};
       }),function(topic){
         return ajQuizCommand('Create quiz about '+topic,'create quiz about '+topic);
       });
-      awaitingAnswer=function(reply){
-        return ajQuizCommand('Create quiz about '+reply,norm('create quiz about '+reply));
-      };
       return Promise.resolve();
     }
     var bank=AJ_QUIZ_BANK[key];
@@ -38943,11 +39039,42 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     }
     /* Safety first, always. */
     if(/\b(suicide|self harm|kill myself|end my life|hurt myself|emergency|danger right now|being hurt)\b/.test(q)){
+      ajCancelPending();
       finish().then(function(){
         botSay('If anyone is in immediate danger, call 000 now. For support any time, call Lifeline on 13 11 14 or Beyond Blue on 1300 22 4636. Then tell Ashwin or a staff member nearby so you are not carrying this alone.',
           entryOpen()?[]:[CONTACT_LINK]);
       });
       return;
+    }
+    /* A pending picker or Confirm card only continues on a picker
+       tap, a name, all, Confirm or Cancel. Any other message
+       cancels the pending action and is answered below as a new
+       question, so an unrelated question never repeats the picker
+       or runs a stale action. */
+    if(pendingAction&&/^(confirm|yes|do it|go ahead|ok|okay)( please)?$/.test(q)){
+      var pending=pendingAction;pendingAction=null;
+      if(awaitingAnswer&&awaitingAnswer.cancel)awaitingAnswer.cancel();
+      awaitingAnswer=null;
+      finish(Promise.resolve().then(pending.run).catch(function(err){
+        pendingAction=pending;ajFail(err,'That did not save.');
+      }));
+      return;
+    }
+    if(/^(cancel|no|stop|never mind)$/.test(q)&&(pendingAction||awaitingAnswer)){
+      ajCancelPending();
+      finish().then(function(){botSay('Cancelled. Nothing was changed.');});
+      return;
+    }
+    if(awaitingAnswer&&awaitingAnswer.isPicker){
+      var pickerResult=awaitingAnswer(question);
+      if(pickerResult){
+        finish(Promise.resolve(pickerResult)
+          .catch(function(err){ajFail(err,'That did not work.');}));
+        return;
+      }
+      ajCancelPending();
+    }else if(pendingAction&&!awaitingAnswer){
+      ajCancelPending();
     }
     if(/^(hi|hello|hey|good morning|good afternoon)\b/.test(q)&&q.split(' ').length<=4){
       finish().then(function(){
@@ -38957,18 +39084,6 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     }
     if(/\b(thank|thanks)\b/.test(q)&&q.split(' ').length<=5){
       finish().then(function(){botSay('You are welcome. Good luck with your placement day.');});
-      return;
-    }
-    if(pendingAction&&/^(confirm|yes|do it|go ahead|ok|okay)$/.test(q)){
-      var pending=pendingAction;pendingAction=null;
-      finish(Promise.resolve().then(pending.run).catch(function(err){
-        pendingAction=pending;ajFail(err,'That did not save.');
-      }));
-      return;
-    }
-    if(/^(cancel|no|stop|never mind)$/.test(q)&&(pendingAction||awaitingAnswer)){
-      pendingAction=null;awaitingAnswer=null;
-      finish().then(function(){botSay('Cancelled. Nothing was changed.');});
       return;
     }
     if(awaitingAnswer){
