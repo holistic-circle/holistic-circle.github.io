@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
+<meta name="hc-build" content="20261218.2">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -27061,9 +27063,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
    IndexedDB, restored from whichever copy survives and never
    overwritten, so scanning in a different in app browser or
    after storage eviction does not invent a new phone. If the
-   server still says another phone is approved, the scan screen
-   offers Request approval again and Admin approves or transfers
-   in Phone approvals; it is never a dead end. Admin manual
+   student is approved once, request_timesheet_device returns
+   approved_name for that same remembered name even when an iPhone
+   in app browser gives the scan a different storage identity, and
+   clock_timesheet_device accepts that approved profile fallback
+   with the valid QR token and placement location. No transfer, no
+   reset and no second approval: later scans go straight to Clock
+   in and Clock out, and the current phone label and scan time are
+   recorded for Admin. First approval is only for a new student
+   with no approved device for their profile. Admin manual
    entries are exempt from the geofence. Entries live in
    public.timesheet_entries and are read back here for the student
    calendar and the Admin register. Phone approvals are read from
@@ -27390,6 +27398,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       identityCreatedAt:String(raw.identityCreatedAt||raw.ic||''),
       transferRequestedAt:String(raw.transferRequestedAt||raw.tr||''),
       approvedAt:String(raw.approvedAt||''),
+      approvedByName:raw.approvedByName===true||raw.an===1||
+        String(raw.status||raw.st||'').toLowerCase()==='approved_name',
       everApproved:raw.everApproved===true||raw.ea===1,
       deviceLabel:clean(raw.deviceLabel||raw.l||''),
       isOpenKnown:raw.isOpenKnown===true||raw.ok===1,
@@ -27397,6 +27407,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       openIn:String(raw.openIn||raw.oi||''),
       updatedAt:Number(raw.updatedAt||raw.up||0)||0
     };
+    if(d.approvedByName)d.status='approved';
     if(d.status==='approved'){d.everApproved=true;d.reason='';}
     if(!d.isOpen)d.openIn=d.isOpenKnown?'':d.openIn;
     return d;
@@ -27409,6 +27420,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(d.status==='approved')score+=40;
     else if(d.status)score+=20;
     if(d.everApproved)score+=15;
+    if(d.approvedByName)score+=15;
     if(d.userId)score+=3;
     if(d.isOpenKnown&&d.isOpen)score+=2;
     return score;
@@ -27438,6 +27450,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           best.status='approved';best.everApproved=true;best.reason='';
         }
         if(d.everApproved)best.everApproved=true;
+        if(d.approvedByName&&clean(d.name).toLowerCase()===
+           clean(best.name).toLowerCase()){
+          best.approvedByName=true;best.status='approved';
+          best.everApproved=true;best.reason='';
+        }
         if(!best.userId&&d.userId)best.userId=d.userId;
         if(!best.requestedAt&&d.requestedAt)best.requestedAt=d.requestedAt;
         if(!best.identityCreatedAt&&d.identityCreatedAt)
@@ -27468,6 +27485,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         n:dev.name,i:dev.deviceId,s:dev.secret,st:dev.status,
         u:dev.userId,r:dev.requestedAt,ic:dev.identityCreatedAt,
         tr:dev.transferRequestedAt,ea:dev.everApproved?1:0,
+        an:dev.approvedByName?1:0,
         l:dev.deviceLabel,ok:dev.isOpenKnown?1:0,op:dev.isOpen?1:0,
         oi:dev.openIn,up:dev.updatedAt}));
       document.cookie=VAULT_COOKIE+'='+value+
@@ -27561,6 +27579,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         dev.secret=cache.secret;
         if(cache.name)dev.name=cache.name;
         if(cache.everApproved)dev.everApproved=true;
+        if(cache.approvedByName&&clean(dev.name).toLowerCase()===
+           clean(cache.name).toLowerCase()){
+          dev.approvedByName=true;dev.status='approved';dev.reason='';
+        }
         if(cache.status==='approved'&&dev.status!=='blocked'){
           dev.status='approved';dev.reason='';
         }
@@ -27569,6 +27591,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         dev.name=cache.name;
       }
     }
+    if(dev.approvedByName)dev.status='approved';
     if(dev.status==='approved'){dev.everApproved=true;dev.reason='';}
     dev.updatedAt=Date.now();
     scanIdentityCache=Object.assign({},dev);
@@ -27664,12 +27687,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       dev.deviceId=newScanDeviceId();
       dev.secret=randomSecret();
       dev.identityCreatedAt=new Date().toISOString();
-      dev.everApproved=false;
-      dev.approvedAt='';
+      /* A changed browser identity does not undo the one time
+         approval for this remembered name. approvedByName stays,
+         so the clock screen shows straight away and the server
+         verifies name, QR token and placement location. */
+      dev.everApproved=!!dev.approvedByName;
+      dev.approvedAt=dev.approvedByName?dev.approvedAt:'';
       dev.transferRequestedAt='';
       dev.requestedAt='';
       dev.reason='';
-      if(dev.status==='approved')dev.status='';
+      if(dev.status==='approved'&&!dev.approvedByName)dev.status='';
     }
     if(!dev.identityCreatedAt)
       dev.identityCreatedAt=dev.requestedAt||new Date().toISOString();
@@ -27691,6 +27718,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!v)return '';
     if(/pending|waiting|requested|awaiting|not_approved|unapproved/.test(v))
       return 'pending';
+    if(v==='approved_name'||v==='approved_by_name')return 'approved';
     if(/blocked|rejected|disabled|denied/.test(v))return 'blocked';
     if(/approved|approve|accepted|allowed|verified|confirmed|granted|active/.test(v))
       return 'approved';
@@ -27720,18 +27748,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return fields;
   }
   function deviceReasonMsg(reason){
-    if(reason==='another_phone')
-      return 'This phone is not approved yet. Another phone or '+
-        'browser is approved for this name. Tap Request approval '+
-        'again, then ask your supervisor to approve this phone '+
-        'in Timesheet, Phone approvals. This screen updates by '+
-        'itself once approved.';
+    if(reason==='another_phone'||reason==='approved_name')
+      return 'Your name is already approved. This screen is '+
+        'checking this phone and will show Clock in and Clock '+
+        'out by itself. No new approval is needed.';
     if(reason==='device_mismatch')
-      return 'This phone is not approved yet. It does not match '+
-        'the phone saved for this name. Tap Request approval '+
-        'again, then ask your supervisor to approve this phone '+
-        'in Timesheet, Phone approvals. This screen updates by '+
-        'itself once approved.';
+      return 'Your name is saved on this phone. This screen is '+
+        'checking it and will show Clock in and Clock out by '+
+        'itself once verified. No new approval is needed if '+
+        'your name was approved before.';
     if(reason==='name_not_found')
       return 'That full name was not found and is locked to this '+
         'phone. Ask Admin to fix the student record or reset '+
@@ -27744,7 +27769,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
        this phone. The name in the reply only fills a phone that
        has no name saved yet. */
     var dev=ensureScanDevice(clean(d.full_name||d.name||''));
-    var status=normDeviceStatus(
+    var approvedByName=
+      d.approved_name===true||d.approved_by_name===true||
+      d.name_approved===true||d.approved_by_profile===true||
+      /approved[_ -]?(by[_ -]?)?name|approved[_ -]?profile/i.test(
+        String(d.status||d.device_status||d.approval_status||'')+' '+
+        String(d.reason||'')+' '+String(d.approved_via||'')+' '+
+        String(d.via||''));
+    var status=approvedByName?'approved':normDeviceStatus(
       d.status||d.device_status||d.approval_status||
       (typeof d.result==='string'?d.result:'')||
       ((d.approved===true||d.is_approved===true||
@@ -27764,20 +27796,22 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       dev.reason='';
       dev.status='approved';
       dev.everApproved=true;
+      if(approvedByName)dev.approvedByName=true;
       if(!dev.approvedAt)dev.approvedAt=new Date().toISOString();
     }else if(d.ok===false||d.success===false){
-      /* A refused request is not a dead end. Another phone or a
-         mismatch means this identity is not the approved one:
-         keep the name and any open clock in session, mark this
-         phone as waiting, and let the student tap Request
-         approval again so Admin can approve or transfer. An
-         identity this phone already knows as approved keeps its
-         approved clock screen; only an actual clock attempt the
-         server refuses moves it to the request again screen. */
+      /* A refused request is not a dead end and never asks for
+         a transfer or reset. Keep the remembered name and any
+         open clock in session; polling rechecks the same name,
+         and an approved profile reply (approved_name) opens the
+         clock screen by itself. A phone already known approved
+         for this name keeps its clock screen. */
       dev.reason=String(d.reason||d.error||'');
-      if(dev.status==='approved'&&dev.everApproved&&
-         (dev.reason==='another_phone'||dev.reason==='device_mismatch')){
-        dev.reason='';
+      if((dev.status==='approved'&&dev.everApproved)||
+         dev.approvedByName){
+        if(dev.reason==='another_phone'||
+           dev.reason==='device_mismatch'||dev.reason==='approved_name'){
+          dev.reason='';dev.status='approved';
+        }else if(status&&status!=='approved')dev.status=status;
       }else if(status&&status!=='approved')dev.status=status;
       else dev.status='pending';
     }else{
@@ -28056,7 +28090,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return Promise.resolve(dev);
     return requestScanDevice(dev.name,dev.status||'pending',
       {explicit:!!explicit,
-       create:create!==undefined?!!create:!!(force||explicit)})
+       /* A remembered name is enough. If this browser lost the
+          old identity, create the current one once and let the
+          server answer approved_name for an already approved
+          student, or pending for a genuinely new student. */
+       create:create!==undefined?!!create:true})
       .then(function(updated){
         if(updated.status==='approved'&&!updated.reason)
           scanMsgText='';
@@ -28102,9 +28140,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
        checked in the background. Every other phone waits for
        that check first, so a restored identity is never replaced
        by a name form or a duplicate request. */
-    if(dev.status==='approved'&&dev.deviceId&&dev.secret)kind='clock';
+    if(dev.status==='approved'&&dev.name&&
+       ((dev.deviceId&&dev.secret)||dev.approvedByName))kind='clock';
     else if(!scanHydrated)kind='loading';
-    else if(dev.name&&(!dev.deviceId||!dev.secret))kind='transfer';
+    else if(dev.name&&(!dev.deviceId||!dev.secret))kind='checking';
     else if(dev.reason==='another_phone'||dev.reason==='device_mismatch')
       kind='transfer';
     else if(dev.status==='pending'||dev.reason)kind='pending';
@@ -28157,21 +28196,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
         '<p class="ts-scan-status">'+
         (transfer
-          ?'This phone is not approved yet. '+
+          ?'Your name is already approved. '+
            (dev.isOpenKnown&&dev.isOpen
-             ?'Your clock in is saved in your timesheet. Once '+
-              'your supervisor approves this phone, Clock out '+
-              'shows here and closes that same session. '
+             ?'Your clock in is saved in your timesheet, and '+
+              'Clock out here closes that same session. '
              :'')+
-           'Tap Request approval again, then ask your supervisor '+
-           'to approve this phone in Timesheet, Phone approvals. '+
            'This screen checks every 3 seconds and shows Clock '+
-           'in and Clock out by itself once approved.'
+           'in and Clock out by itself. No new approval, transfer '+
+           'or reset is needed.'
           :dev.reason
-            ?'This phone needs Admin to fix its approval in '+
-             'Timesheet, Phone approvals. This screen checks every '+
-             '3 seconds and shows Clock in and Clock out by itself '+
-             'once fixed.'
+            ?'This screen checks every 3 seconds and shows Clock '+
+             'in and Clock out by itself once verified.'
             :'Waiting for supervisor approval. '+
              'Ask Admin to approve this phone in Timesheet, Phone '+
              'approvals. This screen checks every 3 seconds and '+
@@ -28187,11 +28222,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         '<div class="ts-scan-btns">'+
         (transfer
           ?'<button type="button" class="ts-scan-login" '+
-            'id="tsScanRequestAgain" '+
-            (scanCheckBusy?'disabled':'')+'>'+
-            (scanCheckBusy?'Sending request':'Request approval again')+
-            '</button>'+
-            '<button type="button" class="ts-scan-secondary" '+
             'id="tsScanCheck" '+(scanCheckBusy?'disabled':'')+'>'+
             (scanCheckBusy?'Checking':'Check again')+'</button>'
           :'<button type="button" class="ts-scan-login" id="tsScanCheck" '+
@@ -28235,7 +28265,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             :'Tap Clock in when you arrive, Clock out when you leave.';
       html+=(dev.name?'<h2>'+esc(dev.name)+'</h2>':'')+
         '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
-        '<span class="ts-scan-approved">Approved phone</span>'+
+        '<span class="ts-scan-approved">'+
+        (dev.approvedByName?'Approved':'Approved phone')+'</span>'+
         '<p class="ts-scan-status" role="status">'+
         esc(clockStatus)+'</p>'+
         '<div class="ts-scan-btns">'+
@@ -28397,8 +28428,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var recheckScan=function(){
       if(!scanMode||document.hidden)return;
       var dev=readScanDevice();
-      if(dev.name&&(dev.status!=='approved'||dev.reason))
-        checkScanDevice(true,false,false);
+      if(dev.name&&(dev.status!=='approved'||dev.reason||
+         !dev.deviceId||!dev.secret))
+        checkScanDevice(true,false,true);
       else if(dev.name&&!scanApprovedChecked)scanPoll();
       renderScan(false);
     };
@@ -28891,14 +28923,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var all=document.getElementById('tsShowAll');
     if(all)all.addEventListener('click',function(){state.selDay='';renderStudent();});
   }
+  var scanClockRetryAt=0;
   function doClock(action){
     var c=client();
     if(!c||!scanToken||state.clockBusy)return;
     var dev=readScanDevice();
-    if(!dev.deviceId||!dev.secret){
-      clockMsg('This phone is not approved yet. Tap Request '+
-        'approval again, then ask your supervisor to approve '+
-        'this phone.',false);
+    if((!dev.deviceId||!dev.secret)&&dev.name)
+      dev=ensureScanDevice(dev.name);
+    if(!dev.deviceId||!dev.secret||!dev.name){
+      clockMsg('Enter your full name once on this phone first.',false);
       if(scanMode)renderScan(true);
       return;
     }
@@ -28931,19 +28964,42 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           current.status='blocked';
           friendly='This phone is blocked for timesheet clock in. Contact Admin.';
         }else if(/not approved|another phone|device mismatch|pending|waiting.*approval|approval/.test(lower)){
-          /* Approval was reset or transferred after this phone
-             clocked in. Keep the open session exactly as saved so
-             Clock out still closes it after re-approval, and show
-             Request approval again instead of a dead end. */
-          current.status='pending';
-          current.reason='another_phone';
-          friendly='This phone is not approved yet. '+
-            (current.isOpenKnown&&current.isOpen
-              ?'Your clock in is saved. Tap Request approval '+
-               'again and ask your supervisor to approve this '+
-               'phone, then tap Clock out here.'
-              :'Tap Request approval again and ask your '+
-               'supervisor to approve this phone.');
+          /* Changed browser identity, not a new student. Recheck
+             the remembered name once: an already approved profile
+             answers approved_name, records this phone label and
+             scan time for Admin, then the same clock tap retries
+             by itself. No transfer, reset or second approval. */
+          if(current.name&&Date.now()-scanClockRetryAt>15000){
+            scanClockRetryAt=Date.now();
+            saveScanDevice(current);
+            renderClockView();
+            clockMsg('Checking your approved name…',true);
+            requestScanDevice(current.name,
+              current.status||'pending',{create:true})
+              .then(function(updated){
+                if(updated&&updated.status==='approved'){
+                  doClock(action);
+                }else{
+                  if(scanMode)renderScan(true);
+                  clockMsg(deviceReasonMsg(
+                    (updated&&updated.reason)||'another_phone'),false);
+                }
+              }).catch(function(){
+                if(scanMode)renderScan(true);
+                clockMsg(deviceReasonMsg('another_phone'),false);
+              });
+            return;
+          }
+          if(current.approvedByName||current.everApproved){
+            current.status='approved';current.reason='';
+            friendly='Your name is already approved, but this '+
+              'clock tap could not be verified. Stay at placement '+
+              'and tap Clock '+action+' again.';
+          }else{
+            current.status='pending';
+            current.reason='another_phone';
+            friendly=deviceReasonMsg('another_phone');
+          }
         }
         saveScanDevice(current);
         renderClockView();
@@ -28997,14 +29053,34 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
       var latest=readScanDevice();
       if(latest.deviceId&&latest.secret)dev=latest;
-      c.rpc('clock_timesheet_device',{
-        p_token:scanToken,
-        p_action:action,
-        p_lat:lat,
-        p_lng:lng,
-        p_accuracy:acc,
-        p_device_id:dev.deviceId,
-        p_secret:dev.secret
+      dev.deviceLabel=scanDeviceLabel();
+      dev=saveScanDevice(dev);
+      function callClock(withNameLabel){
+        var params={
+          p_token:scanToken,
+          p_action:action,
+          p_lat:lat,
+          p_lng:lng,
+          p_accuracy:acc,
+          p_device_id:dev.deviceId,
+          p_secret:dev.secret
+        };
+        if(withNameLabel){
+          /* Approved profile fallback: same remembered name,
+             valid QR token and placement location clock straight
+             in or out even if browser storage identity changed.
+             The label lets Admin see the current phone and time. */
+          params.p_full_name=dev.name;
+          params.p_device_label=dev.deviceLabel;
+        }
+        return c.rpc('clock_timesheet_device',params);
+      }
+      callClock(true).then(function(res){
+        if(res.error&&
+           /p_full_name|p_device_label|could not find the function|schema cache/i
+             .test(String(res.error.message||'')))
+          return callClock(false);
+        return res;
       }).then(function(res){
         if(!res.error){finishSuccess(res.data);return;}
         var message=String((res.error&&res.error.message)||'');
@@ -29374,6 +29450,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function phoneWhen(d){
     return String((d&&(d.requested_at||d.created_at))||'');
   }
+  function phoneApprovedByName(d){
+    return !!d&&(String(d.status||'').toLowerCase()==='approved_name'||
+      d.approved_name===true||d.approved_by_name===true||
+      /approved[_ -]?(by[_ -]?)?name/i.test(
+        String(d.approved_via||d.via||'')));
+  }
+  function phoneLastScan(d){
+    return String((d&&(d.last_scan_at||d.last_seen_at||
+      d.last_request_at||d.updated_at||d.approved_at))||'');
+  }
   function phoneApprovalsHtml(){
     var all=(state.phoneDevices||[]).slice();
     /* One card per student while waiting: only the latest
@@ -29403,11 +29489,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     rows.forEach(function(d){counts[phoneStatus(d)]++;});
     var html='<div class="ts-card"><h3>Phone approvals</h3>'+
       '<p class="ts-empty">First scan asks the student full name '+
-      'once. Approve that phone here, one time only. After '+
-      'approval, scanning shows Clock in and Clock out only, '+
-      'with no handbook login and no name to type again. '+
-      'Approve and transfer moves approval to a new phone and '+
-      'removes the old phone and duplicate requests.</p>'+
+      'once. Approve that student here, one time only. After '+
+      'approval, scanning with the same remembered name shows '+
+      'Clock in and Clock out only, even if the phone browser '+
+      'storage identity changes. No transfer, reset or second '+
+      'approval. The current phone and last scan time are shown '+
+      'below.</p>'+
       '<div class="ts-phone-summary">'+
       '<span class="ts-chip pending">'+counts.pending+' waiting</span>'+
       '<span class="ts-chip approved">'+counts.approved+' approved</span>'+
@@ -29486,7 +29573,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             return other!==d&&phoneStatus(other)==='approved'&&
               phoneStudentKey(other)===studentKey;
           });
-          var approveLabel=otherApproved?'Approve & transfer':'Approve';
+          var approveLabel='Approve';
           return '<div class="ts-phone-card '+esc(status)+'">'+
             '<div class="ts-phone-head">'+
             avatarHtml(linkedProfile||{avatar_url:d.avatar_url||''},name)+
@@ -29497,8 +29584,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
                (hidden===1?'':'s')+' hidden. Approving this latest '+
                'request clears '+(hidden===1?'it':'them')+'.</span>':'')+
             (status==='pending'&&otherApproved
-              ?'<span>Another phone is approved for this student. '+
-               'Approve & transfer moves approval to this phone.</span>':'')+
+              ?'<span>This student is already approved once. Later '+
+               'scans with the same name go straight to Clock in '+
+               'and Clock out.</span>':'')+
+            (phoneApprovedByName(d)
+              ?'<span>Approved by name. No second approval needed.</span>':'')+
             '</div>'+
             '<span class="ts-chip '+esc(status)+'">'+
             esc(status==='pending'?'Waiting':
@@ -29509,6 +29599,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             '<div><span>Browser</span><b>'+esc(browser)+'</b></div>'+
             '<div><span>Requested</span><b>'+
               esc(when?fmtDateTimeExact(when):'Time not recorded')+'</b></div>'+
+            '<div><span>Last scan</span><b>'+
+              esc(phoneLastScan(d)?fmtDateTimeExact(phoneLastScan(d)):
+                'Time not recorded')+'</b></div>'+
             '<div><span>Location</span><b>'+
               esc(location||'Shown when the student clocks in')+'</b></div>'+
             '</div>'+
@@ -29530,7 +29623,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             (busy?'disabled':'')+'>'+
             (busy?'Saving':state.phoneResetArmed===key
               ?'Tap again to reset'
-              :status==='approved'?'Reset / transfer':'Reset')+'</button>'+
+              :'Reset')+'</button>'+
             '</div></div>';
           }).join('')+'</div>';
       });
@@ -29577,16 +29670,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
     }).then(function(){
       if(action!=='approve')return 0;
-      /* Transfer in one tap: approving this phone removes the
-         old approved phone and every older duplicate pending
-         request for the same student, so one student keeps one
-         approved phone and the list stays clean. Best effort:
-         approval already saved even if a cleanup delete fails. */
+      /* Approving a new student clears only older duplicate
+         pending requests. An already approved phone is never
+         transferred or removed. Best effort: approval already
+         saved even if a cleanup delete fails. */
       var studentKey=phoneStudentKey(row);
       var others=state.phoneDevices.filter(function(d){
         return phoneKey(d)!==String(key)&&
           phoneStudentKey(d)===studentKey&&
-          phoneStatus(d)!=='blocked';
+          phoneStatus(d)==='pending';
       });
       var removed=0;
       return others.reduce(function(chain,other){
@@ -29616,8 +29708,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         action==='approve'
           ?clean(row.full_name||row.entered_name||row.name)+
             ' phone approved. Scanning now shows Clock in and Clock out only.'+
-            (removed?' Old phone and duplicate requests removed ('+
-              removed+').':'')
+            (removed?' Duplicate requests removed ('+removed+').':'')
           :action==='block'
             ?clean(row.full_name||row.entered_name||row.name)+' phone blocked.'
             :clean(row.full_name||row.entered_name||row.name)+
@@ -30203,14 +30294,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       hydrateScanDevice().then(function(){clock(action);});
       return;
     }
-    if(dev.status==='approved'&&dev.deviceId&&dev.secret){
+    if(dev.status==='approved'&&dev.name&&
+       ((dev.deviceId&&dev.secret)||dev.approvedByName)){
       doClock(action);return;
     }
     if(dev.name){
-      /* Check the exact locked name, device_id and secret. If
-         Admin has approved this phone, clock straight away. A
-         tap on Clock is a student action, so it may create the
-         one identity if every store lost it. */
+      /* Check the remembered name with the current identity.
+         approved_name for an already approved student clocks
+         straight away, with no second approval. A tap on Clock
+         may create the current identity if storage changed. */
       checkScanDevice(true,false,true).then(function(updated){
         if(updated&&updated.status==='approved')
           doClock(action);
@@ -30338,6 +30430,394 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     if(state.userId!==p.id)state.userId=p.id;
   },700);
+})();
+</script>
+<script>
+/* ===== Auto update, no manual refresh needed =====
+   Checks for a newer published handbook every 60 seconds, and again
+   when the tab becomes visible, gains focus, or comes back online.
+   The check fetches this page with a cache busting query so a stale
+   cached copy can never hide a new publish. A new version is spotted
+   by the hc-build marker in the head, backed up by the ETag and a
+   content hash, so it still works if a publish forgets to bump the
+   marker while the page is open. IMPORTANT for whoever publishes:
+   bump the hc-build marker in the head on every publish, that is what
+   lets a phone holding a stale cached copy spot the update on open.
+   When a new version is found the page shows Updating and reloads
+   once. Login stays signed in, the QR timesheet token and the open
+   section stay in the address, and writing drafts, the open week or
+   module, scroll place and cursor are saved and put back after the
+   reload. While the student is typing the update waits, shows a
+   small Update now pill, and applies by itself once they pause. */
+(function(){
+  if(!/^https?:$/.test(location.protocol))return;
+  if(!window.fetch)return;
+  var meta=document.querySelector('meta[name="hc-build"]');
+  var CURRENT=meta?String(meta.getAttribute('content')||''):'';
+  window.__HC_BUILD__=CURRENT;
+  var RESTORE_KEY='hc-autoupdate-restore';
+  var RELOADED_KEY='hc-autoupdate-reloaded';
+  var baseline=null; /* {etag,lastModified,length,hash,marker} */
+  var checking=false,lastCheck=0,pendingTarget=null,deferredTimer=null;
+  var lastInput=0,lastPointer=0,userScrolled=false;
+
+  /* Clean the cache busting marker a previous auto update reload
+     left in the address, keeping the QR token, section hash and
+     history state exactly as they are. */
+  try{
+    var hereParams=new URLSearchParams(location.search);
+    if(hereParams.has('hc-updated')){
+      hereParams.delete('hc-updated');
+      var hereQuery=hereParams.toString();
+      history.replaceState(history.state,'',
+        location.pathname+(hereQuery?'?'+hereQuery:'')+location.hash);
+    }
+  }catch(e){}
+
+  function store(key,value){try{sessionStorage.setItem(key,value);}catch(e){}}
+  function read(key){try{return sessionStorage.getItem(key);}catch(e){return null;}}
+  function drop(key){try{sessionStorage.removeItem(key);}catch(e){}}
+
+  /* ---------- restore after an auto update reload ---------- */
+  function fieldKey(el,index){
+    if(el.id)return 'id:'+el.id;
+    var name=el.getAttribute&&el.getAttribute('name');
+    if(name)return 'name:'+el.tagName+':'+name;
+    return 'idx:'+el.tagName+':'+index;
+  }
+  function draftFields(){
+    return [].slice.call(document.querySelectorAll(
+      'textarea,input,select,[contenteditable="true"]'));
+  }
+  function findField(key){
+    if(key.indexOf('id:')===0)return document.getElementById(key.slice(3));
+    var fields=draftFields();
+    for(var i=0;i<fields.length;i++){
+      if(fieldKey(fields[i],i)===key)return fields[i];
+    }
+    return null;
+  }
+  function restoreAfterUpdate(){
+    var raw=read(RESTORE_KEY);
+    if(!raw)return;
+    var data=null;
+    try{data=JSON.parse(raw);}catch(e){}
+    if(!data||!data.ts||Date.now()-data.ts>180000){drop(RESTORE_KEY);return;}
+    var applied={},sectionDone=false,focusDone=false,started=Date.now();
+    ['wheel','touchmove'].forEach(function(ev){
+      window.addEventListener(ev,function(){userScrolled=true;},{passive:true});
+    });
+    function applyDrafts(){
+      (data.drafts||[]).forEach(function(d){
+        if(applied[d.k])return;
+        var el=findField(d.k);
+        if(!el)return;
+        applied[d.k]=true;
+        if(el.isContentEditable){el.textContent=d.v;}
+        else if('value' in el){el.value=d.v;}
+        try{
+          el.dispatchEvent(new Event('input',{bubbles:true}));
+          el.dispatchEvent(new Event('change',{bubbles:true}));
+        }catch(e){}
+      });
+    }
+    function restoreFocus(){
+      if(!data.focus||!data.focus.k)return;
+      var el=findField(data.focus.k);
+      if(!el||!el.focus)return;
+      try{
+        el.focus();
+        if(typeof data.focus.s==='number'&&el.setSelectionRange){
+          el.setSelectionRange(data.focus.s,data.focus.e);
+        }
+      }catch(e){}
+    }
+    function restoreSection(){
+      if(sectionDone)return true;
+      var token=null;
+      try{token=sessionStorage.getItem('hc-timesheet-token');}catch(e){}
+      if(token||new URLSearchParams(location.search).get('timesheet')){
+        sectionDone=true;return true; /* QR clock screen stays put */
+      }
+      var entry=document.getElementById('entryScreen');
+      if(entry&&!entry.hidden)return false; /* login still routing */
+      if(data.section){
+        var active=document.querySelector('.portal-section.active');
+        if(!active||active.id!=='section-'+data.section){
+          var nav=document.querySelector(
+            '.nav-btn[data-goto="'+data.section+'"]');
+          if(nav)nav.click();
+        }
+      }
+      if(typeof data.week==='number'){
+        var week=document.getElementById('week-'+data.week);
+        if(week&&week.hidden){
+          var card=document.querySelector(
+            '.week-card[data-week="'+data.week+'"]');
+          if(card)card.click();
+        }
+      }
+      if(typeof data.module==='number'){
+        var mod=document.getElementById('bcs-module-'+data.module);
+        if(mod&&mod.hidden){
+          var mcard=document.querySelector(
+            '.bcs-module-card[data-bcs-module="'+data.module+'"]');
+          if(mcard)mcard.click();
+        }
+      }
+      sectionDone=true;
+      if(typeof data.scrollY==='number'&&data.scrollY>0){
+        [150,700,1800].forEach(function(wait){
+          setTimeout(function(){
+            if(!userScrolled)window.scrollTo(0,data.scrollY);
+          },wait);
+        });
+      }
+      return true;
+    }
+    applyDrafts();
+    var timer=setInterval(function(){
+      applyDrafts();
+      var done=restoreSection();
+      if(done&&!focusDone&&Date.now()-started>1200){focusDone=true;restoreFocus();}
+      if(Date.now()-started>15000){
+        clearInterval(timer);drop(RESTORE_KEY);
+      }
+    },500);
+    setTimeout(function(){drop(RESTORE_KEY);},20000);
+  }
+  restoreAfterUpdate();
+
+  /* ---------- save place and writing before reloading ---------- */
+  function savePlace(){
+    var active=document.querySelector('.portal-section.active');
+    var weekEl=document.querySelector('.week-detail:not([hidden])');
+    var modEl=document.querySelector('.bcs-module-detail:not([hidden])');
+    var drafts=[],total=0;
+    draftFields().forEach(function(el,i){
+      var type=(el.getAttribute&&el.getAttribute('type')||'').toLowerCase();
+      if(type==='password'||type==='hidden'||type==='file'||
+         type==='checkbox'||type==='radio'||type==='search')return;
+      if(el.disabled||el.readOnly)return;
+      var value=el.isContentEditable?el.textContent:el.value;
+      if(!value||!String(value).trim())return;
+      total+=String(value).length;
+      if(total>250000)return;
+      drafts.push({k:fieldKey(el,i),v:String(value)});
+    });
+    var focus=null,ae=document.activeElement;
+    if(ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT'||
+            ae.isContentEditable)){
+      var fields=draftFields(),idx=fields.indexOf(ae);
+      focus={k:fieldKey(ae,idx),
+             s:typeof ae.selectionStart==='number'?ae.selectionStart:null,
+             e:typeof ae.selectionEnd==='number'?ae.selectionEnd:null};
+    }
+    store(RESTORE_KEY,JSON.stringify({
+      ts:Date.now(),
+      section:active?active.id.replace('section-',''):null,
+      week:weekEl?+weekEl.id.replace('week-',''):null,
+      module:modEl?+modEl.id.replace('bcs-module-',''):null,
+      scrollY:window.scrollY||0,
+      drafts:drafts,focus:focus
+    }));
+  }
+
+  /* ---------- Updating overlay and Update now pill ---------- */
+  var style=document.createElement('style');
+  style.textContent=
+    '#hcUpdating{position:fixed;inset:0;z-index:2147483000;display:flex;'+
+    'flex-direction:column;align-items:center;justify-content:center;gap:16px;'+
+    'background:linear-gradient(180deg,#3d0c57,#57157a);color:#fff;'+
+    'font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;'+
+    'text-align:center;padding:24px}'+
+    '#hcUpdating .hc-spin{width:46px;height:46px;border-radius:50%;'+
+    'border:5px solid rgba(255,255,255,.3);border-top-color:#ffc000;'+
+    'animation:hcSpin .8s linear infinite}'+
+    '@keyframes hcSpin{to{transform:rotate(360deg)}}'+
+    '#hcUpdating strong{font-size:1.5rem}'+
+    '#hcUpdating p{margin:0;color:#f3e2ff;max-width:340px;line-height:1.5}'+
+    '#hcUpdatePill{position:fixed;left:50%;transform:translateX(-50%);'+
+    'bottom:calc(18px + max(env(safe-area-inset-bottom,0px),'+
+    'var(--bottom-padding,0px)));z-index:2147482999;display:flex;'+
+    'align-items:center;gap:12px;background:#3d0c57;color:#fff;'+
+    'border-radius:99px;padding:10px 10px 10px 20px;'+
+    'box-shadow:0 10px 30px rgba(30,5,50,.45);'+
+    'font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;'+
+    'font-weight:600;max-width:calc(100vw - 24px)}'+
+    '#hcUpdatePill button{background:#ffc000;color:#3d0c57;border:0;'+
+    'border-radius:99px;padding:9px 18px;font:inherit;font-weight:800;'+
+    'cursor:pointer;white-space:nowrap}'+
+    '@media (prefers-reduced-motion:reduce){#hcUpdating .hc-spin{'+
+    'animation:none}}';
+  document.head.appendChild(style);
+
+  function showUpdating(){
+    if(document.getElementById('hcUpdating'))return;
+    var pill=document.getElementById('hcUpdatePill');
+    if(pill)pill.remove();
+    var box=document.createElement('div');
+    box.id='hcUpdating';box.setAttribute('role','status');
+    box.innerHTML='<div class="hc-spin" aria-hidden="true"></div>'+
+      '<strong>Updating…</strong>'+
+      '<p>Getting the newest handbook. Your login, place and '+
+      'writing are saved.</p>';
+    document.body.appendChild(box);
+  }
+  function showPill(){
+    if(document.getElementById('hcUpdatePill')||
+       document.getElementById('hcUpdating'))return;
+    var pill=document.createElement('div');
+    pill.id='hcUpdatePill';pill.setAttribute('role','status');
+    var text=document.createElement('span');
+    text.textContent='New update ready. It applies when you pause.';
+    var btn=document.createElement('button');
+    btn.type='button';btn.textContent='Update now';
+    btn.addEventListener('click',function(){applyUpdate();});
+    pill.appendChild(text);pill.appendChild(btn);
+    document.body.appendChild(pill);
+  }
+
+  function applyUpdate(){
+    if(!pendingTarget)return;
+    var target=pendingTarget;pendingTarget=null;
+    if(deferredTimer){clearInterval(deferredTimer);deferredTimer=null;}
+    savePlace();
+    store(RELOADED_KEY,JSON.stringify({target:target,ts:Date.now()}));
+    showUpdating();
+    setTimeout(function(){
+      try{
+        var params=new URLSearchParams(location.search);
+        params.set('hc-updated',String(Date.now()));
+        /* Same path, query and hash, so the QR token and the open
+           section ride through the reload untouched. */
+        location.replace(location.pathname+'?'+params.toString()+
+          location.hash);
+      }catch(e){location.reload();}
+    },650);
+  }
+  function isTyping(){
+    if(document.hidden)return false;
+    var ae=document.activeElement;
+    var editable=ae&&(ae.tagName==='TEXTAREA'||
+      (ae.tagName==='INPUT'&&!/^(checkbox|radio|button|submit)$/i
+        .test(ae.type||''))||ae.isContentEditable);
+    if(Date.now()-lastInput<10000)return true;
+    if(editable&&Date.now()-lastInput<20000)return true;
+    return false;
+  }
+  function queueUpdate(target){
+    /* Never reload twice for the same published version. If the
+       reload still landed on a stale copy, accept it and wait for
+       the next publish instead of looping. */
+    var last=null;
+    try{last=JSON.parse(read(RELOADED_KEY)||'null');}catch(e){}
+    if(last&&last.target===target&&Date.now()-last.ts<600000){
+      baseline=null;return;
+    }
+    pendingTarget=target;
+    if(!isTyping()){applyUpdate();return;}
+    showPill();
+    if(deferredTimer)return;
+    deferredTimer=setInterval(function(){
+      if(!pendingTarget){clearInterval(deferredTimer);deferredTimer=null;return;}
+      if(!isTyping())applyUpdate();
+    },2000);
+  }
+
+  /* ---------- version check ---------- */
+  function pagePath(){
+    var path=location.pathname||'/';
+    if(path.slice(-1)!=='/'&&!/\.html?$/i.test(path))path+='/';
+    return path;
+  }
+  function hashText(text){
+    var h=5381;
+    for(var i=0;i<text.length;i++){
+      h=((h<<5)+h+text.charCodeAt(i))|0;
+    }
+    return String(h)+':'+text.length;
+  }
+  function headerSet(res){
+    return {
+      etag:res.headers.get('etag')||'',
+      lastModified:res.headers.get('last-modified')||'',
+      length:res.headers.get('content-length')||''
+    };
+  }
+  function fetchPage(){
+    return fetch(pagePath()+'?hc-check='+Date.now(),
+      {cache:'no-store',credentials:'same-origin'})
+      .then(function(res){
+        if(!res.ok)throw new Error('check failed');
+        var headers=headerSet(res);
+        return res.text().then(function(text){
+          var m=text.match(/<meta[^>]+name=["']hc-build["'][^>]*>/i);
+          var marker='';
+          if(m){
+            var c=m[0].match(/content=["']([^"']*)["']/i);
+            if(c)marker=c[1];
+          }
+          if(!marker||text.indexOf('HOLISTIC CIRCLE')===-1){
+            throw new Error('not the handbook');
+          }
+          return {marker:marker,hash:hashText(text),headers:headers};
+        });
+      });
+  }
+  function consider(found){
+    var target=found.marker+'|'+found.hash;
+    if(found.marker!==CURRENT){
+      queueUpdate(target);return;
+    }
+    if(baseline&&found.hash!==baseline.hash){
+      queueUpdate(target);return;
+    }
+    baseline={etag:found.headers.etag,
+      lastModified:found.headers.lastModified,
+      length:found.headers.length,
+      hash:found.hash,marker:found.marker};
+  }
+  function check(force){
+    var now=Date.now();
+    if(checking||pendingTarget)return;
+    if(!force&&now-lastCheck<15000)return;
+    checking=true;lastCheck=now;
+    function done(){checking=false;}
+    if(!baseline){
+      fetchPage().then(consider).then(done,done);
+      return;
+    }
+    fetch(pagePath()+'?hc-check='+now,
+      {method:'HEAD',cache:'no-store',credentials:'same-origin'})
+      .then(function(res){
+        if(!res.ok)throw new Error('head failed');
+        var h=headerSet(res);
+        var changed=(h.etag&&baseline.etag&&h.etag!==baseline.etag)||
+          (h.lastModified&&baseline.lastModified&&
+            h.lastModified!==baseline.lastModified)||
+          (h.length&&baseline.length&&h.length!==baseline.length);
+        if(!changed&&h.etag){done();return null;}
+        return fetchPage().then(consider);
+      })
+      .then(done,function(){
+        /* HEAD not available here. Fall back to the full check. */
+        fetchPage().then(consider).then(done,done);
+      });
+  }
+
+  document.addEventListener('input',function(){lastInput=Date.now();},true);
+  document.addEventListener('keydown',function(){lastInput=Date.now();},true);
+  document.addEventListener('pointerdown',function(){
+    lastPointer=Date.now();
+  },true);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden)check(false);
+  });
+  window.addEventListener('focus',function(){check(false);});
+  window.addEventListener('online',function(){check(true);});
+  setInterval(function(){check(true);},60000);
+  setTimeout(function(){check(true);},2500);
 })();
 </script>
 </body>
