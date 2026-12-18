@@ -2228,19 +2228,7 @@ body.hc-print-view #svPanelResults{display:block!important}
 body.hc-print-view .sv-results-detail{margin-top:0}
 .sv-print-banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#faf5ff;border:1.5px solid #e7d7f5;border-radius:16px;padding:14px 18px;margin-bottom:18px}
 .sv-print-banner p{margin:0;font-weight:800;color:#3d0c57}
-/* Unlock and lock on each weekly task, plus survey question builder */
-.hc-unlock-all,.hc-lock-all{border-radius:99px;padding:11px 20px;font:inherit;font-weight:850;cursor:pointer}
-.hc-unlock-all{background:linear-gradient(135deg,#2e7d52,#439b6a);color:#fff;border:0;box-shadow:0 8px 20px rgba(46,125,82,.28)}
-.hc-lock-all{background:#fff;color:#57157a;border:2px solid #c9a6e3}
-.hc-unlock-all:hover{background:linear-gradient(135deg,#359362,#4cab77)}
-.hc-lock-all:hover{background:#faf5ff}
-.hc-unlock-all:disabled,.hc-lock-all:disabled{opacity:.55;cursor:wait}
-.hc-unlock-all:focus-visible,.hc-lock-all:focus-visible{outline:3px solid #ffc000;outline-offset:3px}
-.hc-week-lock-status{flex:1 1 100%;font-weight:800;color:#3d0c57;background:#faf5ff;border:1px solid #e7d7f5;border-radius:12px;padding:9px 13px;line-height:1.45}
-.hc-week-lock-msg{flex:1 1 100%;font-weight:800;line-height:1.45}
-.hc-week-lock-msg:empty{display:none}
-.hc-week-lock-msg.success{color:#2e7d52}
-.hc-week-lock-msg.error{color:#b00020}
+/* Unlock Tasks menu chips, plus survey question builder */
 .unlock-fields{grid-template-columns:minmax(0,1fr)}
 .unlock-program-note{display:block;margin-top:6px;color:var(--muted);font-size:.86rem;font-weight:650}
 .unlock-chips-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:space-between;margin:16px 0 8px}
@@ -2269,7 +2257,7 @@ body.hc-print-view .sv-results-detail{margin-top:0}
 .sv-qtools{flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .sv-duplicate-btn{min-height:40px;border-radius:12px;border:1.5px solid #e4a96a;background:#fff8ec;color:#875323;font:inherit;font-weight:900;padding:8px 14px;cursor:pointer}
 .sv-duplicate-btn:hover{background:#fdeadd}
-@media(max-width:560px){.hc-unlock-all,.hc-lock-all{flex:1 1 100%}.unlock-chips{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
+@media(max-width:560px){.unlock-chips{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}}
 /* Student Voice shared comments wall */
 .voice-panel label{display:block;font-weight:900;color:#3d0c57;margin-bottom:8px}
 .voice-panel textarea{width:100%;box-sizing:border-box;min-height:110px;resize:vertical;border:2px solid #dcc3f2;border-radius:16px;padding:14px 16px;font:inherit;font-size:16px;line-height:1.55;color:#292929;background:#fff}
@@ -4858,17 +4846,6 @@ body.hc-entry-open .hc-offline{display:none!important}
       <div class="delete-dialog-actions">
         <button type="button" class="delete-cancel" id="bulkUnlockCancel">Cancel</button>
         <button type="button" class="bulk-confirm" id="bulkUnlockConfirm">Apply</button>
-      </div>
-    </div>
-  </dialog>
-  <dialog class="delete-dialog" id="weekLockDialog" aria-labelledby="weekLockTitle">
-    <div class="delete-dialog-body">
-      <h3 id="weekLockTitle">Unlock for all students</h3>
-      <p id="weekLockLead"></p>
-      <p class="auth-msg" id="weekLockMsg" aria-live="polite"></p>
-      <div class="delete-dialog-actions">
-        <button type="button" class="delete-cancel" id="weekLockCancel">Cancel</button>
-        <button type="button" class="bulk-confirm" id="weekLockConfirm">Unlock for all students</button>
       </div>
     </div>
   </dialog>
@@ -14374,7 +14351,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     paintStudentGrid();
     paintUnlockGrid();
     paintAdminGrid();
-    try{paintWeekLockBars();}catch(e){}
     try{paintAnnouncements({scroll:'preserve'});}catch(e){}
     if(selectedStudentId&&profilesById[selectedStudentId]&&studentDetail&&!studentDetail.hidden){
       renderStudentDetail(selectedStudentId,false);
@@ -14741,7 +14717,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     paintStudentGrid();
     paintUnlockGrid();
     paintAdminGrid();
-    try{paintWeekLockBars();}catch(e){}
     try{paintAnnouncements({scroll:'preserve'});}catch(e){}
     if(selectedStudentId&&profilesById[selectedStudentId]&&studentDetail&&!studentDetail.hidden){
       renderStudentDetail(selectedStudentId,false);
@@ -15925,7 +15900,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           :'Saved. '+unlockedNowText(profilesById[id]);
         q.successText=null;
         setUnlockCardMsg(id,text,'success');
-        try{paintWeekLockBars();}catch(e){}
         settleUnlock(id,true);
       })
       .catch(function(){
@@ -15972,7 +15946,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .then(function(row){
         mergeProfileRow(row);
         refreshStudentViews();
-        try{paintWeekLockBars();}catch(e){}
         var fresh=(unlockGrid&&unlockGrid.querySelector('[data-student-card="'+id+'"]'))||
           (studentGrid&&studentGrid.querySelector('[data-student-card="'+id+'"]'));
         var freshMsg=fresh?fresh.querySelector('[data-card-msg]'):null;
@@ -16471,7 +16444,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var detail=editDetail(kind,n);
         if(!detail||detail.querySelector('.hc-edit-bar'))continue;
         var unit=kind==='bcs'?'Module':'Week';
-        var programName=kind==='bcs'?'BCS':'Social Work';
         var bar=document.createElement('div');
         bar.className='hc-edit-bar';
         var btn=document.createElement('button');
@@ -16481,41 +16453,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         (function(k,index){
           btn.addEventListener('click',function(){openEditForm(k,index);});
         })(kind,n);
-        var unlockAll=document.createElement('button');
-        unlockAll.type='button';unlockAll.className='hc-unlock-all';
-        unlockAll.textContent='🔓 Unlock for all students';
-        unlockAll.setAttribute('aria-label','Unlock '+unit+' '+(n+1)+' for all '+programName+' students');
-        (function(k,index){
-          unlockAll.addEventListener('click',function(){openWeekLockConfirm(k,index,'unlock');});
-        })(kind,n);
-        var lockAll=document.createElement('button');
-        lockAll.type='button';lockAll.className='hc-lock-all';
-        lockAll.textContent='🔒 Lock for all students';
-        lockAll.setAttribute('aria-label','Lock '+unit+' '+(n+1)+' for all '+programName+' students');
-        (function(k,index){
-          lockAll.addEventListener('click',function(){openWeekLockConfirm(k,index,'lock');});
-        })(kind,n);
         var badge=document.createElement('span');
         badge.className='hc-edited-badge';
-        var status=document.createElement('span');
-        status.className='hc-week-lock-status';
-        status.setAttribute('aria-live','polite');
-        var lockMsg=document.createElement('span');
-        lockMsg.className='hc-week-lock-msg';
-        lockMsg.setAttribute('aria-live','polite');
         bar.appendChild(btn);
-        bar.appendChild(unlockAll);
-        bar.appendChild(lockAll);
         bar.appendChild(badge);
-        bar.appendChild(status);
-        bar.appendChild(lockMsg);
         var heading=detail.querySelector('h3');
         if(heading)heading.after(bar);
         else detail.appendChild(bar);
       }
     });
     paintEditBadges();
-    paintWeekLockBars();
   }
   function paintEditBadges(){
     [['sw',14],['bcs',10]].forEach(function(pair){
@@ -16528,146 +16475,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
     });
   }
-  /* Unlock or lock one week or module for every student in that
-     program, from the week or module header in Social Work Tasks
-     and BCS Tasks. Unlocking raises profiles.unlocked_until to at
-     least that week or module and never lowers a student who is
-     already further ahead. Locking lowers it to below that week or
-     module. Admin confirms first. */
-  function weekLockStudents(kind){
-    return allProfiles.filter(function(p){
-      if(p.role==='admin')return false;
-      return kind==='bcs'?p.program==='bcs':p.program!=='bcs';
-    });
-  }
-  function weekLockStatusText(kind,n){
-    var unit=kind==='bcs'?'Module':'Week';
-    var programName=kind==='bcs'?'BCS':'Social Work';
-    var students=weekLockStudents(kind);
-    if(!students.length){
-      return unit+' '+(n+1)+' unlock status: no '+programName+' students loaded yet.';
-    }
-    var unlocked=students.filter(function(p){
-      return unlockedUntil(p)>=n+1;
-    }).length;
-    return unit+' '+(n+1)+' is unlocked for '+unlocked+' of '+students.length+
-      ' '+programName+' student'+(students.length===1?'':'s')+'.';
-  }
-  function paintWeekLockBars(){
-    [['sw',14],['bcs',10]].forEach(function(pair){
-      var kind=pair[0];
-      for(var n=0;n<pair[1];n++){
-        var detail=editDetail(kind,n);
-        if(!detail)continue;
-        var status=detail.querySelector('.hc-week-lock-status');
-        if(status)status.textContent=weekLockStatusText(kind,n);
-      }
-    });
-  }
-  function setWeekLockMsg(kind,n,text,type){
-    var detail=editDetail(kind,n);
-    if(!detail)return;
-    var el=detail.querySelector('.hc-week-lock-msg');
-    if(!el)return;
-    el.textContent=text||'';
-    el.className='hc-week-lock-msg'+(text?' '+(type||'error'):'');
-  }
-  var weekLockPlan=null,weekLockReturnFocus=null;
-  function openWeekLockConfirm(kind,n,mode){
-    if(!isApprovedAdmin(profile))return;
-    var unit=kind==='bcs'?'Module':'Week';
-    var units=kind==='bcs'?'modules':'weeks';
-    var programName=kind==='bcs'?'BCS':'Social Work';
-    var weekNo=n+1;
-    var students=weekLockStudents(kind);
-    setWeekLockMsg(kind,n,'');
-    if(!students.length){
-      setWeekLockMsg(kind,n,'No '+programName+' students are loaded yet. Open Unlock Tasks, tap Refresh list, then try again.');
-      return;
-    }
-    var changing=students.map(function(p){
-      var cur=unlockedUntil(p);
-      var next=mode==='unlock'?Math.max(cur,weekNo):Math.min(cur,weekNo-1);
-      return {profile:p,next:next,changed:next!==cur};
-    }).filter(function(item){return item.changed;});
-    if(!changing.length){
-      setWeekLockMsg(kind,n,mode==='unlock'
-        ?unit+' '+weekNo+' is already unlocked for all '+students.length+' '+programName+' students.'
-        :unit+' '+weekNo+' is already locked for all '+students.length+' '+programName+' students.',
-        'success');
-      return;
-    }
-    weekLockPlan={kind:kind,n:n,mode:mode,changing:changing,total:students.length};
-    var dialog=$('weekLockDialog'),title=$('weekLockTitle'),lead=$('weekLockLead');
-    var dialogMsg=$('weekLockMsg'),confirmBtn=$('weekLockConfirm');
-    if(!dialog||!confirmBtn)return;
-    if(title)title.textContent=(mode==='unlock'?'Unlock ':'Lock ')+unit+' '+weekNo+' for all students';
-    if(lead)lead.textContent=mode==='unlock'
-      ?'This unlocks '+unit+' '+weekNo+' for '+changing.length+' of '+students.length+' '+
-        programName+' students who are not unlocked to '+unit+' '+weekNo+' yet. '+
-        'Students already unlocked beyond '+unit+' '+weekNo+' stay where they are. '+
-        'Changes open next time each student enters the handbook.'
-      :'This locks '+unit+' '+weekNo+' and the '+units+' after it for '+changing.length+
-        ' of '+students.length+' '+programName+' students. '+
-        'Students unlocked only to '+(weekNo>1?unit+' '+(weekNo-1):'no '+units)+' or earlier do not change. '+
-        'This takes effect next time each student enters the handbook.';
-    setMsg(dialogMsg,'');
-    confirmBtn.disabled=false;
-    confirmBtn.textContent=mode==='unlock'?'Unlock for all students':'Lock for all students';
-    weekLockReturnFocus=document.activeElement;
-    if(dialog.showModal)dialog.showModal();
-    else dialog.setAttribute('open','');
-    setTimeout(function(){confirmBtn.focus();},0);
-  }
-  function closeWeekLock(){
-    var dialog=$('weekLockDialog');
-    weekLockPlan=null;
-    if(dialog&&dialog.close)dialog.close();
-    else if(dialog)dialog.removeAttribute('open');
-    if(weekLockReturnFocus&&weekLockReturnFocus.focus)weekLockReturnFocus.focus();
-  }
-  var weekLockCancelBtn=$('weekLockCancel'),weekLockConfirmBtn=$('weekLockConfirm');
-  if(weekLockCancelBtn)weekLockCancelBtn.addEventListener('click',closeWeekLock);
-  if(weekLockConfirmBtn)weekLockConfirmBtn.addEventListener('click',function(){
-    if(!weekLockPlan||!weekLockPlan.changing.length){closeWeekLock();return;}
-    var plan=weekLockPlan;
-    var unit=plan.kind==='bcs'?'Module':'Week';
-    var weekNo=plan.n+1;
-    closeWeekLock();
-    var total=plan.changing.length,done=0,settled=0;
-    setWeekLockMsg(plan.kind,plan.n,'Saving 0 of '+total+' students… The page stays clickable while this saves.','success');
-    plan.changing.forEach(function(item){
-      queueUnlock(item.profile.id,item.next).then(function(ok){
-        settled++;
-        if(ok)done++;
-        if(settled<total){
-          setWeekLockMsg(plan.kind,plan.n,'Saving '+settled+' of '+total+' students… The page stays clickable while this saves.','success');
-          return;
-        }
-        refreshStudentViews();
-        paintWeekLockBars();
-        var text,type;
-        if(done===total){
-          text=(plan.mode==='unlock'?'Unlocked ':'Locked ')+unit+' '+weekNo+' for '+done+
-            ' student'+(done===1?'':'s')+'. '+
-            (plan.mode==='unlock'
-              ?'Changes open next time they enter the handbook.'
-              :'This takes effect next time they enter the handbook.');
-          type='success';
-        }else if(done>0){
-          text='Updated '+done+' of '+total+' students for '+unit+' '+weekNo+
-            '. The rest were put back. Check your connection and try again for them.';
-          type='error';
-        }else{
-          text='That change did not save and was put back. Check your connection and try again.';
-          type='error';
-        }
-        setWeekLockMsg(plan.kind,plan.n,text,type);
-        setMsg(unlockMsg,text,type==='success'?'success':'');
-        hcToast(text,type);
-      });
-    });
-  });
   function applyStoredEdits(attempt){
     attempt=attempt||0;
     var pending=false;
