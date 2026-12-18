@@ -3812,6 +3812,13 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
 .ts-phone-card .ts-phone-actions .ts-mini.reset{flex:0 1 auto;font-size:.9rem}
 @media(max-width:560px){.ts-phone-meta{grid-template-columns:1fr}.ts-phone-head{align-items:flex-start}.ts-phone-card .ts-phone-actions .ts-mini.reset{flex:1}}
 .ts-scan-requested{margin:12px 0 0;color:#ffd9a8;font-weight:850;line-height:1.45}
+.ts-phone-summary{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ts-phone-group-head{display:flex;align-items:center;gap:10px;margin:20px 0 0;color:var(--purple);font-size:1rem}
+.ts-phone-group-head .ts-chip{font-size:.8rem}
+.ts-phone-group-head small{color:var(--muted);font-weight:650}
+.ts-scan-secondary{border:1.5px solid rgba(255,255,255,.55);border-radius:14px;padding:14px;font-size:1.05rem;font-weight:850;background:rgba(255,255,255,.12);color:#fff;width:100%}
+.ts-scan-secondary:disabled{opacity:.55}
+.ts-scan-approved{display:inline-block;margin-top:14px;background:rgba(46,158,99,.3);border:1px solid rgba(255,255,255,.35);color:#eafff1;font-weight:850;border-radius:99px;padding:5px 14px}
 .ts-phone-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ts-phone-actions .ts-mini.approve{background:#1d6b40;border-color:#1d6b40;color:#fff}
 .ts-phone-actions .ts-mini.block{background:#fff;border-color:#f3b8b8;color:#b91c1c}
@@ -27048,7 +27055,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
    request_timesheet_device with the saved name, device_id and
    secret returns the current approval status and open clock in,
    so a pending phone can wait on the scan screen and an approved
-   phone opens straight on the clock buttons. Admin manual
+   phone opens straight on the clock buttons. The phone identity
+   (name, device_id, secret, approval and open clock in session)
+   is kept redundantly in localStorage, a long life cookie and
+   IndexedDB, restored from whichever copy survives and never
+   overwritten, so scanning in a different in app browser or
+   after storage eviction does not invent a new phone. If the
+   server still says another phone is approved, the scan screen
+   offers Request approval again and Admin approves or transfers
+   in Phone approvals; it is never a dead end. Admin manual
    entries are exempt from the geofence. Entries live in
    public.timesheet_entries and are read back here for the student
    calendar and the Admin register. Phone approvals are read from
@@ -27345,50 +27360,218 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   /* This phone's timesheet identity: full name, device_id and
      secret, created once on first scan and then persisted exactly
-     as first saved. They are never regenerated or overwritten on
-     later scans, Check again or polling, because Admin approves
-     that exact device_id and secret. If any one of them changed,
-     the approved phone would keep looking pending. The three
-     values are also mirrored in their own keys so a damaged JSON
-     record cannot lose them. Name matching is case insensitive:
-     a differently cased copy of the same name is the same name,
-     and the exact first saved spelling is kept and sent. */
+     as first saved. Admin approves that exact device_id and
+     secret, so they are never regenerated or overwritten on later
+     scans, Check again or polling. The identity lives in three
+     places at once, localStorage, a long life cookie and
+     IndexedDB, plus an in memory cache for this session, because
+     a QR scan can open in an in app browser whose storage is
+     separate from Safari, and phone browsers evict script storage.
+     On load the best surviving copy wins, approved first, then
+     the earliest request, and is written back to every store so
+     the copies heal each other. No request is sent and no name is
+     asked until IndexedDB has been checked, so a slow restore can
+     never create a duplicate phone. One phone, one name, forever:
+     the first name is locked to this phone and no other name, from
+     the form, a logged in account or a reply, replaces it. */
+  var scanIdentityCache=null,scanHydrated=false,scanHydratePromise=null;
+  var scanLabelUnsupported=false,scanIdbQueue=Promise.resolve();
+  var VAULT_COOKIE='hc_ts_device_v2';
+  function normScanDev(raw){
+    if(!raw||typeof raw!=='object')return null;
+    var d={
+      name:clean(raw.name||raw.n||''),
+      deviceId:String(raw.deviceId||raw.i||''),
+      secret:String(raw.secret||raw.s||''),
+      status:normDeviceStatus(raw.status||raw.st||''),
+      reason:String(raw.reason||''),
+      userId:String(raw.userId||raw.u||''),
+      requestedAt:String(raw.requestedAt||raw.r||''),
+      identityCreatedAt:String(raw.identityCreatedAt||raw.ic||''),
+      transferRequestedAt:String(raw.transferRequestedAt||raw.tr||''),
+      approvedAt:String(raw.approvedAt||''),
+      everApproved:raw.everApproved===true||raw.ea===1,
+      deviceLabel:clean(raw.deviceLabel||raw.l||''),
+      isOpenKnown:raw.isOpenKnown===true||raw.ok===1,
+      isOpen:raw.isOpen===true||raw.op===1,
+      openIn:String(raw.openIn||raw.oi||''),
+      updatedAt:Number(raw.updatedAt||raw.up||0)||0
+    };
+    if(d.status==='approved'){d.everApproved=true;d.reason='';}
+    if(!d.isOpen)d.openIn=d.isOpenKnown?'':d.openIn;
+    return d;
+  }
+  function scanDevScore(d){
+    if(!d)return -1;
+    var score=0;
+    if(d.deviceId&&d.secret)score+=100;
+    if(d.name)score+=10;
+    if(d.status==='approved')score+=40;
+    else if(d.status)score+=20;
+    if(d.everApproved)score+=15;
+    if(d.userId)score+=3;
+    if(d.isOpenKnown&&d.isOpen)score+=2;
+    return score;
+  }
+  function pickScanDev(list){
+    var best=null;
+    (list||[]).forEach(function(d){
+      if(!d)return;
+      if(!best){best=d;return;}
+      var ds=scanDevScore(d),bs=scanDevScore(best);
+      if(ds>bs){best=d;return;}
+      if(ds===bs&&d.deviceId&&best.deviceId&&
+         d.deviceId!==best.deviceId){
+        /* Duplicate requests for one student: the earliest phone
+           identity wins, so Admin approving the first request is
+           the phone this browser keeps using. */
+        var dt=Date.parse(d.identityCreatedAt||d.requestedAt||'')||Infinity;
+        var bt=Date.parse(best.identityCreatedAt||best.requestedAt||'')||Infinity;
+        if(dt<bt)best=d;
+      }
+    });
+    if(best){
+      (list||[]).forEach(function(d){
+        if(!d||d===best||!d.deviceId||d.deviceId!==best.deviceId)return;
+        if(!best.name&&d.name)best.name=d.name;
+        if(d.status==='approved'){
+          best.status='approved';best.everApproved=true;best.reason='';
+        }
+        if(d.everApproved)best.everApproved=true;
+        if(!best.userId&&d.userId)best.userId=d.userId;
+        if(!best.requestedAt&&d.requestedAt)best.requestedAt=d.requestedAt;
+        if(!best.identityCreatedAt&&d.identityCreatedAt)
+          best.identityCreatedAt=d.identityCreatedAt;
+        if(d.isOpenKnown&&(d.updatedAt||0)>=(best.updatedAt||0)){
+          best.isOpenKnown=true;best.isOpen=d.isOpen;
+          best.openIn=d.isOpen?d.openIn:'';
+        }
+      });
+    }
+    return best;
+  }
+  function readCookieVault(){
+    try{
+      var parts=String(document.cookie||'').split(';');
+      for(var i=0;i<parts.length;i++){
+        var part=parts[i].trim();
+        if(part.indexOf(VAULT_COOKIE+'=')===0)
+          return normScanDev(JSON.parse(
+            decodeURIComponent(part.slice(VAULT_COOKIE.length+1))));
+      }
+    }catch(e){}
+    return null;
+  }
+  function writeCookieVault(dev){
+    try{
+      var value=encodeURIComponent(JSON.stringify({
+        n:dev.name,i:dev.deviceId,s:dev.secret,st:dev.status,
+        u:dev.userId,r:dev.requestedAt,ic:dev.identityCreatedAt,
+        tr:dev.transferRequestedAt,ea:dev.everApproved?1:0,
+        l:dev.deviceLabel,ok:dev.isOpenKnown?1:0,op:dev.isOpen?1:0,
+        oi:dev.openIn,up:dev.updatedAt}));
+      document.cookie=VAULT_COOKIE+'='+value+
+        '; Max-Age=34560000; Path=/; SameSite=Lax'+
+        (window.location.protocol==='https:'?'; Secure':'');
+    }catch(e){}
+  }
+  function idbOpen(){
+    return new Promise(function(resolve,reject){
+      if(!window.indexedDB){reject(new Error('no indexeddb'));return;}
+      var req=indexedDB.open('hc-timesheet-vault',1);
+      req.onupgradeneeded=function(){
+        req.result.createObjectStore('identity');
+      };
+      req.onsuccess=function(){resolve(req.result);};
+      req.onerror=function(){reject(req.error);};
+      req.onblocked=function(){reject(new Error('indexeddb blocked'));};
+    });
+  }
+  function idbVaultGet(){
+    return idbOpen().then(function(db){
+      return new Promise(function(resolve){
+        try{
+          var req=db.transaction('identity','readonly')
+            .objectStore('identity').get('device');
+          req.onsuccess=function(){resolve(normScanDev(req.result));};
+          req.onerror=function(){resolve(null);};
+        }catch(e){resolve(null);}
+      });
+    }).catch(function(){return null;});
+  }
+  function idbVaultPut(dev){
+    var snapshot=Object.assign({},dev);
+    scanIdbQueue=scanIdbQueue.then(function(){
+      return idbOpen().then(function(db){
+        return new Promise(function(resolve){
+          try{
+            var tx=db.transaction('identity','readwrite');
+            tx.objectStore('identity').put(snapshot,'device');
+            tx.oncomplete=function(){resolve();};
+            tx.onerror=function(){resolve();};
+            tx.onabort=function(){resolve();};
+          }catch(e){resolve();}
+        });
+      }).catch(function(){});
+    });
+    return scanIdbQueue;
+  }
   function readScanDevice(){
-    var dev=null;
+    if(scanIdentityCache)return Object.assign({},scanIdentityCache);
+    var candidates=[];
     try{
-      var saved=JSON.parse(
-        localStorage.getItem('hc-timesheet-device-v1')||'null');
-      if(saved&&typeof saved==='object')dev=saved;
+      candidates.push(normScanDev(JSON.parse(
+        localStorage.getItem('hc-timesheet-device-v1')||'null')));
     }catch(e){}
-    if(!dev)dev={name:'',status:''};
     try{
-      if(!clean(dev.name))
-        dev.name=localStorage.getItem('hc-timesheet-name')||'';
-      if(!dev.deviceId)
-        dev.deviceId=localStorage.getItem('hc-timesheet-device-id')||'';
-      if(!dev.secret)
-        dev.secret=localStorage.getItem('hc-timesheet-secret')||'';
-      if(!dev.status)
-        dev.status=localStorage.getItem('hc-timesheet-status')||'';
-      if(!dev.userId)
-        dev.userId=localStorage.getItem('hc-timesheet-user-id')||'';
-      if(!dev.requestedAt)
-        dev.requestedAt=localStorage.getItem('hc-timesheet-requested-at')||'';
-      if(dev.status==='approved')dev.reason='';
+      candidates.push(normScanDev({
+        name:localStorage.getItem('hc-timesheet-name')||'',
+        deviceId:localStorage.getItem('hc-timesheet-device-id')||'',
+        secret:localStorage.getItem('hc-timesheet-secret')||'',
+        status:localStorage.getItem('hc-timesheet-status')||'',
+        userId:localStorage.getItem('hc-timesheet-user-id')||'',
+        requestedAt:localStorage.getItem('hc-timesheet-requested-at')||''
+      }));
     }catch(e){}
-    /* Older scan flow saved the confirmed name on this phone.
-       Keep that name so the student is not asked again; the phone
-       still goes through Admin approval like any first scan. */
-    if(!clean(dev.name)){
+    candidates.push(readCookieVault());
+    var dev=pickScanDev(candidates);
+    if(!dev||(!dev.name&&!dev.deviceId)){
+      dev=dev||normScanDev({});
+      /* Older scan flow saved the confirmed name on this phone.
+         Keep that name so the student is not asked again; the
+         phone still goes through Admin approval like any first
+         scan. */
       try{
         var old=JSON.parse(localStorage.getItem('hc-scan-name')||'null');
-        if(old&&clean(old.name))dev.name=clean(old.name);
+        if(old&&clean(old.name)&&!dev.name)dev.name=clean(old.name);
       }catch(e){}
     }
-    if(!dev.status)dev.status='';
-    return dev;
+    scanIdentityCache=dev;
+    return Object.assign({},dev);
   }
-  function saveScanDevice(dev){
+  function saveScanDevice(dev,allowReplace){
+    dev=normScanDev(dev)||normScanDev({});
+    var cache=scanIdentityCache;
+    if(cache&&cache.deviceId&&cache.secret&&!allowReplace){
+      /* Never overwrite a complete saved identity with a different
+         one. Only hydration may replace it, and only with a
+         better surviving copy, approved or earlier. */
+      if(dev.deviceId!==cache.deviceId||dev.secret!==cache.secret){
+        dev.deviceId=cache.deviceId;
+        dev.secret=cache.secret;
+        if(cache.name)dev.name=cache.name;
+        if(cache.everApproved)dev.everApproved=true;
+        if(cache.status==='approved'&&dev.status!=='blocked'){
+          dev.status='approved';dev.reason='';
+        }
+      }else if(cache.name&&dev.name&&
+               clean(dev.name).toLowerCase()!==clean(cache.name).toLowerCase()){
+        dev.name=cache.name;
+      }
+    }
+    if(dev.status==='approved'){dev.everApproved=true;dev.reason='';}
+    dev.updatedAt=Date.now();
+    scanIdentityCache=Object.assign({},dev);
     try{
       localStorage.setItem('hc-timesheet-device-v1',JSON.stringify(dev));
       if(clean(dev.name))
@@ -27397,10 +27580,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         localStorage.setItem('hc-timesheet-device-id',dev.deviceId);
       if(dev.secret)
         localStorage.setItem('hc-timesheet-secret',dev.secret);
-      /* Approved state persists on this phone in its own keys as
-         well as the JSON record, so every later scan opens
-         straight on Clock in and Clock out while the server is
-         verified silently in the background. */
       if(dev.status)
         localStorage.setItem('hc-timesheet-status',dev.status);
       else localStorage.removeItem('hc-timesheet-status');
@@ -27411,26 +27590,91 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         localStorage.setItem('hc-timesheet-requested-at',dev.requestedAt);
       else localStorage.removeItem('hc-timesheet-requested-at');
     }catch(e){}
-    return dev;
+    writeCookieVault(dev);
+    idbVaultPut(dev);
+    return Object.assign({},dev);
+  }
+  function hydrateScanDevice(){
+    if(scanHydratePromise)return scanHydratePromise;
+    try{
+      if(navigator.storage&&navigator.storage.persist)
+        navigator.storage.persist();
+    }catch(e){}
+    try{localStorage.removeItem('hc-timesheet-label-unsupported');}catch(e){}
+    var timeout=new Promise(function(resolve){
+      setTimeout(function(){resolve(null);},1200);
+    });
+    scanHydratePromise=Promise.race([idbVaultGet(),timeout])
+      .then(function(fromIdb){
+        var current=readScanDevice();
+        var picked=pickScanDev([current,fromIdb]);
+        scanHydrated=true;
+        if(picked)
+          saveScanDevice(picked,
+            picked.deviceId!==current.deviceId||
+            picked.secret!==current.secret);
+        if(scanMode)renderScan(true);
+        return readScanDevice();
+      }).catch(function(){
+        scanHydrated=true;
+        return readScanDevice();
+      });
+    return scanHydratePromise;
+  }
+  function newScanDeviceId(){
+    if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+    return 'ts-'+randomSecret().slice(0,32);
+  }
+  function withIdentityLock(fn){
+    /* One identity creation at a time, across tabs of the same
+       browser too. Inside the lock the stores are re-read, so a
+       second tab or a second scan handler finds the identity the
+       first one just saved instead of inventing another phone
+       and sending a second approval request. */
+    try{
+      if(navigator.locks&&navigator.locks.request)
+        return navigator.locks.request('hc-timesheet-identity',fn);
+    }catch(e){}
+    return fn();
+  }
+  function refreshScanDeviceFromStores(){
+    scanIdentityCache=null;
+    var current=readScanDevice();
+    return idbVaultGet().then(function(fromIdb){
+      var picked=pickScanDev([current,fromIdb]);
+      if(picked)
+        saveScanDevice(picked,
+          picked.deviceId!==current.deviceId||
+          picked.secret!==current.secret);
+      return readScanDevice();
+    });
   }
   function ensureScanDevice(name){
     var dev=readScanDevice();
-    /* One phone, one name, forever. The first name requested on
-       this phone is locked to it: no change name option, and any
-       other name, from the form, a logged in account or a reply,
-       is blocked and never replaces it. A case only difference is
-       the same name. Admin resetting the phone approval is the
-       only way this phone starts again, still with this name. */
     if(clean(name)&&!clean(dev.name))dev.name=clean(name);
-    /* Exact first saved device_id wins, even if the handbook
-       device id key was later cleared or regenerated. Only a
-       phone with no saved device_id adopts one, once. */
-    if(!dev.deviceId)dev.deviceId=deviceId();
-    /* Secret is generated once, saved before any request is sent,
-       and never regenerated while one is saved. */
-    if(!dev.secret)dev.secret=randomSecret();
+    if(!dev.deviceId||!dev.secret){
+      /* No complete identity survives in any store. Create the
+         pair once, together. Never adopt the handbook login
+         device id and never use a shared fallback id: either one
+         pairs an old device_id with a new secret and the server
+         can only answer device mismatch forever. A fresh pair is
+         a clean request Admin can approve or transfer. The name
+         and any open clock in session stay, so clocking out still
+         closes the same session after approval. */
+      dev.deviceId=newScanDeviceId();
+      dev.secret=randomSecret();
+      dev.identityCreatedAt=new Date().toISOString();
+      dev.everApproved=false;
+      dev.approvedAt='';
+      dev.transferRequestedAt='';
+      dev.requestedAt='';
+      dev.reason='';
+      if(dev.status==='approved')dev.status='';
+    }
+    if(!dev.identityCreatedAt)
+      dev.identityCreatedAt=dev.requestedAt||new Date().toISOString();
     if(!dev.status)dev.status='';
-    if(dev.status==='approved')dev.reason='';
+    if(dev.status==='approved'){dev.reason='';dev.everApproved=true;}
     return saveScanDevice(dev);
   }
   function rpcObject(data){
@@ -27477,13 +27721,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function deviceReasonMsg(reason){
     if(reason==='another_phone')
-      return 'Another phone is already approved for this name. '+
-        'Ask Admin to reset that phone in Timesheet, Phone '+
-        'approvals, then this screen updates by itself.';
+      return 'This phone is not approved yet. Another phone or '+
+        'browser is approved for this name. Tap Request approval '+
+        'again, then ask your supervisor to approve this phone '+
+        'in Timesheet, Phone approvals. This screen updates by '+
+        'itself once approved.';
     if(reason==='device_mismatch')
-      return 'This phone does not match the phone saved for this '+
-        'name. Ask Admin to reset the phone in Timesheet, Phone '+
-        'approvals, then this screen updates by itself.';
+      return 'This phone is not approved yet. It does not match '+
+        'the phone saved for this name. Tap Request approval '+
+        'again, then ask your supervisor to approve this phone '+
+        'in Timesheet, Phone approvals. This screen updates by '+
+        'itself once approved.';
     if(reason==='name_not_found')
       return 'That full name was not found and is locked to this '+
         'phone. Ask Admin to fix the student record or reset '+
@@ -27515,14 +27763,23 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
          never the waiting screen. */
       dev.reason='';
       dev.status='approved';
+      dev.everApproved=true;
+      if(!dev.approvedAt)dev.approvedAt=new Date().toISOString();
     }else if(d.ok===false||d.success===false){
-      /* A refused request is not approval and not plain waiting:
-         keep the last known status, remember why, and let the
-         scan screen say what Admin must fix instead of showing
-         Waiting for supervisor approval forever. */
+      /* A refused request is not a dead end. Another phone or a
+         mismatch means this identity is not the approved one:
+         keep the name and any open clock in session, mark this
+         phone as waiting, and let the student tap Request
+         approval again so Admin can approve or transfer. An
+         identity this phone already knows as approved keeps its
+         approved clock screen; only an actual clock attempt the
+         server refuses moves it to the request again screen. */
       dev.reason=String(d.reason||d.error||'');
-      if(status)dev.status=status;
-      else if(!dev.status)dev.status='pending';
+      if(dev.status==='approved'&&dev.everApproved&&
+         (dev.reason==='another_phone'||dev.reason==='device_mismatch')){
+        dev.reason='';
+      }else if(status&&status!=='approved')dev.status=status;
+      else dev.status='pending';
     }else{
       dev.reason='';
       dev.status=status||fallbackStatus||dev.status||'pending';
@@ -27541,6 +27798,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       dev.userId=d.user_id||d.student_id||entryUserId;
     var openEntry=(d.open_entry&&typeof d.open_entry==='object')
       ?d.open_entry:null;
+    var replyEntry=(d.entry&&typeof d.entry==='object')?d.entry:null;
+    if(!openEntry&&replyEntry&&replyEntry.clock_in&&!replyEntry.clock_out)
+      openEntry=replyEntry;
     var openIn=d.open_clock_in||d.open_in||d.current_clock_in||
       (openEntry?openEntry.clock_in:'')||'';
     var openKnown=false,isOpen=false;
@@ -27554,6 +27814,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       openKnown=true;isOpen=d.open;
     }else if(openIn||openEntry){
       openKnown=true;isOpen=true;
+    }else if(replyEntry&&replyEntry.clock_in&&replyEntry.clock_out){
+      openKnown=true;isOpen=false;
     }
     if(openKnown){
       dev.isOpenKnown=true;
@@ -27564,7 +27826,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       dev.deviceLabel=clean(d.device_label||d.label);
     var requestedAt=d.requested_at||d.request_time||d.requested_time||
       d.created_at||d.device_created_at||'';
-    if(requestedAt&&!isNaN(new Date(requestedAt).getTime()))
+    if(requestedAt&&!isNaN(new Date(requestedAt).getTime())&&
+       !dev.requestedAt)
       dev.requestedAt=requestedAt;
     if(d.location&&typeof d.location==='object')applyLoc(d.location);
     else if(d.address||d.latitude||d.longitude)applyLoc(d);
@@ -27624,64 +27887,104 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function scanDeviceLabel(){
     return parseUserAgent(navigator.userAgent||'').label;
   }
-  function requestScanDevice(name,fallbackStatus){
-    var c=client();
-    /* Saved to this phone first, exactly as sent below, so the
-       phone Admin approves is the phone that keeps checking. */
-    var dev=ensureScanDevice(name);
-    if(!dev.requestedAt&&!dev.status){
-      dev.requestedAt=new Date().toISOString();
-      saveScanDevice(dev);
-    }
-    if(!c)return Promise.reject(new Error(
-      'The timesheet service could not load. Check your connection and scan the QR code again.'));
+  function requestScanDevice(name,fallbackStatus,opts){
+    opts=opts||{};
+    /* One request at a time for this phone. Polling, Check again,
+       focus and pageshow all share the same in flight request, so
+       reloads and double taps cannot create duplicate phones. */
     if(scanCheckPromise)return scanCheckPromise;
     scanCheckBusy=true;
-    scanLastCheck=Date.now();
-    scanRequestFailed=false;
-    dev.deviceLabel=scanDeviceLabel();
-    saveScanDevice(dev);
-    var labelUnsupported=false;
-    try{labelUnsupported=
-      localStorage.getItem('hc-timesheet-label-unsupported')==='1';}catch(e){}
-    function callRequest(withLabel){
-      var params={p_full_name:dev.name,p_device_id:dev.deviceId,
-        p_secret:dev.secret};
-      if(withLabel)params.p_device_label=dev.deviceLabel;
-      return c.rpc('request_timesheet_device',params);
-    }
-    /* Send the phone model and browser as p_device_label when the
-       backend accepts it. If that function signature does not
-       exist yet, fall back to the original request so approval
-       never breaks, and remember not to retry the label. */
-    scanCheckPromise=(labelUnsupported?callRequest(false):callRequest(true))
-      .then(function(res){
-        if(res.error&&!labelUnsupported&&
-           /p_device_label|could not find the function|function .*request_timesheet_device|schema cache/i
-             .test(String(res.error.message||''))){
-          try{localStorage.setItem(
-            'hc-timesheet-label-unsupported','1');}catch(e){}
-          return callRequest(false);
-        }
-        return res;
-      }).then(function(res){
-      scanCheckBusy=false;scanCheckPromise=null;
+    scanCheckPromise=withIdentityLock(function(){
+      return hydrateScanDevice().then(function(){
+        var existing=readScanDevice();
+        if(existing.deviceId&&existing.secret)return existing;
+        return refreshScanDeviceFromStores();
+      }).then(function(existing){
+        /* Polling only verifies an identity that already exists.
+           It never creates a device or a new approval request.
+           Only a student action, entering the name first time,
+           tapping Request approval again, Check again or Clock,
+           may create the one identity, inside this lock. */
+        if((!existing.deviceId||!existing.secret)&&!opts.create)
+          return null;
+        return ensureScanDevice(name);
+      });
+    }).then(function(dev){
+      if(!dev)return null;
+      var c=client();
+      /* Saved to this phone first, in every store, exactly as
+         sent below, so the phone Admin approves is the phone
+         that keeps checking. */
+      if(!dev.requestedAt&&dev.status!=='approved'){
+        dev.requestedAt=new Date().toISOString();
+        dev=saveScanDevice(dev);
+      }
+      if(opts.explicit){
+        dev.transferRequestedAt=new Date().toISOString();
+        dev=saveScanDevice(dev);
+      }
+      if(!c)throw new Error(
+        'The timesheet service could not load. Check your connection and scan the QR code again.');
+      scanLastCheck=Date.now();
+      scanRequestFailed=false;
+      dev.deviceLabel=scanDeviceLabel();
+      dev=saveScanDevice(dev);
+      function callRequest(withLabel){
+        var params={p_full_name:dev.name,p_device_id:dev.deviceId,
+          p_secret:dev.secret};
+        if(withLabel)params.p_device_label=dev.deviceLabel;
+        return c.rpc('request_timesheet_device',params);
+      }
+      /* Send the phone model and browser as p_device_label on
+         every fresh page load. Only if this backend function has
+         no label parameter yet, fall back to the original request
+         for this session so approval never breaks. The fallback
+         is never saved on the phone: a saved flag once stopped
+         labels reaching Admin forever after the backend gained
+         the parameter, leaving Phone model blank. */
+      return (scanLabelUnsupported?callRequest(false):callRequest(true))
+        .then(function(res){
+          if(res.error&&!scanLabelUnsupported&&
+             /p_device_label|could not find the function|function .*request_timesheet_device|schema cache/i
+               .test(String(res.error.message||''))){
+            scanLabelUnsupported=true;
+            return callRequest(false);
+          }
+          return res;
+        });
+    }).then(function(res){
+      if(!res){
+        if(scanMode)renderScan(true);
+        return readScanDevice();
+      }
       if(res.error)throw res.error;
       var applied=applyDeviceResponse(res.data,fallbackStatus);
       /* Approved: Clock in and Clock out show immediately, with
-         no tap and no leftover waiting message. Refused: say why
-         instead of leaving the waiting message up. */
+         no tap and no leftover waiting message. Refused: say
+         this phone is not approved yet and offer Request
+         approval again, never a dead end. */
       if(applied.dev.status==='approved'&&!applied.dev.reason){
         scanMsgText='';scanMsgOk=true;
       }else if(applied.dev.reason){
         scanMsgText=deviceReasonMsg(applied.dev.reason);
         scanMsgOk=false;
+      }else if(opts.explicit&&applied.dev.status==='pending'){
+        scanMsgText='Request sent at '+
+          fmtDateTimeExact(applied.dev.transferRequestedAt||
+            new Date().toISOString())+
+          '. Waiting for supervisor approval.';
+        scanMsgOk=true;
       }
       if(scanMode)renderScan(true);
       return applied.dev;
     }).catch(function(err){
-      scanCheckBusy=false;scanCheckPromise=null;
       scanRequestFailed=true;
+      throw err;
+    }).then(function(dev){
+      scanCheckBusy=false;scanCheckPromise=null;
+      return dev;
+    },function(err){
+      scanCheckBusy=false;scanCheckPromise=null;
       throw err;
     });
     return scanCheckPromise;
@@ -27700,6 +28003,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(scanCheckBusy)return scanCheckPromise||Promise.resolve(dev);
     if(scanAutoFor===p.id&&Date.now()-scanAutoAt<10000)
       return Promise.resolve(dev);
+    if(scanAutoFor===p.id&&dev.name&&dev.deviceId&&dev.secret){
+      /* Already registered once this session. Polling from here
+         only verifies that same identity, never creates another
+         device or approval request. */
+      scanAutoAt=Date.now();
+      return checkScanDevice(false,false,false);
+    }
     var name=clean(p.full_name);
     if(!name||/^(admin|profile|supervisor)$/i.test(name))
       name=clean(dev.name)||clean(p.username)||'Student';
@@ -27709,7 +28019,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
        request approval for this exact phone with no name or
        password asked. Supervisor approval still decides, so the
        fallback is the last known status, never approved. */
-    return requestScanDevice(name,dev.status||'pending')
+    return requestScanDevice(name,dev.status||'pending',{create:true})
       .then(function(updated){
       if(updated.status==='approved'){
         scanMsgText='';scanSig='';
@@ -27721,26 +28031,32 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       throw err;
     });
   }
-  function checkScanDevice(force){
+  function checkScanDevice(force,explicit,create){
     var dev=readScanDevice();
+    if(!scanHydrated&&dev.status!=='approved'){
+      return hydrateScanDevice().then(function(){
+        return checkScanDevice(force,explicit,create);
+      });
+    }
     if(!dev.name){
       if(loggedStudent())return autoRegisterLoggedStudent();
       return Promise.resolve(dev);
     }
     /* Always check the exact saved name, device_id and secret
        with request_timesheet_device, logged in or not. That call
-       returns the current status for this phone, so the moment
-       Admin approves it, the reply is approved and the clock
-       screen replaces the waiting screen by itself. A logged in
-       session must never skip or replace this check. */
-    if(scanCheckBusy){
-      if(force&&scanCheckPromise)
-        return scanCheckPromise.then(
-          function(){return checkScanDevice(true);},
-          function(){return checkScanDevice(true);});
-      return scanCheckPromise||Promise.resolve(dev);
-    }
-    return requestScanDevice(dev.name,dev.status||'pending')
+       is idempotent for this identity and returns the current
+       status, so the moment Admin approves it, the reply is
+       approved and the clock screen replaces the waiting screen
+       by itself. A logged in session must never skip or replace
+       this check. An in flight check already counts as the
+       request, including a tap on Request approval again, so it
+       is shared instead of chained into a duplicate call. */
+    if(scanCheckBusy)return scanCheckPromise||Promise.resolve(dev);
+    if(!force&&Date.now()-scanLastCheck<2500)
+      return Promise.resolve(dev);
+    return requestScanDevice(dev.name,dev.status||'pending',
+      {explicit:!!explicit,
+       create:create!==undefined?!!create:!!(force||explicit)})
       .then(function(updated){
         if(updated.status==='approved'&&!updated.reason)
           scanMsgText='';
@@ -27781,7 +28097,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var dev=readScanDevice();
     var student=loggedStudent();
     var kind;
-    if(dev.status==='approved')kind='clock';
+    /* An approved phone opens straight on Clock in and Clock out
+       from its saved state, even while IndexedDB is still being
+       checked in the background. Every other phone waits for
+       that check first, so a restored identity is never replaced
+       by a name form or a duplicate request. */
+    if(dev.status==='approved'&&dev.deviceId&&dev.secret)kind='clock';
+    else if(!scanHydrated)kind='loading';
+    else if(dev.name&&(!dev.deviceId||!dev.secret))kind='transfer';
+    else if(dev.reason==='another_phone'||dev.reason==='device_mismatch')
+      kind='transfer';
     else if(dev.status==='pending'||dev.reason)kind='pending';
     else if(dev.status==='blocked')kind='blocked';
     else if(scanRequestFailed&&dev.name)kind='retry';
@@ -27791,11 +28116,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     else kind='name';
     if(kind==='clock'&&/waiting|approval/i.test(scanMsgText))
       scanMsgText='';
-    var sig=[kind,dev.name,dev.status,dev.reason||'',dev.requestedAt||'',dev.openIn||'',
+    var sig=[kind,dev.name,dev.status,dev.reason||'',dev.requestedAt||'',
+      dev.transferRequestedAt||'',dev.openIn||'',
       dev.isOpenKnown?(dev.isOpen?'open':'closed'):'unknown',
       state.clockBusy?'busy':'',scanMsgText,scanMsgOk?'ok':'err',
       scanNameBusy?'namebusy':'',scanCheckBusy?'checkbusy':'',
-      state.loc.address].join('|');
+      scanHydrated?'hydrated':'',state.loc.address].join('|');
     if(!force&&sig===scanSig)return;
     scanSig=sig;
     var msgHtml=scanMsgText
@@ -27825,29 +28151,53 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         '<button type="submit" class="ts-scan-login" '+
         (scanNameBusy?'disabled':'')+'>'+
         (scanNameBusy?'Sending':'Continue')+'</button></form>';
-    }else if(kind==='pending'){
+    }else if(kind==='pending'||kind==='transfer'){
+      var transfer=kind==='transfer';
       html+='<h2>'+esc(dev.name||'Placement Timesheet')+'</h2>'+
         '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
         '<p class="ts-scan-status">'+
-        (dev.reason
-          ?'This phone needs Admin to fix its approval in '+
-           'Timesheet, Phone approvals. This screen checks every '+
-           '3 seconds and shows Clock in and Clock out by itself '+
-           'once fixed.'
-          :'Waiting for supervisor approval. '+
-           'Ask Admin to approve this phone in Timesheet, Phone '+
-           'approvals. This screen checks every 3 seconds and '+
-           'shows Clock in and Clock out by itself once approved, '+
-           'with no tap needed.')+
+        (transfer
+          ?'This phone is not approved yet. '+
+           (dev.isOpenKnown&&dev.isOpen
+             ?'Your clock in is saved in your timesheet. Once '+
+              'your supervisor approves this phone, Clock out '+
+              'shows here and closes that same session. '
+             :'')+
+           'Tap Request approval again, then ask your supervisor '+
+           'to approve this phone in Timesheet, Phone approvals. '+
+           'This screen checks every 3 seconds and shows Clock '+
+           'in and Clock out by itself once approved.'
+          :dev.reason
+            ?'This phone needs Admin to fix its approval in '+
+             'Timesheet, Phone approvals. This screen checks every '+
+             '3 seconds and shows Clock in and Clock out by itself '+
+             'once fixed.'
+            :'Waiting for supervisor approval. '+
+             'Ask Admin to approve this phone in Timesheet, Phone '+
+             'approvals. This screen checks every 3 seconds and '+
+             'shows Clock in and Clock out by itself once approved, '+
+             'with no tap needed.')+
         '</p>'+
-        (dev.requestedAt?'<p class="ts-scan-requested">Requested '+
-          esc(fmtDateTimeExact(dev.requestedAt))+'</p>':'')+
+        ((dev.transferRequestedAt||dev.requestedAt)
+          ?'<p class="ts-scan-requested">Requested '+
+            esc(fmtDateTimeExact(dev.transferRequestedAt||
+              dev.requestedAt))+'</p>':'')+
         '<p class="ts-scan-requested">'+esc(scanDeviceLabel())+'</p>'+
         msgHtml+
         '<div class="ts-scan-btns">'+
-        '<button type="button" class="ts-scan-login" id="tsScanCheck" '+
-        (scanCheckBusy?'disabled':'')+'>'+
-        (scanCheckBusy?'Checking':'Check again')+'</button></div>';
+        (transfer
+          ?'<button type="button" class="ts-scan-login" '+
+            'id="tsScanRequestAgain" '+
+            (scanCheckBusy?'disabled':'')+'>'+
+            (scanCheckBusy?'Sending request':'Request approval again')+
+            '</button>'+
+            '<button type="button" class="ts-scan-secondary" '+
+            'id="tsScanCheck" '+(scanCheckBusy?'disabled':'')+'>'+
+            (scanCheckBusy?'Checking':'Check again')+'</button>'
+          :'<button type="button" class="ts-scan-login" id="tsScanCheck" '+
+            (scanCheckBusy?'disabled':'')+'>'+
+            (scanCheckBusy?'Checking':'Check again')+'</button>')+
+        '</div>';
     }else if(kind==='blocked'){
       html+='<h2>'+esc(dev.name||'Placement Timesheet')+'</h2>'+
         '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
@@ -27869,13 +28219,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         (scanCheckBusy?'Sending':'Try again')+'</button></div>';
     }else{
       /* Approved phone, every later scan: Clock in and Clock out
-         only. No name, no approval screen, no login. Both
-         buttons stay visible morning and evening. Any leftover
-         waiting message is dropped. */
+         straight away. No name to type, no approval screen, no
+         login. The saved clock in session decides which button
+         is live, morning and evening, and any leftover waiting
+         message is dropped. */
       if(/waiting|approval/i.test(scanMsgText))scanMsgText='';
       var canIn=!state.clockBusy&&(!dev.isOpenKnown||!dev.isOpen);
       var canOut=!state.clockBusy&&(!dev.isOpenKnown||dev.isOpen);
-      html+='<div class="ts-scan-btns">'+
+      var clockStatus=state.clockBusy?'Saving your time…':
+        dev.isOpenKnown&&dev.isOpen
+          ?'Clocked in'+(dev.openIn?' at '+fmtTimeExact(dev.openIn):'')+
+           '. Tap Clock out when you leave.'
+          :dev.isOpenKnown
+            ?'Not clocked in. Tap Clock in when you arrive.'
+            :'Tap Clock in when you arrive, Clock out when you leave.';
+      html+=(dev.name?'<h2>'+esc(dev.name)+'</h2>':'')+
+        '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
+        '<span class="ts-scan-approved">Approved phone</span>'+
+        '<p class="ts-scan-status" role="status">'+
+        esc(clockStatus)+'</p>'+
+        '<div class="ts-scan-btns">'+
         '<button type="button" class="ts-big-btn in" id="tsScanClockIn" '+
         (canIn?'':'disabled')+'>Clock in<small>Entry time</small></button>'+
         '<button type="button" class="ts-big-btn out" id="tsScanClockOut" '+
@@ -27898,10 +28261,24 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         return;
       }
       /* First name on this phone: locked to this phone from
-         here, with this exact device_id and secret. */
-      ensureScanDevice(name);
+         here, with this exact device_id and secret. IndexedDB is
+         checked first so a restored identity is never replaced
+         by the name just typed. */
       scanNameBusy=true;scanMsgText='';renderScan(true);
-      requestScanDevice(name,'pending').then(function(dev){
+      hydrateScanDevice().then(function(restored){
+        if(restored.name&&
+           clean(restored.name).toLowerCase()!==name.toLowerCase()){
+          scanNameBusy=false;
+          setScanMsg('This phone is locked to '+restored.name+
+            '. One phone can hold one name only. Ask Admin to '+
+            'reset this phone in Timesheet, Phone approvals.',false);
+          renderScan(true);
+          return null;
+        }
+        ensureScanDevice(name);
+        return requestScanDevice(name,'pending',{explicit:true,create:true});
+      }).then(function(dev){
+        if(!dev)return;
         scanNameBusy=false;scanSig='';
         if(dev.reason)renderScan(true);
         else if(dev.status==='pending')
@@ -27921,6 +28298,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       checkScanDevice(true);
       renderScan(true);
     });
+    var again=document.getElementById('tsScanRequestAgain');
+    if(again)again.addEventListener('click',function(){
+      /* Same locked name, same device_id, same secret. This only
+         asks again for this exact phone, so Admin can approve or
+         transfer to it. It never creates a second identity. */
+      scanMsgText='';
+      checkScanDevice(true,true);
+      renderScan(true);
+    });
     var inn=document.getElementById('tsScanClockIn');
     var out=document.getElementById('tsScanClockOut');
     if(inn)inn.addEventListener('click',function(){clock('in');});
@@ -27930,6 +28316,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!scanMode)return;
     keepTokenInUrl();
     var dev=readScanDevice();
+    if(!scanHydrated&&dev.status!=='approved'){
+      hydrateScanDevice().then(function(){scanPoll();});
+      renderScan(false);
+      return;
+    }
     if(dev.name&&dev.status==='approved'){
       /* Approved phone opens on Clock in and Clock out straight
          away from the saved approved state. The server is
@@ -27938,7 +28329,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
          changed this phone. A failed verify retries shortly and
          never replaces the clock buttons with waiting. */
       if(!scanCheckBusy&&
-         (!scanApprovedChecked||scanRequestFailed)&&
+         (!scanApprovedChecked||scanRequestFailed||
+          Date.now()-scanLastCheck>=300000)&&
          Date.now()-scanLastCheck>=(scanApprovedChecked?10000:0)){
         scanApprovedChecked=true;
         checkScanDevice(false);
@@ -27975,6 +28367,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!scanMode)return;
     document.body.classList.add('hc-scan-mode');
     keepTokenInUrl();
+    hydrateScanDevice();
     renderScan(true);
     var session=window.__HC_SCAN_SESSION__;
     if(session&&session.then){
@@ -28005,7 +28398,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(!scanMode||document.hidden)return;
       var dev=readScanDevice();
       if(dev.name&&(dev.status!=='approved'||dev.reason))
-        checkScanDevice(true);
+        checkScanDevice(true,false,false);
       else if(dev.name&&!scanApprovedChecked)scanPoll();
       renderScan(false);
     };
@@ -28502,7 +28895,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var c=client();
     if(!c||!scanToken||state.clockBusy)return;
     var dev=readScanDevice();
-    if(!dev.deviceId||!dev.secret)dev=ensureScanDevice(dev.name);
+    if(!dev.deviceId||!dev.secret){
+      clockMsg('This phone is not approved yet. Tap Request '+
+        'approval again, then ask your supervisor to approve '+
+        'this phone.',false);
+      if(scanMode)renderScan(true);
+      return;
+    }
     if(!navigator.geolocation){
       clockMsg('Location is not available on this phone, so you cannot clock '+
         action+'. Open this page in your phone browser and allow location, or ask Admin.',false);
@@ -28519,25 +28918,42 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var message=String((err&&err.message)||err||'');
         var lower=message.toLowerCase();
         var current=readScanDevice();
-        if(/pending|not approved|waiting.*approval|approval/.test(lower))
-          current.status='pending';
-        else if(/blocked|disabled|rejected/.test(lower))
-          current.status='blocked';
-        else if(/already clocked in|already.*open/.test(lower)){
+        var friendly='';
+        if(/already clocked in|already.*open/.test(lower)){
           current.isOpenKnown=true;current.isOpen=true;
-        }else if(/not clocked in|no open|clock in first/.test(lower)){
+          friendly='You are already clocked in'+
+            (current.openIn?' at '+fmtTimeExact(current.openIn):'')+
+            '. Tap Clock out when you leave.';
+        }else if(/not clocked in|no open|clock in first|no clock in/.test(lower)){
           current.isOpenKnown=true;current.isOpen=false;current.openIn='';
+          friendly='No clock in found. Tap Clock in when you arrive.';
+        }else if(/blocked|disabled|rejected/.test(lower)){
+          current.status='blocked';
+          friendly='This phone is blocked for timesheet clock in. Contact Admin.';
+        }else if(/not approved|another phone|device mismatch|pending|waiting.*approval|approval/.test(lower)){
+          /* Approval was reset or transferred after this phone
+             clocked in. Keep the open session exactly as saved so
+             Clock out still closes it after re-approval, and show
+             Request approval again instead of a dead end. */
+          current.status='pending';
+          current.reason='another_phone';
+          friendly='This phone is not approved yet. '+
+            (current.isOpenKnown&&current.isOpen
+              ?'Your clock in is saved. Tap Request approval '+
+               'again and ask your supervisor to approve this '+
+               'phone, then tap Clock out here.'
+              :'Tap Request approval again and ask your '+
+               'supervisor to approve this phone.');
         }
         saveScanDevice(current);
         renderClockView();
-        if(/outside|geofence|too far|distance|radius|placement location/.test(lower))
+        if(friendly)clockMsg(friendly,false);
+        else if(/outside|geofence|too far|distance|radius|placement location|must be at placement/.test(lower))
           clockMsg(message&&message.length<220?message:
             'You are not at placement ('+state.loc.address+'). Clock '+
             action+' only works within '+fmtDist(state.loc.radius_m)+
             ' of placement. Come to placement, scan the QR code and try again.',false);
         else clockMsg(dbError(err),false);
-        if(current.status==='pending'||current.status==='blocked')
-          checkScanDevice(false);
       }
       function finishSuccess(data){
         var d=rpcObject(data);
@@ -28549,9 +28965,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         }
         var applied=applyDeviceResponse(d,'approved');
         var current=applied.dev;
+        var entry=(d.entry&&typeof d.entry==='object')?d.entry:{};
         var when=action==='in'
-          ?(d.clock_in||d.time||d.timestamp||'')
-          :(d.clock_out||d.time||d.timestamp||'');
+          ?(entry.clock_in||d.clock_in||d.time||d.timestamp||'')
+          :(entry.clock_out||d.clock_out||d.time||d.timestamp||'');
+        current.status='approved';
+        current.everApproved=true;
+        current.reason='';
         current.isOpenKnown=true;
         current.isOpen=(action==='in');
         current.openIn=(action==='in')
@@ -28560,7 +28980,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         saveScanDevice(current);
         state.clockBusy=false;
         var saved=(action==='in'?'Clocked in':'Clocked out')+
-          (when?' at '+fmtTime(when):'')+'. Saved to timesheet.';
+          (when?' at '+fmtTimeExact(when):'')+'. Saved'+
+          (current.name?' to '+current.name+' timesheet':' to timesheet')+'.';
         if(d.distance_m!==undefined&&d.distance_m!==null&&
            isFinite(Number(d.distance_m)))
           saved+=' '+fmtDist(Number(d.distance_m))+' from placement.';
@@ -28574,6 +28995,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         load();
         setTimeout(function(){setMsg('tsClockMsg',saved,true);},350);
       }
+      var latest=readScanDevice();
+      if(latest.deviceId&&latest.secret)dev=latest;
       c.rpc('clock_timesheet_device',{
         p_token:scanToken,
         p_action:action,
@@ -28941,21 +29364,55 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function phoneKey(d){
     return String((d&&(d.id||d.device_id))||'');
   }
+  function phoneStudentKey(d){
+    if(d&&d.user_id)return 'id:'+String(d.user_id);
+    var linked=d&&d.user_id?state.profiles[d.user_id]:null;
+    var name=clean((linked&&linked.full_name)||
+      (d&&(d.full_name||d.entered_name||d.name))||'').toLowerCase();
+    return 'name:'+name;
+  }
+  function phoneWhen(d){
+    return String((d&&(d.requested_at||d.created_at))||'');
+  }
   function phoneApprovalsHtml(){
-    var rows=(state.phoneDevices||[]).slice().sort(function(a,b){
+    var all=(state.phoneDevices||[]).slice();
+    /* One card per student while waiting: only the latest
+       pending request shows. Older duplicate requests from
+       rescans stay hidden, are counted on the card, and are
+       cleared automatically when the latest is approved. */
+    var latestPending={},hiddenPending={};
+    all.filter(function(d){return phoneStatus(d)==='pending';})
+      .forEach(function(d){
+        var k=phoneStudentKey(d);
+        if(!latestPending[k]||
+           phoneWhen(d)>phoneWhen(latestPending[k])){
+          if(latestPending[k])hiddenPending[k]=(hiddenPending[k]||0)+1;
+          latestPending[k]=d;
+        }else hiddenPending[k]=(hiddenPending[k]||0)+1;
+      });
+    var rows=all.filter(function(d){
+      return phoneStatus(d)!=='pending'||
+        latestPending[phoneStudentKey(d)]===d;
+    }).sort(function(a,b){
       var rank={pending:0,approved:1,blocked:2};
       var byStatus=rank[phoneStatus(a)]-rank[phoneStatus(b)];
       if(byStatus)return byStatus;
-      return String(b.requested_at||b.created_at||'')
-        .localeCompare(String(a.requested_at||a.created_at||''));
+      return phoneWhen(b).localeCompare(phoneWhen(a));
     });
-    var pending=rows.filter(function(d){
-      return phoneStatus(d)==='pending';}).length;
+    var counts={pending:0,approved:0,blocked:0};
+    rows.forEach(function(d){counts[phoneStatus(d)]++;});
     var html='<div class="ts-card"><h3>Phone approvals</h3>'+
       '<p class="ts-empty">First scan asks the student full name '+
-      'once. Approve that phone here. After approval, scanning '+
-      'shows Clock in and Clock out only, with no handbook login.'+
-      (pending?' '+pending+' waiting for approval.':'')+'</p>';
+      'once. Approve that phone here, one time only. After '+
+      'approval, scanning shows Clock in and Clock out only, '+
+      'with no handbook login and no name to type again. '+
+      'Approve and transfer moves approval to a new phone and '+
+      'removes the old phone and duplicate requests.</p>'+
+      '<div class="ts-phone-summary">'+
+      '<span class="ts-chip pending">'+counts.pending+' waiting</span>'+
+      '<span class="ts-chip approved">'+counts.approved+' approved</span>'+
+      (counts.blocked?'<span class="ts-chip blocked">'+counts.blocked+
+        ' blocked</span>':'')+'</div>';
     if(state.phoneError){
       html+='<p class="ts-msg err show">'+esc(state.phoneError)+'</p>';
     }else if(!rows.length){
@@ -28963,8 +29420,20 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         'scans the QR code first time and enters their full name, '+
         'their phone appears here for approval.</p>';
     }else{
-      html+='<div class="ts-phone-list">'+
-        rows.map(function(d){
+      var groups=[
+        ['pending','Waiting for approval','Approve the latest request for each student'],
+        ['approved','Approved phones','These phones scan straight to Clock in and Clock out'],
+        ['blocked','Blocked phones','These phones cannot clock in or out']
+      ];
+      groups.forEach(function(group){
+        var groupRows=rows.filter(function(d){
+          return phoneStatus(d)===group[0];});
+        if(!groupRows.length)return;
+        html+='<h4 class="ts-phone-group-head">'+esc(group[1])+
+          '<span class="ts-chip '+esc(group[0])+'">'+groupRows.length+
+          '</span><small>'+esc(group[2])+'</small></h4>'+
+          '<div class="ts-phone-list">'+
+          groupRows.map(function(d){
           var status=phoneStatus(d);
           var key=phoneKey(d);
           /* Facebook new login style card: who is asking, which
@@ -29011,11 +29480,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           if(place&&dist!==null)
             location=place+' · '+fmtDist(dist)+' from placement';
           var busy=state.phoneBusy===key;
+          var studentKey=phoneStudentKey(d);
+          var hidden=hiddenPending[studentKey]||0;
+          var otherApproved=all.some(function(other){
+            return other!==d&&phoneStatus(other)==='approved'&&
+              phoneStudentKey(other)===studentKey;
+          });
+          var approveLabel=otherApproved?'Approve & transfer':'Approve';
           return '<div class="ts-phone-card '+esc(status)+'">'+
             '<div class="ts-phone-head">'+
             avatarHtml(linkedProfile||{avatar_url:d.avatar_url||''},name)+
             '<div class="ts-phone-person"><strong>'+esc(name)+'</strong>'+
-            (sub?'<span>'+esc(sub)+'</span>':'')+'</div>'+
+            (sub?'<span>'+esc(sub)+'</span>':'')+
+            (status==='pending'&&hidden
+              ?'<span>'+hidden+' older duplicate request'+
+               (hidden===1?'':'s')+' hidden. Approving this latest '+
+               'request clears '+(hidden===1?'it':'them')+'.</span>':'')+
+            (status==='pending'&&otherApproved
+              ?'<span>Another phone is approved for this student. '+
+               'Approve & transfer moves approval to this phone.</span>':'')+
+            '</div>'+
             '<span class="ts-chip '+esc(status)+'">'+
             esc(status==='pending'?'Waiting':
               status.charAt(0).toUpperCase()+status.slice(1))+
@@ -29032,7 +29516,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             (status!=='approved'
               ?'<button type="button" class="ts-mini approve" '+
                 'data-phone-action="approve" data-phone-key="'+
-                esc(key)+'" '+(busy?'disabled':'')+'>Approve</button>'
+                esc(key)+'" '+(busy?'disabled':'')+'>'+
+                esc(approveLabel)+'</button>'
               :'')+
             (status!=='blocked'
               ?'<button type="button" class="ts-mini block" '+
@@ -29044,9 +29529,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             'data-phone-action="reset" data-phone-key="'+esc(key)+'" '+
             (busy?'disabled':'')+'>'+
             (busy?'Saving':state.phoneResetArmed===key
-              ?'Tap again to reset':'Reset')+'</button>'+
+              ?'Tap again to reset'
+              :status==='approved'?'Reset / transfer':'Reset')+'</button>'+
             '</div></div>';
-        }).join('')+'</div>';
+          }).join('')+'</div>';
+      });
     }
     html+='<p class="ts-msg" id="tsPhoneMsg" aria-live="polite"></p></div>';
     return html;
@@ -29060,7 +29547,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       state.phoneResetArmed=key;
       renderAdmin();
       setMsg('tsPhoneMsg',
-        'Tap Reset again to remove this phone approval. The student phone must request and be approved again.',false);
+        'Tap Reset again to remove this phone approval. The student scans the QR code, taps Request approval again if asked, and the new request appears here for approval. Any clock in already saved stays in the timesheet.',false);
       return;
     }
     state.phoneResetArmed='';
@@ -29089,6 +29576,34 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         return res;
       });
     }).then(function(){
+      if(action!=='approve')return 0;
+      /* Transfer in one tap: approving this phone removes the
+         old approved phone and every older duplicate pending
+         request for the same student, so one student keeps one
+         approved phone and the list stays clean. Best effort:
+         approval already saved even if a cleanup delete fails. */
+      var studentKey=phoneStudentKey(row);
+      var others=state.phoneDevices.filter(function(d){
+        return phoneKey(d)!==String(key)&&
+          phoneStudentKey(d)===studentKey&&
+          phoneStatus(d)!=='blocked';
+      });
+      var removed=0;
+      return others.reduce(function(chain,other){
+        return chain.then(function(){
+          var del=c.from('timesheet_devices').delete();
+          del=other.id?del.eq('id',other.id)
+            :del.eq('device_id',other.device_id);
+          return del.then(function(res){
+            if(!res.error){
+              removed++;
+              state.phoneDevices=state.phoneDevices.filter(function(d){
+                return phoneKey(d)!==phoneKey(other);});
+            }
+          }).catch(function(){});
+        });
+      },Promise.resolve()).then(function(){return removed;});
+    }).then(function(removed){
       state.phoneBusy='';
       if(action==='reset'){
         state.phoneDevices=state.phoneDevices.filter(function(d){
@@ -29099,10 +29614,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       renderAdmin();
       setMsg('tsPhoneMsg',
         action==='approve'
-          ?clean(row.full_name||row.name)+' phone approved. Scanning now shows Clock in and Clock out only.'
+          ?clean(row.full_name||row.entered_name||row.name)+
+            ' phone approved. Scanning now shows Clock in and Clock out only.'+
+            (removed?' Old phone and duplicate requests removed ('+
+              removed+').':'')
           :action==='block'
-            ?clean(row.full_name||row.name)+' phone blocked.'
-            :clean(row.full_name||row.name)+' phone reset. It must request and be approved again.',
+            ?clean(row.full_name||row.entered_name||row.name)+' phone blocked.'
+            :clean(row.full_name||row.entered_name||row.name)+
+              ' phone reset. The student scans again and the new request appears here.',
         true);
     }).catch(function(err){
       state.phoneBusy='';
@@ -29192,6 +29711,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(missingDays&&todayGroup&&todayGroup.open)
         chip+='<span class="ts-session-list"><span>'+missingDays+
           ' earlier day'+(missingDays===1?'':'s')+' missing clock out</span></span>';
+      var phoneRows=(state.phoneDevices||[]).filter(function(d){
+        return d.user_id&&String(d.user_id)===String(prof.id);});
+      var phoneChip=phoneRows.some(function(d){
+          return phoneStatus(d)==='approved';})
+        ?'<span class="ts-chip approved">Phone approved</span>'
+        :phoneRows.some(function(d){return phoneStatus(d)==='pending';})
+          ?'<span class="ts-chip pending">Phone waiting</span>'
+          :phoneRows.some(function(d){return phoneStatus(d)==='blocked';})
+            ?'<span class="ts-chip blocked">Phone blocked</span>'
+            :'<span class="ts-chip">No phone yet</span>';
       var r=reportFor(prof.id);
       var pct=Math.min(100,Math.round(r.net/60/r.target*100));
       var selected=String(state.detailStudent)===String(prof.id);
@@ -29206,7 +29735,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           '</strong><span>'+esc(sub)+'</span>'+
           '<span class="ts-view-label">'+(selected?'Hide daily timesheet':'View daily timesheet')+'</span>'+
         '</button></div></td>'+
-        '<td data-label="Today">'+chip+'</td>'+
+        '<td data-label="Today"><span class="ts-session-list"><span>'+
+          chip+'</span><span>'+phoneChip+'</span></span></td>'+
         '<td class="ts-time" data-label="Clock in">'+
           esc(todayGroup&&todayGroup.firstIn?fmtTimeExact(todayGroup.firstIn):'—')+'</td>'+
         '<td class="ts-time" data-label="Clock out">'+
@@ -29669,17 +30199,23 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function clock(action){
     if(state.clockBusy)return;
     var dev=readScanDevice();
-    if(dev.status==='approved'){
+    if(!scanHydrated&&dev.status!=='approved'){
+      hydrateScanDevice().then(function(){clock(action);});
+      return;
+    }
+    if(dev.status==='approved'&&dev.deviceId&&dev.secret){
       doClock(action);return;
     }
     if(dev.name){
       /* Check the exact locked name, device_id and secret. If
-         Admin has approved this phone, clock straight away. */
-      checkScanDevice(true).then(function(updated){
+         Admin has approved this phone, clock straight away. A
+         tap on Clock is a student action, so it may create the
+         one identity if every store lost it. */
+      checkScanDevice(true,false,true).then(function(updated){
         if(updated&&updated.status==='approved')
           doClock(action);
         else if(scanMode)renderScan(true);
-        else clockMsg('Waiting for Admin to approve this phone in Timesheet, Phone approvals.',false);
+        else clockMsg('This phone is not approved yet. Ask Admin to approve it in Timesheet, Phone approvals.',false);
       });
       return;
     }
@@ -29688,15 +30224,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(updated&&updated.status==='approved')
           doClock(action);
         else if(scanMode)renderScan(true);
-        else clockMsg('Waiting for Admin to approve this phone in Timesheet, Phone approvals.',false);
+        else clockMsg('This phone is not approved yet. Ask Admin to approve it in Timesheet, Phone approvals.',false);
       }).catch(function(){
         if(scanMode)renderScan(true);
-        else clockMsg('Waiting for Admin to approve this phone in Timesheet, Phone approvals.',false);
+        else clockMsg('This phone is not approved yet. Ask Admin to approve it in Timesheet, Phone approvals.',false);
       });
       return;
     }
     if(scanMode){
-      checkScanDevice(true);
       renderScan(true);
       return;
     }
