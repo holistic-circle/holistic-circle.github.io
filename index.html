@@ -3071,6 +3071,247 @@ body.hc-entry-open .hc-offline{display:none!important}
   *{scroll-behavior:auto!important}
 }
 </style>
+
+<style>
+/* ===== Inbox message box: Messenger popup style =====
+   Header with avatar, name and Active time, phone, video, minimise
+   and close icons. Own bubbles blue and purple on the right, other
+   bubbles grey on the left, centred times, seen avatar, hover
+   actions, and the mic, photo, sticker, GIF, Message, emoji and
+   thumbs up composer. Follows the device light or dark setting. */
+#section-announcements .msg-shell{
+  --ms-bg:#ffffff;--ms-panel:#ffffff;--ms-ink:#050505;--ms-sub:#65676b;
+  --ms-line:rgba(0,0,0,.1);--ms-other:#e4e6eb;--ms-input:#f0f2f5;
+  --ms-hover:rgba(0,0,0,.05);--ms-accent:#9333ea;--ms-blue:#0084ff;
+  --ms-own:linear-gradient(135deg,#8b3dff,#0066ff);
+  background:var(--ms-bg);border:1px solid var(--ms-line);border-radius:14px;
+  box-shadow:0 12px 28px rgba(0,0,0,.2),0 2px 4px rgba(0,0,0,.1);color:var(--ms-ink);
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+@media(prefers-color-scheme:dark){
+  #section-announcements .msg-shell{
+    --ms-bg:#242526;--ms-panel:#242526;--ms-ink:#e4e6eb;--ms-sub:#b0b3b8;
+    --ms-line:rgba(255,255,255,.12);--ms-other:#3e4042;--ms-input:#3a3b3c;
+    --ms-hover:rgba(255,255,255,.1);color-scheme:dark}
+}
+/* Conversation list, Messenger style */
+.msg-side{background:var(--ms-panel);border-right:1px solid var(--ms-line)}
+.msg-side-head{background:var(--ms-panel);color:var(--ms-ink);padding:14px 16px 4px}
+.msg-side-ic{background:transparent;color:var(--ms-blue);box-shadow:none;width:36px;height:36px;flex-basis:36px}
+.msg-side-title h2{font-size:1.35rem;font-weight:700}
+.msg-search input{border:0;background:var(--ms-input);color:var(--ms-ink);padding:9px 16px 9px 38px}
+.msg-search input::placeholder{color:var(--ms-sub)}
+.msg-search input:focus{box-shadow:none;background:var(--ms-input)}
+.msg-search svg{stroke:var(--ms-sub)}
+.msg-list-label{color:var(--ms-sub);letter-spacing:.02em;text-transform:none;font-size:.82rem}
+.msg-conv{color:var(--ms-ink);border-radius:10px;padding:9px 10px}
+.msg-conv:hover{background:var(--ms-hover)}
+.msg-conv.active{background:var(--ms-hover);color:var(--ms-ink);box-shadow:none}
+.msg-conv-name{font-weight:500}
+.msg-conv-preview{color:var(--ms-sub)}
+.msg-conv-preview.unread{color:var(--ms-ink);font-weight:700}
+.msg-conv.active .msg-conv-preview,.msg-conv.active .msg-conv-time{color:var(--ms-sub)}
+.msg-conv.active .msg-conv-preview.unread{color:var(--ms-ink)}
+.msg-conv-time{color:var(--ms-sub)}
+.msg-unread{background:var(--ms-blue);box-shadow:none}
+.msg-dot{border-color:var(--ms-panel)}
+.msg-ava{box-shadow:none}
+.msg-ava-group{background:var(--ms-own);color:#fff}
+.msg-side-note{background:var(--ms-input);border-color:var(--ms-line);color:var(--ms-sub)}
+.msg-empty-list{color:var(--ms-sub)}
+/* Thread header: avatar, name, Active, phone, video, minimise, close */
+.msg-main{background:var(--ms-panel);position:relative}
+.msg-thread-head{position:relative;gap:8px;padding:7px 8px 7px 12px;background:var(--ms-panel);
+  border-bottom:1px solid var(--ms-line);color:var(--ms-ink);box-shadow:0 1px 4px rgba(0,0,0,.08);z-index:20}
+.msg-thread-ava{flex:0 0 36px;width:36px;height:36px;font-size:.8rem}
+.msg-back{background:transparent;color:var(--ms-accent);flex-basis:36px;width:36px;height:36px}
+.msg-back:hover{background:var(--ms-hover)}
+.msg-thread-id{flex:1;min-width:0;border:0;background:transparent;font:inherit;text-align:left;
+  cursor:pointer;color:var(--ms-ink);padding:3px 6px;border-radius:8px}
+.msg-thread-id:hover{background:var(--ms-hover)}
+.msg-thread-txt .msg-thread-name-line{display:flex;align-items:center;gap:3px;min-width:0;color:var(--ms-ink)}
+.msg-thread-txt strong{font-size:.94rem;font-weight:600;line-height:1.25;color:var(--ms-ink)}
+.msg-thread-chev{flex:0 0 auto;color:var(--ms-accent);font-size:.72rem;font-weight:900;line-height:1}
+.msg-thread-txt span{color:var(--ms-sub);font-size:.78rem;font-weight:400;line-height:1.3}
+.msg-head-icon{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;
+  color:var(--ms-accent);cursor:pointer;display:grid;place-items:center;padding:0}
+.msg-head-icon:hover{background:var(--ms-hover)}
+.msg-head-icon svg{width:21px;height:21px;fill:currentColor;stroke:none}
+.msg-head-icon.stroke svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.msg-thread-menu{position:absolute;top:calc(100% + 6px);left:54px;z-index:40;min-width:230px;
+  background:var(--ms-panel);border:1px solid var(--ms-line);border-radius:10px;
+  box-shadow:0 12px 28px rgba(0,0,0,.22);padding:6px}
+.msg-thread-menu[hidden]{display:none!important}
+.msg-thread-menu .msg-head-btn,.msg-thread-menu .msg-info-btn{display:flex;align-items:center;gap:10px;
+  width:100%;box-sizing:border-box;height:auto;border:0;background:transparent;color:var(--ms-ink);
+  border-radius:8px;padding:10px 12px;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;text-align:left}
+.msg-thread-menu .msg-head-btn:hover,.msg-thread-menu .msg-info-btn:hover{background:var(--ms-hover)}
+.msg-thread-menu .msg-head-btn svg,.msg-thread-menu .msg-info-btn svg{width:18px;height:18px;flex:0 0 18px;
+  fill:none;stroke:var(--ms-sub);stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.msg-call-note{position:absolute;top:62px;right:12px;z-index:45;max-width:min(320px,calc(100% - 24px));
+  background:var(--ms-panel);color:var(--ms-ink);border:1px solid var(--ms-line);border-radius:12px;
+  box-shadow:0 12px 28px rgba(0,0,0,.25);padding:13px 15px;font-size:.9rem;line-height:1.5}
+.msg-call-note[hidden]{display:none!important}
+.msg-call-note strong{display:block;margin-bottom:2px}
+.msg-call-note span{color:var(--ms-sub)}
+/* Minimised popup strip and closed thread */
+#section-announcements .msg-shell.thread-closed{grid-template-columns:minmax(0,1fr)}
+.msg-shell.thread-closed .msg-main{display:none}
+#section-announcements .msg-shell.thread-minimised{grid-template-columns:minmax(0,1fr)}
+.msg-shell.thread-minimised .msg-main{position:absolute;right:14px;bottom:0;z-index:35;
+  width:min(338px,calc(100% - 28px));height:auto;background:var(--ms-panel);
+  border:1px solid var(--ms-line);border-bottom:0;border-radius:10px 10px 0 0;
+  box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.msg-shell.thread-minimised .msg-main>*:not(.msg-thread-head){display:none!important}
+.msg-shell.thread-minimised .msg-thread-head{cursor:pointer;border-bottom:0;box-shadow:none}
+/* Slim encryption line, pinned and search bars */
+.msg-enc-bar{background:var(--ms-panel);color:var(--ms-sub);font-size:.74rem;font-weight:500;padding:5px 16px}
+.msg-pinned-bar{background:var(--ms-input);border-bottom:1px solid var(--ms-line);color:var(--ms-ink)}
+.msg-pinned-bar strong{color:var(--ms-ink)}
+.msg-search-bar{background:var(--ms-panel);border-bottom:1px solid var(--ms-line)}
+.msg-search-bar input{border:0;background:var(--ms-input);color:var(--ms-ink)}
+.msg-search-bar input:focus{box-shadow:none}
+.msg-search-count{color:var(--ms-sub)}
+.msg-search-x{background:var(--ms-input);color:var(--ms-sub)}
+/* Messages: grey left, blue and purple right, centred times */
+.msg-list{background:var(--ms-panel);background-image:none;padding:12px 14px 10px;overflow-x:hidden}
+.msg-date-sep,.msg-time-sep{display:flex;justify-content:center;margin:16px 0 10px}
+.msg-date-sep:first-child,.msg-time-sep:first-child{margin-top:4px}
+.msg-date-sep span,.msg-time-sep span{background:transparent;border:0;box-shadow:none;
+  color:var(--ms-sub);font-size:.76rem;font-weight:600;padding:0}
+.msg-row{margin:2px 0;gap:7px}
+.msg-row.first{margin-top:12px}
+.msg-row-ava{flex:0 0 28px;width:28px;height:28px;font-size:.64rem}
+.msg-row-ava-spacer{flex:0 0 28px}
+.msg-bubble-wrap{position:relative;max-width:min(68%,560px)}
+.msg-sender{color:var(--ms-sub);font-weight:500;font-size:.74rem;margin:0 0 3px 12px}
+.msg-sender .msg-admin-chip{background:var(--ms-input);color:var(--ms-sub)}
+.msg-bubble{background:var(--ms-other);color:var(--ms-ink);border:0;border-radius:18px;
+  padding:7px 12px;box-shadow:none;font-size:.94rem;line-height:1.35}
+.msg-row.own .msg-bubble{background:var(--ms-own);color:#fff;border:0;border-radius:18px}
+.msg-bubble.is-admin{border:0;background:var(--ms-other)}
+.msg-row:not(.own) .msg-bubble.not-first{border-top-left-radius:5px}
+.msg-row:not(.own) .msg-bubble.not-last{border-bottom-left-radius:5px}
+.msg-row.own .msg-bubble.not-first{border-top-right-radius:5px}
+.msg-row.own .msg-bubble.not-last{border-bottom-right-radius:5px}
+.msg-text{line-height:1.35}
+.msg-quote{border-left:3px solid var(--ms-blue);background:rgba(0,132,255,.12)}
+.msg-row.own .msg-quote{background:rgba(255,255,255,.2);border-left-color:#fff}
+.msg-quote strong{color:var(--ms-blue)}
+.msg-row.own .msg-quote strong{color:#fff}
+.msg-foot{margin-top:2px}
+.msg-time:not(.pending),.msg-ticks,.msg-ticks-label{display:none}
+.msg-time.pending{color:inherit;opacity:.75;font-size:.72rem}
+.msg-ann-seen{font-size:.72rem;opacity:.85;font-weight:600}
+.msg-receipt{justify-content:flex-end;margin-top:3px;color:var(--ms-sub);font-size:.74rem;font-weight:400}
+.msg-receipt.seen{color:var(--ms-sub)}
+.msg-receipt .student-avatar{width:14px;height:14px;font-size:.45rem}
+.msg-state{background:var(--ms-panel);border:1px solid var(--ms-line);color:var(--ms-sub);box-shadow:none}
+.msg-state strong{color:var(--ms-ink)}
+.msg-state-ic{background:var(--ms-own);color:#fff}
+.msg-typing{color:var(--ms-sub);background:var(--ms-panel)}
+.msg-typing-dots{background:var(--ms-other);border:0;box-shadow:none}
+.msg-typing-dots i{background:var(--ms-sub)}
+.msg-new-btn{background:var(--ms-blue);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.msg-doc-card{background:rgba(0,0,0,.06);border-color:transparent}
+.msg-row.own .msg-doc-card{background:rgba(255,255,255,.18);border-color:transparent}
+@media(prefers-color-scheme:dark){.msg-doc-card{background:rgba(255,255,255,.08)}}
+/* Hover actions beside the bubble: react, reply, more */
+.msg-actions{position:absolute;top:50%;transform:translateY(-50%);margin:0;padding:0;flex-wrap:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .15s ease;z-index:5}
+.msg-row.own .msg-actions{right:calc(100% + 6px);justify-content:flex-end}
+.msg-row:not(.own) .msg-actions{left:calc(100% + 6px)}
+.msg-row:hover .msg-actions,.msg-row:focus-within .msg-actions{opacity:1;pointer-events:auto}
+@media(hover:none){.msg-actions{opacity:1;pointer-events:auto}}
+.msg-hover-btn{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:transparent;
+  color:var(--ms-sub);cursor:pointer;display:grid;place-items:center;padding:0}
+.msg-hover-btn:hover{background:var(--ms-hover);color:var(--ms-ink)}
+.msg-hover-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.msg-hover-btn .dots{fill:currentColor;stroke:none}
+.msg-react-pop,.msg-more-pop{position:absolute;bottom:calc(100% + 6px);z-index:8;display:flex;gap:2px;
+  background:var(--ms-panel);border:1px solid var(--ms-line);border-radius:99px;padding:4px 6px;
+  box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.msg-row.own .msg-react-pop,.msg-row.own .msg-more-pop{left:0}
+.msg-row:not(.own) .msg-react-pop,.msg-row:not(.own) .msg-more-pop{right:0}
+.msg-react-pop[hidden],.msg-more-pop[hidden]{display:none!important}
+.msg-more-pop{flex-direction:column;border-radius:12px;min-width:150px;padding:6px}
+.msg-act{color:var(--ms-ink);border-radius:99px;padding:5px 8px}
+.msg-act:hover{background:var(--ms-hover);color:var(--ms-ink)}
+.msg-act.mine{background:var(--ms-input);color:var(--ms-ink);box-shadow:inset 0 0 0 1.5px var(--ms-blue)}
+.msg-more-item{border:0;background:transparent;color:var(--ms-ink);font:inherit;font-size:.9rem;
+  font-weight:600;text-align:left;padding:9px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.msg-more-item:hover{background:var(--ms-hover)}
+/* Composer: plus, mic, photo, sticker, GIF, Message, emoji, thumbs up */
+.msg-composer{background:var(--ms-panel);border-top:0;padding:6px 8px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.msg-composer-row{align-items:center;gap:2px}
+.msg-comp-btn{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;
+  color:var(--ms-blue);cursor:pointer;display:grid;place-items:center;padding:0}
+.msg-comp-btn:hover{background:var(--ms-hover)}
+.msg-comp-btn:disabled{opacity:.4;cursor:not-allowed}
+.msg-comp-btn svg{width:22px;height:22px;fill:currentColor;stroke:none}
+.msg-comp-btn.stroke svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.msg-gif-btn{flex-basis:38px;width:38px}
+.msg-gif-btn span{border:2px solid currentColor;border-radius:5px;font-size:.58rem;font-weight:900;
+  letter-spacing:.04em;line-height:1;padding:3px 3px 2px}
+.msg-plus-btn{flex:0 0 36px;width:36px;height:36px;background:transparent;color:var(--ms-blue);box-shadow:none}
+.msg-plus-btn svg{width:22px;height:22px;stroke-width:2.4}
+.msg-plus-btn:hover{transform:none;background:var(--ms-hover)}
+.msg-plus-btn.open{transform:rotate(45deg)}
+.msg-input-wrap{position:relative;flex:1;min-width:70px;background:var(--ms-input);border-radius:20px}
+.msg-input{width:100%;min-height:36px;max-height:120px;border:0;background:transparent;color:var(--ms-ink);
+  border-radius:20px;padding:8px 38px 8px 13px;font-size:.94rem;line-height:1.35}
+.msg-input:focus{box-shadow:none;border:0}
+.msg-input::placeholder{color:var(--ms-sub)}
+.msg-input:disabled{background:transparent;color:var(--ms-sub)}
+.msg-emoji-btn{position:absolute;right:3px;bottom:2px;flex:none;width:32px;height:32px;border:0;
+  border-radius:50%;background:transparent;color:var(--ms-blue);cursor:pointer;display:grid;place-items:center;padding:0}
+.msg-emoji-btn:hover{background:var(--ms-hover)}
+.msg-emoji-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.msg-send,.msg-like-btn{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;
+  color:var(--ms-blue);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:none}
+.msg-send:hover,.msg-like-btn:hover{transform:none;background:var(--ms-hover)}
+.msg-send svg{width:22px;height:22px;fill:currentColor;stroke:none;margin:0}
+.msg-like-btn svg{width:23px;height:23px;fill:currentColor}
+.msg-send:disabled,.msg-like-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.msg-send[hidden],.msg-like-btn[hidden]{display:none!important}
+.msg-composer-meta{margin-top:2px;color:var(--ms-sub);font-size:.74rem;font-weight:500}
+.msg-count{display:none}
+.msg-count.warn,.msg-count.full{display:inline}
+.msg-emoji-row{background:var(--ms-panel);border-top:1px solid var(--ms-line)}
+.msg-emoji-row button{background:transparent}
+.msg-emoji-row button:hover{background:var(--ms-hover)}
+.msg-reply-bar{background:var(--ms-panel);border-top:1px solid var(--ms-line);color:var(--ms-ink)}
+.msg-reply-txt{border-left-color:var(--ms-blue)}
+.msg-reply-txt strong{color:var(--ms-blue)}
+.msg-reply-x{background:var(--ms-input);color:var(--ms-sub)}
+.msg-attach-tray{background:var(--ms-panel);border-top:1px solid var(--ms-line)}
+.msg-tray-item{background:var(--ms-input);border-color:var(--ms-line)}
+.msg-tray-name{color:var(--ms-ink)}
+.msg-attach-menu{background:var(--ms-panel);border-color:var(--ms-line);bottom:64px}
+.msg-attach-menu button{color:var(--ms-ink)}
+.msg-attach-menu button:hover{background:var(--ms-hover)}
+.msg-attach-menu strong{color:var(--ms-ink)}
+.msg-attach-menu small,.msg-attach-note{color:var(--ms-sub)}
+.msg-recorder{background:var(--ms-panel);border-top:1px solid var(--ms-line);color:var(--ms-ink)}
+.msg-readonly{background:var(--ms-panel);border-top:1px solid var(--ms-line);color:var(--ms-sub)}
+.msg-readonly strong{color:var(--ms-ink)}
+.msg-readonly small{color:var(--ms-sub)}
+.msg-readonly button{background:var(--ms-own);box-shadow:none}
+@media(max-width:860px){
+  .msg-shell.thread-minimised .msg-main{transform:none;opacity:1;pointer-events:auto;right:12px;width:calc(100% - 24px)}
+  .msg-shell.thread-closed .msg-side{transform:none;opacity:1;pointer-events:auto}
+  .msg-shell.thread-minimised .msg-side{transform:none;opacity:1;pointer-events:auto}
+  .msg-bubble-wrap{max-width:calc(100% - 92px)}
+  .msg-thread-head{padding:7px 6px 7px 8px}
+}
+@media(max-width:480px){
+  .msg-comp-btn,.msg-plus-btn,.msg-send,.msg-like-btn{flex-basis:33px;width:33px;height:36px}
+  .msg-gif-btn{flex-basis:35px;width:35px}
+  .msg-head-icon{flex-basis:34px;width:34px}
+  .msg-list{padding:12px 10px 10px}
+}
+@media(prefers-reduced-motion:reduce){.msg-actions{transition:none}}
+@media print{.msg-actions,.msg-head-icon,.msg-call-note,.msg-thread-menu{display:none!important}}
+</style>
 </head>
 <body class="hc-entry-open">
 <div class="entry-screen" id="entryScreen" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
@@ -3378,13 +3619,23 @@ body.hc-entry-open .hc-offline{display:none!important}
       <div class="msg-conv-list" id="msgConvList" aria-label="Conversation list"></div>
     </aside>
     <div class="msg-main">
-      <div class="msg-thread-head">
+      <div class="msg-thread-head" id="msgThreadHead">
         <button type="button" class="msg-back" id="msgBackBtn" aria-label="Back to conversations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <span id="msgThreadAva" aria-hidden="true"></span>
-        <div class="msg-thread-txt"><strong id="msgThreadName">Announcements</strong><span id="msgThreadSub">Holistic Circle</span></div>
-        <button type="button" class="msg-head-btn" id="msgSearchBtn" aria-label="Search messages in this chat" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/></svg></button>
-        <button type="button" class="msg-info-btn" id="msgInfoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Encryption</span></button>
+        <button type="button" class="msg-thread-id msg-thread-txt" id="msgThreadIdBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Chat options">
+          <span class="msg-thread-name-line"><strong id="msgThreadName">Announcements</strong><span class="msg-thread-chev" aria-hidden="true">&#9662;</span></span>
+          <span id="msgThreadSub">Holistic Circle</span>
+        </button>
+        <div class="msg-thread-menu" id="msgThreadMenu" role="menu" hidden>
+          <button type="button" class="msg-head-btn" id="msgSearchBtn" role="menuitem" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/></svg><span>Search messages</span></button>
+          <button type="button" class="msg-info-btn" id="msgInfoBtn" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Encryption</span></button>
+        </div>
+        <button type="button" class="msg-head-icon" id="msgCallBtn" aria-label="Voice call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></button>
+        <button type="button" class="msg-head-icon" id="msgVideoBtn" aria-label="Video call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+        <button type="button" class="msg-head-icon stroke" id="msgMinBtn" aria-label="Minimise chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="msg-head-icon stroke" id="msgCloseBtn" aria-label="Close chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
+      <div class="msg-call-note" id="msgCallNote" role="status" hidden></div>
       <div class="msg-enc-bar" id="msgEncBar"></div>
       <button type="button" class="msg-pinned-bar" id="msgPinnedBar" hidden></button>
       <div class="msg-search-bar" id="msgSearchBar" hidden>
@@ -3414,6 +3665,7 @@ body.hc-entry-open .hc-offline{display:none!important}
       </div>
       <input type="file" id="msgPhotoInput" accept="image/*,video/*" multiple hidden>
       <input type="file" id="msgCameraInput" accept="image/*" capture="environment" hidden>
+      <input type="file" id="msgGifInput" accept="image/gif" multiple hidden>
       <input type="file" id="msgDocInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.rtf,.odt,.ods,.odp,.zip,.mp3,.wav,.m4a,.ogg,.aac,image/*,video/*" multiple hidden>
       <div class="msg-reply-bar" id="msgReplyBar" hidden>
         <div class="msg-reply-txt"><strong id="msgReplyName"></strong><span id="msgReplyText"></span></div>
@@ -3424,9 +3676,16 @@ body.hc-entry-open .hc-offline{display:none!important}
         <label class="ann-sr" for="msgInput">Write a message</label>
         <div class="msg-composer-row">
           <button type="button" class="msg-plus-btn" id="msgPlusBtn" aria-label="Add photo, document, file or voice note" aria-expanded="false" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-          <button type="button" class="msg-emoji-btn" id="msgEmojiBtn" aria-label="Add an emoji" aria-expanded="false">😊</button>
-          <textarea class="msg-input" id="msgInput" name="message" rows="1" maxlength="1000" placeholder="Write a message" autocomplete="off" aria-describedby="msgCount" disabled></textarea>
-          <button type="submit" class="msg-send" id="msgSendBtn" aria-label="Send message" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5"/><path d="M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg></button>
+          <button type="button" class="msg-comp-btn" id="msgMicBtn" aria-label="Send a voice note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg></button>
+          <button type="button" class="msg-comp-btn stroke" id="msgPhotoBtn" aria-label="Send a photo or video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l4.5-4.5 3 3 3.5-3.5 5 5"/></svg></button>
+          <button type="button" class="msg-comp-btn stroke" id="msgStickerBtn" aria-label="Send a sticker" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v9l-6 7H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M21 14h-5a1 1 0 0 0-1 1v6"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M8.5 13.5a4.5 4.5 0 0 0 7 0"/></svg></button>
+          <button type="button" class="msg-comp-btn msg-gif-btn" id="msgGifBtn" aria-label="Send a GIF from your device"><span aria-hidden="true">GIF</span></button>
+          <div class="msg-input-wrap">
+            <textarea class="msg-input" id="msgInput" name="message" rows="1" maxlength="1000" placeholder="Message" autocomplete="off" aria-describedby="msgCount" disabled></textarea>
+            <button type="button" class="msg-emoji-btn" id="msgEmojiBtn" aria-label="Add an emoji" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".7" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".7" fill="currentColor" stroke="none"/><path d="M8 14.5a5 5 0 0 0 8 0"/></svg></button>
+          </div>
+          <button type="button" class="msg-like-btn" id="msgLikeBtn" aria-label="Send a thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg></button>
+          <button type="submit" class="msg-send" id="msgSendBtn" aria-label="Send message" disabled hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91z"/></svg></button>
         </div>
         <div class="msg-composer-meta"><span id="msgComposerHint"></span><span class="msg-count" id="msgCount">0 / 1000</span></div>
         <p class="msg-msg" id="msgMsg" aria-live="polite"></p>
@@ -9830,6 +10089,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var msgMediaClose=$('msgMediaClose'),msgMediaOpen=$('msgMediaOpen');
   var msgMediaDownload=$('msgMediaDownload');
   var msgMediaPrev=$('msgMediaPrev'),msgMediaNext=$('msgMediaNext');
+  var msgThreadHead=$('msgThreadHead'),msgThreadIdBtn=$('msgThreadIdBtn');
+  var msgThreadMenu=$('msgThreadMenu'),msgCallNote=$('msgCallNote');
+  var msgCallBtn=$('msgCallBtn'),msgVideoBtn=$('msgVideoBtn');
+  var msgMinBtn=$('msgMinBtn'),msgCloseBtn=$('msgCloseBtn');
+  var msgMicBtn=$('msgMicBtn'),msgPhotoBtn=$('msgPhotoBtn');
+  var msgStickerBtn=$('msgStickerBtn'),msgGifBtn=$('msgGifBtn');
+  var msgGifInput=$('msgGifInput'),msgLikeBtn=$('msgLikeBtn');
+  var msgEmojiMode='emoji',msgCallNoteTimer=null;
   var msgPendingFiles=[],msgUploadXhr=null,msgUploadCancelled=false;
   var msgSignedCache={},msgReactions={},msgReactionLoaded={};
   var annSeen={},annSeenLoaded=false,annSeenMarked={},annSeenTimer=null;
@@ -9886,11 +10153,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(msgIsActive(person))return 'Active now';
     if(person&&person.last_seen_at){
       var mins=Math.max(1,Math.round((Date.now()-new Date(person.last_seen_at).getTime())/60000));
-      if(mins<60)return 'Active '+mins+(mins===1?' minute ago':' minutes ago');
+      if(mins<60)return 'Active '+mins+'m ago';
       var hrs=Math.round(mins/60);
-      if(hrs<24)return 'Active '+hrs+(hrs===1?' hour ago':' hours ago');
+      if(hrs<24)return 'Active '+hrs+'h ago';
       var days=Math.round(hrs/24);
-      if(days<7)return 'Active '+days+(days===1?' day ago':' days ago');
+      if(days<7)return 'Active '+days+'d ago';
       return 'Last active '+formatDateTime(person.last_seen_at);
     }
     return msgRoleLabel(person);
@@ -10939,7 +11206,19 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function msgActionRow(item,own){
     var row=makeEl('div','msg-actions');
     var key=item.reactType&&item.reactId?item.reactType+':'+item.reactId:null;
+    var closePops=function(){
+      row.querySelectorAll('.msg-react-pop,.msg-more-pop').forEach(function(pop){
+        pop.hidden=true;
+      });
+    };
     if(key){
+      var reactBtn=makeEl('button','msg-hover-btn');
+      reactBtn.type='button';
+      reactBtn.setAttribute('aria-label','React to this message');
+      reactBtn.setAttribute('aria-haspopup','true');
+      reactBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".7" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".7" fill="currentColor" stroke="none"/><path d="M8 14.5a5 5 0 0 0 8 0"/></svg>';
+      var pop=makeEl('div','msg-react-pop');
+      pop.hidden=true;
       MSG_REACTIONS.forEach(function(pair){
         var btn=makeEl('button','msg-act');
         btn.type='button';
@@ -10950,40 +11229,78 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         btn.appendChild(document.createTextNode(pair[1]));
         btn.appendChild(makeEl('span','msg-act-n',''));
         btn.addEventListener('click',function(e){
-          e.stopPropagation();toggleMsgReaction(item,pair[0]);
+          e.stopPropagation();toggleMsgReaction(item,pair[0]);closePops();
         });
-        row.appendChild(btn);
+        pop.appendChild(btn);
       });
+      reactBtn.addEventListener('click',function(e){
+        e.stopPropagation();
+        var show=pop.hidden;closePops();pop.hidden=!show;
+      });
+      row.appendChild(reactBtn);
+      row.appendChild(pop);
       setTimeout(function(){msgPaintReactions(key);},0);
     }
     var canReply=msgActive!=='announcements'||msgIsAdmin();
     if(canReply&&!item.locked&&!item.pending){
-      var reply=makeEl('button','msg-act msg-act-txt','Reply');
+      var reply=makeEl('button','msg-hover-btn');
       reply.type='button';
+      reply.setAttribute('aria-label','Reply to this message');
+      reply.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 9V5L3 12l7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z" fill="currentColor" stroke="none"/></svg>';
       reply.addEventListener('click',function(e){
-        e.stopPropagation();
+        e.stopPropagation();closePops();
         setReply({name:own?'You':msgPersonName(item.author),
           text:msgPreviewText({text:item.text,attachments:item.attachments})});
       });
       row.appendChild(reply);
     }
-    if(item.annId&&msgIsAdmin()&&!item.pending){
-      var pin=makeEl('button','msg-act msg-act-txt',item.pinned?'Unpin':'Pin');
-      pin.type='button';
-      pin.addEventListener('click',function(e){
-        e.stopPropagation();toggleMsgPin(item);
+    if(!item.pending&&(item.text||(item.annId&&msgIsAdmin()))){
+      var moreBtn=makeEl('button','msg-hover-btn');
+      moreBtn.type='button';
+      moreBtn.setAttribute('aria-label','More options for this message');
+      moreBtn.setAttribute('aria-haspopup','menu');
+      moreBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="dots" cx="12" cy="5" r="1.9"/><circle class="dots" cx="12" cy="12" r="1.9"/><circle class="dots" cx="12" cy="19" r="1.9"/></svg>';
+      var menu=makeEl('div','msg-more-pop');
+      menu.hidden=true;
+      menu.setAttribute('role','menu');
+      if(item.text&&!item.locked){
+        var copy=makeEl('button','msg-more-item','Copy text');
+        copy.type='button';
+        copy.addEventListener('click',function(e){
+          e.stopPropagation();closePops();
+          var done=function(){setMsgMsg('Message copied.','success');};
+          if(navigator.clipboard&&navigator.clipboard.writeText){
+            navigator.clipboard.writeText(item.text).then(done,function(){
+              setMsgMsg('Copy is not available in this browser.');
+            });
+          }else setMsgMsg('Copy is not available in this browser.');
+        });
+        menu.appendChild(copy);
+      }
+      if(item.annId&&msgIsAdmin()){
+        var pin=makeEl('button','msg-more-item',item.pinned?'Unpin announcement':'Pin announcement');
+        pin.type='button';
+        pin.addEventListener('click',function(e){
+          e.stopPropagation();closePops();toggleMsgPin(item);
+        });
+        menu.appendChild(pin);
+      }
+      moreBtn.addEventListener('click',function(e){
+        e.stopPropagation();
+        var show=menu.hidden;closePops();menu.hidden=!show;
       });
-      row.appendChild(pin);
+      row.appendChild(moreBtn);
+      row.appendChild(menu);
     }
     return row;
   }
 
-  function bubbleEl(item,firstInGroup,showSender){
+  function bubbleEl(item,firstInGroup,showSender,lastInGroup){
     var own=item.authorId===sessionUser.id;
     var row=makeEl('div','msg-row'+(own?' own':'')+(firstInGroup?' first':''));
     if(item.reactId)row.setAttribute('data-msg-id',item.reactId);
     if(!own){
-      if(firstInGroup){
+      if(lastInGroup){
         var avaBtn=makeEl('button','msg-row-ava-btn');
         avaBtn.type='button';
         avaBtn.setAttribute('data-profile-id',item.authorId||'');
@@ -11003,6 +11320,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var atts=item.attachments||[];
     var bubble=makeEl('div','msg-bubble'+
       (item.author&&item.author.role==='admin'&&!own?' is-admin':'')+
+      (firstInGroup?'':' not-first')+(lastInGroup?'':' not-last')+
       (atts.length?' has-media':''));
     if(item.pinned)bubble.appendChild(makeEl('span','msg-pin-chip','Pinned announcement'));
     if(item.quote){
@@ -11021,7 +11339,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     var foot=makeEl('div','msg-foot');
     var when=new Date(item.created_at);
-    var time=makeEl('time','msg-time',
+    var time=makeEl('time','msg-time'+(item.pending?' pending':''),
       item.pending?(item.uploading?'Uploading…':'Sending…'):msgTimeText(item.created_at));
     if(!isNaN(when.getTime()))time.setAttribute('datetime',when.toISOString());
     foot.appendChild(time);
@@ -11033,7 +11351,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       foot.appendChild(makeEl('span','msg-ticks-label',item.read?'Seen':'Sent'));
     }
     if(own&&item.annSeen!==undefined&&item.annSeen!==null){
-      foot.appendChild(makeEl('span','msg-ticks-label','Seen by '+item.annSeen));
+      foot.appendChild(makeEl('span','msg-ann-seen','Seen by '+item.annSeen));
     }
     bubble.appendChild(foot);
     var canReply=msgActive!=='announcements'||msgIsAdmin();
@@ -11047,8 +11365,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     wrap.appendChild(bubble);
     if(own&&item.receiptLine){
       var receipt=makeEl('div','msg-receipt'+(item.read?' seen':''));
-      if(item.read&&item.peer)receipt.appendChild(makeAvatar(item.peer,''));
-      receipt.appendChild(makeEl('span','',item.receiptLine));
+      if(item.read&&item.peer){
+        var seenAva=makeAvatar(item.peer,'');
+        seenAva.title='Seen';
+        receipt.appendChild(seenAva);
+        var seenTxt=makeEl('span','ann-sr','Seen');
+        receipt.appendChild(seenTxt);
+      }else{
+        receipt.appendChild(makeEl('span','',item.receiptLine));
+      }
       wrap.appendChild(receipt);
     }
     if(!item.pending&&(item.reactId||canReply))wrap.appendChild(msgActionRow(item,own));
@@ -11073,7 +11398,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(msgThreadSub){
       msgThreadSub.textContent=isGroup
         ?'Everyone at Holistic Circle'
-        :msgActiveText(peer)+' · '+msgRoleLabel(peer);
+        :msgActiveText(peer);
     }
     if(msgEncBar){
       msgEncBar.innerHTML='';
@@ -11095,9 +11420,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       msgEncBar.appendChild(makeEl('span','',encText));
     }
     if(msgInput){
-      msgInput.placeholder=isGroup
-        ?'Message Announcements'
-        :'Message '+msgPersonName(peer);
+      msgInput.placeholder='Message';
     }
     /* Messages */
     msgList.innerHTML='';
@@ -11209,10 +11532,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(items[li].authorId===sessionUser.id){
           items[li].receiptLine=items[li].pending
             ?(items[li].uploading?'Uploading…':'Sending…')
-            :items[li].read
-              ?'Seen'+(items[li].readAt?' '+msgListTime(items[li].readAt)+
-                  (msgListTime(items[li].readAt)===msgTimeText(items[li].readAt)?'':' '+msgTimeText(items[li].readAt)):'')
-              :'Sent '+msgTimeText(items[li].created_at);
+            :items[li].read?'Seen':'Sent';
           break;
         }
       }
@@ -11220,19 +11540,30 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(items.length){
       var frag=document.createDocumentFragment();
       var lastDay='',prev=null;
-      items.forEach(function(item){
+      items.forEach(function(item,idx){
         var when=new Date(item.created_at);
         var day=isNaN(when.getTime())?'':when.getFullYear()+'-'+when.getMonth()+'-'+when.getDate();
         if(day&&day!==lastDay){
           lastDay=day;
           var sep=makeEl('div','msg-date-sep');
-          sep.appendChild(makeEl('span','',msgDateLabel(when)));
+          var dayLabel=msgDateLabel(when);
+          sep.appendChild(makeEl('span','',
+            dayLabel==='Today'?msgTimeText(item.created_at)
+              :dayLabel+' '+msgTimeText(item.created_at)));
           frag.appendChild(sep);
           prev=null;
+        }else if(prev&&(when-new Date(prev.created_at))>=30*60*1000){
+          var timeSep=makeEl('div','msg-time-sep');
+          timeSep.appendChild(makeEl('span','',msgTimeText(item.created_at)));
+          frag.appendChild(timeSep);
+          prev=null;
         }
+        var next=items[idx+1];
         var first=!prev||prev.authorId!==item.authorId||
           (when-new Date(prev.created_at))>5*60*1000;
-        frag.appendChild(bubbleEl(item,first,isGroup));
+        var last=!next||next.authorId!==item.authorId||
+          (new Date(next.created_at)-when)>5*60*1000;
+        frag.appendChild(bubbleEl(item,first,isGroup,last));
         prev=item;
       });
       msgList.appendChild(frag);
@@ -11264,11 +11595,20 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(msgInput){
       msgInput.disabled=!canSend;
       if(msgPendingFiles.length)msgInput.placeholder='Add a caption';
-      else if(isGroup)msgInput.placeholder='Message Announcements';
-      else msgInput.placeholder='Message '+msgPersonName(peer);
+      else msgInput.placeholder='Message';
     }
-    if(msgSendBtn)msgSendBtn.disabled=!canSend||msgSending||
-      !(msgInput&&msgInput.value.trim())&&!msgPendingFiles.length;
+    var hasDraft=!!((msgInput&&msgInput.value.trim())||msgPendingFiles.length);
+    if(msgSendBtn){
+      msgSendBtn.hidden=!hasDraft;
+      msgSendBtn.disabled=!canSend||msgSending||!hasDraft;
+    }
+    if(msgLikeBtn){
+      msgLikeBtn.hidden=hasDraft;
+      msgLikeBtn.disabled=!canSend||msgSending;
+    }
+    [msgMicBtn,msgPhotoBtn,msgStickerBtn,msgGifBtn].forEach(function(btn){
+      if(btn)btn.disabled=!canSend||msgSending;
+    });
     if(msgEmojiBtn)msgEmojiBtn.disabled=!canSend;
     if(msgPlusBtn){
       msgPlusBtn.disabled=!canSend||msgSending;
@@ -11323,7 +11663,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(msgAttachMenu)msgAttachMenu.hidden=true;
     setReply(null);
     setMsgMsg('');
-    if(msgShell)msgShell.classList.add('show-thread');
+    if(msgShell){
+      msgShell.classList.add('show-thread');
+      msgShell.classList.remove('thread-closed');
+      msgShell.classList.remove('thread-minimised');
+    }
     if(id==='announcements')markAnnSeen();
     else markDmRead(id);
     paintInbox({scroll:'bottom'});
@@ -11346,7 +11690,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function msgResizeInput(){
     if(!msgInput)return;
     msgInput.style.height='auto';
-    msgInput.style.height=Math.min(140,Math.max(52,msgInput.scrollHeight))+'px';
+    msgInput.style.height=Math.min(120,Math.max(36,msgInput.scrollHeight))+'px';
   }
 
   /* ----- Attaching photos, documents, files and voice notes ----- */
@@ -12027,6 +12371,100 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(msgShell)msgShell.classList.remove('show-thread');
     paintConvList();
   });
+  /* Messenger header: name menu, calls coming soon, minimise, close.
+     Phone and video never pretend to call: they say calls are
+     coming soon and point to the voice note button. */
+  function closeThreadMenu(){
+    if(msgThreadMenu)msgThreadMenu.hidden=true;
+    if(msgThreadIdBtn)msgThreadIdBtn.setAttribute('aria-expanded','false');
+  }
+  if(msgThreadIdBtn)msgThreadIdBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(msgShell&&msgShell.classList.contains('thread-minimised')){
+      msgShell.classList.remove('thread-minimised');
+      return;
+    }
+    if(!msgThreadMenu)return;
+    var show=msgThreadMenu.hidden;
+    msgThreadMenu.hidden=!show;
+    msgThreadIdBtn.setAttribute('aria-expanded',show?'true':'false');
+  });
+  document.addEventListener('click',function(e){
+    if(msgThreadMenu&&!msgThreadMenu.hidden&&
+       !(e.target.closest&&e.target.closest('#msgThreadMenu')))closeThreadMenu();
+    if(e.target.closest&&!e.target.closest('.msg-actions')){
+      document.querySelectorAll('.msg-react-pop,.msg-more-pop').forEach(function(pop){
+        pop.hidden=true;
+      });
+    }
+  });
+  if(msgSearchBtn)msgSearchBtn.addEventListener('click',closeThreadMenu);
+  if(msgInfoBtn)msgInfoBtn.addEventListener('click',closeThreadMenu);
+  function showCallNote(kind){
+    if(!msgCallNote)return;
+    msgCallNote.innerHTML='';
+    msgCallNote.appendChild(makeEl('strong','',
+      kind+' calls are coming soon'));
+    msgCallNote.appendChild(makeEl('span','',
+      'Calls are not live in the handbook yet. Send a voice note with the microphone button, or keep chatting here.'));
+    msgCallNote.hidden=false;
+    if(msgCallNoteTimer)clearTimeout(msgCallNoteTimer);
+    msgCallNoteTimer=setTimeout(function(){msgCallNote.hidden=true;},5000);
+  }
+  if(msgCallBtn)msgCallBtn.addEventListener('click',function(){showCallNote('Voice');});
+  if(msgVideoBtn)msgVideoBtn.addEventListener('click',function(){showCallNote('Video');});
+  if(msgMinBtn)msgMinBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    closeThreadMenu();
+    if(msgCallNote)msgCallNote.hidden=true;
+    if(msgShell)msgShell.classList.toggle('thread-minimised');
+  });
+  if(msgCloseBtn)msgCloseBtn.addEventListener('click',function(e){
+    e.stopPropagation();
+    closeThreadMenu();
+    if(msgCallNote)msgCallNote.hidden=true;
+    if(msgShell){
+      msgShell.classList.remove('thread-minimised');
+      msgShell.classList.remove('show-thread');
+      msgShell.classList.add('thread-closed');
+    }
+    paintConvList();
+  });
+  if(msgThreadHead)msgThreadHead.addEventListener('click',function(e){
+    if(msgShell&&msgShell.classList.contains('thread-minimised')&&
+       !(e.target.closest&&e.target.closest('button'))){
+      msgShell.classList.remove('thread-minimised');
+    }
+  });
+  /* Composer icons: mic voice note, photo, sticker, GIF, thumbs up.
+     The plus button still opens photo, camera, document and voice. */
+  if(msgMicBtn)msgMicBtn.addEventListener('click',function(){
+    toggleMsgAttachMenu(false);
+    startMsgRecording();
+  });
+  if(msgPhotoBtn)msgPhotoBtn.addEventListener('click',function(){
+    toggleMsgAttachMenu(false);
+    if(msgPhotoInput)msgPhotoInput.click();
+  });
+  if(msgStickerBtn)msgStickerBtn.addEventListener('click',function(){
+    if(!msgEmojiRow)return;
+    toggleMsgAttachMenu(false);
+    var show=msgEmojiRow.hidden||msgEmojiMode!=='sticker';
+    msgEmojiMode='sticker';
+    msgEmojiRow.hidden=!show;
+    msgStickerBtn.setAttribute('aria-expanded',show?'true':'false');
+    if(msgEmojiBtn)msgEmojiBtn.setAttribute('aria-expanded','false');
+  });
+  if(msgGifBtn)msgGifBtn.addEventListener('click',function(){
+    toggleMsgAttachMenu(false);
+    if(msgGifInput)msgGifInput.click();
+  });
+  if(msgLikeBtn)msgLikeBtn.addEventListener('click',function(){
+    if(!msgInput||msgInput.disabled||msgSending)return;
+    if(msgInput.value.trim()||msgPendingFiles.length)return;
+    msgInput.value='\u{1F44D}';
+    sendMessage();
+  });
   if(msgNewBtn)msgNewBtn.addEventListener('click',function(){
     msgNewCount=0;msgNewBtn.hidden=true;msgScrollBottom();
   });
@@ -12054,6 +12492,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       btn.setAttribute('aria-label','Insert '+emoji);
       btn.addEventListener('click',function(){
         if(!msgInput||msgInput.disabled)return;
+        if(msgEmojiMode==='sticker'){
+          msgEmojiRow.hidden=true;
+          if(msgStickerBtn)msgStickerBtn.setAttribute('aria-expanded','false');
+          if(!msgInput.value.trim()&&!msgPendingFiles.length){
+            msgInput.value=emoji;
+            sendMessage();
+            return;
+          }
+        }
         var start=msgInput.selectionStart||msgInput.value.length;
         msgInput.value=msgInput.value.slice(0,start)+emoji+msgInput.value.slice(start);
         msgResizeInput();paintComposer();msgInput.focus();
@@ -12063,15 +12510,22 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   if(msgEmojiBtn)msgEmojiBtn.addEventListener('click',function(){
     if(!msgEmojiRow)return;
-    msgEmojiRow.hidden=!msgEmojiRow.hidden;
-    msgEmojiBtn.setAttribute('aria-expanded',msgEmojiRow.hidden?'false':'true');
+    var show=msgEmojiRow.hidden||msgEmojiMode!=='emoji';
+    msgEmojiMode='emoji';
+    msgEmojiRow.hidden=!show;
+    msgEmojiBtn.setAttribute('aria-expanded',show?'true':'false');
+    if(msgStickerBtn)msgStickerBtn.setAttribute('aria-expanded','false');
   });
   document.addEventListener('click',function(e){
     var go=e.target&&e.target.closest?e.target.closest('[data-goto="announcements"]'):null;
     if(!go)return;
     setTimeout(function(){
       if(!canUseAnnouncements())return;
-      if(msgShell&&window.innerWidth>860)msgShell.classList.add('show-thread');
+      if(msgShell){
+        msgShell.classList.remove('thread-closed');
+        msgShell.classList.remove('thread-minimised');
+        if(window.innerWidth>860)msgShell.classList.add('show-thread');
+      }
       if(msgActive==='announcements')markAnnSeen();
       refreshInbox({quiet:true,scroll:'bottom'});
     },0);
@@ -12118,7 +12572,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       toggleMsgAttachMenu(false);
     });
   }
-  [msgPhotoInput,msgCameraInput,msgDocInput].forEach(function(input){
+  [msgPhotoInput,msgCameraInput,msgDocInput,msgGifInput].forEach(function(input){
     if(!input)return;
     input.addEventListener('change',function(){
       addMsgFiles(input.files);
