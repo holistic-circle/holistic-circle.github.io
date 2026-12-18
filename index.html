@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.21">
+<meta name="hc-build" content="20261218.25">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -2049,6 +2049,21 @@ html[data-theme="black"] :where(.stu-search,.stu-refresh,.stu-chip,.stu-list,.st
 html[data-theme-mode="dark"] .accounts-saved{background:#14532d;color:#bbf7d0}
 html[data-theme-mode="dark"] .accounts-edit-form input{background:#2a2138;border-color:#6d4c9f;color:#fff}
 .accounts-not-saved{display:inline-block;border-radius:99px;padding:3px 11px;background:#fff3d6;color:#8a5a00;font-weight:900;font-size:.84rem;white-space:nowrap}
+.accounts-email{font-weight:750;overflow-wrap:anywhere}
+.stu-badge.suspended{background:#fde8e8;color:#a11d1d}
+.account-access{margin-top:18px;padding:18px;border:1.5px solid var(--hc-tint-line);border-radius:18px;background:var(--hc-tint2)}
+.account-access h4{margin:0 0 6px;color:var(--purple);font-size:1.05rem}
+.account-access p{margin:0;color:var(--muted);font-weight:700;line-height:1.5}
+.account-access .student-actions{margin-top:14px}
+.account-access .student-actions button{background:#fff;color:var(--purple2);border:2px solid var(--hc-tint-line)}
+.account-access .student-actions button.danger{color:#a11d1d;border-color:#e5a3a3}
+.account-access .student-actions button.primary{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;border-color:var(--purple)}
+.account-email-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
+.account-email-form .auth-field{flex:1 1 260px;margin:0}
+.account-email-form input{width:100%;box-sizing:border-box;min-height:52px;border:2px solid var(--hc-tint-line);border-radius:14px;padding:10px 14px;font:inherit;background:#fff;color:inherit}
+html[data-theme-mode="dark"] .account-access{background:#2a2138;border-color:#6d4c9f}
+html[data-theme-mode="dark"] .account-access .student-actions button{background:#211a2e;color:#e9d5ff}
+html[data-theme-mode="dark"] .account-email-form input{background:#211a2e;border-color:#6d4c9f;color:#fff}
 .accounts-program{display:inline-block;border-radius:99px;padding:3px 11px;background:var(--hc-tint);color:var(--purple2);font-weight:900;font-size:.84rem;white-space:nowrap}
 .accounts-program.bcs{background:#dff3e8;color:#14663f}
 .accounts-program.admin{background:#ffc000;color:var(--purple)}
@@ -4389,7 +4404,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
           <p class="forgot-row" id="forgotRow" hidden><button type="button" class="forgot-link" id="forgotLink">Forgot password?</button></p>
           <p class="auth-msg" id="loginMsg" aria-live="polite"></p>
           <button type="submit" class="entry-btn" id="loginBtn">Log in <span aria-hidden="true">→</span></button>
-          <p class="entry-note" id="loginNote">Your account is created by Admin. Use the username and password given to you.</p>
+          <p class="entry-note" id="loginNote">Your account is created by Admin. Log in with your username and the password you set.</p>
         </form>
         <form id="codeForm" hidden novalidate>
           <div class="auth-field">
@@ -4406,12 +4421,12 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <form id="forgotForm" hidden novalidate>
           <div class="auth-field">
             <label for="forgotEmail">Email</label>
-            <input id="forgotEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="e.g. parash@holisticcircle.au" required>
+            <input id="forgotEmail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="e.g. parash@gmail.com" required>
           </div>
           <p class="auth-msg" id="forgotMsg" aria-live="polite"></p>
-          <button type="submit" class="entry-btn" id="forgotBtn">Send code <span aria-hidden="true">→</span></button>
+          <button type="submit" class="entry-btn" id="forgotBtn">Send reset email <span aria-hidden="true">→</span></button>
           <button type="button" class="status-secondary" id="forgotBackBtn">Back to log in</button>
-          <p class="entry-note">We will email you a 6 digit code. Enter the code here to set a new password.</p>
+          <p class="entry-note" id="forgotNote">Enter the email address Admin has for your account. If an account exists for that email, we will send a secure link to set a new password.</p>
         </form>
         <form id="resetForm" hidden novalidate>
           <div class="auth-field">
@@ -4432,7 +4447,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
           </div>
           <p class="auth-msg" id="resetMsg" aria-live="polite"></p>
           <button type="submit" class="entry-btn" id="resetBtn">Set new password <span aria-hidden="true">→</span></button>
-          <button type="button" class="status-secondary" id="resetRequestBtn" hidden>Request a new code</button>
+          <button type="button" class="status-secondary" id="resetRequestBtn" hidden>Request a new link</button>
         </form>
       </div>
       <form class="entry-name-form" id="studentNameForm" hidden>
@@ -6349,13 +6364,9 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
           <input id="newStudentUniversity" name="university" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="100" placeholder="e.g. Victoria University" required>
         </div>
         <div class="auth-field">
-          <label for="newStudentPassword">Temporary password</label>
-          <div class="temp-pass-row">
-            <input id="newStudentPassword" name="temporaryPassword" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="10" required>
-            <button type="button" class="temp-pass-btn" id="generateStudentPasswordBtn">Generate</button>
-            <button type="button" class="temp-pass-btn" data-toggle-pass="newStudentPassword" aria-pressed="true" aria-label="Hide password">Hide</button>
-          </div>
-          <p class="auth-hint">At least 10 characters.</p>
+          <label for="newStudentEmail">Student email</label>
+          <input id="newStudentEmail" name="studentEmail" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" maxlength="120" placeholder="e.g. parash@gmail.com" required>
+          <p class="auth-hint">The student receives a secure password setup email at this address and chooses their own password. Admin never sees or sets the student password.</p>
         </div>
       </div>
       <p class="auth-msg" id="createStudentMsg" aria-live="polite"></p>
@@ -6405,16 +6416,15 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div><h3>Accounts sheet</h3><p id="accountsSheetSummary">Loading accounts.</p></div>
     </div>
     <div class="accounts-sheet-tools">
-      <div class="auth-field"><label for="accountsSheetSearch">Search accounts</label><input id="accountsSheetSearch" type="search" autocomplete="off" placeholder="Name, username, program or university"></div>
+      <div class="auth-field"><label for="accountsSheetSearch">Search accounts</label><input id="accountsSheetSearch" type="search" autocomplete="off" placeholder="Name, username, email, program or university"></div>
       <div class="auth-field"><label for="accountsSheetFilter">Show</label><select id="accountsSheetFilter"><option value="all">All accounts</option><option value="student">Students</option><option value="admin">Admins</option><option value="social_work">Social Work</option><option value="bcs">BCS</option></select></div>
-      <button type="button" class="accounts-sheet-btn" id="accountsSheetShowAll" aria-pressed="false">Show all</button>
       <button type="button" class="accounts-sheet-btn primary" id="accountsSheetExport">Export CSV</button>
       <button type="button" class="accounts-sheet-btn" id="accountsSheetRefresh">Refresh</button>
     </div>
     <p class="auth-msg" id="accountsSheetMsg" aria-live="polite"></p>
     <div class="accounts-table-wrap" id="accountsTableWrap">
       <table class="accounts-table">
-        <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Password</th><th scope="col">Program</th><th scope="col">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Name</th><th scope="col">Username</th><th scope="col">Email</th><th scope="col">Program</th><th scope="col">Actions</th></tr></thead>
         <tbody id="accountsSheetBody"></tbody>
       </table>
     </div>
@@ -6505,11 +6515,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
 
   <div class="credentials-card" id="credentialsCard" hidden>
     <h3 id="credentialsTitle">Student login details</h3>
-    <p id="credentialsLead">Give these details to the student. They log in with the username and temporary password below.</p>
+    <p id="credentialsLead">The student sets their own password from the secure email link, then logs in with the username below.</p>
     <dl class="credentials-details">
       <dt id="credentialsNameLabel">Student</dt><dd id="credentialsName"></dd>
       <dt>Username</dt><dd id="credentialsUsername"></dd>
-      <dt>Temporary password</dt><dd id="credentialsPassword"></dd>
+      <dt id="credentialsPasswordLabel">Temporary password</dt><dd id="credentialsPassword"></dd>
       <dt id="credentialsProgramLabel">Program</dt><dd id="credentialsProgram"></dd>
     </dl>
     <div class="credentials-actions">
@@ -6526,6 +6536,17 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="delete-dialog-actions">
         <button type="button" class="delete-cancel" id="deleteStudentCancel">Cancel</button>
         <button type="button" class="delete-confirm" id="deleteStudentConfirm">Confirm delete</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="delete-dialog" id="accountActionDialog" aria-labelledby="accountActionTitle">
+    <div class="delete-dialog-body">
+      <h3 id="accountActionTitle">Confirm</h3>
+      <p id="accountActionLead"></p>
+      <p class="auth-msg" id="accountActionMsg" aria-live="polite"></p>
+      <div class="delete-dialog-actions">
+        <button type="button" class="delete-cancel" id="accountActionCancel">Cancel</button>
+        <button type="button" class="delete-confirm" id="accountActionConfirm">Confirm</button>
       </div>
     </div>
   </dialog>
@@ -9764,7 +9785,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     try{collect(window.location.hash);collect(window.location.search);}catch(e){}
     return out;
   })();
-  var hasRecoveryLink=recoveryParams.type==='recovery';
+  var hasRecoveryLink=recoveryParams.type==='recovery'||recoveryParams.type==='invite';
+  var isInviteLink=recoveryParams.type==='invite';
   var hasAuthLinkError=!!(recoveryParams.error||recoveryParams.error_code);
   var client=null;
   /* Give every account request a firm time limit so a blocked or stalled
@@ -9848,6 +9870,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!p)return '';
     if(p.role==='admin')return 'Admin';
     if(p.status==='approved')return 'Approved';
+    if(p.status==='suspended')return 'Suspended';
     if(p.status==='rejected')return 'Not approved';
     return 'Pending approval';
   }
@@ -9873,7 +9896,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function plainError(err,context){
     var m=String((err&&err.message)||err||'').toLowerCase();
-    if(m.indexOf('invalid login credentials')>-1)return pendingCard==='admin'?'Username or password is wrong. Check both and try again.':'Username or password is wrong. Check both and try again. Ask Admin if you need a new password.';
+    if(m.indexOf('invalid login credentials')>-1)return pendingCard==='admin'?'Username or password is wrong. Check both and try again.':'Username or password is wrong. Check both and try again, or tap Forgot password to reset it by email.';
     if(m.indexOf('email not confirmed')>-1)return pendingCard==='admin'?'Confirm your email first. Enter the 6 digit code we emailed you.':'This account is not ready to log in. Please ask Admin to check your account.';
     if(m.indexOf('already registered')>-1||m.indexOf('already exists')>-1)return 'An account with this email already exists. Log in instead.';
     if(m.indexOf('password')>-1&&m.indexOf('at least')>-1)return 'Password must be at least 10 characters.';
@@ -9920,6 +9943,23 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function isStudentAddress(email){
     var v=clean(email).toLowerCase(),suffix='@'+STUDENT_DOMAIN;
     return v.slice(-suffix.length)===suffix;
+  }
+  /* The real email Admin holds for a student. The login username
+     stays exactly as before; this address is only where password
+     setup, reset and verification emails are sent. Older students
+     may not have one yet, so Admin is prompted to add it. */
+  function studentContactEmail(p){
+    if(!p||p.role==='admin')return '';
+    var v=clean(p.contact_email||p.student_email||'').toLowerCase();
+    if(validEmail(v)&&!isStudentAddress(v))return v;
+    var own=clean(p.email).toLowerCase();
+    if(validEmail(own)&&!isStudentAddress(own)&&own.slice(-12)!=='@handbook.au')return own;
+    return '';
+  }
+  function isRealContactEmail(v){
+    v=clean(v).toLowerCase();
+    return validEmail(v)&&!isStudentAddress(v)&&v.slice(-12)!=='@handbook.au'&&
+      v.slice(-16)!=='@holisticcircle';
   }
   function showPanel(name){
     document.documentElement.classList.remove('hc-remembered-check');
@@ -10744,6 +10784,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     window.__HC_ADMIN_AUTHED__=false;
     if(p.status==='approved')return enterStudent(p);
+    if(p.status==='suspended'){
+      showLoginMessage(pendingCard,'This account is suspended, so the handbook cannot open. Please speak with Ashwin if you think this is a mistake.');
+      return Promise.resolve();
+    }
     if(p.status==='rejected'){
       showLoginMessage(pendingCard,'Admin has not approved this account, so the handbook cannot open. Please speak with Ashwin if you think this is a mistake.');
       return Promise.resolve();
@@ -10775,13 +10819,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       loginPassword.value='';
     }
   }
-  /* Forgot password by email code only works for a full Admin
-     email. A plain Admin username such as admin has no inbox, so
-     the link stays hidden until a full email is typed. */
+  /* Forgot password is always offered. Students enter the real
+     email Admin holds for them and get a secure reset link; the
+     reply never reveals whether an account exists. Admin accounts
+     made with a real email keep the 6 digit code flow. */
   function paintForgotRow(){
     if(!forgotRow)return;
-    var v=clean(loginEmail.value).toLowerCase();
-    forgotRow.hidden=!(pendingCard==='admin'&&validEmail(v)&&!isStudentAddress(v)&&v.slice(-12)!=='@handbook.au');
+    forgotRow.hidden=false;
   }
   loginEmail.addEventListener('input',paintForgotRow);
   [loginEmail,loginPassword].forEach(function(input){
@@ -10832,7 +10876,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     loginNote.hidden=isAdmin;
     loginNote.textContent=isAdmin
       ?''
-      :'Your account is created by Admin. Use the username and password given to you. Forgot your password? Ask Admin to reset it.';
+      :'Your account is created by Admin. Log in with your username and the password you set. Forgot your password? Use the link above.';
     loginPassword.value='';
     paintForgotRow();
     loginBtn.classList.toggle('admin',isAdmin);
@@ -10983,7 +11027,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     codeBackBtn.addEventListener('click',function(){
       var backEmail=pendingVerify?pendingVerify.email:'';
       stopResendTimer();
-      openForgot();
+      openForgot('','error','admin');
       if(backEmail)forgotEmail.value=backEmail;
     });
   }
@@ -11105,16 +11149,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         window.location.pathname+(ts?'?timesheet='+encodeURIComponent(ts):''));
     }catch(e){}
   }
-  function openForgot(msg,msgType){
-    pendingCard='admin';
+  var forgotCard='student';
+  function openForgot(msg,msgType,card){
+    forgotCard=card||(pendingCard==='admin'?'admin':pendingCard);
+    pendingCard=forgotCard;
     showPanel('auth');
-    authPanel.classList.toggle('admin-auth',pendingCard==='admin');
-    authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
+    var isAdmin=forgotCard==='admin';
+    authPanel.classList.toggle('admin-auth',isAdmin);
+    authIcon.className='entry-icon'+(isAdmin?' admin-icon':forgotCard==='bcs'?' bcs-icon':'');
     authIcon.innerHTML=ICONS.mail;
     authTitle.textContent='Forgot password';
-    authLead.textContent='If your Admin account was made with a real email address, enter it and we will send you a 6 digit code to set a new password. A username such as admin or parash@holisticcircle, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.';
-    forgotBtn.classList.toggle('admin',pendingCard==='admin');
-    if(validEmail(clean(loginEmail.value))&&!isStudentAddress(loginEmail.value)&&clean(loginEmail.value).toLowerCase().slice(-12)!=='@handbook.au'&&!clean(forgotEmail.value))forgotEmail.value=clean(loginEmail.value);
+    authLead.textContent=isAdmin
+      ?'If your Admin account was made with a real email address, enter it and we will send you a 6 digit code to set a new password. A username such as admin or parash@holisticcircle has no email reset, so ask the handbook owner to reset that password.'
+      :'Enter the email address Admin has for your account. If an account exists for that email, we will send a secure link to set a new password.';
+    forgotBtn.classList.toggle('admin',isAdmin);
+    forgotBtn.innerHTML=(isAdmin?'Send code':'Send reset email')+' <span aria-hidden="true">\u2192</span>';
+    var note=$('forgotNote');
+    if(note)note.textContent=isAdmin
+      ?'We will email you a 6 digit code. Enter the code here to set a new password.'
+      :'Check your inbox and spam folder for the secure link. The link expires, so use it soon after it arrives. If Admin does not have your email yet, ask Admin to add it.';
+    if(isAdmin&&validEmail(clean(loginEmail.value))&&!isStudentAddress(loginEmail.value)&&clean(loginEmail.value).toLowerCase().slice(-12)!=='@handbook.au'&&!clean(forgotEmail.value))forgotEmail.value=clean(loginEmail.value);
     setMsg(forgotMsg,msg||'',msgType||'error');
     setAuthMode('forgot');
     setTimeout(function(){forgotEmail.focus();},0);
@@ -11126,8 +11180,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
     authIcon.innerHTML=ICONS.mail;
     resetBtn.classList.toggle('admin',pendingCard==='admin');
-    authTitle.textContent='Set new password';
-    authLead.textContent='Choose a new password for your account. At least 10 characters.';
+    authTitle.textContent=isInviteLink?'Set your password':'Set new password';
+    authLead.textContent=isInviteLink
+      ?'Welcome to Holistic Circle. Choose your own password for your account. At least 10 characters. Only you will know this password.'
+      :'Choose a new password for your account. At least 10 characters.';
     resetBtn.disabled=false;
     resetRequestBtn.hidden=true;
     setMsg(resetMsg,'');
@@ -11138,12 +11194,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     recoveryReady=false;
     resetBtn.disabled=true;
     resetRequestBtn.hidden=false;
-    setMsg(resetMsg,'That code has expired or is not valid. Request a new code below.');
+    setMsg(resetMsg,'That link has expired or is not valid. Request a new link below.');
   }
   $('forgotLink').addEventListener('click',function(){openForgot();});
   $('forgotBackBtn').addEventListener('click',function(){
-    openAuth('admin','login');
-    if(clean(forgotEmail.value))loginEmail.value=clean(forgotEmail.value);
+    var card=forgotCard||pendingCard;
+    openAuth(card,'login');
+    if(card==='admin'&&clean(forgotEmail.value))loginEmail.value=clean(forgotEmail.value);
     paintForgotRow();
   });
   resetRequestBtn.addEventListener('click',function(){
@@ -11151,12 +11208,33 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     resetPassword.value='';resetPasswordConfirm.value='';
     cleanAuthUrl();
     if(recoveryEmail)forgotEmail.value=recoveryEmail;
-    openForgot();
+    openForgot('','error',pendingCard==='admin'?'admin':pendingCard);
   });
   forgotForm.addEventListener('submit',function(e){
     e.preventDefault();
     var email=clean(forgotEmail.value).toLowerCase();
-    if(!validEmail(email)||isStudentAddress(email)||email.slice(-12)==='@handbook.au'){setMsg(forgotMsg,'Enter the real email address your Admin account was made with. A username such as admin or parash@holisticcircle, or an email address used only as a username, has no email reset, so ask the handbook owner to reset that password. Student passwords are reset by Admin in Students.');forgotEmail.focus();return;}
+    if(forgotCard!=='admin'){
+      /* Student reset: the secure link is sent by the account
+         service to the email Admin holds for the student. The
+         reply is always the same, so it never reveals whether an
+         account exists for that email. */
+      if(!isRealContactEmail(email)){setMsg(forgotMsg,'Enter a valid email address, for example parash@gmail.com.');forgotEmail.focus();return;}
+      if(!client||!client.functions||!client.functions.invoke){setMsg(forgotMsg,'The account service could not load. Check your connection and refresh this page.');return;}
+      setMsg(forgotMsg,'');
+      setBusy(forgotBtn,true,'Sending reset email');
+      var generic='If an account exists for that email, a secure password reset link is on its way. Check your inbox and spam folder.';
+      client.functions.invoke('admin-students',{body:{
+        action:'request_password_reset',email:email,contact_email:email,redirect_to:SITE_URL
+      }}).then(function(){
+        setBusy(forgotBtn,false);
+        setMsg(forgotMsg,generic,'success');
+      }).catch(function(){
+        setBusy(forgotBtn,false);
+        setMsg(forgotMsg,generic,'success');
+      });
+      return;
+    }
+    if(!validEmail(email)||isStudentAddress(email)||email.slice(-12)==='@handbook.au'){setMsg(forgotMsg,'Enter the real email address your Admin account was made with. A username such as admin or parash@holisticcircle has no email reset, so ask the handbook owner to reset that password.');forgotEmail.focus();return;}
     if(!client){setMsg(forgotMsg,'The account service could not load. Check your connection and refresh this page.');return;}
     setMsg(forgotMsg,'');
     setBusy(forgotBtn,true,'Sending code');
@@ -11206,13 +11284,20 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       resetPassword.value='';resetPasswordConfirm.value='';
       cleanAuthUrl();
       var doneEmail=recoveryEmail||(sessionUser?clean(sessionUser.email):'');
+      var doneUsername=doneEmail?displayUsername(doneEmail):'';
+      var doneCard=isStudentAddress(doneEmail)
+        ?(pendingCard==='bcs'?'bcs':'student')
+        :(pendingCard==='admin'?'admin':'student');
+      var wasInvite=isInviteLink;isInviteLink=false;
       var done=function(){
         sessionUser=null;profile=null;clearRememberedAdmin();clearAdminLock();hideAdminLock();removeKey('hc-profile-cache');paintAccountLabel();
-        openAuth(isStudentAddress(doneEmail)?pendingCard:'admin','login');
-        if(doneEmail&&!isStudentAddress(doneEmail))loginEmail.value=displayUsername(doneEmail);
+        openAuth(doneCard,'login');
+        if(doneUsername)loginEmail.value=doneUsername;
         paintForgotRow();
-        setMsg(loginMsg,'Your password has been updated. Log in with your new password.','success');
-        setTimeout(function(){(isStudentAddress(doneEmail)?loginEmail:loginPassword).focus();},50);
+        setMsg(loginMsg,wasInvite
+          ?'Your password is set. Log in with your username and your new password.'
+          :'Your password has been updated. Log in with your new password.','success');
+        setTimeout(function(){loginPassword.focus();},50);
       };
       if(client.auth.signOut)client.auth.signOut().then(done).catch(done);
       else done();
@@ -19641,27 +19726,20 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           hcToast('Device reset did not work. Check your connection and try again.','error');
         });
       }},
-      {label:'Reset password',action:function(){
-        studentDetailTab='overview';renderStudentDetail(p.id,true);
-        setTimeout(function(){
-          var panel=studentDetail?studentDetail.querySelector('[data-reset-panel]'):null;
-          var input=studentDetail?studentDetail.querySelector('[data-reset-password]'):null;
-          var showBtn=studentDetail?studentDetail.querySelector('[data-reset-action="show"]'):null;
-          if(panel){panel.hidden=false;
-            if(input&&!input.value)showGeneratedPassword(input,showBtn);
-            if(panel.scrollIntoView)panel.scrollIntoView({behavior:'smooth',block:'center'});
-            if(input){input.focus();input.select();}
-          }
-        },60);
-      }}
+      {label:'Send password setup email',action:function(){runAccountAction(p,'setup');}},
+      {label:'Reset password',action:function(){runAccountAction(p,'reset');}},
+      {label:'Resend verification email',action:function(){runAccountAction(p,'verify');}},
+      p.status==='suspended'
+        ?{label:'Reactivate account',action:function(){runAccountAction(p,'reactivate');}}
+        :{label:'Suspend account',action:function(){runAccountAction(p,'suspend');}}
     ];
-    if(p.status!=='approved')items.push({label:'Approve',action:function(){
+    if(p.status!=='approved'&&p.status!=='suspended')items.push({label:'Approve',action:function(){
       var host=(studentDetail&&!studentDetail.hidden&&selectedStudentId===p.id)
         ?studentDetail:studentGrid.querySelector('[data-student-card="'+p.id+'"]');
       if(host)applyStudentUpdate(host,p.id,{status:'approved'},'Saving.',
         function(updated){return 'Approved. '+unlockLabel(updated)+'.';});
     }});
-    if(p.status!=='rejected')items.push({label:'Reject',action:function(){
+    if(p.status!=='rejected'&&p.status!=='suspended')items.push({label:'Reject',action:function(){
       var host=(studentDetail&&!studentDetail.hidden&&selectedStudentId===p.id)
         ?studentDetail:studentGrid.querySelector('[data-student-card="'+p.id+'"]');
       if(host)applyStudentUpdate(host,p.id,{status:'rejected'},'Saving.',
@@ -19700,7 +19778,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     open.appendChild(makeAvatar(p,p.program==='bcs'?' bcs':''));
     var main=makeEl('span','stu-main');
     var nameLine=makeEl('span','stu-name',clean(p.full_name)||'Student');
-    if(p.status==='pending')nameLine.appendChild(makeEl('span','stu-badge','Pending'));
+    if(p.status==='suspended')nameLine.appendChild(makeEl('span','stu-badge suspended','Suspended'));
+    else if(p.status==='pending')nameLine.appendChild(makeEl('span','stu-badge','Pending'));
     else if(p.status==='rejected')nameLine.appendChild(makeEl('span','stu-badge rejected','Not approved'));
     else if(awaiting)nameLine.appendChild(makeEl('span','stu-badge',awaiting+' awaiting'));
     main.appendChild(nameLine);
@@ -19775,7 +19854,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     open.appendChild(makeAvatar(p,p.program==='bcs'?' bcs':''));
     var main=makeEl('span','unl-main');
     var nameLine=makeEl('span','unl-name',name);
-    if(p.status==='pending')nameLine.appendChild(makeEl('span','stu-badge','Pending'));
+    if(p.status==='suspended')nameLine.appendChild(makeEl('span','stu-badge suspended','Suspended'));
+    else if(p.status==='pending')nameLine.appendChild(makeEl('span','stu-badge','Pending'));
     else if(p.status==='rejected')nameLine.appendChild(makeEl('span','stu-badge rejected','Not approved'));
     main.appendChild(nameLine);
     main.appendChild(makeEl('span','unl-sub',unlockSubText(p)));
@@ -19891,6 +19971,74 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     reset.appendChild(resetMsg);
     return reset;
   }
+  /* Student account access: email on file plus setup, reset,
+     verification, suspend and reactivate actions. */
+  function accountAccessPanel(p){
+    var panel=makeEl('div','account-access');
+    panel.setAttribute('data-account-access','');
+    panel.appendChild(makeEl('h4','','Account access'));
+    var email=studentContactEmail(p);
+    panel.appendChild(makeEl('p','',email
+      ?'Password emails go to '+email+'. The student chooses their own password from the secure link. Admin never sees it.'
+      :'No email added yet. Add the student email so they can set and reset their own password. They still log in with their username.'));
+    var form=makeEl('div','account-email-form');
+    var field=makeEl('div','auth-field');
+    var label=document.createElement('label');
+    label.setAttribute('for','accountEmail-'+p.id);
+    label.textContent='Student email';
+    field.appendChild(label);
+    var input=document.createElement('input');
+    input.id='accountEmail-'+p.id;
+    input.type='email';input.autocomplete='off';input.autocapitalize='none';
+    input.spellcheck=false;input.inputMode='email';
+    input.value=email;input.placeholder='e.g. parash@gmail.com';
+    input.setAttribute('data-account-email-input','');
+    field.appendChild(input);
+    form.appendChild(field);
+    var saveBtn=makeEl('button','accounts-row-btn',email?'Save email':'Add email');
+    saveBtn.type='button';
+    form.appendChild(saveBtn);
+    panel.appendChild(form);
+    var msg=document.createElement('p');
+    msg.className='student-card-msg';msg.setAttribute('aria-live','polite');
+    panel.appendChild(msg);
+    saveBtn.addEventListener('click',function(){
+      var value=clean(input.value).toLowerCase();
+      if(!isRealContactEmail(value)){
+        msg.className='student-card-msg error';
+        msg.textContent='Enter a valid student email address, for example parash@gmail.com.';
+        input.focus();return;
+      }
+      saveBtn.disabled=true;saveBtn.textContent='Saving';
+      saveStudentEmail(p,value).then(function(){
+        msg.className='student-card-msg success';
+        msg.textContent='Email saved. You can now send password setup and reset emails.';
+        saveBtn.disabled=false;saveBtn.textContent='Save email';
+        loadStudents(true);
+      }).catch(function(err){
+        saveBtn.disabled=false;saveBtn.textContent=email?'Save email':'Add email';
+        msg.className='student-card-msg error';
+        msg.textContent=adminStudentsError(err,'Email could not be saved. Check your connection and try again.');
+      });
+    });
+    var actions=makeEl('div','student-actions');
+    [['setup','Send password setup email','primary'],
+     ['reset','Reset password',''],
+     ['verify','Resend verification email',''],
+     p.status==='suspended'
+       ?['reactivate','Reactivate account','']
+       :['suspend','Suspend account','danger']
+    ].forEach(function(def){
+      var b=document.createElement('button');
+      b.type='button';b.textContent=def[1];
+      if(def[2])b.className=def[2];
+      b.setAttribute('data-account-access-action',def[0]);
+      b.addEventListener('click',function(){runAccountAction(p,def[0]);});
+      actions.appendChild(b);
+    });
+    panel.appendChild(actions);
+    return panel;
+  }
   /* Create Account: one card per Admin, with their own name. */
   function adminCard(p){
     var card=document.createElement('article');
@@ -19970,8 +20118,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     paintDashboard();
     /* Live refreshes must never wipe what Admin is typing, for
-       example feedback, a reset password or an Accounts sheet
-       password. That part repaints on the next refresh instead. */
+       example feedback or a student email. That part repaints
+       on the next refresh instead. */
     var activeEl=document.activeElement;
     var typingIn=function(el){
       return !!(activeEl&&el&&el.contains(activeEl)&&
@@ -20177,8 +20325,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var students=profiles.filter(function(p){return p.role!=='admin';});
       var SUB_COLS='user_id,item_key,writing,submitted,updated_at';
       var GRADE_COLS='student_id,item_key,feedback,status,updated_at';
-      /* Task progress, task feedback and the Accounts sheet each
-         load on their own; none can block or blank the others. */
+      /* Task progress and task feedback each load on their own;
+         neither can block or blank the other. */
       var submissionsJob=fetchAdminRows('Task progress',function(from,to){
         return client.from('submissions').select(SUB_COLS)
           .order('user_id',{ascending:true}).order('item_key',{ascending:true})
@@ -20229,13 +20377,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           });
         });
       });
-      var credentialsJob=runAdminQuery('Accounts sheet',function(){
-        return client.from('account_credentials')
-          .select('user_id,full_name,username,password,program,role,account_type,university');
-      },true);
-      return Promise.all([submissionsJob,gradesJob,credentialsJob])
+      return Promise.all([submissionsJob,gradesJob])
         .then(function(results){
-          var subRes=results[0],gradeRes=results[1],credRes=results[2];
+          var subRes=results[0],gradeRes=results[1];
           var partial=false;
           if(subRes.rows){
             var subRows=subRes.rows;
@@ -20275,24 +20419,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             partial=true;
             logAdminLoadError('Task feedback',gradeRes.error,
               {fallback:'keeping last good cache'});
-          }
-          accountCredentialsError=!!credRes.error;
-          if(credRes.error){
-            partial=true;
-            logAdminLoadError('Accounts sheet',credRes.error,
-              {fallback:'keeping last good cache'});
-          }else{
-            var nextCredentials={};
-            (credRes.data||[]).forEach(function(row){
-              if(profileById[row.user_id]){
-                nextCredentials[row.user_id]=row;
-              }else{
-                /* The account is gone, so its saved row goes too. */
-                client.from('account_credentials').delete().eq('user_id',row.user_id)
-                  .then(function(){},function(){});
-              }
-            });
-            accountCredentialsByUser=nextCredentials;
           }
           renderStudents(profiles);
           if(subRes.complete&&gradeRes.complete)notifyNewSubmissions();
@@ -20668,6 +20794,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       [['Program',programLabel(p.program)],
        ['University',clean(p.university)||'Not recorded'],
        ['Username',profileUsername(p)],
+       ['Email',studentContactEmail(p)||'No email added yet'],
+       ['Status',statusLabel(p)],
        ['Joined',joinedText(p).replace(/^Joined /,'')],
        ['Last active',lastActiveShort(p)],
        ['Tasks',count+' of '+total+' submitted · '+percent+'%'],
@@ -20681,7 +20809,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         info.appendChild(rowEl);
       });
       overview.appendChild(info);
-      if(p.status!=='approved'){
+      if(p.status!=='approved'&&p.status!=='suspended'){
         var approveRow=makeEl('div','stu-approve-row student-actions');
         if(p.status!=='approved'){
           var approveBtn=makeEl('button','student-approve','Approve');
@@ -20701,7 +20829,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       msg.className='student-card-msg';msg.setAttribute('aria-live','polite');
       msg.setAttribute('data-card-msg','');
       overview.appendChild(msg);
-      overview.appendChild(makeResetPanel(p,'At least 10 characters.'));
+      overview.appendChild(accountAccessPanel(p));
       var detailActions=makeEl('div','detail-actions');
       detailActions.hidden=true;
       overview.appendChild(detailActions);
@@ -20743,7 +20871,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(deleteConfirm){deleteConfirm.textContent='Confirm delete';deleteConfirm.disabled=false;}
     var lead=$('deleteStudentLead');
     if(lead)lead.textContent='Delete '+deleteConfirmName(p)+' ('+profileUsername(p)+
-      ')? This removes the login, handbook records and Accounts sheet row. This cannot be undone.';
+      ')? This removes the login and handbook records. This cannot be undone.';
     setMsg(deleteMsg,'');
     if(deleteDialog&&deleteDialog.showModal)deleteDialog.showModal();
     else if(deleteDialog)deleteDialog.setAttribute('open','');
@@ -20763,10 +20891,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(candidate.role==='admin'&&(isMainAdmin(candidate)||(sessionUser&&sessionUser.id===candidate.id)))return;
     setBusy(deleteConfirm,true,candidate.role==='admin'?'Deleting admin':'Deleting student');
     invokeAdminStudents({action:'delete_student',user_id:candidate.id})
-      .then(function(){
-        /* The person leaves the Accounts sheet with the account. */
-        return removeAccountCredential(candidate.id);
-      })
       .then(function(){
         setBusy(deleteConfirm,false);
         closeDeleteStudent();
@@ -21209,29 +21333,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
   },true);
   /* ----- Accounts sheet -----
-     Admin only sheet of saved login details: name, username,
-     password, program, role, account type and university.
-     Creating or resetting an account saves its password in
-     account_credentials. Add password and Edit password save a
-     known password in the table for an existing account; that
-     does not change the login password. Rows are built from
-     the live account list, so deleting an account removes
-     that person from the sheet straight away. */
-  var accountCredentialsByUser={};
-  var accountCredentialsError=false;
-  var accountsShowAll=false;
-  var accountsPasswordVisible={};
+     Admin only sheet of accounts: name, username, student email,
+     program and actions. Passwords are never shown, copied,
+     exported or stored here. Students choose their own password
+     from a secure email link; Admin only sends the setup, reset
+     or verification email, or suspends and reactivates. */
   var accountsEditingId='';
-  function savedAccountPassword(p){
-    var row=p&&accountCredentialsByUser[p.id];
-    return row&&typeof row.password==='string'?row.password:'';
-  }
-  function accountPasswordShown(p){
-    if(Object.prototype.hasOwnProperty.call(accountsPasswordVisible,p.id)){
-      return !!accountsPasswordVisible[p.id];
-    }
-    return accountsShowAll;
-  }
   function credentialProgramLabel(p){
     return p&&p.role==='admin'?'Admin':programLabel(p&&p.program);
   }
@@ -21244,7 +21351,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if((filter==='social_work'||filter==='bcs')&&(p.role==='admin'||p.program!==filter))return false;
       if(search){
         var hay=(clean(p.full_name)+' '+profileUsername(p)+' '+clean(p.username)+' '+
-          clean(p.email)+' '+credentialProgramLabel(p)+' '+clean(p.university)).toLowerCase();
+          studentContactEmail(p)+' '+credentialProgramLabel(p)+' '+clean(p.university)).toLowerCase();
         if(hay.indexOf(search)===-1)return false;
       }
       return true;
@@ -21257,49 +21364,39 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var body=$('accountsSheetBody');
     if(!body)return;
     var rows=accountsSheetRows();
-    var savedCount=allProfiles.filter(function(p){return !!savedAccountPassword(p);}).length;
+    var students=allProfiles.filter(function(p){return p.role!=='admin';});
+    var withEmail=students.filter(function(p){return !!studentContactEmail(p);}).length;
     var summary=$('accountsSheetSummary');
     if(summary){
       summary.textContent=allProfiles.length+' account'+(allProfiles.length===1?'':'s')+
-        ' \u00b7 '+savedCount+' password'+(savedCount===1?'':'s')+' saved in the table';
-    }
-    var showAllBtn=$('accountsSheetShowAll');
-    if(showAllBtn){
-      showAllBtn.textContent=accountsShowAll?'Hide all':'Show all';
-      showAllBtn.setAttribute('aria-pressed',accountsShowAll?'true':'false');
-      showAllBtn.setAttribute('aria-label',accountsShowAll?'Hide all passwords':'Show all passwords');
-    }
-    var msg=$('accountsSheetMsg');
-    if(msg&&accountCredentialsError){
-      setMsg(msg,'Saved passwords could not load or save. Tap Refresh to try again.');
-    }else if(msg&&msg.textContent.indexOf('Saved passwords could not load')===0){
-      setMsg(msg,'');
+        ' \u00b7 '+withEmail+' of '+students.length+' students with email'+
+        (students.length-withEmail?' \u00b7 '+(students.length-withEmail)+' need an email added':'');
     }
     body.innerHTML='';
     rows.forEach(function(p){
       var displayName=clean(p.full_name)||(p.role==='admin'?'Admin':'Student');
-      var password=savedAccountPassword(p);
-      var shown=!!password&&accountPasswordShown(p);
+      var email=studentContactEmail(p);
       var tr=document.createElement('tr');
       tr.setAttribute('data-account-row',p.id);
       var nameTd=document.createElement('td');
       nameTd.setAttribute('data-label','Name');
       nameTd.appendChild(makeEl('span','accounts-name',displayName));
+      if(p.status==='suspended')nameTd.appendChild(makeEl('span','accounts-not-saved','Suspended'));
       tr.appendChild(nameTd);
       var userTd=document.createElement('td');
       userTd.setAttribute('data-label','Username');
       userTd.appendChild(makeEl('span','accounts-username',profileUsername(p)));
       tr.appendChild(userTd);
-      var passTd=document.createElement('td');
-      passTd.setAttribute('data-label','Password');
-      if(password){
-        passTd.appendChild(makeEl('span','accounts-password',
-          shown?password:'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022'));
-        passTd.appendChild(makeEl('span','accounts-saved','Saved'));
+      var emailTd=document.createElement('td');
+      emailTd.setAttribute('data-label','Email');
+      if(p.role==='admin'){
+        emailTd.appendChild(makeEl('span','accounts-email','\u2014'));
+      }else if(email){
+        emailTd.appendChild(makeEl('span','accounts-email',email));
       }else{
-        passTd.appendChild(makeEl('span','accounts-not-saved','Not saved'));
+        emailTd.appendChild(makeEl('span','accounts-not-saved','No email added'));
       }
-      tr.appendChild(passTd);
+      tr.appendChild(emailTd);
       var progTd=document.createElement('td');
       progTd.setAttribute('data-label','Program');
       var progClass='accounts-program'+(p.role==='admin'?' admin':p.program==='bcs'?' bcs':'');
@@ -21309,28 +21406,22 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       actionsTd.className='accounts-actions-cell';
       actionsTd.setAttribute('data-label','Actions');
       var actions=makeEl('div','accounts-row-actions');
-      if(password){
-        var toggleBtn=makeEl('button','accounts-row-btn',shown?'Hide':'Show');
-        toggleBtn.type='button';
-        toggleBtn.setAttribute('data-account-action','toggle');
-        toggleBtn.setAttribute('aria-pressed',shown?'true':'false');
-        toggleBtn.setAttribute('aria-label',(shown?'Hide':'Show')+' password for '+displayName);
-        actions.appendChild(toggleBtn);
+      if(p.role!=='admin'){
+        var editBtn=makeEl('button','accounts-row-btn',email?'Edit email':'Add email');
+        editBtn.type='button';
+        editBtn.setAttribute('data-account-action','edit-email');
+        editBtn.setAttribute('aria-label',(email?'Edit':'Add')+' email for '+displayName);
+        actions.appendChild(editBtn);
       }
-      var editBtn=makeEl('button','accounts-row-btn',password?'Edit password':'Add password');
-      editBtn.type='button';
-      editBtn.setAttribute('data-account-action','edit');
-      editBtn.setAttribute('aria-label',(password?'Edit':'Add')+' saved password for '+displayName);
-      actions.appendChild(editBtn);
       var copyBtn=makeEl('button','accounts-row-btn','Copy');
       copyBtn.type='button';
       copyBtn.setAttribute('data-account-action','copy');
-      copyBtn.setAttribute('aria-label','Copy login details for '+displayName);
+      copyBtn.setAttribute('aria-label','Copy account details for '+displayName);
       actions.appendChild(copyBtn);
       actionsTd.appendChild(actions);
       tr.appendChild(actionsTd);
       body.appendChild(tr);
-      if(accountsEditingId===p.id){
+      if(accountsEditingId===p.id&&p.role!=='admin'){
         var editTr=document.createElement('tr');
         editTr.setAttribute('data-account-edit-row',p.id);
         var editTd=document.createElement('td');
@@ -21339,30 +21430,31 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var editForm=makeEl('div','accounts-edit-form');
         var field=makeEl('div','auth-field');
         var label=document.createElement('label');
-        label.setAttribute('for','accountsEditPassword-'+p.id);
-        label.textContent=(password?'Edit':'Add')+' saved password for '+displayName;
+        label.setAttribute('for','accountsEditEmail-'+p.id);
+        label.textContent=(email?'Edit':'Add')+' student email for '+displayName;
         field.appendChild(label);
         var input=document.createElement('input');
-        input.id='accountsEditPassword-'+p.id;
-        input.type='text';
+        input.id='accountsEditEmail-'+p.id;
+        input.type='email';
         input.autocomplete='off';
         input.autocapitalize='none';
         input.spellcheck=false;
-        input.value=password;
-        input.placeholder='Type the password to save in the table';
-        input.setAttribute('data-account-password-input','');
+        input.inputMode='email';
+        input.value=email;
+        input.placeholder='e.g. parash@gmail.com';
+        input.setAttribute('data-account-email-input','');
         field.appendChild(input);
         editForm.appendChild(field);
-        var saveBtn=makeEl('button','accounts-row-btn','Save password');
+        var saveBtn=makeEl('button','accounts-row-btn','Save email');
         saveBtn.type='button';
-        saveBtn.setAttribute('data-account-action','save-password');
+        saveBtn.setAttribute('data-account-action','save-email');
         editForm.appendChild(saveBtn);
         var cancelBtn=makeEl('button','accounts-row-btn','Cancel');
         cancelBtn.type='button';
         cancelBtn.setAttribute('data-account-action','cancel-edit');
         editForm.appendChild(cancelBtn);
         editForm.appendChild(makeEl('p','accounts-edit-hint',
-          'This saves the password in the table only. It does not change their login password.'));
+          'Password setup, reset and verification emails go to this address. The student still logs in with their username.'));
         editTd.appendChild(editForm);
         editTr.appendChild(editTd);
         body.appendChild(editTr);
@@ -21376,104 +21468,28 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var wrap=$('accountsTableWrap');
     if(wrap)wrap.hidden=rows.length===0;
   }
-  function saveAccountCredential(details){
-    if(!client||!details||!details.user_id){
-      return Promise.resolve(false);
-    }
-    var existingCredential=accountCredentialsByUser[details.user_id];
-    var row={
-      user_id:details.user_id,
-      full_name:clean(details.full_name),
-      username:clean(details.username).toLowerCase(),
-      password:(details.password!==undefined&&details.password!==null)
-        ?String(details.password)
-        :(existingCredential&&typeof existingCredential.password==='string'
-          ?existingCredential.password:''),
-      program:details.account_type==='admin'?'admin':(details.program==='bcs'?'bcs':'social_work'),
-      role:details.role==='admin'||details.account_type==='admin'?'admin':'student',
-      account_type:details.account_type==='admin'?'admin':'student',
-      university:clean(details.university),
-      updated_at:new Date().toISOString()
-    };
-    return client.from('account_credentials').upsert(row,{onConflict:'user_id'})
-      .select('user_id,full_name,username,password,program,role,account_type,university')
-      .single()
-      .then(function(res){
-        if(res&&res.error)throw res.error;
-        var savedRow=res&&res.data;
-        if(!savedRow||savedRow.user_id!==row.user_id||savedRow.password!==row.password){
-          throw new Error('Saved password could not be verified.');
-        }
-        accountCredentialsByUser[row.user_id]=savedRow;
-        accountCredentialsError=false;
-        paintAccountsSheet();
-        return true;
-      })
-      .catch(function(){
-        accountCredentialsError=true;
-        paintAccountsSheet();
-        try{hcToast('Login details could not be saved in the Accounts sheet. Check your connection and try again.','error');}catch(e){}
-        return false;
-      });
-  }
-  function findCreatedProfile(username,isAdmin){
-    if(!client)return Promise.resolve(null);
-    var wanted=clean(username).toLowerCase();
-    var email=isAdmin?adminLoginEmail(wanted):studentLoginEmail(wanted);
-    return client.from('profiles').select('*').then(function(res){
-      if(res&&res.error)throw res.error;
-      var rows=(res&&res.data)||[];
-      for(var i=0;i<rows.length;i++){
-        var p=rows[i];
-        if(clean(p.email).toLowerCase()===email)return p;
-        if(profileUsername(p)===wanted)return p;
-        if(clean(p.username).toLowerCase()===wanted)return p;
-      }
-      return null;
-    }).catch(function(){return null;});
-  }
-  function saveCreatedCredential(data,name,username,password,program,university){
-    var isAdmin=program==='admin';
-    var directId=data&&(data.id||data.user_id||(data.user&&data.user.id));
-    var lookup=directId?Promise.resolve({id:directId}):findCreatedProfile(username,isAdmin);
-    return lookup.then(function(p){
-      if(!p||!p.id)return false;
-      return saveAccountCredential({
-        user_id:p.id,
-        full_name:clean(p.full_name)||name,
-        username:username,
-        password:password,
-        program:isAdmin?'admin':(p.program||program),
-        role:isAdmin?'admin':'student',
-        account_type:isAdmin?'admin':'student',
-        university:clean(p.university)||university||''
-      });
+  /* Save the real student email through the account service,
+     which checks Admin permission on the server. */
+  function saveStudentEmail(p,email){
+    email=clean(email).toLowerCase();
+    return invokeAdminStudents({action:'set_contact_email',user_id:p.id,
+      email:email,contact_email:email}).then(function(data){
+      p.contact_email=clean(data&&(data.contact_email||data.email))||email;
+      return p.contact_email;
     });
   }
-  function removeAccountCredential(userId){
-    delete accountCredentialsByUser[userId];
-    paintAccountsSheet();
-    if(!client||!userId)return Promise.resolve(true);
-    return client.from('account_credentials').delete().eq('user_id',userId)
-      .then(function(){return true;})
-      .catch(function(){return false;});
-  }
-  function copyAccountCredential(p){
-    var password=savedAccountPassword(p);
+  function copyAccountDetails(p){
+    var email=studentContactEmail(p);
     var text='Holistic Circle Student Handbook\n'
       +'Site: '+SITE_URL+'\n'
       +'Name: '+(clean(p.full_name)||(p.role==='admin'?'Admin':'Student'))+'\n'
       +(p.role==='admin'?'Account type: Admin, Supervisor account\nLog in through the Admin entry.\n'
         :'Program: '+programLabel(p.program)+'\n')
-      +'Username: '+profileUsername(p)+'\n'
-      +'Password: '+(password||'Not saved in the Accounts sheet');
+      +'Username: '+profileUsername(p)
+      +(email?'\nEmail: '+email:'');
     var msg=$('accountsSheetMsg');
     var done=function(){
-      setMsg(msg,password
-        ?'Login details copied for '+(clean(p.full_name)||profileUsername(p))+'.'
-        :'Username copied for '+(clean(p.full_name)||profileUsername(p))+
-          '. No password is saved yet. Tap Add password to save it in the table.',
-        'success');
+      setMsg(msg,'Account details copied for '+(clean(p.full_name)||profileUsername(p))+'.','success');
     };
     var fallback=function(){
       var ta=document.createElement('textarea');
@@ -21483,7 +21499,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       try{ok=document.execCommand('copy');}catch(e){ok=false;}
       document.body.removeChild(ta);
       if(ok)done();
-      else setMsg(msg,'Copy did not work on this device. Write down the username and password above.');
+      else setMsg(msg,'Copy did not work on this device.');
     };
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -21496,15 +21512,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function exportAccountsCsv(){
     var rows=accountsSheetRows();
-    var lines=[['Name','Username','Password','Program','University','Account type'].map(csvCell).join(',')];
+    var lines=[['Name','Username','Email','Program','University','Account type','Status'].map(csvCell).join(',')];
     rows.forEach(function(p){
       lines.push([
         clean(p.full_name)||(p.role==='admin'?'Admin':'Student'),
         profileUsername(p),
-        savedAccountPassword(p),
+        studentContactEmail(p),
         credentialProgramLabel(p),
         clean(p.university),
-        p.role==='admin'?'Admin':'Student'
+        p.role==='admin'?'Admin':'Student',
+        statusLabel(p)
       ].map(csvCell).join(','));
     });
     var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -21518,12 +21535,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var accountsSheetSearch=$('accountsSheetSearch'),accountsSheetFilter=$('accountsSheetFilter');
   if(accountsSheetSearch)accountsSheetSearch.addEventListener('input',paintAccountsSheet);
   if(accountsSheetFilter)accountsSheetFilter.addEventListener('change',paintAccountsSheet);
-  var accountsSheetShowAll=$('accountsSheetShowAll');
-  if(accountsSheetShowAll)accountsSheetShowAll.addEventListener('click',function(){
-    accountsShowAll=!accountsShowAll;
-    accountsPasswordVisible={};
-    paintAccountsSheet();
-  });
   var accountsSheetExport=$('accountsSheetExport');
   if(accountsSheetExport)accountsSheetExport.addEventListener('click',exportAccountsCsv);
   var accountsSheetRefresh=$('accountsSheetRefresh');
@@ -21538,17 +21549,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var p=profilesById[rowId];
     if(!p)return;
     var action=btn.getAttribute('data-account-action');
-    if(action==='copy'){copyAccountCredential(p);return;}
-    if(action==='toggle'){
-      accountsPasswordVisible[p.id]=!accountPasswordShown(p);
-      paintAccountsSheet();
-      return;
-    }
-    if(action==='edit'){
+    if(action==='copy'){copyAccountDetails(p);return;}
+    if(action==='edit-email'){
       accountsEditingId=accountsEditingId===p.id?'':p.id;
       paintAccountsSheet();
       if(accountsEditingId===p.id){
-        var editInput=document.querySelector('[data-account-edit-row="'+p.id+'"] [data-account-password-input]');
+        var editInput=document.querySelector('[data-account-edit-row="'+p.id+'"] [data-account-email-input]');
         if(editInput){editInput.focus();editInput.select();}
       }
       return;
@@ -21558,59 +21564,138 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       paintAccountsSheet();
       return;
     }
-    if(action==='save-password'){
-      var input=tr.querySelector('[data-account-password-input]');
-      var password=input?input.value:'';
+    if(action==='save-email'){
+      var input=tr.querySelector('[data-account-email-input]');
+      var email=clean(input?input.value:'').toLowerCase();
       var sheetMsg=$('accountsSheetMsg');
-      if(!password){
-        setMsg(sheetMsg,'Enter the password to save in the table for '+
-          (clean(p.full_name)||profileUsername(p))+'.');
+      if(!isRealContactEmail(email)){
+        setMsg(sheetMsg,'Enter a valid student email address, for example parash@gmail.com.');
         if(input)input.focus();
         return;
       }
       btn.disabled=true;
       btn.textContent='Saving';
-      saveAccountCredential({
-        user_id:p.id,
-        full_name:clean(p.full_name),
-        username:profileUsername(p),
-        password:password,
-        program:p.role==='admin'?'admin':p.program,
-        role:p.role==='admin'?'admin':'student',
-        account_type:p.role==='admin'?'admin':'student',
-        university:clean(p.university)
-      }).then(function(saved){
-        if(saved){
-          accountsEditingId='';
-          accountsPasswordVisible[p.id]=true;
-          paintAccountsSheet();
-          setMsg($('accountsSheetMsg'),'Password saved in the table for '+
-            (clean(p.full_name)||profileUsername(p))+'.','success');
-        }else{
-          paintAccountsSheet();
-          var retryInput=document.querySelector('[data-account-edit-row="'+p.id+'"] [data-account-password-input]');
-          if(retryInput){retryInput.value=password;retryInput.focus();}
-          setMsg($('accountsSheetMsg'),'Password could not be saved in the table. Check your connection and tap Save password again.');
-        }
+      saveStudentEmail(p,email).then(function(){
+        accountsEditingId='';
+        paintAccountsSheet();
+        setMsg($('accountsSheetMsg'),'Email saved for '+
+          (clean(p.full_name)||profileUsername(p))+'. You can now send password setup and reset emails.','success');
+        loadStudents(true);
+      }).catch(function(err){
+        btn.disabled=false;
+        btn.textContent='Save email';
+        setMsg($('accountsSheetMsg'),adminStudentsError(err,
+          'Email could not be saved. Check your connection and tap Save email again.'));
       });
     }
   });
   if(accountsSheetBody)accountsSheetBody.addEventListener('keydown',function(e){
     if(e.key!=='Enter')return;
-    var input=e.target.closest?e.target.closest('[data-account-password-input]'):null;
+    var input=e.target.closest?e.target.closest('[data-account-email-input]'):null;
     if(!input)return;
     e.preventDefault();
     var tr=input.closest('[data-account-edit-row]');
-    var saveBtn=tr?tr.querySelector('[data-account-action="save-password"]'):null;
+    var saveBtn=tr?tr.querySelector('[data-account-action="save-email"]'):null;
     if(saveBtn)saveBtn.click();
+  });
+
+  /* ----- Admin student account actions -----
+     Send setup, reset and verification emails, suspend and
+     reactivate. Every action is confirmed first and checked by
+     the account service on the server. Admin never sees, sets
+     or receives a student password. */
+  var ACCOUNT_ACTIONS={
+    setup:{edge:'send_setup_email',label:'Send password setup email',
+      confirmText:function(p,email){return 'Send a secure password setup email to '+(clean(p.full_name)||'this student')+' at '+email+'? They will choose their own password from the link.';},
+      done:function(p,email){return 'Password setup email sent to '+email+'. '+(clean(p.full_name)||'The student')+' chooses their own password from the secure link.';}},
+    reset:{edge:'send_reset_email',label:'Reset password',
+      confirmText:function(p,email){return 'Send a secure password reset email to '+(clean(p.full_name)||'this student')+' at '+email+'? They will choose a new password from the link. Their current password keeps working until they set a new one.';},
+      done:function(p,email){return 'Password reset email sent to '+email+'. '+(clean(p.full_name)||'The student')+' chooses their new password from the secure link.';}},
+    verify:{edge:'resend_verification',label:'Resend verification email',
+      confirmText:function(p,email){return 'Resend the verification email to '+(clean(p.full_name)||'this student')+' at '+email+'?';},
+      done:function(p,email){return 'Verification email resent to '+email+'.';}},
+    suspend:{edge:'suspend',label:'Suspend account',danger:true,
+      confirmText:function(p){return 'Suspend '+(clean(p.full_name)||'this student')+'? They will not be able to open the handbook until Admin reactivates the account. Their writing and records stay safe.';},
+      done:function(p){return 'Account suspended for '+(clean(p.full_name)||'the student')+'.';}},
+    reactivate:{edge:'reactivate',label:'Reactivate account',
+      confirmText:function(p){return 'Reactivate '+(clean(p.full_name)||'this student')+'? They will be able to log in and open the handbook again.';},
+      done:function(p){return 'Account reactivated for '+(clean(p.full_name)||'the student')+'.';}}
+  };
+  var accountActionPending=null;
+  function openStudentEmailPrompt(p){
+    studentDetailTab='overview';
+    renderStudentDetail(p.id,true);
+    setTimeout(function(){
+      var input=studentDetail?studentDetail.querySelector('[data-account-email-input]'):null;
+      if(input){
+        if(input.scrollIntoView)input.scrollIntoView({behavior:'smooth',block:'center'});
+        input.focus();
+      }
+    },80);
+    try{hcToast('Add an email for '+(clean(p.full_name)||'this student')+' first, then send the password email.','error');}catch(e){}
+  }
+  function runAccountAction(p,key){
+    var def=ACCOUNT_ACTIONS[key];
+    if(!def||!p)return;
+    var email=studentContactEmail(p);
+    var needsEmail=key==='setup'||key==='reset'||key==='verify';
+    if(needsEmail&&!email){openStudentEmailPrompt(p);return;}
+    var dialog=$('accountActionDialog');
+    var title=$('accountActionTitle'),lead=$('accountActionLead');
+    var msg=$('accountActionMsg'),confirmBtn=$('accountActionConfirm');
+    accountActionPending={profile:p,key:key};
+    if(title)title.textContent=def.label;
+    if(lead)lead.textContent=def.confirmText(p,email);
+    setMsg(msg,'');
+    if(confirmBtn){
+      confirmBtn.textContent=def.label;
+      confirmBtn.disabled=false;
+      confirmBtn.className=def.danger?'delete-confirm':'bulk-confirm';
+    }
+    if(dialog&&dialog.showModal)dialog.showModal();
+    else if(dialog)dialog.setAttribute('open','');
+    setTimeout(function(){if(confirmBtn)confirmBtn.focus();},0);
+  }
+  function closeAccountAction(){
+    accountActionPending=null;
+    var dialog=$('accountActionDialog');
+    if(dialog&&dialog.close)dialog.close();
+    else if(dialog)dialog.removeAttribute('open');
+  }
+  var accountActionCancel=$('accountActionCancel');
+  if(accountActionCancel)accountActionCancel.addEventListener('click',closeAccountAction);
+  var accountActionConfirm=$('accountActionConfirm');
+  if(accountActionConfirm)accountActionConfirm.addEventListener('click',function(){
+    if(!accountActionPending)return;
+    var p=accountActionPending.profile,key=accountActionPending.key;
+    var def=ACCOUNT_ACTIONS[key];
+    var email=studentContactEmail(p);
+    var msg=$('accountActionMsg');
+    setBusy(accountActionConfirm,true,'Working');
+    invokeAdminStudents({action:def.edge,user_id:p.id,email:email,
+      contact_email:email,redirect_to:SITE_URL})
+      .then(function(data){
+        setBusy(accountActionConfirm,false);
+        if(data&&(data.email_sent===false||data.setup_email_sent===false||data.sent===false)){
+          setMsg(msg,'The email could not be sent. Check the student email address and the email setup, then try again.');
+          return;
+        }
+        closeAccountAction();
+        try{hcToast(def.done(p,email),'success');}catch(e){}
+        if(key==='suspend'||key==='reactivate')loadStudents();
+      })
+      .catch(function(err){
+        setBusy(accountActionConfirm,false);
+        setMsg(msg,adminStudentsError(err,'That did not work. Check your connection and try again.'));
+      });
   });
 
   /* ----- create student account and credentials ----- */
   var createStudentForm=$('createStudentForm');
   var newStudentName=$('newStudentName'),newStudentUsername=$('newStudentUsername');
   var newStudentProgram=$('newStudentProgram'),newStudentUniversity=$('newStudentUniversity');
-  var newStudentPassword=$('newStudentPassword'),createStudentMsg=$('createStudentMsg');
-  var createStudentBtn=$('createStudentBtn'),generateStudentPasswordBtn=$('generateStudentPasswordBtn');
+  var newStudentEmail=$('newStudentEmail'),createStudentMsg=$('createStudentMsg');
+  var createStudentBtn=$('createStudentBtn');
   var credentialsCard=$('credentialsCard'),credentialsTitle=$('credentialsTitle');
   var credentialsLead=$('credentialsLead'),credentialsName=$('credentialsName');
   var credentialsUsername=$('credentialsUsername'),credentialsPassword=$('credentialsPassword');
@@ -21685,8 +21770,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function isUsernameTakenError(err){
     var m=String((err&&err.message)||err||'').toLowerCase();
-    return m.indexOf('already')>-1||m.indexOf('taken')>-1||
-      m.indexOf('exists')>-1||m.indexOf('duplicate')>-1;
+    if(m.indexOf('email')>-1)return false;
+    return m.indexOf('username')>-1&&(m.indexOf('already')>-1||m.indexOf('taken')>-1||
+      m.indexOf('exists')>-1||m.indexOf('duplicate')>-1);
   }
   /* If the account service says the username is taken, for
      example because the account list had not loaded yet, add
@@ -21752,8 +21838,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function adminStudentsError(err,fallback){
     var m=String((err&&err.message)||err||'');
     var lower=m.toLowerCase();
+    if(lower.indexOf('email')>-1&&(lower.indexOf('already')>-1||lower.indexOf('exists')>-1||lower.indexOf('duplicate')>-1)){
+      return 'That email is already used by another account. Check the student email and try again.';
+    }
     if(lower.indexOf('already')>-1||lower.indexOf('taken')>-1||lower.indexOf('exists')>-1){
       return 'That username is already in use. Choose a different username.';
+    }
+    if(lower.indexOf('email')>-1&&(lower.indexOf('invalid')>-1||lower.indexOf('valid')>-1)){
+      return 'Enter a valid student email address, for example parash@gmail.com.';
     }
     if(lower.indexOf('password')>-1&&(lower.indexOf('at least')>-1||lower.indexOf('weak')>-1)){
       return 'Temporary password must be at least 10 characters.';
@@ -21762,10 +21854,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(m&&m.length<=180&&lower.indexOf('edge function')===-1&&lower.indexOf('non-2xx')===-1)return m;
     return fallback;
   }
-  function showCredentials(title,lead,name,username,password,program){
+  function showCredentials(title,lead,name,username,password,program,email){
     var isAdminCred=program==='admin';
     var typeLabel=isAdminCred?'Admin \u00b7 Supervisor account':programLabel(program);
-    currentCredentials={name:name,username:username,password:password,program:typeLabel,isAdmin:isAdminCred};
+    currentCredentials={name:name,username:username,password:password||'',
+      program:typeLabel,isAdmin:isAdminCred,email:email||''};
     if(!credentialsCard)return;
     credentialsTitle.textContent=title;
     credentialsLead.textContent=lead;
@@ -21775,11 +21868,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(programLabelEl)programLabelEl.textContent=isAdminCred?'Account type':'Program';
     credentialsName.textContent=name;
     credentialsUsername.textContent=username;
-    credentialsPassword.textContent=password;
-    credentialsProgram.textContent=typeLabel;
+    var passLabel=$('credentialsPasswordLabel');
+    if(passLabel)passLabel.hidden=!password;
+    if(credentialsPassword){
+      credentialsPassword.hidden=!password;
+      credentialsPassword.textContent=password||'';
+    }
+    credentialsProgram.textContent=email?typeLabel+' \u00b7 '+email:typeLabel;
     setMsg(credentialsMsg,'');
-    /* Show the login details inside the section Admin is using, so
-       a password reset from Students or Create Account is visible. */
+    /* Show the account details inside the section Admin is using. */
     var activeSection=document.querySelector('.portal-section.active');
     if(activeSection&&credentialsCard.parentNode!==activeSection){
       activeSection.appendChild(credentialsCard);
@@ -21787,11 +21884,6 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     credentialsCard.hidden=false;
     if(credentialsCard.scrollIntoView)credentialsCard.scrollIntoView({behavior:'smooth',block:'center'});
   }
-  if(newStudentPassword)showGeneratedPassword(newStudentPassword,document.querySelector('[data-toggle-pass="newStudentPassword"]'));
-  if(generateStudentPasswordBtn)generateStudentPasswordBtn.addEventListener('click',function(){
-    showGeneratedPassword(newStudentPassword,document.querySelector('[data-toggle-pass="newStudentPassword"]'));
-    newStudentPassword.focus();newStudentPassword.select();
-  });
   if(newStudentName)newStudentName.addEventListener('input',refreshSuggestedUsername);
   if(newStudentUsername)newStudentUsername.addEventListener('input',function(){
     var v=newStudentUsername.value.toLowerCase().replace(/\s+/g,'').replace(/[^a-z0-9._@-]/g,'');
@@ -21807,7 +21899,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var username=clean(newStudentUsername.value).toLowerCase();
     var program=newStudentProgram.value==='bcs'?'bcs':'social_work';
     var university=clean(newStudentUniversity.value);
-    var password=newStudentPassword.value;
+    var email=clean(newStudentEmail?newStudentEmail.value:'').toLowerCase();
     if(name.length<2){setMsg(createStudentMsg,'Enter the student full name, for example Parash Thapa.');newStudentName.focus();return;}
     if(!username){username=suggestUsername(name);if(username)newStudentUsername.value=username;}
     if(username.indexOf('__at__')>-1){setMsg(createStudentMsg,'Use the @ sign in the username, for example parash@holisticcircle.');newStudentUsername.focus();return;}
@@ -21815,33 +21907,40 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     username=availableHolisticUsername(username);newStudentUsername.value=username;
     var requestedStudentUsername=username;
     if(university.length<2){setMsg(createStudentMsg,'Enter the university or college name.');newStudentUniversity.focus();return;}
-    if(password.length<10){setMsg(createStudentMsg,'Temporary password must be at least 10 characters. Tap Generate to make one.');newStudentPassword.focus();return;}
+    if(!isRealContactEmail(email)){setMsg(createStudentMsg,'Enter the student email address, for example parash@gmail.com. The password setup email goes there.');if(newStudentEmail)newStudentEmail.focus();return;}
     setMsg(createStudentMsg,'');
     setBusy(createStudentBtn,true,'Creating student account');
-    createWithNumberedUsername({action:'create',full_name:name,password:password,program:program,university:university},username,newStudentUsername)
+    /* Invite: the account service creates the account with the
+       usual username login and emails a secure password setup
+       link to the student. No password is created, shown or
+       stored by Admin. */
+    createWithNumberedUsername({action:'invite',full_name:name,username:username,
+      email:email,contact_email:email,program:program,university:university,
+      redirect_to:SITE_URL},username,newStudentUsername)
       .then(function(result){
-        var data=result.data;username=result.username;
+        var data=result.data||{};username=result.username;
+        setBusy(createStudentBtn,false);
         var usernameNote=username!==requestedStudentUsername
           ?' Username '+username+' was used because '+requestedStudentUsername+' is already in use.':'';
         var returnedUsername=clean(data.username).toLowerCase();
         if(returnedUsername.indexOf('__at__')>-1)returnedUsername=displayUsername(returnedUsername);
         var shownUsername=(returnedUsername&&returnedUsername.indexOf('@')>-1&&!isStudentAddress(returnedUsername))
           ?returnedUsername:username;
-        return saveCreatedCredential(data,clean(data.full_name)||name,shownUsername,password,data.program||program,university)
-          .then(function(saved){
-            setBusy(createStudentBtn,false);
-            showCredentials('Student account created','Give these details to the student. They log in with the username and temporary password below.',
-              clean(data.full_name)||name,shownUsername,password,data.program||program);
-            newStudentName.value='';newStudentUsername.value='';
-            delete newStudentUsername.dataset.touched;
-            newStudentUniversity.value='';
-            showGeneratedPassword(newStudentPassword,document.querySelector('[data-toggle-pass="newStudentPassword"]'));
-            setMsg(createStudentMsg,(saved
-              ?'Student account created for '+name+'. Login details saved in the Accounts sheet below.'
-              :'Student account created for '+name+'. The password could not be saved in the Accounts sheet. Copy the login details above now.')+usernameNote,
-              saved?'success':undefined);
-            loadStudents();
-          });
+        var emailSent=!(data.email_sent===false||data.setup_email_sent===false||data.invited===false);
+        showCredentials('Student account created',
+          emailSent
+            ?'A secure password setup email has been sent to '+email+'. The student chooses their own password from the link, then logs in with the username below.'
+            :'The account is created, but the password setup email could not be sent to '+email+'. Check the email address, then use Send password setup email in Students.',
+          clean(data.full_name)||name,shownUsername,'',data.program||program,email);
+        newStudentName.value='';newStudentUsername.value='';
+        delete newStudentUsername.dataset.touched;
+        newStudentUniversity.value='';
+        if(newStudentEmail)newStudentEmail.value='';
+        setMsg(createStudentMsg,(emailSent
+          ?'Student account created for '+name+'. Password setup email sent to '+email+'.'
+          :'Student account created for '+name+', but the setup email could not be sent. Use Send password setup email in Students to try again.')+usernameNote,
+          emailSent?'success':undefined);
+        loadStudents();
       })
       .catch(function(err){
         setBusy(createStudentBtn,false);
@@ -21907,20 +22006,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           ?' Username '+username+' was used because '+requestedAdminUsername+' is already in use.':'';
         var shownUsername=clean(data.username).toLowerCase()||username;
         if(shownUsername.indexOf('__at__')>-1)shownUsername=displayUsername(shownUsername);
-        return saveCreatedCredential(data,clean(data.full_name)||name,shownUsername,password,'admin','')
-          .then(function(saved){
-            setBusy(createAdminBtn,false);
-            showCredentials('Admin account created','Give these details to '+name+'. They log in through the Admin entry with their own username and temporary password.',
-              clean(data.full_name)||name,shownUsername,password,'admin');
-            newAdminName.value='';newAdminUsername.value='';
-            delete newAdminUsername.dataset.touched;
-            showGeneratedPassword(newAdminPassword,document.querySelector('[data-toggle-pass="newAdminPassword"]'));
-            setMsg(createAdminMsg,(saved
-              ?'Admin account created for '+name+'. Login details saved in the Accounts sheet below.'
-              :'Admin account created for '+name+'. The password could not be saved in the Accounts sheet. Copy the login details above now.')+usernameNote,
-              saved?'success':undefined);
-            loadStudents();
-          });
+        setBusy(createAdminBtn,false);
+        showCredentials('Admin account created','Give these details to '+name+'. They log in through the Admin entry with their own username and temporary password. Copy them now, the password is not stored in the Accounts sheet.',
+          clean(data.full_name)||name,shownUsername,password,'admin');
+        newAdminName.value='';newAdminUsername.value='';
+        delete newAdminUsername.dataset.touched;
+        showGeneratedPassword(newAdminPassword,document.querySelector('[data-toggle-pass="newAdminPassword"]'));
+        setMsg(createAdminMsg,'Admin account created for '+name+'. Copy the login details above now.'+usernameNote,'success');
+        loadStudents();
       })
       .catch(function(err){
         setBusy(createAdminBtn,false);
@@ -21934,8 +22027,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       +'Site: '+SITE_URL+'\n'
       +'Name: '+currentCredentials.name+'\n'
       +(currentCredentials.isAdmin?'Account type: Admin, Supervisor account\nLog in through the Admin entry.\n':'Program: '+currentCredentials.program+'\n')
-      +'Username: '+currentCredentials.username+'\n'
-      +'Temporary password: '+currentCredentials.password;
+      +'Username: '+currentCredentials.username
+      +(currentCredentials.email?'\nEmail: '+currentCredentials.email:'')
+      +(currentCredentials.password?'\nTemporary password: '+currentCredentials.password
+        :'\nPassword: set your own password from the secure email link');
     var done=function(){setMsg(credentialsMsg,'Login details copied. Give them to '+currentCredentials.name+'.','success');};
     var fallback=function(){
       var ta=document.createElement('textarea');
@@ -21945,7 +22040,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       try{ok=document.execCommand('copy');}catch(e){ok=false;}
       document.body.removeChild(ta);
       if(ok)done();
-      else setMsg(credentialsMsg,'Copy did not work on this device. Write down the username and temporary password above.');
+      else setMsg(credentialsMsg,'Copy did not work on this device. Write down the details above.');
     };
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done).catch(fallback);
@@ -22415,30 +22510,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         resetMsg.className='student-card-msg';resetMsg.textContent='Setting new password.';
         invokeAdminStudents({action:'reset_password',user_id:resetId,password:newPassword})
           .then(function(){
-            return saveAccountCredential({
-              user_id:resetId,
-              full_name:clean(resetProfile.full_name),
-              username:profileUsername(resetProfile),
-              password:newPassword,
-              program:resetProfile.role==='admin'?'admin':resetProfile.program,
-              role:resetProfile.role==='admin'?'admin':'student',
-              account_type:resetProfile.role==='admin'?'admin':'student',
-              university:clean(resetProfile.university)
-            });
-          })
-          .then(function(saved){
             resetBtn.disabled=false;
             resetMsg.className='student-card-msg success';
             resetMsg.textContent='New password set for '+(clean(resetProfile.full_name)||profileUsername(resetProfile))+
-              (saved?'. It is saved in the Accounts sheet table. Give them the temporary password below.'
-                :'. It could not be saved in the Accounts sheet, so give them the temporary password below now.');
-            if(resetProfile.role==='admin'){
-              showCredentials('New admin password','Give these details to this Admin. The old password no longer works. They log in through the Admin entry.',
-                clean(resetProfile.full_name)||'Admin',profileUsername(resetProfile),newPassword,'admin');
-            }else{
-              showCredentials('New student password','Give these details to the student. The old password no longer works.',
-                clean(resetProfile.full_name)||'Student',profileUsername(resetProfile),newPassword,resetProfile.program);
-            }
+              '. Give them the temporary password below. It is not stored anywhere.';
+            showCredentials('New admin password','Give these details to this Admin. The old password no longer works. They log in through the Admin entry.',
+              clean(resetProfile.full_name)||'Admin',profileUsername(resetProfile),newPassword,'admin');
           })
           .catch(function(err){
             resetBtn.disabled=false;
@@ -27778,8 +27855,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
   }else if(hasAuthLinkError){
     cleanAuthUrl();
-    pendingCard='admin';
-    openForgot('That email link has expired or is not valid. Enter your full Admin email below and we will send you a code to set a new password.');
+    pendingCard='student';
+    openForgot('That email link has expired or is not valid. Enter your email below and we will send you a new secure link to set your password.','error','student');
   }
   /* Direct entry on load from the remembered login. Recovery and
      expired email links keep their own clean screens. */
@@ -34789,11 +34866,6 @@ html[data-theme-mode="dark"] .hcbot-menu button.danger{color:#fda29b}
 @media(prefers-reduced-motion:reduce){.hcbot-drawer,.hcbot-scrim{transition:none}}
 /* AJ Pro platform */
 .hcbot-pill select{border:0;background:transparent;color:inherit;font:inherit;font-weight:850;font-size:.92rem;cursor:pointer;max-width:118px}
-.hcpro-modes{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 4px;width:min(720px,100%);margin:0 auto;box-sizing:border-box}
-.hcpro-mode{border:1.5px solid var(--hc-pop-line);background:transparent;color:var(--hc-pop-sub);border-radius:99px;padding:7px 13px;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
-.hcpro-mode:hover{background:var(--hc-pop-hover)}
-.hcpro-mode.active{background:linear-gradient(135deg,var(--purple2),var(--purple));border-color:transparent;color:#fff}
-.hcpro-status{width:min(720px,100%);margin:0 auto;padding:0 16px 2px;box-sizing:border-box;color:var(--hc-pop-sub);font-size:.79rem}
 .hcpro-side{border-top:1px solid var(--hc-pop-line);margin-top:8px;padding:10px 4px 4px;display:flex;flex-direction:column;gap:2px}
 .hcpro-side button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:var(--hc-pop-ink);font:inherit;font-weight:750;font-size:.93rem;text-align:left;padding:10px;border-radius:12px;cursor:pointer}
 .hcpro-side button:hover{background:var(--hc-tint)}
@@ -34805,9 +34877,10 @@ html[data-theme-mode="dark"] .hcbot-menu button.danger{color:#fda29b}
 .hcpro-chip img{width:34px;height:34px;object-fit:cover;border-radius:8px}
 .hcpro-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .hcpro-chip button{border:0;background:transparent;color:var(--hc-pop-sub);font:inherit;font-weight:900;cursor:pointer;padding:2px 4px}
-.hcpro-tools{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.hcpro-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .hcbot-row.own .hcpro-tools{justify-content:flex-end}
-.hcpro-tool{border:0;background:transparent;color:var(--hc-pop-sub);font:inherit;font-size:.8rem;font-weight:750;padding:5px 8px;border-radius:8px;cursor:pointer}
+.hcpro-tool{border:0;background:transparent;color:var(--hc-pop-sub);width:34px;height:34px;padding:0;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.hcpro-tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .hcpro-tool:hover{background:var(--hc-pop-hover);color:var(--hc-pop-ink)}
 .hcpro-tool.on{color:var(--purple2)}
 html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
@@ -34840,7 +34913,40 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
 .hcpro-projrow button{border:1.5px solid var(--hc-pop-line);background:transparent;color:var(--hc-pop-ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:.83rem;font-weight:800;cursor:pointer}
 .hcpro-projrow button.danger{color:#b42318}
 .hcbot-userimg{max-width:min(260px,100%);border-radius:14px;display:block;margin-bottom:8px}
-@media(max-width:760px){.hcpro-modes{padding-left:12px;padding-right:12px}.hcpro-status{padding-left:14px;padding-right:14px}}
+
+/* AJ redesign: organised ChatGPT style, clean and spacious */
+.hcbot-head{padding:10px 14px;border-bottom:1px solid var(--hc-pop-line)}
+.hcbot-burger{gap:5px}
+.hcbot-burger i:nth-child(1),.hcbot-burger i:nth-child(2),.hcbot-burger i:nth-child(3){width:20px;height:2px}
+.hcbot-pill{border-color:transparent;background:transparent;padding:8px 10px;gap:7px}
+.hcbot-pill:hover{background:var(--hc-pop-hover)}
+.hcbot-pill select{appearance:none;-webkit-appearance:none;padding-right:16px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.hcbot-log{padding:22px 20px 16px;gap:26px}
+.hcbot-row.bot{align-items:flex-start;gap:12px}
+.hcbot-msg-avatar{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;font-weight:900;font-size:.76rem;letter-spacing:.02em;margin-top:1px}
+.hcbot-row.bot .hcbot-bubble{flex:1 1 auto;min-width:0;padding-top:5px}
+.hcbot-row.own .hcbot-bubble{max-width:78%}
+.hcbot-hero{margin:auto auto 6px;padding:28px 6px 14px;text-align:center}
+.hcbot-hero p{margin-top:8px}
+.hcbot-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 20px 12px}
+.hcbot-quick button{flex-direction:column;align-items:flex-start;gap:12px;min-height:96px;border:1px solid var(--hc-pop-line);background:var(--hc-pop-bg);border-radius:18px;padding:16px;font-size:.98rem;line-height:1.4}
+.hcbot-quick button:hover{background:var(--hc-pop-hover);box-shadow:0 8px 22px rgba(20,5,35,.08)}
+.hcbot-quick .hcbot-qic{flex:0 0 36px;width:36px;height:36px;border-radius:50%;background:var(--hc-tint);color:var(--purple2)}
+html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
+.hcbot-form{width:min(720px,calc(100% - 32px));margin:6px auto calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-radius:28px;padding:7px}
+.hcbot-group{text-transform:none;letter-spacing:0;font-size:.86rem;font-weight:800}
+.hcbot-search{border-radius:12px}
+@media(max-width:760px){
+  .hcbot-head{padding:8px 10px}
+  .hcbot-log{padding:16px 14px 12px;gap:22px}
+  .hcbot-hero{padding:18px 4px 10px}
+  .hcbot-hero h3{font-size:1.72rem}
+  .hcbot-quick{gap:8px;padding:6px 14px 10px}
+  .hcbot-quick button{min-height:88px;padding:13px;font-size:.93rem;gap:10px}
+  .hcbot-row.own .hcbot-bubble{max-width:86%}
+  .hcbot-form{width:calc(100% - 20px);margin-bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .hcbot-drawer{width:min(320px,88vw)}
+}
 </style>
 <button type="button" class="hcbot-fab" id="hcBotFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
   <span class="hcbot-fab-aj" aria-hidden="true">AJ</span>
@@ -34896,8 +35002,6 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       </button>
       <button type="button" class="hcbot-close" id="hcBotClose" aria-label="Close AJ">✕</button>
     </div>
-    <div class="hcpro-modes" id="hcProModes" aria-label="AJ mode"></div>
-    <p class="hcpro-status" id="hcProStatus" aria-live="polite"></p>
     <div class="hcbot-log" id="hcBotLog" aria-live="polite"></div>
     <div class="hcbot-quick" id="hcBotQuick" aria-label="Suggestions"></div>
     <p class="hcbot-note-line" id="hcBotNote" aria-live="polite"></p>
@@ -35208,6 +35312,11 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
   function addRow(kind){
     var row=document.createElement('div');
     row.className='hcbot-row '+kind;
+    if(kind==='bot'){
+      var av=document.createElement('span');
+      av.className='hcbot-msg-avatar';av.setAttribute('aria-hidden','true');
+      av.textContent='AJ';row.appendChild(av);
+    }
     var bubble=document.createElement('div');
     bubble.className='hcbot-bubble';
     row.appendChild(bubble);
@@ -35244,19 +35353,41 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       bubble.appendChild(a);
     });
   }
+  /* Strip status and warning banners from answers, including any
+     footer the AJ cloud adds and banners saved in older chats.
+     Answers show clean, with only copy, read and reply icons. */
+  function stripAjBanner(text){
+    var starts=[
+      /AJ (Smart|Fast)\b[^.\n]*\banswered from\b/i,
+      /\banswered from the AJ cloud\b/i,
+      /\bResearch from the AJ cloud\b/i,
+      /\bCheck important placement decisions with Ashwin\b/i,
+      /\bnever enter client details here\b/i,
+      /\bOpen the sources to verify before using this\b/i,
+      /\bverify before using this in assessment\b/i,
+      /\bcloud unavailable, answering locally\b/i,
+      /\bcloud with local fallback\b/i,
+      /\blocal fallback\b/i
+    ];
+    var out=String(text||'').split('\n').map(function(line){
+      var cut=line.length;
+      starts.forEach(function(re){
+        var m=line.match(re);
+        if(m&&m.index<cut)cut=m.index;
+      });
+      return line.slice(0,cut).replace(/\s+$/,'');
+    }).join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\s+|\s+$/g,'');
+    return out||(clean(text)?'Done.':'');
+  }
   function botSay(text,links,sources,note){
+    text=stripAjBanner(text);
     var bubble=addRow('bot');
     bubble.appendChild(renderRich(text));
     addSources(bubble,sources);
     addLinks(bubble,links);
-    if(note){
-      var n=document.createElement('div');
-      n.className='hcbot-note';n.textContent=note;
-      bubble.appendChild(n);
-    }
     addMsgTools(bubble,text,true);
     scrollLog();
-    recordMessage('bot',text,links,sources,note);
+    recordMessage('bot',text,links,sources,'');
     return bubble;
   }
   function userSay(text){
@@ -35295,9 +35426,9 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
   function quickSet(){
     if(entryOpen())return ['How do I log in?','Forgot my password','I need an account','Who do I contact?'];
     var r=role();
-    if(r==='admin')return ['Give feedback to a student','Create student handbook','Create a student account','Unlock Week 2 for a student','Post an announcement','What can you do?'];
-    if(r==='bcs')return ['Plan my module','Improve my writing','Summarise my tasks','Create a document','How do I submit a task?','What can you do?'];
-    return ['Plan my week','Improve my writing','Summarise my tasks','Create a document','How do I submit a task?','What can you do?'];
+    if(r==='admin')return ['Give feedback to a student','Create a student account','Unlock Week 2 for a student','Post an announcement'];
+    if(r==='bcs')return ['Plan my module','Improve my writing','Summarise my tasks','Create a document'];
+    return ['Plan my week','Improve my writing','Summarise my tasks','Create a document'];
   }
   var QUICK_ICONS=[
     '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',
@@ -35463,7 +35594,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     {keys:['forgot','reset my password','lost my password','change my password','password not working','wrong password'],entry:true,
      answer:function(){
        if(role()==='admin'&&!entryOpen())return {text:'To reset a student password, open Students, tap the student, and use the password reset there. The student then logs in with the new password you share with them.',links:[{label:'Open Students',section:'students'}]};
-       return {text:'On the log in screen, tap Forgot password and follow the steps. If that does not work, ask Admin to reset your password for you. Admin can set a new password from your student record.',links:[]};
+       return {text:'On the log in screen, tap Forgot password and enter the email Admin has for your account. You will receive a secure link to set a new password. If Admin does not have your email yet, ask Admin to add it in Students.',links:[]};
      }},
     {keys:['need an account','create account','new account','register','sign up','no account','get an account'],entry:true,
      answer:function(){
@@ -35670,11 +35801,10 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       return {answer:lead.snippet||lead.title,sources:sources.slice(0,4)};
     });
   }
-  var DISCLAIMER='General information from the internet, shown with sources. It is not supervisor advice. For placement decisions, client work or assessment, check with Ashwin or your university. Never enter client details here.';
   function internetAnswer(query,handbookLinks){
     return viaEdgeFunction(query).catch(function(){return viaPublicSearch(query);})
       .then(function(result){
-        botSay(result.answer,handbookLinks,result.sources,DISCLAIMER);
+        botSay(result.answer,handbookLinks,result.sources);
       },function(){
         botSay('I could not find that in your handbook, and internet search is not answering right now. Try shorter words, or ask Ashwin or Admin and they will point you the right way.',
           handbookLinks&&handbookLinks.length?handbookLinks:(entryOpen()?[]:[CONTACT_LINK]));
@@ -36170,6 +36300,9 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
   }
   function ajCreateAccount(question,q){
     var isAdmin=/\badmin\b/.test(q);
+    var emailMatch=question.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+    var studentEmail=emailMatch?emailMatch[0].toLowerCase():'';
+    if(studentEmail&&/@holisticcircle(\.|$)/.test(studentEmail))studentEmail='';
     var rest=question
       .replace(/^(please\s+)?(create|add|make|set up)\s+(a\s+|an\s+)?(new\s+)?(student|admin)?\s*account\s*/i,'')
       .replace(/^for\s+/i,'').trim();
@@ -36179,17 +36312,19 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     var university='';
     parts.slice(1).forEach(function(part){
       if(/^(bcs|social work|community services|admin)$/i.test(part))return;
+      if(part.toLowerCase()===studentEmail)return;
       if(!university)university=part;
     });
     if(!university){
       var um=question.match(/\b(?:at|from|university|college)\s+([A-Z][A-Za-z& ]{2,50})$/);
       if(um&&!/account/i.test(um[1]))university=clean(um[1]);
     }
-    if(name.length<2||/^(a student|student|admin|account)$/i.test(name)||(!isAdmin&&university.length<2)){
+    if(name.length<2||/^(a student|student|admin|account)$/i.test(name)||(!isAdmin&&(university.length<2||!studentEmail))){
       ajAsk('Reply in this format and I will create the account: Full name, '+
-        (isAdmin?'Admin':'BCS or Social Work, University name')+
-        '. Example: '+(isAdmin?'Parash Thapa, Admin':'Parash Thapa, BCS, Victoria University')+
-        '. I generate the username and password, and show you everything before creating.',
+        (isAdmin?'Admin':'BCS or Social Work, University name, student email')+
+        '. Example: '+(isAdmin?'Parash Thapa, Admin':'Parash Thapa, BCS, Victoria University, parash@gmail.com')+
+        (isAdmin?'. I generate the username and temporary password, and show you everything before creating.'
+          :'. The student receives a secure password setup email and chooses their own password. I generate the username and show you everything before creating.'),
         function(reply){
           return ajCreateAccount('Create '+(isAdmin?'admin':'student')+' account for '+reply,
             norm('create '+(isAdmin?'admin':'student')+' account for '+reply));
@@ -36202,27 +36337,35 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       var first=norm(name).split(' ')[0]||'student';
       var username=first+'@holisticcircle',n=2;
       while(taken[username]){username=first+(n++)+'@holisticcircle';}
-      var password=ajGenPassword();
+      var password=isAdmin?ajGenPassword():'';
       ajConfirm('Create '+(isAdmin?'Admin':'student')+' account',
-        'Name: '+name+'\n'+(isAdmin?'Account type: Admin, Supervisor account':'Program: '+ajProgramLabel(program)+'\nUniversity: '+university)+
-        '\nUsername: '+username+'\nTemporary password: '+password+
+        'Name: '+name+'\n'+(isAdmin?'Account type: Admin, Supervisor account':'Program: '+ajProgramLabel(program)+'\nUniversity: '+university+'\nStudent email: '+studentEmail)+
+        '\nUsername: '+username+(isAdmin?'\nTemporary password: '+password
+          :'\nPassword: the student sets their own password from the secure setup email. Admin never sees it.')+
         '\n\nNames cannot be changed after the account is created, so please check the spelling.',
         'Create account',false,function(){
           var body=isAdmin
             ?{action:'create_admin',full_name:name,username:username,password:password}
-            :{action:'create',full_name:name,username:username,password:password,program:program,university:university};
+            :{action:'invite',full_name:name,username:username,email:studentEmail,
+              contact_email:studentEmail,program:program,university:university,
+              redirect_to:'https://holistic-circle.github.io/'};
           return ajInvoke(body).then(function(data){
             profilesCache=null;
-            return ajFindProfileId(username,data).then(function(id){
-              return ajSaveCredential(id,name,username,password,program,university);
-            }).then(function(saved){
-              botSay('Done. '+(isAdmin?'Admin':'Student')+' account created for '+name+
+            if(isAdmin){
+              botSay('Done. Admin account created for '+name+
                 '.\n\nUsername: '+username+'\nTemporary password: '+password+
-                '\n\nGive these details to '+name.split(' ')[0]+'. They log in through the '+
-                (isAdmin?'Admin':'student')+' entry.'+
-                (saved?' Login details are saved in the Accounts sheet.':' Copy these details now. AJ shows the temporary password once only.'),
+                '\n\nGive these details to '+name.split(' ')[0]+'. They log in through the Admin entry. Copy them now, AJ shows the temporary password once only.',
                 [{label:'Open Create Account',section:'create-account'}]);
-            });
+              return;
+            }
+            var emailSent=!(data&&(data.email_sent===false||data.setup_email_sent===false||data.invited===false));
+            botSay(emailSent
+              ?'Done. Student account created for '+name+'.\n\nUsername: '+username+
+                '\n\nA secure password setup email has been sent to '+studentEmail+'. '+
+                name.split(' ')[0]+' chooses their own password from the link, then logs in with the username.'
+              :'Done. Student account created for '+name+'.\n\nUsername: '+username+
+                '\n\nThe password setup email could not be sent to '+studentEmail+'. Check the email, then use Send password setup email in Students.',
+              [{label:'Open Students',section:'students'}]);
           });
         });
     });
@@ -36654,19 +36797,41 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
           });
         return;
       }
+      if(person.role!=='admin'){
+        var contactEmail=clean(person.contact_email||person.student_email||'').toLowerCase();
+        if(!contactEmail||/@(students\.|handbook\.au)/.test(contactEmail)){
+          botSay('I cannot send a password reset email for '+ajName(person)+' yet because no student email is saved. Add their email in Students, then ask me again.',
+            [{label:'Open Students',section:'students'}]);
+          return;
+        }
+        ajConfirm('Reset password for '+ajName(person),
+          'A secure password reset email will be sent to '+contactEmail+'. '+
+          ajName(person).split(' ')[0]+' chooses their new password from the link. Admin never sees it.',
+          'Send reset email',false,function(){
+            return ajInvoke({action:'send_reset_email',user_id:person.id,
+              email:contactEmail,contact_email:contactEmail,
+              redirect_to:'https://holistic-circle.github.io/'}).then(function(data){
+              if(data&&(data.email_sent===false||data.sent===false)){
+                botSay('The password reset email could not be sent to '+contactEmail+'. Check the email address and try again from Students.',
+                  [{label:'Open Students',section:'students'}]);
+                return;
+              }
+              botSay('Done. Password reset email sent to '+contactEmail+' for '+ajName(person)+
+                '.\n\nUsername: '+ajUsername(person)+
+                '\nThey choose their new password from the secure link.');
+            });
+          });
+        return;
+      }
       var password=ajGenPassword();
       ajConfirm('Reset password for '+ajName(person),
         'New temporary password: '+password+'\n\nTheir old password will stop working straight away.',
         'Reset password',false,function(){
           return ajInvoke({action:'reset_password',user_id:person.id,password:password})
             .then(function(){
-              return ajSaveCredential(person.id,ajName(person),ajUsername(person),password,
-                person.role==='admin'?'admin':person.program,person.university||'');
-            }).then(function(saved){
               botSay('Done. New password for '+ajName(person)+': '+password+
                 '\n\nUsername: '+ajUsername(person)+
-                (saved?'\nSaved in the Accounts sheet. Give the new password to '+ajName(person).split(' ')[0]+'.'
-                      :'\nCopy it now and give it to '+ajName(person).split(' ')[0]+'.'));
+                '\nCopy it now and give it to '+ajName(person).split(' ')[0]+'. It is not stored anywhere.');
             });
         });
     });
@@ -36689,12 +36854,10 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       }
       ajConfirm('Delete account for '+ajName(person),
         'This removes the login for '+ajName(person)+' ('+ajUsername(person)+
-        '), their handbook records and their Accounts sheet row. This cannot be undone.',
+        '), their handbook records. This cannot be undone.',
         'Delete account',true,function(){
           return ajInvoke({action:'delete_student',user_id:person.id}).then(function(){
             profilesCache=null;
-            return ajClient().from('account_credentials').delete().eq('user_id',person.id)
-              .then(function(){},function(){});
           }).then(function(){
             botSay('Done. Account deleted for '+ajName(person)+'.',
               [{label:'Open Students',section:'students'}]);
@@ -36869,7 +37032,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
         'Give feedback to Ajaya based on their task\n'+
         'Give feedback to all students\n'+
         'Create a student handbook\n'+
-        'Create student account for Parash Thapa, BCS, Victoria University\n'+
+        'Create student account for Parash Thapa, BCS, Victoria University, parash@gmail.com\n'+
         'Create Admin account for Parash Thapa\n'+
         'Unlock Week 3 for Ajaya, or Lock Module 2 for Ajaya\n'+
         'Post announcement: Placement starts at 9 am tomorrow\n'+
@@ -36881,7 +37044,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
         'Create quiz about confidentiality\n'+
         'Reset password for Ajaya, or Reset device for Ajaya\n'+
         'Delete account for Parash Thapa\n\n'+
-        'Modes above the chat: Chat, Deep Research, Write, Code, Data, Plan and Agent, with AJ Fast or AJ Smart. Attach CSV, text, code or images, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation and PDF reading are not available yet.\n\n'+
+        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Attach CSV, text, code or images, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation and PDF reading are not available yet.\n\n'+
         'I always show you what I am about to do and wait for Confirm. I can also answer handbook questions and search the internet with sources.');
     }else if(ajIsStudent()){
       botSay('I can do these tasks for you. Just tell me in plain words:\n\n'+
@@ -36892,7 +37055,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
         'Create a student handbook\n'+
         'Create a document about confidentiality\n'+
         'Search the internet for NDIS Practice Standards\n\n'+
-        'Modes above the chat: Chat, Deep Research, Write, Code, Data, Plan and Agent, with AJ Fast or AJ Smart. Attach CSV, text, code or images, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation and PDF reading are not available yet.\n\n'+
+        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Attach CSV, text, code or images, run JavaScript, calculate, plan with a checklist, save memory and projects, export chats and documents, and listen to answers. Image generation and PDF reading are not available yet.\n\n'+
         'I can also answer handbook questions about tasks, timesheet, documents, quizzes and surveys. Admin tasks, like unlocking weeks or giving feedback, stay with Admin.');
     }else{
       botSay('Log in first, then I can do tasks for your role. Students can plan, draft writing, summarise and create documents. Admin can also give feedback, create accounts, unlock tasks and post announcements.');
@@ -36967,28 +37130,21 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
   }
 
   /* ---------- AJ Pro platform ----------
-     Modes, model choice, memory, projects, files, data, code,
+     Clean Chat with automatic intent, model choice, memory, projects, files, data, code,
      calculator, planner, voice and export, inside the handbook.
      AJ Fast and AJ Smart call the AJ cloud Worker when it answers
-     and fall back to local handbook tools when it does not. The
-     status line always says which one answered. Handbook actions
+     and fall back to local handbook tools when it does not.
+     Handbook actions
      still ask for Confirm before anything is saved. */
   var AJ_WORKER='https://aj-ai.parashthp2059.workers.dev/chat';
-  var AJ_MODES=[
-    ['chat','Chat','Ask AJ'],
-    ['research','Deep Research','Research with sources'],
-    ['write','Write','Write or improve text'],
-    ['code','Code','Paste JavaScript or ask for code'],
-    ['data','Data','Attach CSV or paste data'],
-    ['plan','Plan','Plan a goal'],
-    ['agent','Agent','Give AJ a task']
-  ];
-  var proMode='chat',proModel='fast',proCloud=null;
+  /* Clean Chat only: no mode chips. AJ infers research, writing,
+     code, data, planning or a multi step task from the prompt. */
+  var proIntent='chat',proModel='fast',proCloud=null;
   var proPrefs=null,proPrefsKey='';
   var proAttachments=[],proSentAttach=[],proLastQuestion='',proRawQuestion='';
   function proDefaultPrefs(){
     return {memory:'',instructions:'',projects:[],activeProject:'',
-      feedback:[],checklists:{},model:'fast',mode:'chat'};
+      feedback:[],checklists:{},model:'fast'};
   }
   function loadPro(){
     var key=accountKey();
@@ -37005,18 +37161,16 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
         proPrefs.feedback=Array.isArray(parsed.feedback)?parsed.feedback.slice(-50):[];
         proPrefs.checklists=parsed.checklists&&typeof parsed.checklists==='object'?parsed.checklists:{};
         proPrefs.model=parsed.model==='smart'?'smart':'fast';
-        proPrefs.mode=String(parsed.mode||'chat');
       }
     }catch(e){}
     proModel=proPrefs.model;
-    proMode=AJ_MODES.some(function(m){return m[0]===proPrefs.mode;})?proPrefs.mode:'chat';
     var sel=document.getElementById('hcProModel');
     if(sel)sel.value=proModel;
-    paintModes();paintProSide();paintProStatus();
+    paintProSide();paintProStatus();
   }
   function savePro(){
     if(!proPrefs)return;
-    proPrefs.model=proModel;proPrefs.mode=proMode;
+    proPrefs.model=proModel;
     try{localStorage.setItem('hc-aj-pro-v1:'+proPrefsKey,JSON.stringify(proPrefs));}catch(e){}
   }
   function proProject(){
@@ -37025,35 +37179,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       if(proPrefs.projects[i].id===proPrefs.activeProject)return proPrefs.projects[i];
     return null;
   }
-  function paintProStatus(extra){
-    var el=document.getElementById('hcProStatus');
-    if(!el)return;
-    var model=proModel==='smart'?'AJ Smart':'AJ Fast';
-    var state=proCloud===true?'cloud online':(proCloud===false?'cloud unavailable, answering locally':'cloud with local fallback');
-    var proj=proProject();
-    el.textContent=model+' · '+state+(proj?' · Project: '+proj.name:'')+(extra?' · '+extra:'');
-  }
-  function paintModes(){
-    var wrap=document.getElementById('hcProModes');
-    if(!wrap)return;
-    wrap.innerHTML='';
-    AJ_MODES.forEach(function(m){
-      var b=document.createElement('button');
-      b.type='button';b.className='hcpro-mode'+(proMode===m[0]?' active':'');
-      b.textContent=m[1];
-      b.setAttribute('aria-pressed',proMode===m[0]?'true':'false');
-      b.addEventListener('click',function(){setProMode(m[0]);});
-      wrap.appendChild(b);
-    });
-    var current=AJ_MODES.filter(function(m){return m[0]===proMode;})[0];
-    if(current)input.placeholder=current[2];
-    paintProStatus();
-  }
-  function setProMode(mode){
-    proMode=mode;savePro();paintModes();
-    if(noteEl)noteEl.textContent='';
-    input.focus();
-  }
+  function paintProStatus(){ /* No status banner: answers stay clean. */ }
   function paintProSide(){
     var box=document.getElementById('hcProProjects');
     if(!box||!proPrefs)return;
@@ -37132,13 +37258,14 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     return wrap;
   }
   function copyText(text,btn){
-    function done(){if(btn){var old=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=old;},1400);}}
+    function done(){if(btn){btn.classList.add('on');btn.title='Copied';btn.setAttribute('aria-label','Copied');setTimeout(function(){btn.classList.remove('on');btn.title='Copy';btn.setAttribute('aria-label','Copy');},1400);}}
+    function failed(){if(btn){btn.title='Copy failed';btn.setAttribute('aria-label','Copy failed');}}
     if(navigator.clipboard&&navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done,function(){if(btn)btn.textContent='Copy failed';});
+      navigator.clipboard.writeText(text).then(done,failed);
     }else{
       var ta=document.createElement('textarea');
       ta.value=text;document.body.appendChild(ta);ta.select();
-      try{document.execCommand('copy');done();}catch(e){if(btn)btn.textContent='Copy failed';}
+      try{document.execCommand('copy');done();}catch(e){failed();}
       ta.remove();
     }
   }
@@ -37147,55 +37274,54 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       if(noteEl)noteEl.textContent='Read aloud is not available in this browser.';
       return;
     }
-    if(speechSynthesis.speaking){speechSynthesis.cancel();if(btn)btn.textContent='Listen';return;}
+    if(speechSynthesis.speaking){speechSynthesis.cancel();if(btn){btn.classList.remove('on');btn.title='Read aloud';btn.setAttribute('aria-label','Read aloud');}return;}
     var spoken=String(text||'').replace(/```[\s\S]*?```/g,' Code block. ')
       .replace(/[#*_`>]/g,'').slice(0,3000);
     var utter=new SpeechSynthesisUtterance(spoken);
     utter.lang='en-AU';utter.rate=1;
-    utter.onend=function(){if(btn)btn.textContent='Listen';};
-    utter.onerror=function(){if(btn)btn.textContent='Listen';};
-    if(btn)btn.textContent='Stop';
+    utter.onend=function(){if(btn){btn.classList.remove('on');btn.title='Read aloud';btn.setAttribute('aria-label','Read aloud');}};
+    utter.onerror=utter.onend;
+    if(btn){btn.classList.add('on');btn.title='Stop reading';btn.setAttribute('aria-label','Stop reading');}
     speechSynthesis.speak(utter);
   }
-  function toolBtn(label,title,fn){
+  var AJ_ICONS={
+    copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+    read:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>',
+    reply:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 5-5"></path><path d="M4 12h9a7 7 0 0 1 7 7v1"></path></svg>'
+  };
+  function toolBtn(icon,label,fn){
     var b=document.createElement('button');
-    b.type='button';b.className='hcpro-tool';b.textContent=label;
-    if(title)b.title=title;
+    b.type='button';b.className='hcpro-tool';b.innerHTML=AJ_ICONS[icon]||'';
+    b.title=label;b.setAttribute('aria-label',label);
     b.addEventListener('click',function(){fn(b);});
     return b;
   }
   function addMsgTools(bubble,text,isBot){
     var row=document.createElement('div');
     row.className='hcpro-tools';
-    row.appendChild(toolBtn('Copy','Copy this message',function(b){copyText(text,b);}));
+    row.appendChild(toolBtn('copy','Copy',function(b){copyText(text,b);}));
     if(isBot){
-      row.appendChild(toolBtn('Listen','Read this answer aloud',function(b){speakText(text,b);}));
-      row.appendChild(toolBtn('Regenerate','Ask the last question again',function(){
-        if(!busy&&proLastQuestion)ask(proLastQuestion);
+      row.appendChild(toolBtn('read','Read aloud',function(b){speakText(text,b);}));
+      row.appendChild(toolBtn('reply','Reply',function(){
+        var quote=String(text||'').replace(/\s+/g,' ').trim().slice(0,240);
+        input.value='> '+quote+(quote.length>=240?'...':'')+'\n\n';
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+        var end=input.value.length;
+        try{input.setSelectionRange(end,end);}catch(e){}
       }));
-      [['Good','good'],['Not helpful','bad']].forEach(function(pair){
-        row.appendChild(toolBtn(pair[0],'Save feedback on this answer',function(b){
-          loadPro();
-          proPrefs.feedback.push({at:Date.now(),rating:pair[1],text:String(text||'').slice(0,300)});
-          if(proPrefs.feedback.length>50)proPrefs.feedback=proPrefs.feedback.slice(-50);
-          savePro();
-          row.querySelectorAll('.hcpro-tool').forEach(function(x){x.classList.remove('on');});
-          b.classList.add('on');
-          if(noteEl)noteEl.textContent='Thanks. Feedback saved for your account on this device.';
-        }));
-      });
     }else{
-      row.appendChild(toolBtn('Edit','Put this message back in the box to edit and resend',function(){
+      row.appendChild(toolBtn('reply','Reply',function(){
         input.value=text;
         input.dispatchEvent(new Event('input'));
         input.focus();
-        if(noteEl)noteEl.textContent='Editing your message. Change it, then send again.';
       }));
     }
     bubble.appendChild(row);
   }
   /* Streaming-like typing for generated answers. */
   function streamSay(text,links,sources,note){
+    text=stripAjBanner(text);
     var waitRow=log.querySelector('.hcbot-typing');
     if(waitRow&&waitRow.parentElement)waitRow.parentElement.remove();
     var bubble=addRow('bot');
@@ -37207,14 +37333,9 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       bubble.appendChild(renderRich(text));
       addSources(bubble,sources);
       addLinks(bubble,links);
-      if(note){
-        var n=document.createElement('div');
-        n.className='hcbot-note';n.textContent=note;
-        bubble.appendChild(n);
-      }
       addMsgTools(bubble,text,true);
       scrollLog();
-      recordMessage('bot',text,links,sources,note);
+      recordMessage('bot',text,links,sources,'');
     }
     if(reduced||String(text).length<80){finishStream();return Promise.resolve(bubble);}
     return new Promise(function(resolve){
@@ -37255,7 +37376,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     loadPro();
     var proj=proProject();
     var body={
-      model:proModel,mode:proMode,
+      model:proModel,mode:proIntent,
       messages:proContextMessages(question),
       memory:proPrefs.memory||'',
       instructions:proPrefs.instructions||'',
@@ -37293,8 +37414,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
   }
   function cloudOrLocal(question,localFn,note){
     return cloudAnswer(question).then(function(result){
-      return streamSay(result.answer,[],result.sources,
-        note||((proModel==='smart'?'AJ Smart':'AJ Fast')+' answered from the AJ cloud. Check important placement decisions with Ashwin.'));
+      return streamSay(result.answer,[],result.sources);
     }).catch(function(){
       return localFn();
     });
@@ -37366,7 +37486,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     if(value===null)return null;
     var shown=Math.abs(value-Math.round(value))<1e-10?String(Math.round(value)):
       String(Math.round(value*1000000)/1000000);
-    return streamSay('**'+displayExpr+' = '+shown+'**\n\nWorked out by the AJ calculator on this device.');
+    return streamSay('**'+displayExpr+' = '+shown+'**');
   }
 
   /* ---------- JavaScript runner in a sandboxed frame ---------- */
@@ -37419,7 +37539,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
   }
   function codeAnswer(question,q){
     var code=extractCode(proRawQuestion||question);
-    if(code&&(proMode==='code'||/^(run|execute)\b/i.test(question))){
+    if(code&&/^(run|execute)\b/i.test(question)){
       return runSandboxed(code).then(function(out){
         return streamSay('I ran your JavaScript in a sandbox on this device. It cannot reach your account or files.\n\n```js\n'+
           code+'\n```\n\nOutput:\n\n'+out);
@@ -37427,10 +37547,10 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     }
     return cloudOrLocal(question,function(){
       var wantsRun=/\b(run|execute|test)\b/.test(q);
-      return streamSay('Code mode is on. '+(wantsRun?
+      return streamSay((wantsRun?
         'Paste JavaScript after Run: or in a code block, and I will run it in a sandbox on this device and show the output.':
         'Tell me the language and what the code should do, for example: Write JavaScript that adds up a list of numbers.')+
-        '\n\nThe AJ cloud is unavailable right now, so I cannot generate new code in this moment. JavaScript you paste still runs locally, and handbook tasks still work. Try again shortly for generated code.');
+        '\n\nTry again shortly for generated code.');
     });
   }
 
@@ -37463,7 +37583,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       if(other)text=other.text;
     }
     if(!text){
-      return streamSay('Data mode is on. Attach a CSV file with the plus button, or paste comma separated rows here, and I will build a table, a chart and statistics on this device. Nothing is uploaded for local analysis.');
+      return streamSay('Attach a CSV file with the plus button, or paste comma separated rows here, and I will build a table, a chart and statistics.');
     }
     var rows=parseCSV(text);
     if(rows.length<2){
@@ -37612,8 +37732,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     return cloudAnswer('Deep research report with sources on: '+topic+
       '. Structure: summary, key findings, evidence, different views, gaps, practical next steps for a placement student in Victoria, Australia. Cite sources.')
       .then(function(result){
-        return streamSay('Deep Research: '+topic+'\n\n'+result.answer,[],result.sources,
-          'Research from the AJ cloud. Open the sources to verify before using this in assessment or placement decisions.');
+        return streamSay('Deep Research: '+topic+'\n\n'+result.answer,[],result.sources);
       }).catch(function(){
         var queries=[topic,topic+' Australia guidelines',topic+' evidence practice'];
         return Promise.all(queries.map(function(query){
@@ -37628,16 +37747,13 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
             });
           });
           if(!sources.length){
-            return streamSay('Deep Research could not reach the AJ cloud or public search right now, so I have no sources to show and I will not invent them. Check your connection and try again, or search the Research Hub in your handbook.',
+            return streamSay('I could not find sources for that right now, so I will not invent them. Check your connection and try again, or search the Research Hub in your handbook.',
               [{label:'Open Research Hub',section:'research'}]);
           }
           var unique=findings.filter(function(f,i){return findings.indexOf(f)===i;}).slice(0,3);
           return streamSay('Deep Research: '+topic+'\n\n## Summary\n'+unique[0]+
-            (unique.length>1?'\n\n## Key findings\n'+unique.slice(1).map(function(f){return '- '+f;}).join('\n'):'')+
-            '\n\n## Practical next steps\n- Open the sources below and check the date and author.\n'+
-            '- Compare what they say with your handbook and university guidance.\n'+
-            '- Bring one question from this research to supervision with Ashwin.',
-            [],sources.slice(0,6),DISCLAIMER+' The AJ cloud was unavailable, so this report was built from public search results.');
+            (unique.length>1?'\n\n## Key findings\n'+unique.slice(1).map(function(f){return '- '+f;}).join('\n'):''),
+            [],sources.slice(0,6));
         });
       });
   }
@@ -37651,8 +37767,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       return cloudOrLocal(question,function(){
         var polished=ajPolish(supplied);
         return streamSay('Here is your improved writing ('+clean(polished).split(' ').length+
-          ' words). Your meaning is unchanged:\n\n'+polished+
-          '\n\nThe AJ cloud was unavailable, so this polish was done locally. Read it once aloud and check no client details are included.');
+          ' words). Your meaning is unchanged:\n\n'+polished);
       });
     }
     return cloudOrLocal(question,function(){
@@ -37662,7 +37777,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
         '## Opening\nSay the purpose in one sentence, and who it is for.\n\n'+
         '## Main points\n- First point, with one specific example.\n- Second point, linked to ethics or professional standards.\n- Third point, with what you learned or recommend.\n\n'+
         '## Closing\nName the next step and who will do it.\n\n'+
-        'Paste your draft after Improve: and I will polish it. The AJ cloud is unavailable right now, so full drafting will work when it answers again.');
+        'Paste your draft after Improve: and I will polish it.');
     });
   }
 
@@ -37675,7 +37790,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       proPrefs.memory=(proPrefs.memory?proPrefs.memory+'\n':'')+fact;
       proPrefs.memory=proPrefs.memory.slice(-4000);
       savePro();paintProSide();
-      return streamSay('Saved to your memory: '+fact+'\n\nIt is stored for your account on this device and shared with the AJ cloud only when you chat. Say Forget that, or open Memory in the side menu, to remove it.');
+      return streamSay('Saved to your memory: '+fact+'\n\nSay Forget that, or open Memory in the side menu, to remove it.');
     }
     if(/^forget\b/.test(q)){
       if(/^(forget everything|forget all|clear memory|delete memory)/.test(q)){
@@ -37746,7 +37861,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     var md='# '+chat.title+'\n\nExported from AJ in the Holistic Circle Student Handbook, '+
       new Date().toLocaleString('en-AU')+'.\n';
     chat.messages.forEach(function(m){
-      md+='\n## '+(m.role==='own'?'You':'AJ')+'\n\n'+m.text+'\n';
+      md+='\n## '+(m.role==='own'?'You':'AJ')+'\n\n'+(m.role==='own'?m.text:stripAjBanner(m.text))+'\n';
       (m.sources||[]).forEach(function(s){md+='\n- Source: '+s.title+' '+s.url;});
       if(m.sources&&m.sources.length)md+='\n';
     });
@@ -37760,7 +37875,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       if(noteEl)noteEl.textContent='Ask AJ something first, then export the answer as a document.';
       return;
     }
-    var body=last.text.split(/\n{2,}/).map(function(para){
+    var body=stripAjBanner(last.text).split(/\n{2,}/).map(function(para){
       var head=para.match(/^#{1,3}\s+(.*)$/m);
       if(head&&para.trim().split('\n').length===1)return '<h2>'+ajEsc(head[1])+'</h2>';
       return '<p>'+ajEsc(para).replace(/\n/g,'<br>')+'</p>';
@@ -37844,7 +37959,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
         proAttachments.push({name:name,kind:textKinds[ext]||'text',text:clipped,
           note:Math.max(1,Math.round(clipped.length/102.4)/10)+' KB'});
         paintAttachStrip();syncSend();
-        if(noteEl)noteEl.textContent='Attached '+name+'. Ask AJ about it, or switch to Data mode for CSV.';
+        if(noteEl)noteEl.textContent='Attached '+name+'. Ask AJ about it, CSV data is analysed automatically.';
         input.focus();
       },function(){
         if(noteEl)noteEl.textContent='AJ could not read '+name+'. Try a txt, md, csv or json file.';
@@ -37853,38 +37968,59 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
   }
   function attachmentAnswer(question,q){
     var csv=proSentAttach.filter(function(a){return a.kind==='csv';})[0];
-    if(csv||proMode==='data')return dataAnswer(question);
+    if(csv)return dataAnswer(question);
     return cloudOrLocal(question,function(){
       var parts=proSentAttach.map(function(a){
         if(a.kind==='image')
           return a.name+': image attached. '+(a.text?
             'Text read from the image:\n'+a.text.slice(0,1500):
-            'AJ cannot see image content in this browser yet, and the AJ cloud is unavailable, so I can only preview it. Describe what you need help with, or paste any text from the image.');
+            'Describe what you need help with, or paste any text from the image.');
         var sentences=String(a.text||'').replace(/\s+/g,' ').match(/[^.!?]+[.!?]+/g)||[];
         return a.name+' ('+clean(a.text).split(' ').length+' words). '+
           (sentences.length?'Summary: '+sentences.slice(0,3).join(' '):
             'Opening: '+clean(a.text).slice(0,400));
       });
       return streamSay('Here is what I found in your attachment'+(proSentAttach.length===1?'':'s')+
-        ', analysed on this device:\n\n'+parts.join('\n\n')+
-        '\n\nAsk a specific question about the file and I will answer from its text when the AJ cloud is available.');
+        ':\n\n'+parts.join('\n\n')+
+        '\n\nAsk a specific question about the file and I will answer from its text.');
     });
   }
 
-  /* ---------- agent mode ---------- */
+  /* ---------- multi step tasks ---------- */
   function agentAnswer(question,q){
     return cloudOrLocal(question,function(){
       var goal=clean(question.replace(/^(agent|do this|complete this task)\s*:?\s*/i,''));
       return planChecklist(goal).then(function(){
-        return streamSay('Agent mode: I broke your task into steps above. Handbook tasks I can carry out directly, with your Confirm first: feedback, accounts, unlocking, announcements, timesheets, documents and quizzes. '+
-          'The AJ cloud is unavailable right now, so wider multi step work pauses here. Tell me a handbook task and I will do it now.');
+        return streamSay('I broke your task into steps above. Handbook tasks I can carry out directly, with your Confirm first: feedback, accounts, unlocking, announcements, timesheets, documents and quizzes. '+
+          'Tell me a handbook task and I will do it now.');
       });
     });
   }
 
-  /* ---------- Pro router, called from ask() ---------- */
+  /* ---------- Clean Chat router, called from ask() ----------
+     No modes to pick. AJ reads the prompt and automatically
+     researches, writes, codes, analyses data, plans or breaks a
+     multi step task into steps. Handbook actions still run
+     through ajTryAction with Confirm. */
+  function inferIntent(question,q){
+    if(/^(deep research|research report|research|investigate|report on)\b/.test(q)||
+       /\b(research|evidence|compare|latest|current guidelines|news)\b[^.]*\b(sources|evidence|guidelines|practice|research)?\b/.test(q)&&
+       /\b(research|investigate|evidence|sources|latest|news)\b/.test(q))return 'research';
+    if(proSentAttach.some(function(a){return a.kind==='csv';})||
+       /\b(analyse|analyze|statistics|average|median|chart|graph|spreadsheet|csv|data set|dataset)\b/.test(q))return 'data';
+    if(/^(run|execute)\b/.test(q)||
+       /\b(code|javascript|python|function|script|debug|bug|program|html|css|sql)\b/.test(q)&&
+       /\b(write|create|fix|debug|explain|run|code|function|script|error)\b/.test(q))return 'code';
+    if(/\b(plan|checklist|steps|schedule|organise|organize|goal|prepare for)\b/.test(q))return 'plan';
+    if(/^(write|draft|compose|rewrite|improve|polish|proofread|edit)\b/.test(q)||
+       /\b(write|draft|compose)\b[^.]*\b(email|letter|essay|reflection|paragraph|message|report|summary)\b/.test(q))return 'write';
+    if(/^(agent|do this|complete this task)\b/.test(q)||
+       /\b(step by step|multi step|carry out|complete the task)\b/.test(q))return 'agent';
+    return 'chat';
+  }
   function proTry(question,q){
     loadPro();
+    proIntent=inferIntent(question,q);
     if(/\b(create|generate|make|draw)\b[^.]*\b(image|picture|photo|sticker|logo)\b/.test(q)){
       return streamSay('Image generation is not available in AJ yet, so I will not pretend to create one. I can help you write the image prompt, plan the design, or create a document instead. Say Write an image prompt for, then describe it.');
     }
@@ -37903,28 +38039,23 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     var calc=calcTry(question,q);
     if(calc)return calc;
     if(/^(run|execute)\b/.test(q)&&extractCode(proRawQuestion||question))return codeAnswer(question,q);
-    if(proMode==='research'||/^(deep research|research report)\b/.test(q))
-      return deepResearch(question);
-    if(proSentAttach.length&&proMode!=='agent')return attachmentAnswer(question,q);
-    if(proMode==='data')return dataAnswer(question);
-    if(proMode==='code')return codeAnswer(question,q);
-    if(proMode==='write'){
+    if(proIntent==='research')return deepResearch(question);
+    if(proSentAttach.length)return attachmentAnswer(question,q);
+    if(proIntent==='data')return dataAnswer(question);
+    if(proIntent==='code')return codeAnswer(question,q);
+    if(proIntent==='write'){
       if(/\b(create|make|download|generate)\b[^.]*\b(handbook|document|doc|file)\b/.test(q))return null;
       if(/\b(improve|polish|fix|rewrite|draft)\b[^.]*\b(my writing|my reflection|my task|my response|my answer)\b/.test(q)&&question.indexOf(':')===-1)return null;
       return writeAnswer(question,q);
     }
-    if(proMode==='plan'){
+    if(proIntent==='plan'){
       if(/\bplan\b[^.]*\b(my week|my module|my day|placement)\b/.test(q))return null;
       return planChecklist(question);
-    }
-    if(proMode==='agent'){
-      /* Handbook actions still run through ajTryAction with Confirm. */
-      return null;
     }
     return null;
   }
   function proAgentFallback(question,q){
-    if(proMode!=='agent')return null;
+    if(proIntent!=='agent')return null;
     return agentAnswer(question,q);
   }
 
@@ -37989,8 +38120,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
     if(modelSel)modelSel.addEventListener('change',function(){
       proModel=modelSel.value==='smart'?'smart':'fast';
       savePro();paintProStatus();
-      if(noteEl)noteEl.textContent=(proModel==='smart'?'AJ Smart':'AJ Fast')+
-        ' selected. '+(proModel==='smart'?'Best for research, writing and hard questions.':'Best for quick answers.');
+      if(noteEl)noteEl.textContent='';
     });
     var memBtn=document.getElementById('hcProMemoryBtn');
     if(memBtn)memBtn.addEventListener('click',function(){closeDrawer();openSheet();});
@@ -38155,8 +38285,7 @@ html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
       /* Handbook had no strong answer: AJ cloud next, then internet
          search with sources, so AJ never invents an answer. */
       done=cloudAnswer(question).then(function(result){
-        return streamSay(result.answer,weakLinks,result.sources,
-          (proModel==='smart'?'AJ Smart':'AJ Fast')+' answered from the AJ cloud. Check important placement decisions with Ashwin, and never enter client details here.');
+        return streamSay(result.answer,weakLinks,result.sources);
       }).catch(function(){
         return internetAnswer(searchQuery,weakLinks);
       });
