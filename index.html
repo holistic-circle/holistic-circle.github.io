@@ -3888,6 +3888,88 @@ body.hc-scan-mode>*:not(#tsScanScreen){display:none!important}
   #tsPrintPoster .ts-poster h4{font-size:2.2rem}
 }
 </style>
+<style>
+/* ===== Mobile friendly whole site (phones) =====
+   Final layer: no sideways overflow, large tap targets, full width
+   forms, tables that fit, and the bottom navigation already in the
+   page stays reachable above the phone bars. */
+html,body{max-width:100%;overflow-x:clip}
+img,video,canvas,svg,iframe{max-width:100%}
+main,.portal-section,.layout{min-width:0}
+p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
+.ts-session{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.ts-session>span{display:grid;gap:0}
+.ts-session small{color:var(--muted);font-size:.72rem;font-weight:850;text-transform:uppercase;letter-spacing:.05em}
+.ts-session b{color:var(--ink);font-size:1rem;white-space:nowrap}
+.ts-session-arrow{color:var(--muted);font-weight:900}
+.ts-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:1 1 260px;max-width:380px}
+.ts-breakdown>div{background:#fff;border:1px solid #f0e2d2;border-radius:12px;padding:8px 10px;text-align:center;min-width:0}
+.ts-breakdown span{display:block;color:var(--muted);font-size:.72rem;font-weight:850;text-transform:uppercase;letter-spacing:.05em}
+.ts-breakdown b{display:block;color:var(--purple);font-size:1.02rem;white-space:nowrap}
+.ts-breakdown .ts-net{background:#e7f6ec;border-color:#bfe3cc}
+.ts-breakdown .ts-net b{color:#14532d}
+.ts-total-breakdown{max-width:none;margin-top:12px}
+.ts-day-row{align-items:flex-start}
+@media(max-width:860px){
+  main{width:100%;padding:18px 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .sidebar{width:min(88vw,320px)}
+  .topbar{gap:8px;padding:10px 12px}
+  .topbar button{min-height:44px}
+  h2{font-size:clamp(1.45rem,6.5vw,2rem)}
+  .card,.panel,.week-detail,.ts-card{padding:16px 14px;border-radius:16px}
+  .grid,.hub-grid,.vid-grid{grid-template-columns:minmax(0,1fr)}
+  .tile,.week-card{box-shadow:5px 5px 0 #dfe3ea}
+  button,.btn,summary{min-height:44px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+  input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;max-width:100%;min-height:48px;font-size:16px}
+  input[type=checkbox],input[type=radio]{width:24px;height:24px;flex:0 0 auto}
+  label{min-height:24px}
+  table{width:100%;table-layout:fixed}
+  th,td{padding:8px;overflow-wrap:anywhere;font-size:.92rem}
+  .accounts-table{table-layout:auto}
+  dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+  .ts-wrap{max-width:100%}
+  .ts-stats{grid-template-columns:1fr 1fr}
+  .ts-filters{grid-template-columns:minmax(0,1fr)}
+  .ts-form-grid,.ts-loc-fields{grid-template-columns:minmax(0,1fr)}
+  .ts-actions{gap:8px}
+  .ts-actions .ts-btn{flex:1 1 150px;min-height:48px}
+  .ts-btn,.ts-mini{min-height:44px}
+  .ts-quick button{min-height:44px;padding:8px 16px}
+  .ts-row{flex-direction:column;align-items:stretch;gap:10px}
+  .ts-row-main{min-width:0}
+  .ts-row .ts-chip{align-self:flex-start}
+  .ts-breakdown{flex:none;max-width:none;width:100%}
+  .ts-row-actions{display:flex;gap:8px;width:100%}
+  .ts-row-actions .ts-mini{flex:1}
+  .ts-dur{white-space:normal}
+  .ts-cal{gap:4px}
+  .ts-day{min-height:56px;padding:5px 3px;border-radius:10px}
+  .ts-day b{font-size:.85rem}
+  .ts-day small{font-size:.68rem;line-height:1.25;overflow-wrap:anywhere}
+  .ts-cal-head{flex-wrap:wrap}
+  .ts-poster{padding:18px 12px}
+  .ts-loc-row .ts-field{min-width:0;flex:1 1 100%}
+  .hc-bottomnav{padding-left:4px;padding-right:4px}
+  .hc-bn-btn{min-height:58px;font-size:.72rem}
+  .entry-screen{padding:12px 10px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .entry-btn{min-height:52px;width:100%}
+}
+@media(max-width:420px){
+  main{padding-left:12px;padding-right:12px}
+  .ts-stats,.ts-dl-summary{grid-template-columns:1fr 1fr;gap:8px}
+  .ts-stat{padding:12px}
+  .ts-stat b{font-size:1.3rem}
+  .ts-breakdown{gap:6px}
+  .ts-breakdown>div{padding:7px 4px}
+  .ts-breakdown b{font-size:.95rem}
+  .ts-session{gap:8px}
+  .ts-session b{font-size:.95rem}
+  .ts-clock-btns{grid-template-columns:minmax(0,1fr)}
+  .ts-big-btn{min-height:72px}
+}
+@media print{main{padding-bottom:0}}
+</style>
 </head>
 <body class="hc-entry-open">
 <div class="entry-screen" id="entryScreen" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
@@ -26915,6 +26997,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return new Intl.DateTimeFormat('en-AU',{timeZone:TZ,hour:'numeric',
       minute:'2-digit',hour12:true}).format(new Date(iso));
   }
+  /* Exact recorded time, to the second, as saved by the database. */
+  function fmtTimeExact(iso){
+    if(!iso)return '';
+    return new Intl.DateTimeFormat('en-AU',{timeZone:TZ,hour:'numeric',
+      minute:'2-digit',second:'2-digit',hour12:true}).format(new Date(iso));
+  }
   function fmtDayLong(date){
     return new Intl.DateTimeFormat('en-AU',{timeZone:TZ,weekday:'long',
       day:'numeric',month:'long',year:'numeric'}).format(date||new Date());
@@ -27508,7 +27596,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       'Sessions','Gross hours','Break deducted (hours)','Net hours','Status']];
     r.days.forEach(function(g){
       rows.push([r.name,r.program,r.university,g.date,
-        g.firstIn?fmtTime(g.firstIn):'',g.lastOut?fmtTime(g.lastOut):'',
+        g.firstIn?fmtTimeExact(g.firstIn):'',g.lastOut?fmtTimeExact(g.lastOut):'',
         g.entries.length,(g.gross/60).toFixed(2),
         (g.breakMins/60).toFixed(2),(g.net/60).toFixed(2),dayStatus(g)]);
     });
@@ -27671,6 +27759,32 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     downloadBlob(new Blob([pdf],{type:'application/pdf'}),
       'timesheet-'+slugName(r.name)+'-'+todayYmd()+'.pdf');
   }
+  /* Student view is read only: exact clock in and out for the day,
+     gross time, the 30 minute break deducted once that day, and the
+     net time that counts. There is no add, edit or delete here;
+     only Admin can correct an entry. */
+  function studentDayRow(g){
+    var today=todayYmd();
+    var chip;
+    if(g.open&&g.date<today)chip='<span class="ts-chip missing">Missing clock out</span>';
+    else if(g.open)chip='<span class="ts-chip open">Clocked in</span>';
+    else chip='<span class="ts-chip done">Complete</span>';
+    var sessions=g.entries.map(function(e){
+      return '<span class="ts-session"><span><small>Clock in</small><b>'+
+        esc(fmtTimeExact(e.in))+'</b></span><span class="ts-session-arrow" aria-hidden="true">→</span>'+
+        '<span><small>Clock out</small><b>'+
+        (e.out?esc(fmtTimeExact(e.out)):'Not clocked out')+'</b></span></span>';
+    }).join('');
+    var breakTxt=g.gross>0?'-'+fmtDur(g.breakMins):'—';
+    var netTxt=g.gross>0?fmtDur(g.net):'—';
+    return '<div class="ts-row ts-day-row"><div class="ts-row-main"><strong>'+
+      esc(fmtDateYmd(g.date))+'</strong>'+sessions+'</div>'+chip+
+      '<div class="ts-breakdown" aria-label="Day hours">'+
+      '<div><span>Gross</span><b>'+esc(g.gross>0?fmtDur(g.gross):'—')+'</b></div>'+
+      '<div><span>Break</span><b>'+esc(breakTxt)+'</b></div>'+
+      '<div class="ts-net"><span>Net</span><b>'+esc(netTxt)+'</b></div>'+
+      '</div></div>';
+  }
   function entryRow(e,showStudent){
     var today=todayYmd();
     var chip,dur;
@@ -27681,7 +27795,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       esc(programLabel((state.profiles[e.userId]||{}).program))+'<br>':'';
     return '<div class="ts-row"><div class="ts-row-main"><strong>'+
       esc(fmtDateYmd(e.date))+'</strong><span>'+who+
-      esc(fmtTime(e.in))+' → '+(e.out?esc(fmtTime(e.out)):'not clocked out')+
+      esc(fmtTimeExact(e.in))+' → '+(e.out?esc(fmtTimeExact(e.out)):'not clocked out')+
       ' · '+esc(sourceLabel(e.source))+
       (e.distance!==null?' · '+esc(fmtDist(e.distance))+' from placement':'')+
       (e.note?' · '+esc(e.note):'')+'</span></div>'+chip+
@@ -27742,12 +27856,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var name=clean(p.full_name)||clean(p.username)||'Student';
     var status;
     if(open&&open.date===today)
-      status='Clocked in at '+fmtTime(open.in)+' today. Scan the QR code again when you leave, then tap Clock out.';
+      status='Clocked in at '+fmtTimeExact(open.in)+' today. Scan the QR code again when you leave, then tap Clock out.';
     else if(open)
-      status='Missing clock out from '+fmtDateYmd(open.date)+' (clocked in '+fmtTime(open.in)+'). Scan the QR code and tap Clock out, or ask Admin to fix it.';
+      status='Missing clock out from '+fmtDateYmd(open.date)+' (clocked in '+fmtTimeExact(open.in)+'). Scan the QR code and tap Clock out, or ask Admin to fix it.';
     else status='Not clocked in. Scan the placement QR code when you arrive, then tap Clock in.';
     var canClock=!!scanToken&&!state.clockBusy;
     var shown=state.selDay?list.filter(function(e){return e.date===state.selDay;}):list;
+    var shownDays=dayGroups(shown).slice().reverse();
+    var grossTotal=sumMins(list),breakTotal=breakMinsTotal(list);
     body.innerHTML='<div class="ts-wrap">'+
       '<div class="ts-card ts-clock"><h3>'+esc(name)+'</h3>'+
       '<p class="ts-clock-date">'+esc(fmtDayLong())+' · '+esc(programLabel(p.program))+' placement</p>'+
@@ -27776,9 +27892,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       '<div class="ts-actions"><button type="button" class="ts-btn" id="tsOwnPdf">Download PDF</button>'+
       '<button type="button" class="ts-btn ghost" id="tsOwnCsv">Download CSV</button></div></div>'+
       '<div class="ts-card">'+calendarHtml(list)+'</div>'+
-      '<div class="ts-card"><h3>'+(state.selDay?esc(fmtDateYmd(state.selDay)):'Your entries')+'</h3>'+
-      (state.selDay?'<div class="ts-actions" style="margin:0 0 12px"><button type="button" class="ts-mini" id="tsShowAll">Show all entries</button></div>':'')+
-      (shown.length?'<div class="ts-list">'+shown.slice(0,100).map(function(e){return entryRow(e,false);}).join('')+'</div>'
+      '<div class="ts-card"><h3>'+(state.selDay?esc(fmtDateYmd(state.selDay)):'Your timesheet')+'</h3>'+
+      '<p class="ts-empty">Exact clock in and clock out times are saved automatically when you scan the QR code. '+
+      'A 30 minute break is deducted once every day, and the net time counts toward your placement total. '+
+      'Students cannot add, edit or delete timesheet entries. If a time is wrong or a clock out is missing, ask Admin to fix it.</p>'+
+      '<div class="ts-breakdown ts-total-breakdown" aria-label="Total hours">'+
+      '<div><span>Total gross</span><b>'+esc(fmtHours2(grossTotal))+'</b></div>'+
+      '<div><span>Total break deducted</span><b>-'+esc(fmtHours2(breakTotal))+'</b></div>'+
+      '<div class="ts-net"><span>Total net</span><b>'+esc(fmtHours2(totalMins))+'</b></div></div>'+
+      (state.selDay?'<div class="ts-actions" style="margin:12px 0"><button type="button" class="ts-mini" id="tsShowAll">Show all days</button></div>':'')+
+      (shownDays.length?'<div class="ts-list" style="margin-top:14px">'+shownDays.slice(0,100).map(studentDayRow).join('')+'</div>'
         :'<p class="ts-empty">No entries yet. Your first clock in will appear here.</p>')+
       '</div></div>';
     wireStudent();
@@ -28498,7 +28621,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
       rows.push([studentName(g.userId),
         programLabel((state.profiles[g.userId]||{}).program),
-        g.date,g.firstIn?fmtTime(g.firstIn):'',g.lastOut?fmtTime(g.lastOut):'',
+        g.date,g.firstIn?fmtTimeExact(g.firstIn):'',g.lastOut?fmtTimeExact(g.lastOut):'',
         g.entries.length,(g.gross/60).toFixed(2),(g.breakMins/60).toFixed(2),
         (g.net/60).toFixed(2),dayStatus(g),sources.join(', '),notes.join('; ')]);
     });
