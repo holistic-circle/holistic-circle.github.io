@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.17">
+<meta name="hc-build" content="20261218.18">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -9600,6 +9600,37 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     new MutationObserver(refreshRole).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
   }
   window.__HC_INJECT_STARS__=injectStars;
+  /* Chatbot search: same index as Search handbook, so locked week
+     and module content and other entries are never returned. */
+  window.__HC_CHAT_SEARCH__=function(query){
+    var stop={the:1,a:1,an:1,and:1,or:1,to:1,of:1,in:1,on:1,for:1,is:1,are:1,do:1,does:1,i:1,me:1,my:1,we:1,you:1,what:1,when:1,where:1,how:1,why:1,can:1,could:1,please:1,tell:1,about:1,with:1,this:1,that:1,it:1};
+    var terms=normalize(query).split(' ').filter(function(t){return t.length>1&&!stop[t];});
+    if(!terms.length)return [];
+    var items=buildIndex();
+    function run(useTerms){
+      return items.map(function(item){
+        var copy=Object.assign({},item);
+        copy.score=scoreItem(item,useTerms,normalize(query));
+        return copy;
+      }).filter(function(item){return item.score>=0;})
+        .sort(function(a,b){return b.score-a.score||a.title.localeCompare(b.title);});
+    }
+    var found=run(terms);
+    if(!found.length&&terms.length>2){
+      var longest=terms.slice().sort(function(a,b){return b.length-a.length;}).slice(0,3);
+      found=run(longest);
+    }
+    if(!found.length&&terms.length>1){
+      found=run([terms.slice().sort(function(a,b){return b.length-a.length;})[0]]);
+    }
+    return found.slice(0,5).map(function(item){
+      return {id:item.id,anchor:item.anchor,title:item.title,context:item.context,
+        type:item.type,section:item.section,href:item.href||'',week:item.week,
+        module:item.module,hub:item.hub||null,tut:item.tut||null,
+        desc:item.desc||'',snippet:snippetFor(item,terms),score:item.score};
+    });
+  };
+  window.__HC_CHAT_GO__=function(item){goTo(item);};
   window.__HC_SEARCH_RESET__=function(){indexCache=null;refreshBookmarkUI();};
   injectStars();
   lastRole=role();
@@ -34608,6 +34639,593 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   window.addEventListener('online',function(){check(true);});
   setInterval(function(){check(true);},60000);
   setTimeout(function(){check(true);},6000);
+})();
+</script>
+<!-- ===== Handbook chatbot: handbook answers first, internet search
+     with sources when the handbook has no answer. ===== -->
+<style>
+.hcbot-fab{position:fixed;right:18px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:490;display:inline-flex;align-items:center;gap:9px;border:0;border-radius:99px;padding:13px 20px 13px 16px;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;font:inherit;font-weight:900;box-shadow:0 14px 34px color-mix(in srgb,var(--purple) 42%,transparent);cursor:pointer}
+.hcbot-fab-aj{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffc000;color:var(--purple);font-weight:900;font-size:.82rem;letter-spacing:.02em}
+.hcbot-fab:hover{filter:brightness(1.12)}
+.hcbot-fab:focus-visible,.hcbot-panel button:focus-visible,.hcbot-panel a:focus-visible,.hcbot-input:focus-visible{outline:3px solid #ffc000;outline-offset:2px}
+body.hc-scan-mode .hcbot-fab,body.hc-scan-mode .hcbot-panel,html.hc-scan-check .hcbot-fab,html.hc-scan-check .hcbot-panel,body.hc-admin-locked .hcbot-fab,body.hc-admin-locked .hcbot-panel{display:none!important}
+.hcbot-panel{position:fixed;right:18px;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:491;width:min(410px,calc(100vw - 24px));height:min(650px,calc(100dvh - 118px));display:flex;flex-direction:column;background:var(--hc-pop-bg);color:var(--hc-pop-ink);border:1px solid var(--hc-pop-line);border-radius:24px;box-shadow:0 26px 70px rgba(20,5,35,.42);overflow:hidden}
+.hcbot-panel[hidden]{display:none!important}
+.hcbot-head{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,var(--purple2),var(--purple) 65%,var(--hc-deep));color:#fff}
+.hcbot-head-ic{flex:0 0 44px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,192,0,.18);border:1.5px solid rgba(255,192,0,.55)}
+.hcbot-head-ic{color:#ffc000;font-weight:900;font-size:1.02rem;letter-spacing:.03em}
+.hcbot-head h2{margin:0;color:#fff;font-size:1.12rem;line-height:1.25}
+.hcbot-head p{margin:2px 0 0;color:var(--hc-on-accent-sub);font-size:.83rem;line-height:1.4}
+.hcbot-close{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.hcbot-close:hover{background:rgba(255,255,255,.3)}
+.hcbot-log{flex:1 1 auto;overflow-y:auto;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;background:var(--hc-pop-bg);scrollbar-width:thin}
+.hcbot-row{display:flex}
+.hcbot-row.own{justify-content:flex-end}
+.hcbot-bubble{max-width:88%;padding:11px 14px;border-radius:18px;line-height:1.55;font-size:.95rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.hcbot-row.bot .hcbot-bubble{background:var(--hc-pop-hover);border:1px solid var(--hc-pop-line);border-bottom-left-radius:6px}
+.hcbot-row.own .hcbot-bubble{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;border-bottom-right-radius:6px}
+.hcbot-bubble b{color:inherit}
+.hcbot-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hcbot-link{border:1.5px solid var(--purple2);background:transparent;color:var(--purple2);border-radius:99px;padding:7px 14px;font:inherit;font-size:.87rem;font-weight:850;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+html[data-theme-mode="dark"] .hcbot-link{color:#d8b4fe;border-color:#a855f7}
+html[data-theme="black"] .hcbot-link{color:#fff;border-color:#888}
+.hcbot-link:hover{background:var(--hc-tint)}
+.hcbot-src{display:block;margin-top:8px;padding:9px 11px;border:1px solid var(--hc-pop-line);border-radius:12px;background:var(--hc-pop-bg);text-decoration:none;color:var(--hc-pop-ink)}
+.hcbot-src:hover{background:var(--hc-pop-hover)}
+.hcbot-src b{display:block;font-size:.9rem;line-height:1.35}
+.hcbot-src span{display:block;color:var(--hc-pop-sub);font-size:.82rem;line-height:1.45;margin-top:2px}
+.hcbot-src small{display:block;color:var(--purple2);font-size:.76rem;font-weight:700;margin-top:3px;overflow-wrap:anywhere}
+html[data-theme-mode="dark"] .hcbot-src small{color:#d8b4fe}
+.hcbot-note{margin-top:10px;padding-top:9px;border-top:1px solid var(--hc-pop-line);color:var(--hc-pop-sub);font-size:.82rem;line-height:1.5}
+.hcbot-typing{display:inline-flex;gap:5px;padding:14px 16px}
+.hcbot-typing i{width:8px;height:8px;border-radius:50%;background:var(--purple2);opacity:.35;animation:hcbotBlink 1.1s infinite}
+.hcbot-typing i:nth-child(2){animation-delay:.18s}
+.hcbot-typing i:nth-child(3){animation-delay:.36s}
+@keyframes hcbotBlink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.hcbot-typing i{animation:none;opacity:.7}}
+.hcbot-quick{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 4px;background:var(--hc-pop-bg)}
+.hcbot-quick button{border:1.5px solid var(--hc-tint-line);background:var(--hc-tint2);color:var(--purple2);border-radius:99px;padding:8px 14px;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+html[data-theme-mode="dark"] .hcbot-quick button{color:#e9d5ff}
+html[data-theme="black"] .hcbot-quick button{color:#fff}
+.hcbot-quick button:hover{background:var(--hc-tint)}
+.hcbot-form{display:flex;gap:9px;align-items:flex-end;padding:12px 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-top:1px solid var(--hc-pop-line);background:var(--hc-pop-bg)}
+.hcbot-input{flex:1 1 auto;min-width:0;resize:none;max-height:110px;border:1.5px solid var(--hc-pop-line);border-radius:16px;padding:11px 14px;font:inherit;font-size:16px;line-height:1.4;background:var(--hc-pop-hover);color:var(--hc-pop-ink)}
+.hcbot-input::placeholder{color:var(--hc-pop-sub)}
+.hcbot-send{flex:0 0 48px;width:48px;height:48px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#ffc000;display:grid;place-items:center;cursor:pointer}
+.hcbot-send svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.hcbot-send:disabled{opacity:.5;cursor:default}
+@media(max-width:760px){
+  .hcbot-fab{right:14px;bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 17px 12px 14px}
+  body.hc-entry-open .hcbot-fab{bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .hcbot-panel{left:10px;right:10px;width:auto;bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:min(68dvh,calc(100dvh - 190px))}
+  body.hc-entry-open .hcbot-panel{bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:min(74dvh,calc(100dvh - 120px))}
+  .hcbot-bubble{max-width:92%}
+}
+@media print{.hcbot-fab,.hcbot-panel{display:none!important}}
+</style>
+<button type="button" class="hcbot-fab" id="hcBotFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
+  <span class="hcbot-fab-aj" aria-hidden="true">AJ</span>
+  <span>Ask AJ</span>
+</button>
+<section class="hcbot-panel" id="hcBotPanel" role="dialog" aria-modal="false" aria-labelledby="hcBotTitle" hidden>
+  <div class="hcbot-head">
+    <span class="hcbot-head-ic" aria-hidden="true">AJ</span>
+    <div>
+      <h2 id="hcBotTitle">AJ</h2>
+      <p>Your handbook assistant. Handbook answers first, internet with sources if needed.</p>
+    </div>
+    <button type="button" class="hcbot-close" id="hcBotClose" aria-label="Close AJ">✕</button>
+  </div>
+  <div class="hcbot-log" id="hcBotLog" aria-live="polite"></div>
+  <div class="hcbot-quick" id="hcBotQuick" aria-label="Quick questions"></div>
+  <form class="hcbot-form" id="hcBotForm">
+    <label class="hcbot-sr" for="hcBotInput" style="position:absolute;left:-9999px">Ask a question</label>
+    <textarea class="hcbot-input" id="hcBotInput" rows="1" maxlength="600" placeholder="Ask AJ a question..." autocomplete="off"></textarea>
+    <button type="submit" class="hcbot-send" id="hcBotSend" aria-label="Send question">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>
+    </button>
+  </form>
+</section>
+<script>
+/* Handbook chatbot.
+   Order of answers: safety first, then handbook guidance and a search
+   of the content unlocked for this entry, then internet search with
+   sources through the chatbot-search Edge Function, with a direct
+   Wikipedia and DuckDuckGo fallback if the function is unavailable.
+   Handbook answers are worked out on this device. Only a question
+   that needs the internet is sent out, and never with client details
+   added by the handbook. */
+(function(){
+  'use strict';
+  var fab=document.getElementById('hcBotFab');
+  var panel=document.getElementById('hcBotPanel');
+  var log=document.getElementById('hcBotLog');
+  var quick=document.getElementById('hcBotQuick');
+  var form=document.getElementById('hcBotForm');
+  var input=document.getElementById('hcBotInput');
+  var sendBtn=document.getElementById('hcBotSend');
+  if(!fab||!panel||!log||!form||!input)return;
+
+  var SUPABASE_URL='https://lhkcjszpbufyqhdxeige.supabase.co';
+  var SUPABASE_KEY='sb_publishable_QWj-pYjYsYMDJRXYTEa48A_AtPFnNpt';
+  var greeted=false,busy=false,lastFocus=null;
+
+  function clean(v){return String(v||'').replace(/\s+/g,' ').trim();}
+  function norm(v){return clean(String(v||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' '));}
+  function role(){
+    if(document.body.classList.contains('hc-admin'))return 'admin';
+    if(document.body.classList.contains('hc-bcs'))return 'bcs';
+    return 'student';
+  }
+  function entryOpen(){
+    var screen=document.getElementById('entryScreen');
+    return !!((screen&&!screen.hidden)||document.body.classList.contains('hc-entry-open'));
+  }
+  function scrollLog(){log.scrollTop=log.scrollHeight;}
+  function openSection(id){
+    closePanel();
+    if(window.__HC_SHOW__)window.__HC_SHOW__(id);
+  }
+  function addRow(kind){
+    var row=document.createElement('div');
+    row.className='hcbot-row '+kind;
+    var bubble=document.createElement('div');
+    bubble.className='hcbot-bubble';
+    row.appendChild(bubble);
+    log.appendChild(row);
+    scrollLog();
+    return bubble;
+  }
+  function addLinks(bubble,links){
+    if(!links||!links.length)return;
+    var wrap=document.createElement('div');
+    wrap.className='hcbot-links';
+    links.forEach(function(link){
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='hcbot-link';
+      btn.textContent=link.label;
+      btn.addEventListener('click',function(){
+        if(link.item&&window.__HC_CHAT_GO__){closePanel();window.__HC_CHAT_GO__(link.item);}
+        else if(link.section)openSection(link.section);
+      });
+      wrap.appendChild(btn);
+    });
+    bubble.appendChild(wrap);
+  }
+  function addSources(bubble,sources){
+    (sources||[]).slice(0,4).forEach(function(src){
+      if(!src||!src.url||!/^https?:\/\//i.test(src.url))return;
+      var a=document.createElement('a');
+      a.className='hcbot-src';a.href=src.url;a.target='_blank';a.rel='noopener';
+      var b=document.createElement('b');b.textContent=clean(src.title)||src.url;a.appendChild(b);
+      if(src.snippet){var s=document.createElement('span');s.textContent=clean(src.snippet).slice(0,220);a.appendChild(s);}
+      var small=document.createElement('small');
+      try{small.textContent=new URL(src.url).hostname.replace(/^www\./,'');}catch(e){small.textContent=src.url;}
+      a.appendChild(small);
+      bubble.appendChild(a);
+    });
+  }
+  function botSay(text,links,sources,note){
+    var bubble=addRow('bot');
+    var p=document.createElement('span');
+    p.textContent=text;
+    bubble.appendChild(p);
+    addSources(bubble,sources);
+    addLinks(bubble,links);
+    if(note){
+      var n=document.createElement('div');
+      n.className='hcbot-note';n.textContent=note;
+      bubble.appendChild(n);
+    }
+    scrollLog();
+    return bubble;
+  }
+  function userSay(text){
+    var bubble=addRow('own');
+    bubble.textContent=text;
+  }
+  function typing(){
+    var bubble=addRow('bot');
+    bubble.classList.add('hcbot-typing');
+    bubble.setAttribute('aria-label','AJ is typing');
+    bubble.innerHTML='<i></i><i></i><i></i>';
+    scrollLog();
+    return bubble.parentElement;
+  }
+
+  function quickSet(){
+    if(entryOpen())return ['How do I log in?','Forgot my password','I need an account','Who do I contact?'];
+    var r=role();
+    if(r==='admin')return ['Create a student account','Unlock tasks for a student','Give feedback on a task','Reset a student password','Documents help'];
+    if(r==='bcs')return ['How do I submit a task?','Choose my attendance days','My module is locked','Timesheet help','Contact Ashwin'];
+    return ['How do I submit a task?','My week is locked','Timesheet help','Documents help','Contact Ashwin'];
+  }
+  function paintQuick(){
+    quick.innerHTML='';
+    quickSet().forEach(function(label){
+      var btn=document.createElement('button');
+      btn.type='button';btn.textContent=label;
+      btn.addEventListener('click',function(){ask(label);});
+      quick.appendChild(btn);
+    });
+  }
+  function greet(){
+    if(entryOpen()){
+      botSay('Hello, I am AJ, your handbook assistant. I can help you log in, reset your password, or point you to the right contact. Once you are in, I can also answer questions about your tasks, timesheet, documents, quizzes and surveys.');
+    }else if(role()==='admin'){
+      botSay('Hello, I am AJ, your handbook assistant. Ask me about creating accounts, unlocking weeks and modules, student feedback, documents, surveys, or anything in the handbook. If the handbook has no answer, I will search the internet and show my sources.');
+    }else{
+      botSay('Hello, I am AJ, your handbook assistant. Ask me about your tasks, timesheet, documents, quizzes, surveys, or anything in your handbook. If the handbook has no answer, I will search the internet and show my sources.');
+    }
+    greeted=true;
+  }
+  function openPanel(){
+    lastFocus=document.activeElement;
+    panel.hidden=false;
+    fab.setAttribute('aria-expanded','true');
+    paintQuick();
+    if(!greeted)greet();
+    scrollLog();
+    setTimeout(function(){input.focus();},60);
+  }
+  function closePanel(){
+    panel.hidden=true;
+    fab.setAttribute('aria-expanded','false');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  fab.addEventListener('click',function(){panel.hidden?openPanel():closePanel();});
+  document.getElementById('hcBotClose').addEventListener('click',closePanel);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!panel.hidden)closePanel();
+  });
+  input.addEventListener('input',function(){
+    input.style.height='auto';
+    input.style.height=Math.min(input.scrollHeight,110)+'px';
+  });
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var q=clean(input.value);
+    if(!q||busy)return;
+    input.value='';input.style.height='auto';
+    ask(q);
+  });
+
+  /* ---------- handbook guidance ---------- */
+  var CONTACT_LINK={label:'Open Contact and Support',section:'contact'};
+  function taskSection(){return role()==='bcs'?'bcs':'journey';}
+  function progressAnswer(){
+    var r=role();
+    if(r==='admin')return {text:'Open Students to see each student, their submitted tasks and where feedback is waiting. Tap a student to read their writing and reply under each task.',links:[{label:'Open Students',section:'students'}]};
+    var done=0,total=r==='bcs'?30:70;
+    if(r==='bcs'&&window.__HC_BCS_STATS__){
+      var stats=window.__HC_BCS_STATS__();
+      if(stats){done=stats.done||0;total=stats.total||total;}
+    }else if(window.__HC_SW_DONE_COUNT__){
+      done=window.__HC_SW_DONE_COUNT__()||0;
+    }
+    return {text:'You have submitted '+done+' of '+total+' tasks so far. '+(done>=total?'That completes your tasks, so your certificate is ready to generate.':'Keep going with your current '+(r==='bcs'?'module':'week')+', one task at a time.'),
+      links:[{label:r==='bcs'?'Open Tasks':'Open Social Work Tasks',section:taskSection()}]};
+  }
+  var FAQ=[
+    {keys:['log in','login','sign in','username','how do i get in','cant get in','cannot get in','access my account'],entry:true,
+     answer:function(){return {text:'Choose your entry card, Social Work Student, BCS Student or Admin, then log in with the username and password Admin gave you. Student usernames look like firstname@holisticcircle. Your log in stays remembered on this device until you log out.',links:[]};}},
+    {keys:['forgot','reset my password','lost my password','change my password','password not working','wrong password'],entry:true,
+     answer:function(){
+       if(role()==='admin'&&!entryOpen())return {text:'To reset a student password, open Students, tap the student, and use the password reset there. The student then logs in with the new password you share with them.',links:[{label:'Open Students',section:'students'}]};
+       return {text:'On the log in screen, tap Forgot password and follow the steps. If that does not work, ask Admin to reset your password for you. Admin can set a new password from your student record.',links:[]};
+     }},
+    {keys:['need an account','create account','new account','register','sign up','no account','get an account'],entry:true,
+     answer:function(){
+       if(role()==='admin'&&!entryOpen())return {text:'Open Create Account, add the student name, program and university, and the handbook generates their username and password for you to copy and share. Names cannot be changed after the account is created, so check the spelling first.',links:[{label:'Open Create Account',section:'create-account'}]};
+       return {text:'Student accounts are created by Admin, so there is no public sign up. Ask Ashwin or Admin to create your account, then log in with the username and password they give you.',links:[]};
+     }},
+    {keys:['submit','type here','write my task','complete a task','finish a task','hand in'],
+     answer:function(){
+       var r=role();
+       if(r==='admin')return {text:'Students write in the Type Here box inside each task and tap Submit. Submitted writing appears under the student in Students, ready for your feedback.',links:[{label:'Open Students',section:'students'}]};
+       return {text:'Open your current '+(r==='bcs'?'module':'week')+', write your response in the Type Here box, then tap Submit. The button changes to Submitted and your progress updates. Your writing saves to your account as you type.',links:[{label:r==='bcs'?'Open Tasks':'Open Social Work Tasks',section:taskSection()}]};
+     }},
+    {keys:['locked','unlock','blurred','cannot open my week','cannot open my module','week is closed','module is closed'],
+     answer:function(){
+       var r=role();
+       if(r==='admin')return {text:'Open Unlock Tasks, pick the student, then tap the week or module chip to unlock or lock it. You can also select several students and unlock for all of them at once. Unlocked content opens for the student automatically, with no code to enter.',links:[{label:'Open Unlock Tasks',section:'admin'}]};
+       return {text:'Locked '+(r==='bcs'?'modules':'weeks')+' stay blurred until Admin unlocks them for you. There is no code to enter. If Admin has just unlocked yours, refresh the page and tap your program card again. If it is still locked, message Admin in the Inbox.',links:[{label:r==='bcs'?'Open Tasks':'Open Social Work Tasks',section:taskSection()},{label:'Open Inbox',section:'announcements'}]};
+     }},
+    {keys:['attendance days','choose my days','placement days','which days','change my days'],
+     answer:function(){
+       if(role()==='bcs')return {text:'Open Tasks and choose the days you attend at the top. Your 200 hours run on your chosen days, in the order that suits your placement. If the days will not save, check you are logged in as BCS Student and try again, then tell Admin.',links:[{label:'Open Tasks',section:'bcs'}]};
+       return {text:'Attendance day choice is part of the BCS entry. Social Work weeks run Monday to Friday. If your placement days differ, talk to Ashwin so your timesheet matches your real days.',links:[CONTACT_LINK]};
+     }},
+    {keys:['timesheet','clock in','clock out','qr code','scan','sign in sheet','record my hours','log my hours'],
+     answer:function(){
+       if(role()==='admin')return {text:'Open Timesheet to see student attendance, clock in and clock out times, and each student record. Students clock in by scanning the QR code or from their own Timesheet section.',links:[{label:'Open Timesheet',section:'timesheet'}]};
+       return {text:'Open Timesheet to clock in and clock out and to see your recorded hours. At the office you can also scan the QR code, which opens only the clock screen. Clock in when you arrive and clock out when you leave, on the same day.',links:[{label:'Open Timesheet',section:'timesheet'}]};
+     }},
+    {keys:['document','upload','share a file','new folder','download a file','file too big','attach'],
+     answer:function(){return {text:'Open Documents to upload files, create folders, preview, download, rename, move, star or share. Each file can be up to 25 MB. Private documents are visible only to you and Admin. Shared documents are visible to every student and Admin, and you can also share with specific people from the three dots menu on a file.',links:[{label:'Open Documents',section:'documents'}]};}},
+    {keys:['quiz','quizzes','test my knowledge'],
+     answer:function(){return {text:'Quizzes live in Tutorial, on the Quizzes tab. Open a quiz that Admin has unlocked for you, answer each question, and your score shows below the quiz. Locked quizzes open when Admin unlocks them.',links:[{label:'Open Quizzes',section:'quizzes'}]};}},
+    {keys:['survey','performance survey','feedback form','anonymous'],
+     answer:function(){return {text:'Open Performance Survey to complete surveys waiting for you, create your own, or view results. Survey responses are always anonymous. To create one, tap Create a survey, add your questions, and publish it for the students you choose.',links:[{label:'Open Performance Survey',section:'surveys'}]};}},
+    {keys:['certificate','when do i finish','complete my placement','how many hours','500 hours','200 hours','total hours'],
+     answer:function(){
+       var r=role();
+       if(r==='bcs')return {text:'Your placement is 200 hours across 10 modules and 30 tasks. When all 30 tasks show Submitted, your signed Holistic Circle certificate for 200 hours of Bachelor of Community Services placement is generated with your name and the date of issue.',links:[{label:'Open Tasks',section:'bcs'}]};
+       if(r==='admin')return {text:'Social Work students complete 500 hours, 14 weeks and 70 daily tasks. BCS students complete 200 hours, 10 modules and 30 tasks. Certificates generate when every task shows Submitted, or when you use Finish on a student profile.',links:[{label:'Open Students',section:'students'}]};
+       return {text:'Your placement is 500 hours across 14 weeks and 70 daily tasks. When all 70 tasks show Submitted, your signed Holistic Circle certificate is generated with your name, the date of issue and your supervisor signature.',links:[{label:'Open Social Work Tasks',section:'journey'}]};
+     }},
+    {keys:['progress','how many tasks','how am i going','tasks done','tasks left','submitted so far'],
+     answer:progressAnswer},
+    {keys:['feedback','supervisor comment','ashwin comment','reply to my task','marked'],
+     answer:function(){
+       if(role()==='admin')return {text:'Open Students, tap a student, and read their submitted writing task by task. Write your feedback under each task and save it. The student sees it under that task and can resubmit. No grade or score is shown.',links:[{label:'Open Students',section:'students'}]};
+       return {text:'Supervisor feedback appears under each submitted task in your '+(role()==='bcs'?'module':'week')+'. Open the task to read it. If Ashwin asks for changes, edit your writing and submit again.',links:[{label:role()==='bcs'?'Open Tasks':'Open Social Work Tasks',section:taskSection()}]};
+     }},
+    {keys:['contact','ashwin','email','phone number','who do i ask','supervisor','admin email'],entry:true,
+     answer:function(){return {text:'Ashwin Joshi is your Field Supervisor and first contact: ashwin@holisticcircle.au. For handbook access and paperwork, email Admin at admin@holisticcircle.au. In the handbook you can also message Admin from the Inbox.',links:entryOpen()?[]:[CONTACT_LINK,{label:'Open Inbox',section:'announcements'}]};}},
+    {keys:['running late','sick','absent','cannot come','cant come','day off','leave'],
+     answer:function(){return {text:'If you are running late or sick, call Ashwin first, as early as you can and before your start time. Then send a text with your full name, the reason and how long you expect to be away. Then email if there is no reply.',links:[CONTACT_LINK]};}},
+    {keys:['research hub','ndis learning','videos','resources','reading','role play','case studies','group discussion','tutorial'],
+     answer:function(){return {text:'The Research Hub holds the NDIS Learning Centre and Videos and Resources, matched to your placement. Tutorial holds Role Play, Group Discussion, Case Studies and Quizzes for practice with your group.',links:[{label:'Open Research Hub',section:'research'},{label:'Open NDIS Learning Centre',section:'ndis'},{label:'Open Tutorial',section:'tutorial'}]};}},
+    {keys:['assessment','lpar','learning outcomes','felo','mid placement','final meeting'],
+     answer:function(){
+       if(role()==='bcs')return {text:'Keep your module evidence strong and current, and talk to Ashwin and your university about assessment dates for your course. Your submitted tasks are your evidence base.',links:[{label:'Open Tasks',section:'bcs'},CONTACT_LINK]};
+       return {text:'Your LPAR Parts I to III are drafted with Ashwin and your FELO around Week 4, your mid placement review is around Week 6, and your final FELO meeting and presentation are around Week 12. Bring evidence from your daily tasks and journal. The Assessments section shows all 8 LPAR outcomes.',links:[{label:'Open Assessments',section:'assess'}]};
+     }},
+    {keys:['announcement','message admin','inbox','chat with','send a message'],
+     answer:function(){return {text:'Open the Inbox for Announcements and messages. Only Admin can post announcements, and you can react to them. You can also message Admin privately from the Inbox.',links:[{label:'Open Inbox',section:'announcements'}]};}},
+    {keys:['bookmark','save this','search the handbook','find something','search handbook'],
+     answer:function(){return {text:'Use Search handbook to find anything in your unlocked content, and tap the star on a result or section to save it in Bookmarks for quick access later.',links:[{label:'Open Bookmarks',section:'bookmarks'}]};}},
+    {keys:['theme','dark mode','change colour','change color','appearance'],
+     answer:function(){return {text:'Tap the theme button at the top of the handbook to change colours, including dark and black themes. Your choice is saved on this device for your account.',links:[]};}},
+    {keys:['self care','stressed','overwhelmed','burnout','breathe','mood'],
+     answer:function(){return {text:'Open Self Care for Students for a daily check in and a breathing reset: breathe in for 4, hold for 4, breathe out for 6. Take your breaks, step outside, and talk to Ashwin early if placement feels heavy. For urgent support any time, call Lifeline on 13 11 14.',links:[{label:'Open Self Care',section:'selfcare'}]};}},
+    {keys:['new phone','change phone','device','another phone','reset my device'],
+     answer:function(){return {text:'Your account is linked to one phone only. If you change phones, ask Admin to reset your device, then log in on the new phone with your username and password.',links:entryOpen()?[]:[{label:'Open Inbox',section:'announcements'}]};}},
+    {keys:['gallery','photos','pictures'],
+     answer:function(){return {text:'Placement photos live in the Photo Gallery, including the County Court visit and team days.',links:[{label:'Open Photo Gallery',section:'gallery'}]};}},
+    {keys:['student voice','comment wall','share my voice'],
+     answer:function(){return {text:'Student Voice is the shared comments wall for students. Share your experience, and leave out all client details.',links:[{label:'Open Student Voice',section:'voice'}]};}}
+  ];
+  function faqMatch(q){
+    var best=null,bestScore=0;
+    FAQ.forEach(function(item){
+      if(entryOpen()&&!item.entry)return;
+      var score=0;
+      item.keys.forEach(function(key){
+        if(q.indexOf(key)>-1)score+=key.split(' ').length*2+key.length/20;
+      });
+      if(score>bestScore){bestScore=score;best=item;}
+    });
+    return bestScore>=2?best:null;
+  }
+
+  var SECTIONS=[
+    ['documents','documents'],['timesheet','timesheet'],['quiz','quizzes'],['quizzes','quizzes'],
+    ['survey','surveys'],['research','research'],['ndis','ndis'],['videos','videos'],
+    ['tutorial','tutorial'],['gallery','gallery'],['bookmarks','bookmarks'],['contact','contact'],
+    ['announcements','announcements'],['inbox','announcements'],['self care','selfcare'],
+    ['student voice','voice'],['assessments','assess'],['important information','info'],
+    ['how to access','access'],['students','students'],['create account','create-account'],
+    ['unlock tasks','admin'],['tasks',null]
+  ];
+  function navIntent(q){
+    if(!/^(open|go to|show|take me to|where is|find)\b/.test(q))return null;
+    for(var i=0;i<SECTIONS.length;i++){
+      if(q.indexOf(SECTIONS[i][0])>-1){
+        var id=SECTIONS[i][1]||taskSection();
+        if(entryOpen())return null;
+        if((id==='students'||id==='create-account'||id==='admin')&&role()!=='admin')return null;
+        return id;
+      }
+    }
+    return null;
+  }
+
+  /* ---------- internet search ---------- */
+  function sessionToken(){
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>-1){
+          var v=JSON.parse(localStorage.getItem(k)||'null');
+          if(v&&v.access_token)return v.access_token;
+          if(v&&v.currentSession&&v.currentSession.access_token)return v.currentSession.access_token;
+        }
+      }
+    }catch(e){}
+    return '';
+  }
+  function fetchJSON(url,opts,timeoutMs){
+    opts=opts||{};
+    if(window.AbortController){
+      var controller=new AbortController();
+      var timer=setTimeout(function(){controller.abort();},timeoutMs||12000);
+      opts.signal=controller.signal;
+      return fetch(url,opts).then(function(res){clearTimeout(timer);return res;},
+        function(err){clearTimeout(timer);throw err;});
+    }
+    return fetch(url,opts);
+  }
+  function viaEdgeFunction(query){
+    var token=sessionToken();
+    return fetchJSON(SUPABASE_URL+'/functions/v1/chatbot-search',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'apikey':SUPABASE_KEY,
+        'Authorization':'Bearer '+(token||SUPABASE_KEY)
+      },
+      body:JSON.stringify({
+        query:query,
+        context:'Australian social work and community services placement student at Holistic Circle, Victoria, Australia. Answer in plain Australian English.',
+        role:role(),
+        program:role()==='bcs'?'Bachelor of Community Services':(role()==='admin'?'Admin':'Social Work')
+      })
+    },20000).then(function(res){
+      if(!res.ok)throw new Error('search function unavailable');
+      return res.json();
+    }).then(function(data){
+      if(!data)throw new Error('empty');
+      var answer=clean(data.answer||data.summary||data.text||'');
+      var sources=(data.sources||data.results||[]).map(function(s){
+        return {title:clean(s.title||s.name||''),url:String(s.url||s.link||''),snippet:clean(s.snippet||s.description||s.extract||'')};
+      }).filter(function(s){return /^https?:\/\//i.test(s.url);});
+      if(!answer&&sources.length)answer=sources[0].snippet||sources[0].title;
+      if(!answer)throw new Error('empty');
+      return {answer:answer,sources:sources};
+    });
+  }
+  function stripHTML(v){
+    var d=document.createElement('div');
+    d.innerHTML=String(v||'');
+    return clean(d.textContent);
+  }
+  function viaPublicSearch(query){
+    var auQuery=/australia|australian|victoria|ndis/i.test(query)?query:query+' Australia';
+    var wiki=fetchJSON('https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch='+
+      encodeURIComponent(auQuery),{},12000)
+      .then(function(res){return res.ok?res.json():null;})
+      .then(function(data){
+        var rows=data&&data.query&&data.query.search?data.query.search:[];
+        return rows.map(function(r){
+          return {title:r.title,
+            url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(r.title.replace(/ /g,'_')),
+            snippet:stripHTML(r.snippet)};
+        });
+      }).catch(function(){return [];});
+    var ddg=fetchJSON('https://api.duckduckgo.com/?format=json&no_html=1&skip_disambig=1&q='+
+      encodeURIComponent(auQuery),{},12000)
+      .then(function(res){return res.ok?res.json():null;})
+      .then(function(data){
+        var out=[];
+        if(data&&data.AbstractText&&data.AbstractURL){
+          out.push({title:data.Heading||query,url:data.AbstractURL,snippet:clean(data.AbstractText)});
+        }
+        (data&&data.RelatedTopics||[]).forEach(function(t){
+          if(t&&t.FirstURL&&t.Text&&out.length<4){
+            out.push({title:clean(t.Text).split(' - ')[0].slice(0,90),url:t.FirstURL,snippet:clean(t.Text)});
+          }
+        });
+        return out;
+      }).catch(function(){return [];});
+    return Promise.all([wiki,ddg]).then(function(parts){
+      var sources=[],seen={};
+      parts[1].concat(parts[0]).forEach(function(s){
+        if(s&&s.url&&!seen[s.url]){seen[s.url]=true;sources.push(s);}
+      });
+      if(!sources.length)throw new Error('no public results');
+      var lead=sources.filter(function(s){return s.snippet&&s.snippet.length>60;})[0]||sources[0];
+      return {answer:lead.snippet||lead.title,sources:sources.slice(0,4)};
+    });
+  }
+  var DISCLAIMER='General information from the internet, shown with sources. It is not supervisor advice. For placement decisions, client work or assessment, check with Ashwin or your university. Never enter client details here.';
+  function internetAnswer(query,handbookLinks){
+    return viaEdgeFunction(query).catch(function(){return viaPublicSearch(query);})
+      .then(function(result){
+        botSay(result.answer,handbookLinks,result.sources,DISCLAIMER);
+      },function(){
+        botSay('I could not find that in your handbook, and internet search is not answering right now. Try shorter words, or ask Ashwin or Admin and they will point you the right way.',
+          handbookLinks&&handbookLinks.length?handbookLinks:(entryOpen()?[]:[CONTACT_LINK]));
+      });
+  }
+
+  function handbookSearch(query){
+    if(entryOpen()||!window.__HC_CHAT_SEARCH__)return [];
+    try{return window.__HC_CHAT_SEARCH__(query)||[];}catch(e){return [];}
+  }
+  function strongResult(results,query){
+    if(!results.length)return false;
+    var top=results[0];
+    var terms=norm(query).split(' ').filter(function(t){return t.length>2;});
+    var title=norm(top.title+' '+top.context);
+    var inTitle=terms.some(function(t){return title.indexOf(t)>-1;});
+    return inTitle||top.score>=86;
+  }
+
+  function ask(raw){
+    var question=clean(raw);
+    if(!question||busy)return;
+    busy=true;sendBtn.disabled=true;
+    userSay(question);
+    var q=norm(question);
+    var wait=typing();
+    var started=Date.now();
+    function finish(promise){
+      var delay=Math.max(0,650-(Date.now()-started));
+      return Promise.resolve(promise).then(function(){
+        return new Promise(function(resolve){setTimeout(resolve,delay);});
+      }).then(function(){
+        if(wait.parentElement)wait.remove();
+        busy=false;sendBtn.disabled=false;
+        paintQuick();
+        scrollLog();
+      });
+    }
+    /* Safety first, always. */
+    if(/\b(suicide|self harm|kill myself|end my life|hurt myself|emergency|danger right now|being hurt)\b/.test(q)){
+      finish().then(function(){
+        botSay('If anyone is in immediate danger, call 000 now. For support any time, call Lifeline on 13 11 14 or Beyond Blue on 1300 22 4636. Then tell Ashwin or a staff member nearby so you are not carrying this alone.',
+          entryOpen()?[]:[CONTACT_LINK]);
+      });
+      return;
+    }
+    if(/^(hi|hello|hey|good morning|good afternoon)\b/.test(q)&&q.split(' ').length<=4){
+      finish().then(function(){
+        botSay('Hello. Ask me about your tasks, timesheet, documents, quizzes, surveys, or anything in the handbook. You can also tap a quick question below.');
+      });
+      return;
+    }
+    if(/\b(thank|thanks)\b/.test(q)&&q.split(' ').length<=5){
+      finish().then(function(){botSay('You are welcome. Good luck with your placement day.');});
+      return;
+    }
+    var nav=navIntent(q);
+    if(nav){
+      finish().then(function(){
+        botSay('Opening that for you now.');
+        setTimeout(function(){openSection(nav);},450);
+      });
+      return;
+    }
+    var wantsInternet=/\b(search the internet|search online|google|look it up online|internet search)\b/.test(q);
+    var faq=wantsInternet?null:faqMatch(q);
+    if(faq){
+      finish().then(function(){
+        var a=faq.answer();
+        botSay(a.text,a.links);
+      });
+      return;
+    }
+    var results=wantsInternet?[]:handbookSearch(question);
+    if(results.length&&strongResult(results,question)){
+      finish().then(function(){
+        var top=results[0];
+        var text='From your handbook, in '+top.context+': '+(top.snippet||top.desc||top.title);
+        var links=results.slice(0,3).map(function(r){
+          return {label:'Open: '+r.title.slice(0,52),item:r};
+        });
+        botSay(text,links);
+      });
+      return;
+    }
+    /* Handbook had no strong answer, so search the internet and
+       show sources. Weak handbook matches still ride along as links. */
+    var weakLinks=results.slice(0,2).map(function(r){
+      return {label:'Handbook: '+r.title.slice(0,48),item:r};
+    });
+    var searchQuery=question.replace(/\b(search the internet|search online|google|look it up online|internet search)( for)?\b/i,'').trim()||question;
+    var done=internetAnswer(searchQuery,weakLinks);
+    /* Keep the typing dots up while the search runs. */
+    done.then(function(){
+      if(wait.parentElement)wait.remove();
+      busy=false;sendBtn.disabled=false;paintQuick();scrollLog();
+    });
+  }
+  window.__HC_BOT_ASK__=function(q){openPanel();ask(q);};
 })();
 </script>
 </body>
