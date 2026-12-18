@@ -1543,6 +1543,15 @@ body:not(.hc-bcs):not(.hc-admin) .access-bcs{display:none!important}
 .drive-empty b{color:var(--purple);font-size:1.1rem}
 .drive-empty p{color:var(--muted);margin:6px auto 0;max-width:44ch}
 .drive-note{color:var(--muted);font-size:.92rem;margin:14px 2px 0}
+.drive-vis-control{display:inline-flex;align-items:center;gap:8px;font-weight:850;color:var(--purple);flex-wrap:wrap}
+.drive-vis-control[hidden]{display:none!important}
+.drive-admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;padding-right:34px}
+.drive-admin-actions button{border-radius:99px;padding:8px 16px;font:inherit;font-weight:850;cursor:pointer;border:1.5px solid var(--purple);background:#fff;color:var(--purple)}
+.drive-admin-actions button:hover{background:var(--peach)}
+.drive-admin-actions button.danger{border-color:#b00020;color:#b00020}
+.drive-admin-actions button.danger:hover{background:#fff1f1}
+.drive-list .drive-admin-actions{margin-top:0;padding-right:0;flex:0 0 auto}
+@media(max-width:640px){.drive-list .drive-card{flex-wrap:wrap}.drive-list .drive-admin-actions{flex-basis:100%}}
 .drive-menu{position:fixed;z-index:260;min-width:215px;background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(33,5,47,.28);padding:6px}
 .drive-menu[hidden]{display:none!important}
 .drive-menu button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;padding:11px 14px;border-radius:11px;font:inherit;font-weight:750;color:var(--ink);cursor:pointer;text-align:left}
@@ -3997,6 +4006,12 @@ body.hc-print-view .sv-results-detail{margin-top:0}
         <button type="button" id="driveGridBtn" class="active" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Grid</button>
         <button type="button" id="driveListBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>List</button>
       </span>
+      <label class="drive-vis-control" id="driveUploadVisWrap" hidden>New uploads and folders
+        <select class="drive-sort" id="driveUploadVis" aria-label="Visibility for new uploads and folders">
+          <option value="private" selected>Only me</option>
+          <option value="shared">Visible to everyone</option>
+        </select>
+      </label>
       <input type="file" id="driveFileInput" multiple hidden>
     </div>
     <div class="drive-subbar">
@@ -4006,7 +4021,7 @@ body.hc-print-view .sv-results-detail{margin-top:0}
     <p class="drive-msg" id="driveMsg" role="status"></p>
     <div class="drive-uploads" id="driveUploads"></div>
     <div id="driveBody"></div>
-    <p class="drive-note">Drag and drop files anywhere in this box to upload. Each file can be up to 25 MB. Private documents are only visible to you and Admin. Shared documents are visible to every student and Admin in the handbook.</p>
+    <p class="drive-note" id="driveNote">Drag and drop files anywhere in this box to upload. Each file can be up to 25 MB. Private documents are only visible to you and Admin. Shared documents are visible to every student and Admin in the handbook.</p>
   </div>
 
   <div class="drive-menu" id="driveMenu" hidden role="menu"></div>
@@ -4030,8 +4045,8 @@ body.hc-print-view .sv-results-detail{margin-top:0}
     <div class="ann-modal-card drive-modal-card" role="dialog" aria-modal="true" aria-labelledby="driveShareTitle">
       <h2 id="driveShareTitle">Share</h2>
       <p id="driveShareLead"></p>
-      <label class="drive-radio"><input type="radio" name="driveVisibility" value="private"><span><b>Private, only me</b><span>Only you and Admin can see this.</span></span></label>
-      <label class="drive-radio"><input type="radio" name="driveVisibility" value="shared"><span><b>Share with everyone in the handbook</b><span>Every Social Work student, BCS student and Admin can open and download this.</span></span></label>
+      <label class="drive-radio"><input type="radio" name="driveVisibility" value="private"><span><b id="driveSharePrivateTitle">Private, only me</b><span id="driveSharePrivateText">Only you and Admin can see this.</span></span></label>
+      <label class="drive-radio"><input type="radio" name="driveVisibility" value="shared"><span><b id="driveShareSharedTitle">Share with everyone in the handbook</b><span id="driveShareSharedText">Every Social Work student, BCS student and Admin can open and download this.</span></span></label>
       <div class="drive-link-row" id="driveLinkRow">
         <input class="drive-input" id="driveShareLink" readonly aria-label="Share link">
         <button type="button" class="drive-btn" id="driveCopyLink">Copy file link</button>
@@ -4042,6 +4057,27 @@ body.hc-print-view .sv-results-detail{margin-top:0}
         <button type="button" class="ann-modal-cancel" id="driveShareCancel">Cancel</button>
         <button type="button" class="drive-btn primary" id="driveShareSave">Save sharing</button>
       </div>
+    </div>
+  </div>
+
+  <div class="ann-modal" id="driveEditModal" hidden>
+    <div class="ann-modal-card drive-modal-card" role="dialog" aria-modal="true" aria-labelledby="driveEditTitle">
+      <h2 id="driveEditTitle">Edit</h2>
+      <p id="driveEditLead"></p>
+      <form id="driveEditForm">
+        <div class="drive-field"><label for="driveEditName">Name</label><input class="drive-input" id="driveEditName" maxlength="120" autocomplete="off"></div>
+        <div class="drive-field"><label for="driveEditFolder">Folder</label><select class="drive-input" id="driveEditFolder"></select></div>
+        <div class="drive-field"><label>Visibility</label>
+          <label class="drive-radio"><input type="radio" name="driveEditVisibility" value="shared"><span><b>Visible to everyone</b><span>Every approved Social Work student, BCS student and Admin can see and open this.</span></span></label>
+          <label class="drive-radio"><input type="radio" name="driveEditVisibility" value="private"><span><b>Only me</b><span id="driveEditPrivateText">Only Admin accounts can see this. Students cannot see it.</span></span></label>
+        </div>
+        <p class="drive-note" id="driveEditFolderNote" hidden></p>
+        <p class="drive-msg" id="driveEditMsg" role="alert"></p>
+        <div class="ann-modal-actions">
+          <button type="button" class="ann-modal-cancel" id="driveEditCancel">Cancel</button>
+          <button type="submit" class="drive-btn primary" id="driveEditSave">Save changes</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -16337,12 +16373,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var driveMoveModal=$('driveMoveModal'),driveMoveLead=$('driveMoveLead');
   var driveMoveList=$('driveMoveList'),driveMoveMsg=$('driveMoveMsg');
   var driveDeleteModal=$('driveDeleteModal'),driveDeleteLead=$('driveDeleteLead');
+  var driveUploadVisWrap=$('driveUploadVisWrap'),driveUploadVis=$('driveUploadVis'),driveNote=$('driveNote');
+  var driveEditModal=$('driveEditModal'),driveEditForm=$('driveEditForm'),driveEditTitle=$('driveEditTitle');
+  var driveEditLead=$('driveEditLead'),driveEditName=$('driveEditName'),driveEditFolder=$('driveEditFolder');
+  var driveEditMsg=$('driveEditMsg'),driveEditSave=$('driveEditSave'),driveEditFolderNote=$('driveEditFolderNote');
+  var driveEditPrivateText=$('driveEditPrivateText');
   var driveDeleteMsg=$('driveDeleteMsg'),driveDeleteConfirm=$('driveDeleteConfirm');
   var driveFiles=[],driveFolders=[],driveProfiles={};
   var driveLoaded=false,driveLoading=false,driveLoadPromise=null,driveLoadError=false;
   var driveFolderId=null,driveView='grid',driveSortBy='name',driveQuery='';
   var driveNameAction=null,driveShareItem=null,drivePreviewItem=null;
-  var driveMoveItem=null,driveDeleteItem=null,driveMenuItem=null;
+  var driveMoveItem=null,driveDeleteItem=null,driveMenuItem=null,driveEditItem=null;
   var DRIVE_MAX_BYTES=25*1024*1024;
   var DRIVE_FOLDER_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" opacity=".28"/><path d="M3 9.5h18V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   var DRIVE_LOCK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -16355,6 +16396,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function driveIsAdmin(){return isApprovedAdmin(profile);}
   function driveOwns(item){return !!(item&&profile&&item.owner_id===profile.id);}
   function driveCanManage(item){return driveOwns(item)||driveIsAdmin();}
+  function driveOwnerIsAdmin(item){
+    var owner=driveOwnerProfile(item);
+    return !!(owner&&owner.role==='admin');
+  }
+  function driveNewVisibility(){
+    return driveIsAdmin()&&driveUploadVis&&driveUploadVis.value==='shared'?'shared':'private';
+  }
   function setDriveMsg(text,type){
     if(!driveMsg)return;
     driveMsg.textContent=text||'';
@@ -16519,7 +16567,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       driveLoaded=false;driveLoadError=false;driveFolderId=null;driveQuery='';
       if(driveSearch)driveSearch.value='';
       closeDriveMenu();
-      [driveNameModal,driveShareModal,drivePreviewModal,driveMoveModal,driveDeleteModal]
+      [driveNameModal,driveShareModal,driveEditModal,drivePreviewModal,driveMoveModal,driveDeleteModal]
         .forEach(function(m){if(m)m.hidden=true;});
       paintDrive();
     }
@@ -16551,7 +16599,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function driveChip(item){
     if(item.visibility==='shared'){
-      return '<span class="drive-chip shared">'+DRIVE_PEOPLE_SVG+'Shared</span>';
+      return '<span class="drive-chip shared">'+DRIVE_PEOPLE_SVG+'Visible to everyone</span>';
+    }
+    if(driveIsAdmin()&&driveOwnerIsAdmin(item)){
+      return '<span class="drive-chip private">'+DRIVE_LOCK_SVG+'Only me</span>';
     }
     return '<span class="drive-chip private">'+DRIVE_LOCK_SVG+'Private</span>';
   }
@@ -16609,6 +16660,27 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       openDriveMenu(item,isFolder,dots);
     });
     card.appendChild(dots);
+    if(driveIsAdmin()){
+      var adminActions=document.createElement('div');
+      adminActions.className='drive-admin-actions';
+      var editBtn=document.createElement('button');
+      editBtn.type='button';editBtn.textContent='Edit';
+      editBtn.setAttribute('aria-label','Edit '+(isFolder?'folder ':'')+item.name);
+      editBtn.addEventListener('click',function(e){
+        e.stopPropagation();
+        openDriveEdit(item,isFolder);
+      });
+      var deleteBtn=document.createElement('button');
+      deleteBtn.type='button';deleteBtn.className='danger';deleteBtn.textContent='Delete';
+      deleteBtn.setAttribute('aria-label','Delete '+(isFolder?'folder ':'')+item.name);
+      deleteBtn.addEventListener('click',function(e){
+        e.stopPropagation();
+        openDriveDelete(item,isFolder);
+      });
+      adminActions.appendChild(editBtn);
+      adminActions.appendChild(deleteBtn);
+      card.appendChild(adminActions);
+    }
     return card;
   }
   function paintDriveCrumbs(searching){
@@ -16655,6 +16727,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var writeHere=usable&&driveCanWriteHere()&&!clean(driveQuery);
     if(driveUploadBtn)driveUploadBtn.disabled=!writeHere;
     if(driveNewFolderBtn)driveNewFolderBtn.disabled=!writeHere;
+    if(driveUploadVisWrap)driveUploadVisWrap.hidden=!driveIsAdmin();
+    if(driveNote){
+      driveNote.textContent=driveIsAdmin()
+        ?'Drag and drop files anywhere in this box to upload. Each file can be up to 25 MB. Choose Only me or Visible to everyone before uploading or creating a folder. Only me items are visible only to Admin accounts. Visible to everyone items can be opened by every approved student and Admin. Edit and Delete on each file and folder are Admin only.'
+        :'Drag and drop files anywhere in this box to upload. Each file can be up to 25 MB. Private documents are only visible to you and Admin. Shared documents are visible to every student and Admin in the handbook.';
+    }
     if(driveGridBtn){
       driveGridBtn.classList.toggle('active',driveView==='grid');
       driveGridBtn.setAttribute('aria-pressed',driveView==='grid'?'true':'false');
@@ -16763,7 +16841,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       add('open','Open preview',function(){openDrivePreview(item);});
       add('download','Download',function(){downloadDriveFile(item);});
     }
-    if(driveCanManage(item)){
+    if(driveIsAdmin()){
+      add('rename','Edit',function(){openDriveEdit(item,isFolder);});
+      add('share','Visibility',function(){openDriveShare(item,isFolder);});
+      add('trash','Delete',function(){openDriveDelete(item,isFolder);},true);
+    }else if(driveOwns(item)){
       add('share','Share',function(){openDriveShare(item,isFolder);});
       add('rename','Rename',function(){openDriveRename(item,isFolder);});
       add('move','Move to folder',function(){openDriveMove(item,isFolder);});
@@ -16827,6 +16909,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return;
     }
     setDriveMsg('');
+    var uploadVisibility=driveNewVisibility();
     var folderId=driveFolderId;
     var chain=Promise.resolve();
     var uploaded=0,failed=0;
@@ -16853,7 +16936,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             storage_path:path,
             mime_type:file.type||'application/octet-stream',
             size_bytes:file.size,
-            visibility:'private'
+            visibility:uploadVisibility
           }).select('id').single();
         }).then(function(res){
           if(res&&res.error){
@@ -16871,7 +16954,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     chain.then(function(){
       if(uploaded&&!failed){
-        setDriveMsg(uploaded===1?'Document uploaded. It is private until you share it.':uploaded+' documents uploaded. They are private until you share them.','success');
+        if(driveIsAdmin()){
+          setDriveMsg((uploaded===1?'Document uploaded. ':'Documents uploaded. ')
+            +(uploadVisibility==='shared'?'Visible to everyone in the handbook.':'Only me. Students cannot see '+(uploaded===1?'it.':'them.')),'success');
+        }else{
+          setDriveMsg(uploaded===1?'Document uploaded. It is private until you share it.':uploaded+' documents uploaded. They are private until you share them.','success');
+        }
       }else if(uploaded&&failed){
         setDriveMsg(uploaded+' uploaded, '+failed+' could not upload. See the messages above.');
       }
@@ -16922,7 +17010,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     driveNewFolderBtn.addEventListener('click',function(){
       if(!canUseDocuments()||!driveCanWriteHere())return;
       if(driveNameTitle)driveNameTitle.textContent='New folder';
-      if(driveNameLead)driveNameLead.textContent='Give the folder a clear name. It starts private, and you can share it from its three dot menu.';
+      if(driveNameLead)driveNameLead.textContent=driveIsAdmin()
+        ?'Give the folder a clear name. It will use the visibility chosen above: '+(driveNewVisibility()==='shared'?'Visible to everyone.':'Only me.')
+        :'Give the folder a clear name. It starts private, and you can share it from its three dot menu.';
       if(driveNameInput)driveNameInput.value='';
       if(driveNameSave)driveNameSave.textContent='Create folder';
       openDriveNameModal({type:'create'});
@@ -16949,7 +17039,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           owner_id:profile.id,
           parent_id:driveFolderId,
           name:name,
-          visibility:'private'
+          visibility:driveNewVisibility()
         }).select('id').single();
       }else{
         job=client.from(action.isFolder?'document_folders':'documents')
@@ -16959,7 +17049,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(res.error)throw res.error;
         setBusy(driveNameSave,false);
         closeDriveNameModal();
-        setDriveMsg(action.type==='create'?'Folder created. It is private until you share it.':'Renamed to '+name+'.','success');
+        setDriveMsg(action.type==='create'
+          ?(driveIsAdmin()
+            ?'Folder created. '+(driveNewVisibility()==='shared'?'Visible to everyone in the handbook.':'Only me. Students cannot see it.')
+            :'Folder created. It is private until you share it.')
+          :'Renamed to '+name+'.','success');
         return loadDocuments({quiet:true});
       }).catch(function(err){
         setBusy(driveNameSave,false);
@@ -16990,6 +17084,23 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     var radios=document.querySelectorAll('input[name="driveVisibility"]');
     radios.forEach(function(r){r.checked=r.value===(item.visibility==='shared'?'shared':'private');});
+    var shareTitle=$('driveShareTitle');
+    if(shareTitle)shareTitle.textContent=driveIsAdmin()?'Visibility':'Share';
+    var privTitle=$('driveSharePrivateTitle'),privText=$('driveSharePrivateText');
+    var sharedTitle=$('driveShareSharedTitle'),sharedText=$('driveShareSharedText');
+    if(driveIsAdmin()){
+      if(privTitle)privTitle.textContent='Only me';
+      if(privText)privText.textContent=driveOwnerIsAdmin(item)
+        ?'Only Admin accounts can see this. Students cannot see it.'
+        :'Only the student who uploaded this and Admin can see this. Other students cannot see it.';
+      if(sharedTitle)sharedTitle.textContent='Visible to everyone';
+      if(sharedText)sharedText.textContent='Every approved Social Work student, BCS student and Admin can open and download this.';
+    }else{
+      if(privTitle)privTitle.textContent='Private, only me';
+      if(privText)privText.textContent='Only you and Admin can see this.';
+      if(sharedTitle)sharedTitle.textContent='Share with everyone in the handbook';
+      if(sharedText)sharedText.textContent='Every Social Work student, BCS student and Admin can open and download this.';
+    }
     if(driveShareLink)driveShareLink.value='';
     paintDriveShareLink();
     setDriveShareMsg('');
@@ -17067,8 +17178,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           setBusy(driveShareSave,false);
           closeDriveShare();
           setDriveMsg(visibility==='shared'
-            ?'Shared. Everyone in the handbook can now see “'+share.item.name+'”.'
-            :'Private. Only you and Admin can see “'+share.item.name+'” now.','success');
+            ?(driveIsAdmin()?'Visible to everyone. Every approved student and Admin can now see “'+share.item.name+'”.'
+              :'Shared. Everyone in the handbook can now see “'+share.item.name+'”.')
+            :(driveIsAdmin()
+              ?(driveOwnerIsAdmin(share.item)
+                ?'Only me. Students cannot see “'+share.item.name+'” now.'
+                :'Only me. Only the student who uploaded it and Admin can see “'+share.item.name+'” now.')
+              :'Private. Only you and Admin can see “'+share.item.name+'” now.'),'success');
           return loadDocuments({quiet:true});
         })
         .catch(function(err){
@@ -17083,6 +17199,119 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     document.addEventListener('keydown',function(e){
       if(e.key==='Escape'&&!driveShareModal.hidden)closeDriveShare();
+    });
+  }
+  /* ----- Admin edit: rename, move folder and visibility ----- */
+  function setDriveEditMsg(text){
+    if(driveEditMsg)driveEditMsg.textContent=text||'';
+  }
+  function driveFolderLabel(folder){
+    return driveFolderPath(folder).map(function(step){return step.name;}).join(' › ');
+  }
+  function paintDriveEditFolderNote(){
+    if(!driveEditFolderNote||!driveEditItem)return;
+    var picked=document.querySelector('input[name="driveEditVisibility"]:checked');
+    var targetId=driveEditFolder?driveEditFolder.value:'';
+    var target=targetId?driveFolderById(targetId):null;
+    if(picked&&picked.value==='shared'&&target&&target.visibility!=='shared'){
+      driveEditFolderNote.hidden=false;
+      driveEditFolderNote.textContent='This folder is not Visible to everyone, so students will not find this '
+        +(driveEditItem.isFolder?'folder':'document')+' inside it. Choose Documents (top level) or a Visible to everyone folder, or edit that folder visibility first.';
+    }else{
+      driveEditFolderNote.hidden=true;
+      driveEditFolderNote.textContent='';
+    }
+  }
+  function openDriveEdit(item,isFolder){
+    if(!driveIsAdmin())return;
+    driveEditItem={item:item,isFolder:isFolder};
+    if(driveEditTitle)driveEditTitle.textContent=isFolder?'Edit folder':'Edit document';
+    if(driveEditLead){
+      driveEditLead.textContent='Admin only. Change the name, folder and visibility for “'+item.name+'”'
+        +(driveOwns(item)?'.':' uploaded by '+driveOwnerName(item)+'.');
+    }
+    if(driveEditName)driveEditName.value=item.name||'';
+    if(driveEditPrivateText){
+      driveEditPrivateText.textContent=driveOwnerIsAdmin(item)
+        ?'Only Admin accounts can see this. Students cannot see it.'
+        :'Only the student who uploaded this and Admin can see this. Other students cannot see it.';
+    }
+    document.querySelectorAll('input[name="driveEditVisibility"]').forEach(function(r){
+      r.checked=r.value===(item.visibility==='shared'?'shared':'private');
+    });
+    if(driveEditFolder){
+      driveEditFolder.innerHTML='';
+      var blocked=isFolder?[item.id].concat(driveDescendantFolderIds(item.id)):[];
+      var currentParent=isFolder?(item.parent_id||''):(item.folder_id||'');
+      var addOption=function(value,label){
+        var opt=document.createElement('option');
+        opt.value=value||'';
+        opt.textContent=label;
+        if(String(currentParent||'')===String(value||''))opt.selected=true;
+        driveEditFolder.appendChild(opt);
+      };
+      addOption('','Documents (top level)');
+      driveSorted(driveFolders.filter(function(f){return blocked.indexOf(f.id)===-1;}),true)
+        .forEach(function(f){
+          addOption(f.id,driveFolderLabel(f)+' · '+(f.visibility==='shared'?'Visible to everyone':'Only me / Private'));
+        });
+    }
+    setDriveEditMsg('');
+    paintDriveEditFolderNote();
+    if(driveEditModal)driveEditModal.hidden=false;
+    setTimeout(function(){
+      if(driveEditName){driveEditName.focus();driveEditName.select();}
+    },40);
+  }
+  function closeDriveEdit(){
+    if(driveEditModal)driveEditModal.hidden=true;
+    driveEditItem=null;
+  }
+  document.querySelectorAll('input[name="driveEditVisibility"]').forEach(function(radio){
+    radio.addEventListener('change',paintDriveEditFolderNote);
+  });
+  if(driveEditFolder)driveEditFolder.addEventListener('change',paintDriveEditFolderNote);
+  if(driveEditForm){
+    driveEditForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!driveEditItem||!driveIsAdmin()||!canUseDocuments())return;
+      var edit=driveEditItem;
+      var name=clean(driveEditName?driveEditName.value:'');
+      if(!name){setDriveEditMsg('Enter a name first.');return;}
+      var picked=document.querySelector('input[name="driveEditVisibility"]:checked');
+      var visibility=picked?picked.value:'private';
+      var targetId=driveEditFolder&&driveEditFolder.value?driveEditFolder.value:null;
+      var payload={name:name,visibility:visibility};
+      if(edit.isFolder)payload.parent_id=targetId;
+      else payload.folder_id=targetId;
+      setBusy(driveEditSave,true,'Saving');
+      client.from(edit.isFolder?'document_folders':'documents')
+        .update(payload).eq('id',edit.item.id).select('id').single()
+        .then(function(res){
+          if(res.error)throw res.error;
+          setBusy(driveEditSave,false);
+          closeDriveEdit();
+          setDriveMsg('Saved “'+name+'”. '+(visibility==='shared'
+            ?'Visible to everyone in the handbook.'
+            :(driveOwnerIsAdmin(edit.item)
+              ?'Only me. Students cannot see it.'
+              :'Only me. Only the student who uploaded it and Admin can see it.')),'success');
+          return loadDocuments({quiet:true});
+        })
+        .catch(function(err){
+          setBusy(driveEditSave,false);
+          setDriveEditMsg('Could not save'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+        });
+    });
+  }
+  var driveEditCancel=$('driveEditCancel');
+  if(driveEditCancel)driveEditCancel.addEventListener('click',closeDriveEdit);
+  if(driveEditModal){
+    driveEditModal.addEventListener('click',function(e){
+      if(e.target===driveEditModal)closeDriveEdit();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!driveEditModal.hidden)closeDriveEdit();
     });
   }
   /* ----- preview and download ----- */
@@ -17104,7 +17333,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(drivePreviewMeta){
       drivePreviewMeta.textContent=driveSize(file.size_bytes)+' · '+driveDate(file.created_at)
         +' · '+(driveOwns(file)?'Your document':'Shared by '+driveOwnerName(file))
-        +' · '+(file.visibility==='shared'?'Shared':'Private');
+        +' · '+(file.visibility==='shared'?'Visible to everyone':(driveIsAdmin()&&driveOwnerIsAdmin(file)?'Only me':'Private'));
     }
     if(drivePreviewBody){
       drivePreviewBody.innerHTML='';
@@ -17298,6 +17527,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return client.from(table).delete().in('id',ids).select('id')
       .then(function(res){if(res.error)throw res.error;});
   }
+  function removeDriveStorage(paths){
+    var list=(paths||[]).filter(Boolean);
+    if(!list.length)return Promise.resolve();
+    return client.storage.from('documents').remove(list)
+      .then(function(res){if(res&&res.error)throw res.error;});
+  }
   if(driveDeleteConfirm){
     driveDeleteConfirm.addEventListener('click',function(){
       if(!driveDeleteItem||!canUseDocuments())return;
@@ -17308,10 +17543,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var folderIds=[del.item.id].concat(driveDescendantFolderIds(del.item.id));
         var filesInside=driveFiles.filter(function(f){return folderIds.indexOf(f.folder_id)>-1;});
         var paths=filesInside.map(function(f){return f.storage_path;}).filter(Boolean);
-        job=deleteDriveRows('documents',filesInside.map(function(f){return f.id;}))
+        job=removeDriveStorage(paths)
           .then(function(){
-            if(!paths.length)return null;
-            return client.storage.from('documents').remove(paths).catch(function(){});
+            return deleteDriveRows('documents',filesInside.map(function(f){return f.id;}));
           })
           .then(function(){
             /* Deepest folders first so parent links never block. */
@@ -17326,10 +17560,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             return chain;
           });
       }else{
-        job=deleteDriveRows('documents',[del.item.id])
+        job=removeDriveStorage([del.item.storage_path])
           .then(function(){
-            if(!del.item.storage_path)return null;
-            return client.storage.from('documents').remove([del.item.storage_path]).catch(function(){});
+            return deleteDriveRows('documents',[del.item.id]);
           });
       }
       job.then(function(){
