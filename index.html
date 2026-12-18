@@ -1496,6 +1496,9 @@ body:not(.hc-bcs):not(.hc-admin) .access-bcs{display:none!important}
 .storage-warn button{font:inherit;font-weight:800;border:0;border-radius:99px;padding:9px 16px;cursor:pointer;background:#b96c27;color:#fff;margin-right:8px}
 .storage-warn button.ghost{background:transparent;color:#875323;border:1.5px solid #b96c27}
 .confidentiality-note{margin:28px 0 4px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem;line-height:1.55;max-width:72ch}
+.hc-copyright{margin:44px 0 0;padding:18px 8px 4px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem;line-height:1.5;text-align:center}
+.entry-main .hc-copyright{margin-top:26px;color:#6b5a4a}
+.admin-lock-card .hc-copyright{margin-top:22px;color:#6b5a4a}
 .vid-fallback{display:block;background:#1b0d24;color:#ffd9a8;font-weight:700;text-align:center;padding:10px 12px;text-decoration:none}
 .vid-fallback:hover{text-decoration:underline}
 @media print{
@@ -3794,6 +3797,7 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
         <p class="entry-error" id="studentNameError" aria-live="polite"></p>
         <button type="submit" class="entry-btn">Continue to my handbook <span aria-hidden="true">→</span></button>
       </form>
+      <footer class="hc-copyright">© 2026 Holistic Circle. All rights reserved.</footer>
     </div>
   </div>
 </div>
@@ -3818,6 +3822,7 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
       <button type="submit" class="entry-btn admin" id="adminLockBtn">Unlock Admin <span aria-hidden="true">→</span></button>
       <button type="button" class="status-secondary" id="adminLockLogoutBtn">Log out</button>
     </form>
+    <footer class="hc-copyright">© 2026 Holistic Circle. All rights reserved.</footer>
   </div>
 </div>
 <div class="storage-warn" id="storageWarn" role="alert" hidden><p><strong>Your writing may not save on this device.</strong> Storage is full or blocked, so progress and writing could be lost when you close this page. Please tell your supervisor and use a device or browser where saving works.</p><button type="button" class="ghost" id="storageWarnClose">Keep writing</button></div>
@@ -5816,6 +5821,7 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
       </div>
     </div>
   </dialog>
+  <footer class="hc-copyright">© 2026 Holistic Circle. All rights reserved.</footer>
 </main>
 
 
