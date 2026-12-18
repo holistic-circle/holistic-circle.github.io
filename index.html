@@ -16,7 +16,10 @@
     /* QR timesheet scan: only the clock screen may show, never the
        entry choices, sidebar, home or the Admin register. */
     try{
-      if(new URLSearchParams(window.location.search).get('timesheet')){
+      var tsToken=new URLSearchParams(window.location.search).get('timesheet');
+      if(tsToken)sessionStorage.setItem('hc-timesheet-token',tsToken);
+      else tsToken=sessionStorage.getItem('hc-timesheet-token');
+      if(tsToken){
         document.documentElement.classList.add('hc-scan-check');
         return;
       }
@@ -3810,6 +3813,12 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
 .ts-quick button.on{background:var(--purple2);color:#fff}
 .ts-form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .ts-row-actions{display:flex;gap:8px}
+.ts-dl-grid{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:end}
+.ts-dl-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ts-dl-summary div{background:#fffaf4;border:1px solid #f0e2d2;border-radius:14px;padding:10px 12px}
+.ts-dl-summary span{display:block;color:var(--muted);font-size:.78rem;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
+.ts-dl-summary b{display:block;color:var(--purple);font-size:1.25rem;margin-top:2px}
+@media(max-width:820px){.ts-dl-grid{grid-template-columns:1fr}.ts-dl-summary{grid-template-columns:1fr 1fr}}
 .ts-mini{border:1.5px solid #d9c6ee;background:#fff;color:var(--purple2);font-weight:800;border-radius:10px;padding:7px 12px}
 .ts-mini.danger{border-color:#f3b8b8;color:#b91c1c}
 .ts-mini.danger.confirm{background:#b91c1c;color:#fff}
@@ -6120,6 +6129,7 @@ body.hc-scan-mode>*:not(#tsScanScreen){display:none!important}
     document.getElementById('weekGrid').hidden=false;
   }
   function show(id,opts){
+    if(window.__HC_SCAN_MODE__)return;
     opts=opts||{};
     /* The NDIS Learning Centre and Videos and Resources live inside
        the Research Hub now. Old menu links and #ndis or #videos
@@ -7419,6 +7429,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     document.getElementById('weekGrid').hidden=false;
   }
   function show(id,opts){
+    if(window.__HC_SCAN_MODE__)return;
     opts=opts||{};
     /* The NDIS Learning Centre and Videos and Resources live inside
        the Research Hub now. Old menu links and #ndis or #videos
@@ -8922,7 +8933,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      from a scan, not after login and not after clocking. The small
      Open handbook link on the clock screen is the only way in. */
   var scanMode=false,scanPassword='';
-  try{scanMode=!!new URLSearchParams(window.location.search).get('timesheet');}catch(e){}
+  try{
+    var scanQueryToken=new URLSearchParams(window.location.search).get('timesheet');
+    if(scanQueryToken)sessionStorage.setItem('hc-timesheet-token',scanQueryToken);
+    scanMode=!!(scanQueryToken||sessionStorage.getItem('hc-timesheet-token'));
+  }catch(e){}
   window.__HC_SCAN_MODE__=scanMode;
   var autoEntryInFlight=false,autoEntryAttempted=false,autoEntryGeneration=0;
   var suppressAutoEntry=false,entryManual=false;
@@ -9672,6 +9687,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
   function routeProfile(p,waitingMsg,enteredPassword){
+    if(scanMode){profile=p;paintAccountLabel();return Promise.resolve();}
     profile=p;
     paintAccountLabel();
     if(!p){checkAgain();return Promise.resolve();}
@@ -10096,7 +10112,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
 
   /* ----- forgot password ----- */
   function cleanAuthUrl(){
-    try{window.history.replaceState(null,document.title,window.location.pathname);}catch(e){}
+    try{
+      var ts='';
+      try{ts=sessionStorage.getItem('hc-timesheet-token')||'';}catch(e){}
+      window.history.replaceState(null,document.title,
+        window.location.pathname+(ts?'?timesheet='+encodeURIComponent(ts):''));
+    }catch(e){}
   }
   function openForgot(msg,msgType){
     pendingCard='admin';
@@ -10322,6 +10343,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
   function showAdminLock(lock){
+    if(scanMode)return false;
     lock=lock||readAdminLock();
     if(!lock)return false;
     adminLocked=true;
@@ -10420,6 +10442,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      Login happens inside the clock screen and stays there. Only the
      small Open handbook link leaves it, through the normal routing. */
   window.__HC_SCAN_LOCKED__=function(){return !!readAdminLock();};
+  window.__HC_SCAN_RETRY_SESSION__=function(){return refreshSession();};
   window.__HC_SCAN_LOGIN__=function(identifier,password){
     identifier=clean(identifier).toLowerCase().replace(/\s+/g,'');
     if(!identifier)return Promise.reject(new Error('Enter your username.'));
@@ -10479,6 +10502,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   };
   window.__HC_SCAN_OPEN_HANDBOOK__=function(){
     scanMode=false;
+    try{sessionStorage.removeItem('hc-timesheet-token');}catch(e){}
     window.__HC_SCAN_MODE__=false;
     document.documentElement.classList.remove('hc-scan-check');
     if(readAdminLock()){showAdminLock();return;}
@@ -26809,10 +26833,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   try{
     var q=new URLSearchParams(window.location.search);
     var queryToken=(q.get('timesheet')||'').trim();
-    scanMode=!!queryToken;
     scanToken=queryToken;
     if(scanToken)sessionStorage.setItem('hc-timesheet-token',scanToken);
     else scanToken=sessionStorage.getItem('hc-timesheet-token')||'';
+    scanMode=!!scanToken;
   }catch(e){}
   var scanChecked=false,scanClaimFor='',scanClaimOk=false;
   var scanLoadedFor='',scanEntriesError=false,scanSig='';
@@ -26825,7 +26849,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     loc:{address:'Level 10, 14 Mason Street, Dandenong VIC 3175',
       latitude:-37.98765,longitude:145.21155,radius_m:200},
     filters:{from:'',to:'',student:'all',program:'all',quick:'all'},
-    editId:null,regenArmed:false
+    editId:null,regenArmed:false,dlStudent:''
   };
 
   function client(){return window.__HC_CLIENT__||null;}
@@ -26963,7 +26987,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
     var jobs=[entriesJob];
     if(isAdmin()){
-      jobs.push(c.from('profiles').select('id,full_name,username,program,role,status'));
+      jobs.push(c.from('profiles').select('id,full_name,username,program,role,status,university'));
       jobs.push(c.from('timesheet_qr').select('*').eq('id',1).maybeSingle());
     }else{
       jobs.push(c.from('timesheet_qr')
@@ -27067,7 +27091,29 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     })[0]||null;
   }
   function scanApproved(p){
-    return !!(p&&p.status==='approved');
+    return !!(p&&(p.status==='approved'||!p.status));
+  }
+  function scanRememberedHint(){
+    /* A remembered login on this phone: cached profile or a stored
+       account session. While either exists, a scan waits and retries
+       instead of asking for a password. */
+    try{
+      if(localStorage.getItem('hc-profile-cache'))return true;
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k&&k.indexOf('sb-')===0&&k.indexOf('-auth-token')>-1)return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  function keepTokenInUrl(){
+    if(!scanToken)return;
+    try{
+      var now=new URLSearchParams(window.location.search).get('timesheet');
+      if(now!==scanToken)
+        window.history.replaceState(null,document.title,
+          window.location.pathname+'?timesheet='+encodeURIComponent(scanToken));
+    }catch(e){}
   }
   function scanLocked(){
     return !!(window.__HC_SCAN_LOCKED__&&window.__HC_SCAN_LOCKED__());
@@ -27086,8 +27132,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     document.body.classList.add('hc-scan-mode');
     var p=profile();
     var kind,open=null;
-    if(!p&&!scanChecked)kind='loading';
-    else if(!p||scanLocked()||!scanApproved(p)||scanBlockedFor===p.id)kind='login';
+    if(!p&&(!scanChecked||(scanRememberedHint()&&!scanSessionGaveUp)))kind='loading';
+    else if(!p||!scanApproved(p)||scanBlockedFor===p.id)kind='login';
     else if(!scanNameConfirmed(p)&&(scanClaimFor!==p.id||!scanClaimOk))kind='checking';
     else if(!scanNameConfirmed(p))kind='name';
     else{kind='clock';open=scanOpenEntry();}
@@ -27117,8 +27163,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var cached=JSON.parse(localStorage.getItem('hc-profile-cache')||'null');
         if(cached)savedUser=clean(cached.username);
       }catch(e){}
-      var lead=!p?'Log in to clock in or out.'
-        :scanLocked()?'Log in to clock in or out.'
+      var lead=!p?'Log in to clock in or out. This phone will remember you, so next scan shows Clock in and Clock out only.'
         :'This account is not approved yet. Ask Admin, or log in with a different account.';
       html+='<h2>Placement Timesheet</h2>'+
         '<p class="ts-scan-date">'+esc(fmtDayLong())+'</p>'+
@@ -27191,7 +27236,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       scanLoginBusy=true;scanMsgText='';renderScan(true);
       window.__HC_SCAN_LOGIN__(user?user.value:'',pass?pass.value:'')
         .then(function(){
-          scanLoginBusy=false;scanChecked=true;scanBlockedFor='';
+          scanLoginBusy=false;scanChecked=true;scanBlockedFor='';scanSessionGaveUp=false;scanRetries=0;
           scanClaimFor='';scanClaimOk=false;scanLoadedFor='';
           scanMsgText='';scanSig='';scanPoll();
         }).catch(function(err){
@@ -27279,12 +27324,25 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       scanEntriesError=true;scanLoadedFor=p.id;renderScan(true);
     });
   }
+  var scanRetryAt=0,scanRetries=0,scanSessionGaveUp=false;
   function scanPoll(){
     if(!scanMode)return;
+    keepTokenInUrl();
     var p=profile();
-    if(!p){renderScan(false);return;}
-    scanChecked=true;
-    if(scanLocked()||!scanApproved(p)||scanBlockedFor===p.id){
+    if(!p){
+      renderScan(false);
+      if(scanRememberedHint()&&!scanSessionGaveUp&&
+         window.__HC_SCAN_RETRY_SESSION__&&Date.now()-scanRetryAt>4000){
+        scanRetryAt=Date.now();
+        if(++scanRetries>10){scanSessionGaveUp=true;scanChecked=true;
+          renderScan(true);return;}
+        window.__HC_SCAN_RETRY_SESSION__().then(function(){scanPoll();},
+          function(){scanPoll();});
+      }
+      return;
+    }
+    scanChecked=true;scanRetries=0;scanSessionGaveUp=false;
+    if(!scanApproved(p)||scanBlockedFor===p.id){
       renderScan(false);return;
     }
     if(scanClaimFor!==p.id){
@@ -27305,6 +27363,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function openHandbookFromScan(){
     scanMode=false;
+    try{sessionStorage.removeItem('hc-timesheet-token');}catch(e){}
     document.body.classList.remove('hc-scan-mode');
     document.documentElement.classList.remove('hc-scan-check');
     var el=scanEl();if(el)el.remove();
@@ -27319,14 +27378,25 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function initScanScreen(){
     if(!scanMode)return;
     document.body.classList.add('hc-scan-mode');
+    keepTokenInUrl();
     renderScan(true);
     var session=window.__HC_SCAN_SESSION__;
     if(session&&session.then){
       session.then(function(){scanChecked=true;scanPoll();},
         function(){scanChecked=true;scanPoll();});
+    }else if(window.__HC_SCAN_RETRY_SESSION__){
+      window.__HC_SCAN_RETRY_SESSION__().then(
+        function(){scanChecked=true;scanPoll();},
+        function(){scanChecked=true;scanPoll();});
     }
+    /* Safety net only when there is no remembered login to wait for:
+       a first scan on a new phone gets the one time login. A
+       remembered student is never timed out into a password form;
+       scanPoll keeps retrying the session instead. */
     setTimeout(function(){
-      if(scanMode&&!scanChecked){scanChecked=true;scanPoll();}
+      if(scanMode&&!scanChecked&&!scanRememberedHint()){
+        scanChecked=true;scanPoll();
+      }
     },12000);
   }
 
@@ -27336,6 +27406,244 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return state.entries.filter(function(e){return e.userId===p.id;});
   }
   function sumMins(list){return list.reduce(function(t,e){return t+mins(e);},0);}
+  /* A 30 minute break comes off once for each student, each day
+     with completed hours. Net hours are what count toward the
+     placement total everywhere. */
+  var BREAK_MINS=30;
+  function dayGroups(list){
+    var byKey={},order=[];
+    list.slice().sort(function(a,b){
+      return String(a.in).localeCompare(String(b.in));}).forEach(function(e){
+      var key=e.userId+'|'+e.date;
+      if(!byKey[key]){byKey[key]={userId:e.userId,date:e.date,entries:[],
+        gross:0,open:false};order.push(byKey[key]);}
+      var g=byKey[key];g.entries.push(e);g.gross+=mins(e);
+      if(!e.out)g.open=true;
+    });
+    order.forEach(function(g){
+      g.breakMins=g.gross>0?Math.min(BREAK_MINS,g.gross):0;
+      g.net=Math.max(0,g.gross-g.breakMins);
+      g.firstIn=g.entries[0]?g.entries[0].in:null;
+      var outs=g.entries.filter(function(e){return e.out;});
+      g.lastOut=outs.length?outs[outs.length-1].out:null;
+    });
+    return order;
+  }
+  function netMins(list){
+    return dayGroups(list).reduce(function(t,g){return t+g.net;},0);
+  }
+  function breakMinsTotal(list){return sumMins(list)-netMins(list);}
+  function fmtHours2(m){return (m/60).toFixed(2)+'h';}
+  function reportFor(userId){
+    var prof=state.profiles[userId]||profile()||{};
+    var list=state.entries.filter(function(e){return e.userId===userId;});
+    var days=dayGroups(list);
+    var gross=sumMins(list),net=netMins(list);
+    var target=prof.program==='bcs'?200:500;
+    return {userId:userId,prof:prof,name:studentName(userId),
+      program:programLabel(prof.program),university:clean(prof.university),
+      list:list,days:days,gross:gross,breakMins:gross-net,net:net,
+      target:target,remaining:Math.max(0,target*60-net),
+      missing:days.filter(function(g){return g.open;}).length};
+  }
+  function dlSummaryHtml(r){
+    return '<div class="ts-dl-summary">'+
+      '<div><span>Gross hours</span><b>'+fmtHours2(r.gross)+'</b></div>'+
+      '<div><span>Break deducted</span><b>-'+fmtHours2(r.breakMins)+'</b></div>'+
+      '<div><span>Total net hours</span><b>'+fmtHours2(r.net)+'</b></div>'+
+      '<div><span>Remaining of '+r.target+'h</span><b>'+fmtHours2(r.remaining)+'</b></div>'+
+      '</div><p class="ts-empty">30 minute break deducted once each day with completed hours. '+
+      r.days.length+' day'+(r.days.length===1?'':'s')+' recorded'+
+      (r.missing?' · '+r.missing+' missing clock out, not counted until fixed':'')+'.</p>';
+  }
+  function slugName(name){
+    return clean(name).toLowerCase().replace(/[^a-z0-9]+/g,'-')
+      .replace(/^-+|-+$/g,'')||'student';
+  }
+  function downloadBlob(blob,filename){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=filename;
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},600);
+  }
+  function csvText(rows){
+    return rows.map(function(r){return r.map(function(v){
+      return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    }).join(',');}).join('\r\n');
+  }
+  function dayStatus(g){
+    if(!g.open)return 'Complete';
+    return g.date<todayYmd()?'Missing clock out':'Clocked in';
+  }
+  function downloadStudentCsv(userId){
+    var r=reportFor(userId);
+    var rows=[['Student','Program','University','Date','Clock in','Clock out',
+      'Sessions','Gross hours','Break deducted (hours)','Net hours','Status']];
+    r.days.forEach(function(g){
+      rows.push([r.name,r.program,r.university,g.date,
+        g.firstIn?fmtTime(g.firstIn):'',g.lastOut?fmtTime(g.lastOut):'',
+        g.entries.length,(g.gross/60).toFixed(2),
+        (g.breakMins/60).toFixed(2),(g.net/60).toFixed(2),dayStatus(g)]);
+    });
+    rows.push([]);
+    rows.push(['Total gross hours',(r.gross/60).toFixed(2)]);
+    rows.push(['Total break deducted (hours)',(r.breakMins/60).toFixed(2)]);
+    rows.push(['Total net hours',(r.net/60).toFixed(2)]);
+    rows.push(['Placement target (hours)',r.target]);
+    rows.push(['Remaining hours',(r.remaining/60).toFixed(2)]);
+    downloadBlob(new Blob(['\ufeff'+csvText(rows)],
+      {type:'text/csv;charset=utf-8'}),
+      'timesheet-'+slugName(r.name)+'-'+todayYmd()+'.csv');
+  }
+  function pdfSafe(v){
+    return String(v==null?'':v)
+      .replace(/[\u2013\u2014]/g,'-').replace(/\u2192/g,'->')
+      .replace(/[\u00b7\u2022\u25cb]/g,'-')
+      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+      .replace(/[^\x20-\x7e]/g,'')
+      .replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  }
+  function downloadStudentPdf(userId){
+    var r=reportFor(userId);
+    var pages=[],ops=null,y=0;
+    var cols=[{x:42,w:118},{x:160,w:72},{x:232,w:72},{x:304,w:62},
+      {x:366,w:62},{x:428,w:62},{x:490,w:63}];
+    function newPage(first){
+      ops=[];pages.push(ops);y=792;
+      if(first){
+        ops.push('0.24 0.05 0.34 rg 0 742 595 100 re f');
+        ops.push('1 1 1 rg BT /F2 11 Tf 42 812 Td (HOLISTIC CIRCLE STUDENT HANDBOOK) Tj ET');
+        ops.push('1 1 1 rg BT /F2 24 Tf 42 778 Td (Placement Timesheet) Tj ET');
+        ops.push('1 0.85 0.66 rg BT /F1 11 Tf 42 758 Td ('+
+          pdfSafe(r.name+', '+r.program+' placement')+') Tj ET');
+        y=716;
+      }else{
+        ops.push('0.24 0.05 0.34 rg BT /F2 13 Tf 42 800 Td ('+
+          pdfSafe('Placement Timesheet: '+r.name)+') Tj ET');
+        y=772;
+      }
+    }
+    function text(x,yy,size,bold,str,color){
+      ops.push((color||'0.12 0.12 0.12')+' rg BT /'+(bold?'F2':'F1')+' '+
+        size+' Tf '+x+' '+yy+' Td ('+pdfSafe(str)+') Tj ET');
+    }
+    function textR(xRight,yy,size,bold,str,color){
+      var w=String(str).length*size*(bold?0.56:0.52);
+      text(Math.round(xRight-w),yy,size,bold,str,color);
+    }
+    function hline(yy,color){
+      ops.push((color||'0.88 0.82 0.92')+' RG 0.7 w 42 '+yy+' m 553 '+yy+' l S');
+    }
+    function tableHead(){
+      ops.push('0.24 0.05 0.34 rg 42 '+(y-6)+' 511 22 re f');
+      var heads=['Date','Clock in','Clock out','Gross','Break','Net','Status'];
+      heads.forEach(function(h,i){
+        if(i>=3&&i<=5)textR(cols[i].x+cols[i].w-6,y,9,true,h,'1 1 1');
+        else text(cols[i].x+6,y,9,true,h,'1 1 1');
+      });
+      y-=22;
+    }
+    newPage(true);
+    var period=r.days.length
+      ?fmtDateYmd(r.days[0].date)+' to '+fmtDateYmd(r.days[r.days.length-1].date)
+      :'No entries recorded';
+    [['Student',r.name],['Program',r.program+' ('+r.target+' hours)']]
+      .concat(r.university?[['University',r.university]]:[])
+      .concat([['Placement',state.loc.address],['Period',period],
+        ['Generated',fmtDayLong()]])
+      .forEach(function(pair){
+        text(42,y,10.5,true,pair[0],'0.24 0.05 0.34');
+        text(150,y,10.5,false,pair[1]);y-=17;
+      });
+    y-=8;
+    ops.push('0.98 0.95 0.90 rg 42 '+(y-52)+' 511 62 re f');
+    [['Gross hours',fmtHours2(r.gross)],
+     ['Break deducted','-'+fmtHours2(r.breakMins)],
+     ['Total net hours',fmtHours2(r.net)],
+     ['Remaining of '+r.target+'h',fmtHours2(r.remaining)]]
+     .forEach(function(pair,i){
+       var x=58+i*128;
+       text(x,y+2,8.5,true,pair[0].toUpperCase(),'0.45 0.40 0.50');
+       text(x,y-24,17,true,pair[1],'0.24 0.05 0.34');
+     });
+    y-=78;
+    tableHead();
+    if(!r.days.length){
+      text(48,y,10,false,'No timesheet entries recorded yet.');y-=20;
+    }
+    r.days.forEach(function(g,i){
+      if(y<92){newPage(false);tableHead();}
+      if(i%2===1)ops.push('0.99 0.97 0.94 rg 42 '+(y-6)+' 511 20 re f');
+      text(cols[0].x+6,y,9.5,false,fmtDateYmd(g.date));
+      text(cols[1].x+6,y,9.5,false,g.firstIn?fmtTime(g.firstIn):'-');
+      text(cols[2].x+6,y,9.5,false,g.lastOut?fmtTime(g.lastOut):'-');
+      textR(cols[3].x+cols[3].w-6,y,9.5,false,fmtHours2(g.gross));
+      textR(cols[4].x+cols[4].w-6,y,9.5,false,'-'+fmtHours2(g.breakMins));
+      textR(cols[5].x+cols[5].w-6,y,9.5,true,fmtHours2(g.net));
+      text(cols[6].x+6,y,8.5,false,dayStatus(g),
+        g.open?'0.72 0.11 0.11':'0.08 0.42 0.25');
+      y-=20;hline(y+6);
+    });
+    if(y<150){newPage(false);}
+    y-=4;
+    ops.push('0.95 0.91 0.98 rg 42 '+(y-8)+' 511 26 re f');
+    text(48,y,10.5,true,'TOTAL ('+r.days.length+' days)','0.24 0.05 0.34');
+    textR(cols[3].x+cols[3].w-6,y,10.5,true,fmtHours2(r.gross));
+    textR(cols[4].x+cols[4].w-6,y,10.5,true,'-'+fmtHours2(r.breakMins));
+    textR(cols[5].x+cols[5].w-6,y,10.5,true,fmtHours2(r.net));
+    y-=38;
+    text(42,y,9.5,false,'A 30 minute break is deducted once for each day with completed hours.');
+    y-=15;
+    text(42,y,9.5,false,'Net hours count toward the '+r.target+' hour placement total. '+
+      fmtHours2(r.remaining)+' remaining.');
+    if(r.missing){y-=15;
+      text(42,y,9.5,false,r.missing+' day(s) missing clock out are not counted until fixed.',
+        '0.72 0.11 0.11');}
+    y-=44;
+    [['Student signature',42],['Supervisor signature',320]].forEach(function(pair){
+      ops.push('0.35 0.35 0.35 RG 0.8 w '+pair[1]+' '+y+' m '+(pair[1]+220)+' '+y+' l S');
+      text(pair[1],y-16,9,false,pair[0]);
+      text(pair[1]+150,y-16,9,false,'Date');
+    });
+    /* Assemble the PDF. */
+    var objects=[];
+    function addObj(body){objects.push(body);return objects.length;}
+    var pageIds=[];
+    var contentIds=pages.map(function(pageOps,i){
+      pageOps.push('0.45 0.40 0.50 rg BT /F1 8.5 Tf 42 34 Td ('+
+        pdfSafe('Holistic Circle Student Handbook, Placement Timesheet')+') Tj ET');
+      var label='Page '+(i+1)+' of '+pages.length;
+      pageOps.push('0.45 0.40 0.50 rg BT /F1 8.5 Tf '+
+        Math.round(553-label.length*4.4)+' 34 Td ('+label+') Tj ET');
+      var stream=pageOps.join('\n');
+      return addObj('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+    });
+    var pagesId=objects.length+pages.length+1;
+    pages.forEach(function(_,i){
+      pageIds.push(addObj('<< /Type /Page /Parent '+pagesId+' 0 R '+
+        '/MediaBox [0 0 595 842] /Contents '+contentIds[i]+' 0 R '+
+        '/Resources << /Font << /F1 '+(pagesId+1)+' 0 R /F2 '+(pagesId+2)+
+        ' 0 R >> >> >>'));
+    });
+    addObj('<< /Type /Pages /Kids ['+pageIds.map(function(id){
+      return id+' 0 R';}).join(' ')+'] /Count '+pages.length+' >>');
+    addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+    addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+    var catalogId=addObj('<< /Type /Catalog /Pages '+pagesId+' 0 R >>');
+    var pdf='%PDF-1.4\n',offsets=[];
+    objects.forEach(function(body,i){
+      offsets.push(pdf.length);
+      pdf+=(i+1)+' 0 obj\n'+body+'\nendobj\n';
+    });
+    var xref=pdf.length;
+    pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+    offsets.forEach(function(off){
+      pdf+=String(off).padStart(10,'0')+' 00000 n \n';});
+    pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+
+      ' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+    downloadBlob(new Blob([pdf],{type:'application/pdf'}),
+      'timesheet-'+slugName(r.name)+'-'+todayYmd()+'.pdf');
+  }
   function entryRow(e,showStudent){
     var today=todayYmd();
     var chip,dur;
@@ -27383,7 +27691,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var info=byDay[ymd];
       var cls='ts-day'+(ymd===today?' today':'')+(ymd===state.selDay?' sel':'')+
         (info&&info.open&&ymd<today?' missing':'');
-      var label=info?(info.mins?fmtHours(info.mins):'')+
+      var label=info?(info.mins?fmtHours(Math.max(0,info.mins-BREAK_MINS)):'')+
         (info.open?(ymd<today?'No clock out':'Clocked in'):''):'';
       html+='<button type="button" class="'+cls+'" data-ts-day="'+ymd+'"><b>'+
         (+ymd.slice(8,10))+'</b>'+(label?'<small>'+esc(label)+'</small>':'')+'</button>';
@@ -27396,9 +27704,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var p=profile();
     var list=ownEntries();
     var today=todayYmd(),ws=weekStart(today),we=addDays(ws,6);
-    var todayMins=sumMins(list.filter(function(e){return e.date===today;}));
-    var weekMins=sumMins(list.filter(function(e){return e.date>=ws&&e.date<=we;}));
-    var totalMins=sumMins(list);
+    var todayMins=netMins(list.filter(function(e){return e.date===today;}));
+    var weekMins=netMins(list.filter(function(e){return e.date>=ws&&e.date<=we;}));
+    var totalMins=netMins(list);
     var target=p.program==='bcs'?200:500;
     var pct=Math.min(100,Math.round(totalMins/60/target*100));
     var open=list.filter(function(e){return !e.out;})
@@ -27428,14 +27736,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       (scanToken?'':'<p class="ts-scan-note">To clock in or out, scan the QR code at placement with your phone camera. It opens this page ready to tap.</p>')+
       '<p class="ts-msg" id="tsClockMsg" aria-live="polite"></p></div>'+
       '<div class="ts-stats">'+
-      '<div class="ts-stat"><span>Today</span><b>'+fmtHours(todayMins)+'</b><small>'+esc(fmtDateYmd(today))+'</small></div>'+
-      '<div class="ts-stat"><span>This week</span><b>'+fmtHours(weekMins)+'</b><small>Mon '+esc(fmtDateYmd(ws).replace(/^\w+ /,''))+' to Sun</small></div>'+
-      '<div class="ts-stat"><span>Total placement</span><b>'+fmtHours(totalMins)+'</b><small>of '+target+' hours</small></div>'+
+      '<div class="ts-stat"><span>Today (net)</span><b>'+fmtHours(todayMins)+'</b><small>'+esc(fmtDateYmd(today))+' · after 30 min break</small></div>'+
+      '<div class="ts-stat"><span>This week (net)</span><b>'+fmtHours(weekMins)+'</b><small>Mon '+esc(fmtDateYmd(ws).replace(/^\w+ /,''))+' to Sun · after breaks</small></div>'+
+      '<div class="ts-stat"><span>Total placement (net)</span><b>'+fmtHours(totalMins)+'</b><small>of '+target+' hours · after breaks</small></div>'+
       '<div class="ts-stat"><span>Missing clock out</span><b>'+missing.length+'</b><small>'+(missing.length?'Ask Admin to fix':'All days complete')+'</small></div>'+
       '</div>'+
       '<div class="ts-card"><div class="ts-progress-label"><span>Placement progress</span><span>'+
         fmtHours(totalMins)+' / '+target+' hours · '+pct+'%</span></div>'+
       '<div class="ts-progress"><i style="width:'+pct+'%"></i></div></div>'+
+      '<div class="ts-card"><h3>My timesheet download</h3>'+
+      dlSummaryHtml(reportFor(p.id))+
+      '<div class="ts-actions"><button type="button" class="ts-btn" id="tsOwnPdf">Download PDF</button>'+
+      '<button type="button" class="ts-btn ghost" id="tsOwnCsv">Download CSV</button></div></div>'+
       '<div class="ts-card">'+calendarHtml(list)+'</div>'+
       '<div class="ts-card"><h3>'+(state.selDay?esc(fmtDateYmd(state.selDay)):'Your entries')+'</h3>'+
       (state.selDay?'<div class="ts-actions" style="margin:0 0 12px"><button type="button" class="ts-mini" id="tsShowAll">Show all entries</button></div>':'')+
@@ -27466,6 +27778,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         renderStudent();
       });
     });
+    var ownPdf=document.getElementById('tsOwnPdf');
+    if(ownPdf)ownPdf.addEventListener('click',function(){
+      downloadStudentPdf(profile().id);});
+    var ownCsv=document.getElementById('tsOwnCsv');
+    if(ownCsv)ownCsv.addEventListener('click',function(){
+      downloadStudentCsv(profile().id);});
     var all=document.getElementById('tsShowAll');
     if(all)all.addEventListener('click',function(){state.selDay='';renderStudent();});
   }
@@ -27691,11 +28009,26 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       '<p class="ts-msg" id="tsLocMsg" aria-live="polite"></p></form></div>'+
       '<div class="ts-stats">'+
       '<div class="ts-stat"><span>At placement today</span><b>'+Object.keys(presentToday).length+'</b><small>'+esc(fmtDateYmd(today))+'</small></div>'+
-      '<div class="ts-stat"><span>Filtered hours</span><b>'+fmtHours(sumMins(list))+'</b><small>'+list.length+' entries</small></div>'+
+      '<div class="ts-stat"><span>Filtered hours (net)</span><b>'+fmtHours(netMins(list))+'</b><small>'+list.length+' entries · after 30 min break each day</small></div>'+
       '<div class="ts-stat"><span>Missing clock out</span><b>'+missing.length+'</b><small>'+(missing.length?'Fix in the list below':'All days complete')+'</small></div>'+
       '<div class="ts-stat"><span>Students</span><b>'+state.students.length+'</b><small>Approved accounts</small></div>'+
       '</div>'+
+      '<div class="ts-card"><h3>Download individual timesheet</h3>'+
+      (state.students.length
+        ?'<div class="ts-dl-grid"><div class="ts-field"><label for="tsDlStudent">Student</label>'+
+          '<select id="tsDlStudent">'+state.students.map(function(s){
+            var sel=(state.dlStudent||(f.student!=='all'?f.student:state.students[0].id))===s.id?' selected':'';
+            return '<option value="'+esc(s.id)+'"'+sel+'>'+esc(studentName(s.id))+
+              ' · '+esc(programLabel(s.program))+'</option>';}).join('')+'</select></div>'+
+          '<div class="ts-actions" style="margin-top:0">'+
+          '<button type="button" class="ts-btn" id="tsDlPdf">Download PDF</button>'+
+          '<button type="button" class="ts-btn ghost" id="tsDlCsv">Download CSV</button></div></div>'+
+          '<div id="tsDlSummary">'+dlSummaryHtml(reportFor(
+            state.dlStudent||(f.student!=='all'?f.student:state.students[0].id)))+'</div>'
+        :'<p class="ts-empty">No approved students yet.</p>')+
+      '</div>'+
       '<div class="ts-card"><h3>Entries</h3>'+
+      '<p class="ts-empty">Day totals deduct a 30 minute break once each day. Net hours count toward the placement total.</p>'+
       '<div class="ts-filters">'+
       '<div class="ts-field"><label for="tsFrom">From date</label><input type="date" id="tsFrom" value="'+esc(f.from)+'"></div>'+
       '<div class="ts-field"><label for="tsTo">To date</label><input type="date" id="tsTo" value="'+esc(f.to)+'"></div>'+
@@ -27811,6 +28144,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         renderAdmin();
       });
     });
+    var dlSel=document.getElementById('tsDlStudent');
+    if(dlSel)dlSel.addEventListener('change',function(){
+      state.dlStudent=dlSel.value;
+      var box=document.getElementById('tsDlSummary');
+      if(box)box.innerHTML=dlSummaryHtml(reportFor(dlSel.value));
+    });
+    var dlPdf=document.getElementById('tsDlPdf');
+    if(dlPdf)dlPdf.addEventListener('click',function(){
+      if(dlSel)downloadStudentPdf(dlSel.value);});
+    var dlCsv=document.getElementById('tsDlCsv');
+    if(dlCsv)dlCsv.addEventListener('click',function(){
+      if(dlSel)downloadStudentCsv(dlSel.value);});
     var csv=document.getElementById('tsCsv');
     if(csv)csv.addEventListener('click',exportCsv);
     var ref=document.getElementById('tsRefresh');
@@ -27874,26 +28219,29 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
   function exportCsv(){
-    var rows=[['Student','Program','Date','Entry','Exit','Hours','Source','Distance from placement','Note']];
-    filtered().slice().sort(function(a,b){
-      return String(a.in).localeCompare(String(b.in));}).forEach(function(e){
-      rows.push([studentName(e.userId),
-        programLabel((state.profiles[e.userId]||{}).program),
-        e.date,fmtTime(e.in),e.out?fmtTime(e.out):'',
-        e.out?(Math.round(mins(e)/6)/10).toFixed(1):'',
-        sourceLabel(e.source),
-        e.distance!==null?fmtDist(e.distance):'',e.note||'']);
+    var rows=[['Student','Program','Date','Clock in','Clock out','Sessions',
+      'Gross hours','Break deducted (hours)','Net hours','Status','Source','Note']];
+    var list=filtered();
+    dayGroups(list).forEach(function(g){
+      var sources=[],notes=[];
+      g.entries.forEach(function(e){
+        var src=sourceLabel(e.source);
+        if(sources.indexOf(src)<0)sources.push(src);
+        if(e.note)notes.push(e.note);
+      });
+      rows.push([studentName(g.userId),
+        programLabel((state.profiles[g.userId]||{}).program),
+        g.date,g.firstIn?fmtTime(g.firstIn):'',g.lastOut?fmtTime(g.lastOut):'',
+        g.entries.length,(g.gross/60).toFixed(2),(g.breakMins/60).toFixed(2),
+        (g.net/60).toFixed(2),dayStatus(g),sources.join(', '),notes.join('; ')]);
     });
-    var csv=rows.map(function(r){return r.map(function(v){
-      return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');
-    var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
-    var a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download='timesheet-'+todayYmd()+'.csv';
-    document.body.appendChild(a);a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+    rows.push([]);
+    rows.push(['Total gross hours',(sumMins(list)/60).toFixed(2)]);
+    rows.push(['Total break deducted (hours)',(breakMinsTotal(list)/60).toFixed(2)]);
+    rows.push(['Total net hours',(netMins(list)/60).toFixed(2)]);
+    downloadBlob(new Blob(['\ufeff'+csvText(rows)],
+      {type:'text/csv;charset=utf-8'}),'timesheet-'+todayYmd()+'.csv');
   }
-
   /* ----- one phone only -----
      Each student account links to the first phone it logs in on.
      This device keeps a persistent id; after login the database
