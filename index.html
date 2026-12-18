@@ -3084,6 +3084,24 @@ button{-webkit-tap-highlight-color:transparent}
 .hc-notif-txt span{display:block;color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
 .hc-notif-time{color:var(--muted);font-size:.82rem;font-weight:700;white-space:nowrap}
 .hc-notif-dot{width:10px;height:10px;border-radius:50%;background:#e07a2f;flex:0 0 auto;margin-top:16px}
+.hc-notif-permission{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--hc-tint2)}
+.hc-notif-permission p{flex:1;min-width:min(220px,100%);margin:0;color:var(--muted);font-weight:700;line-height:1.45}
+.hc-notif-permission button{border:0;background:var(--purple);color:#fff;border-radius:99px;padding:10px 16px;font:inherit;font-weight:850;min-height:44px;cursor:pointer}
+.hc-msg-toast{position:fixed;left:50%;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);z-index:410;width:min(520px,calc(100vw - 24px));display:flex;align-items:stretch;gap:4px;background:var(--purple);color:#fff;border-radius:18px;padding:8px;box-shadow:0 18px 42px color-mix(in srgb,var(--hc-deep) 45%,transparent);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.hc-msg-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.hc-msg-toast-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:#fff;font:inherit;text-align:left;padding:6px 8px;border-radius:13px;cursor:pointer;min-height:52px}
+.hc-msg-toast-main:hover{background:rgba(255,255,255,.12)}
+.hc-msg-toast-main .student-avatar{width:44px;height:44px;flex:0 0 44px;font-size:.85rem}
+.hc-msg-toast-ic{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center}
+.hc-msg-toast-ic svg{width:21px;height:21px}
+.hc-msg-toast-txt{flex:1;min-width:0}
+.hc-msg-toast-txt b{display:block;overflow-wrap:anywhere;line-height:1.3}
+.hc-msg-toast-txt span{display:block;color:var(--hc-on-accent-sub);font-size:.92rem;overflow-wrap:anywhere;line-height:1.35}
+.hc-msg-toast-close{flex:0 0 auto;width:44px;border:0;background:none;color:#fff;font-size:1.05rem;font-weight:900;border-radius:13px;cursor:pointer}
+.hc-msg-toast-close:hover{background:rgba(255,255,255,.12)}
+@media(min-width:861px){.hc-msg-toast{left:auto;right:22px;bottom:22px;transform:translateY(16px)}.hc-msg-toast.show{transform:none}}
+@media(prefers-reduced-motion:reduce){.hc-msg-toast{transition:none}}
+@media print{.hc-msg-toast{display:none!important}}
 .hc-empty{color:var(--muted);text-align:center;padding:26px 12px;font-weight:700}
 .hc-feed{background:#fff;border:1px solid #ecd9c4;border-radius:20px;padding:18px;margin:0 0 20px;box-shadow:0 1px 3px color-mix(in srgb,var(--purple) 7%,transparent)}
 .hc-feed-head{display:flex;align-items:center;gap:12px}
@@ -5877,6 +5895,7 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
   <div class="hc-sheet" role="dialog" aria-modal="true" aria-labelledby="hcNotifTitle">
     <div class="hc-sheet-grab" aria-hidden="true"></div>
     <div class="hc-sheet-head"><h2 id="hcNotifTitle">Notifications</h2><button type="button" class="hc-feed-refresh" id="hcNotifReadAll">Mark all read</button><button type="button" class="hc-sheet-close" data-hc-close aria-label="Close notifications">✕</button></div>
+    <div class="hc-notif-permission" id="hcNotifPermission" hidden></div>
     <div class="hc-notif-list" id="hcNotifList"></div>
   </div>
 </div>
@@ -10815,6 +10834,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!canUseAnnouncements())return Promise.resolve();
     if(annLoading)return Promise.resolve();
     annLoading=true;
+    var hadLoaded=annLoaded,knownAnn={};
+    annRows.forEach(function(r){if(!r._pending)knownAnn[r.id]=true;});
     var annSelect=function(cols){
       return client.from('announcements').select(cols)
         .order('created_at',{ascending:false}).limit(MSG_KEEP);
@@ -10840,6 +10861,19 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         });
         msgSortRows(annRows);
         annLoaded=true;annLoadError=false;
+        /* A quiet poll found announcements realtime missed: notify
+           for each new one from someone else, never on first load. */
+        if(hadLoaded){
+          annRows.filter(function(r){
+            return !r._pending&&!knownAnn[r.id]&&r.author_id!==sessionUser.id;
+          }).slice(-3).forEach(function(r){
+            var decoded=msgDecode(r.message);
+            decoded.attachments=msgRowAttachments(r,decoded);
+            hcAlertMessage({kind:'announcement',actor_id:r.author_id,
+              body:msgPreviewText(decoded)||'Announcement attachment',
+              thread:'announcements',row_id:r.id,created_at:r.created_at});
+          });
+        }
       })
       .catch(function(){
         annLoadError=true;
@@ -10852,6 +10886,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!canUseAnnouncements()||dmSetupMissing)return Promise.resolve();
     if(dmLoading)return Promise.resolve();
     dmLoading=true;
+    var hadLoaded=dmLoaded,knownDm={};
+    dmRows.forEach(function(r){if(!r._pending)knownDm[r.id]=true;});
     return client.from('direct_messages')
       .select('id,sender_id,recipient_id,ciphertext,iv,sender_public_key,recipient_public_key,sender_key_version,recipient_key_version,created_at,read_at')
       .or('sender_id.eq.'+sessionUser.id+',recipient_id.eq.'+sessionUser.id)
@@ -10868,7 +10904,23 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         });
         msgSortRows(dmRows);
         dmLoaded=true;
-        return decryptAllDm();
+        return decryptAllDm().then(function(){
+          if(!hadLoaded)return;
+          dmRows.filter(function(r){
+            return !r._pending&&!knownDm[r.id]&&
+              r.recipient_id===sessionUser.id&&!r.read_at;
+          }).slice(-3).forEach(function(r){
+            var plain=msgPlainCache[r.id];
+            var body='Tap to read your message';
+            if(plain){
+              var decoded=msgDecode(plain);
+              decoded.attachments=msgRowAttachments(r,decoded);
+              body=msgPreviewText(decoded)||body;
+            }
+            hcAlertMessage({kind:'message',actor_id:r.sender_id,body:body,
+              thread:r.sender_id,row_id:r.id,created_at:r.created_at});
+          });
+        });
       })
       .catch(function(err){
         var m=String((err&&err.message)||err||'').toLowerCase();
@@ -10938,6 +10990,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function markAnnSeen(){
     try{window.localStorage.setItem(annLastSeenName(),String(Date.now()));}catch(e){}
+    hcClearNotifFor('announcements');
     recordAnnSeen();
   }
   /* Announcement seen receipts: one reactions row per viewer
@@ -12871,6 +12924,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function markDmRead(peerId){
     if(document.visibilityState==='hidden')return;
+    hcClearNotifFor(peerId);
     var unread=dmRows.filter(function(r){
       return r.sender_id===peerId&&r.recipient_id===sessionUser.id&&!r.read_at;
     });
@@ -13387,8 +13441,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
               });
               if(isNew)annRows.push(row);
               msgSortRows(annRows);
-              if(msgActive==='announcements')markAnnSeen();
               paintInbox({scroll:'auto',newCount:isNew&&row.author_id!==sessionUser.id?1:0});
+              if(isNew&&row.author_id!==sessionUser.id){
+                var decoded=msgDecode(row.message);
+                decoded.attachments=msgRowAttachments(row,decoded);
+                hcAlertMessage({kind:'announcement',actor_id:row.author_id,
+                  body:msgPreviewText(decoded)||'Announcement attachment',
+                  thread:'announcements',row_id:row.id,
+                  created_at:row.created_at});
+              }else if(isNew){
+                hcLoadFeed(true);
+              }
             })
           .on('postgres_changes',{event:'*',schema:'public',table:'direct_messages'},
             function(payload){
@@ -13406,12 +13469,20 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
                 return !(r._pending&&r.ciphertext&&r.ciphertext===row.ciphertext);
               });
               dmRows.push(row);msgSortRows(dmRows);
-              decryptDm(row).then(function(){
-                if(msgActive===dmPeerId(row)&&row.recipient_id===sessionUser.id){
-                  markDmRead(row.sender_id);
-                }
+              decryptDm(row).then(function(plain){
                 paintInbox({scroll:'auto',
                   newCount:row.recipient_id===sessionUser.id?1:0});
+                if(row.recipient_id===sessionUser.id&&!row.read_at){
+                  var body='Tap to read your message';
+                  if(plain){
+                    var decoded=msgDecode(plain);
+                    decoded.attachments=msgRowAttachments(row,decoded);
+                    body=msgPreviewText(decoded)||body;
+                  }
+                  hcAlertMessage({kind:'message',actor_id:row.sender_id,
+                    body:body,thread:row.sender_id,row_id:row.id,
+                    created_at:row.created_at});
+                }
               });
               paintInbox({scroll:'auto'});
             })
@@ -24790,6 +24861,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
 
   /* ----- Notifications ----- */
   var hcNotifItems=[],hcNotifLoadedAt=0,hcNotifLoading=false;
+  /* Alerts raised live in this session, kept across notification
+     reloads so a new message or announcement stays in the bell
+     list until it is read. */
+  var hcNotifLocal=[],hcNotifAlerted={},hcMsgToastTimer=null;
   function hcNotifSeenKey(){return 'hc-notif-seen-'+(sessionUser?sessionUser.id:'');}
   function hcNotifSeenAt(){
     try{
@@ -24800,10 +24875,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return v;
     }catch(e){return Date.now()-7*24*60*60*1000;}
   }
+  function hcNotifIsUnread(n,seen){
+    if(n.unread===true)return true;
+    if(n.unread===false)return false;
+    return new Date(n.created_at).getTime()>seen;
+  }
   function hcNotifUnread(){
     var seen=hcNotifSeenAt();
     return hcNotifItems.filter(function(n){
-      return n.unread||new Date(n.created_at).getTime()>seen;
+      return hcNotifIsUnread(n,seen);
     }).length;
   }
   function hcPaintNotifBadges(){
@@ -24824,6 +24904,190 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     feedback:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.6 4 9.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.7-8 10.6-8 10.6Z"/></svg>',
     gallery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17.5l4.5-4.5 3 3 3.5-3.5 5 5"/></svg>'
   };
+  /* ----- Live message and announcement alerts -----
+     A new direct message or announcement raises a bell item with an
+     unread badge, a tappable toast that opens the chat, and a
+     browser notification when permission has been given. Nothing
+     alerts for your own posts, or while you are already looking at
+     that chat. */
+  function hcViewingThread(id){
+    if(document.visibilityState==='hidden')return false;
+    if(msgActive!==id)return false;
+    var section=$('section-announcements');
+    if(!section||!section.classList.contains('active'))return false;
+    if(msgShell&&(msgShell.classList.contains('thread-closed')||
+       msgShell.classList.contains('thread-minimised')))return false;
+    if(window.innerWidth<=860&&msgShell&&
+       !msgShell.classList.contains('show-thread'))return false;
+    return true;
+  }
+  function hcClearNotifFor(threadId){
+    if(typeof hcNotifItems==='undefined')return;
+    var changed=false;
+    var clear=function(n){
+      var match=threadId==='announcements'
+        ?n.kind==='announcement'
+        :(n.kind==='message'&&(n.thread===threadId||n.actor_id===threadId));
+      if(match&&n.unread!==false){n.unread=false;changed=true;}
+    };
+    hcNotifItems.forEach(clear);
+    hcNotifLocal.forEach(clear);
+    if(!changed)return;
+    hcPaintNotifBadges();
+    var sheet=$('hcNotifSheet');
+    if(sheet&&!sheet.hidden)hcPaintNotifications();
+  }
+  function hcMergeLocalNotifs(){
+    if(!hcNotifLocal.length)return;
+    var ids={};
+    hcNotifLocal.forEach(function(n){ids[n.id]=true;});
+    hcNotifItems=hcNotifLocal.concat(hcNotifItems.filter(function(n){
+      return !ids[n.id];
+    })).sort(function(a,b){
+      return new Date(b.created_at)-new Date(a.created_at);
+    }).slice(0,30);
+  }
+  function hcHideMsgToast(){
+    var toast=$('hcMsgToast');
+    if(toast)toast.classList.remove('show');
+    if(hcMsgToastTimer){clearTimeout(hcMsgToastTimer);hcMsgToastTimer=null;}
+  }
+  function hcOpenNotifTarget(item){
+    hcHideMsgToast();
+    hcCloseSheets();
+    hcGoto('announcements',function(){
+      openThread(item.thread||'announcements');
+    });
+  }
+  function hcShowMsgToast(item,title){
+    var toast=$('hcMsgToast');
+    if(!toast){
+      toast=makeEl('div','hc-msg-toast');
+      toast.id='hcMsgToast';
+      toast.setAttribute('role','status');
+      toast.setAttribute('aria-live','polite');
+      document.body.appendChild(toast);
+    }
+    toast.innerHTML='';
+    var main=makeEl('button','hc-msg-toast-main');
+    main.type='button';
+    main.setAttribute('aria-label','Open '+
+      (item.kind==='announcement'?'Announcements':'chat with '+title));
+    var person=item.actor_id?hcPerson(item.actor_id):null;
+    if(person)main.appendChild(makeAvatar(person));
+    else{
+      var ic=makeEl('span','hc-msg-toast-ic');
+      ic.innerHTML=HC_NOTIF_ICONS[item.kind]||HC_NOTIF_ICONS.announcement;
+      main.appendChild(ic);
+    }
+    var txt=makeEl('span','hc-msg-toast-txt');
+    txt.appendChild(makeEl('b','hc-msg-toast-title',title));
+    txt.appendChild(makeEl('span','',item.body||''));
+    main.appendChild(txt);
+    main.addEventListener('click',function(){hcOpenNotifTarget(item);});
+    toast.appendChild(main);
+    var close=makeEl('button','hc-msg-toast-close','✕');
+    close.type='button';
+    close.setAttribute('aria-label','Dismiss notification');
+    close.addEventListener('click',hcHideMsgToast);
+    toast.appendChild(close);
+    toast.classList.add('show');
+    if(hcMsgToastTimer)clearTimeout(hcMsgToastTimer);
+    hcMsgToastTimer=setTimeout(hcHideMsgToast,9000);
+  }
+  function hcBrowserNotify(item,title){
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    try{
+      var note=new Notification(title,{
+        body:item.body||'',tag:'hc-'+item.id,renotify:true
+      });
+      note.onclick=function(){
+        try{window.focus();}catch(e){}
+        hcOpenNotifTarget(item);
+        note.close();
+      };
+    }catch(e){}
+  }
+  function hcPaintNotifPermission(){
+    var host=$('hcNotifPermission');
+    if(!host)return;
+    host.innerHTML='';
+    if(!('Notification' in window)){host.hidden=true;return;}
+    host.hidden=false;
+    if(Notification.permission==='granted'){
+      host.appendChild(makeEl('p','',
+        'Browser notifications are on for new messages and announcements.'));
+      return;
+    }
+    if(Notification.permission==='denied'){
+      host.appendChild(makeEl('p','',
+        'Browser notifications are blocked in your browser settings. Notifications still show here and in the app.'));
+      return;
+    }
+    host.appendChild(makeEl('p','',
+      'Get a browser notification when someone messages you or posts an announcement.'));
+    var btn=makeEl('button','','Turn on browser notifications');
+    btn.type='button';
+    btn.addEventListener('click',function(){
+      btn.disabled=true;
+      var done=function(){hcPaintNotifPermission();};
+      try{
+        var job=Notification.requestPermission();
+        if(job&&job.then)job.then(done,done);
+        else done();
+      }catch(e){done();}
+    });
+    host.appendChild(btn);
+  }
+  function hcAlertMessage(opts){
+    if(!entered||!sessionUser||!profile)return;
+    if(!opts||!opts.actor_id||opts.actor_id===sessionUser.id)return;
+    var key=opts.kind+':'+opts.row_id;
+    if(hcNotifAlerted[key])return;
+    hcNotifAlerted[key]=true;
+    if(Object.keys(hcNotifAlerted).length>300)hcNotifAlerted={};
+    if(opts.kind==='announcement')hcLoadFeed(true);
+    if(hcViewingThread(opts.thread)){
+      if(opts.kind==='announcement')markAnnSeen();
+      else markDmRead(opts.thread);
+      paintInboxBadge();hcPaintBottomNav();
+      return;
+    }
+    var item={
+      id:opts.kind==='announcement'?'ann-'+opts.row_id:'dm-'+opts.actor_id,
+      kind:opts.kind,actor_id:opts.actor_id,
+      title:opts.kind==='announcement'?'New announcement':'New message',
+      body:opts.body||'',created_at:opts.created_at||new Date().toISOString(),
+      goto:'announcements',thread:opts.thread,unread:true
+    };
+    hcNotifLocal=hcNotifLocal.filter(function(n){return n.id!==item.id;});
+    hcNotifLocal.unshift(item);
+    hcNotifLocal=hcNotifLocal.slice(0,30);
+    hcNotifItems=hcNotifItems.filter(function(n){return n.id!==item.id;});
+    hcNotifItems.unshift(item);
+    hcNotifItems=hcNotifItems.slice(0,30);
+    hcPaintNotifBadges();
+    paintInboxBadge();hcPaintBottomNav();
+    var sheet=$('hcNotifSheet');
+    if(sheet&&!sheet.hidden)hcPaintNotifications();
+    var title=opts.kind==='announcement'
+      ?'New announcement':hcPersonName(opts.actor_id);
+    hcShowMsgToast(item,title);
+    hcBrowserNotify(item,title);
+    if(!hcPerson(opts.actor_id)){
+      hcFetchPeople([opts.actor_id]).then(function(){
+        hcPaintNotifBadges();
+        var sheetNow=$('hcNotifSheet');
+        if(sheetNow&&!sheetNow.hidden)hcPaintNotifications();
+        var toast=$('hcMsgToast');
+        if(toast&&toast.classList.contains('show')&&
+           opts.kind!=='announcement'){
+          var titleEl=toast.querySelector('.hc-msg-toast-title');
+          if(titleEl)titleEl.textContent=hcPersonName(opts.actor_id);
+        }
+      });
+    }
+  }
   function hcLoadNotifications(force){
     if(!client||!entered||!sessionUser||!profile)return Promise.resolve();
     if(hcNotifLoading)return Promise.resolve();
@@ -24924,6 +25188,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
     }).then(function(){
       hcNotifLoading=false;hcNotifLoadedAt=Date.now();
+      hcMergeLocalNotifs();
       hcPaintNotifBadges();
       var sheet=$('hcNotifSheet');
       if(sheet&&!sheet.hidden)hcPaintNotifications();
@@ -24939,7 +25204,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     var seen=hcNotifSeenAt();
     hcNotifItems.forEach(function(n){
-      var unread=n.unread||new Date(n.created_at).getTime()>seen;
+      var unread=hcNotifIsUnread(n,seen);
       var btn=makeEl('button','hc-notif'+(unread?' unread':''));
       btn.type='button';
       var person=n.actor_id?hcPerson(n.actor_id):null;
@@ -24956,9 +25221,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       btn.appendChild(makeEl('span','hc-notif-time',hcRelTime(n.created_at)));
       if(unread)btn.appendChild(makeEl('span','hc-notif-dot'));
       btn.addEventListener('click',function(){
+        n.unread=false;
+        hcNotifLocal.forEach(function(local){
+          if(local.id===n.id)local.unread=false;
+        });
+        hcPaintNotifBadges();
         hcCloseSheets();
         hcGoto(n.goto||'announcements',function(){
           if(n.thread)openThread(n.thread);
+          else if(n.kind==='announcement')openThread('announcements');
           if(n.tut){
             var tab=document.querySelector('[data-tut-tab="'+n.tut+'"]');
             if(tab)tab.click();
@@ -24975,6 +25246,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(profileSheet)profileSheet.hidden=true;
     hcProfileReturnFocus=document.activeElement;
     sheet.hidden=false;
+    hcPaintNotifPermission();
     var list=$('hcNotifList');
     if(list&&!hcNotifItems.length){
       list.innerHTML='';
@@ -24993,6 +25265,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function hcMarkAllNotifRead(){
     try{localStorage.setItem(hcNotifSeenKey(),String(Date.now()));}catch(e){}
     hcNotifItems.forEach(function(n){n.unread=false;});
+    hcNotifLocal.forEach(function(n){n.unread=false;});
+    hcHideMsgToast();
     if(client&&sessionUser){
       client.from('notifications').update({read_at:new Date().toISOString()})
         .eq('user_id',sessionUser.id).is('read_at',null)
@@ -25029,11 +25303,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       head.appendChild(greet);
       var refresh=makeEl('button','hc-feed-refresh','Refresh');
       refresh.type='button';
-      refresh.setAttribute('aria-label','Refresh latest updates');
+      refresh.setAttribute('aria-label','Refresh latest announcements');
       refresh.addEventListener('click',function(){hcLoadFeed(true);hcLoadNotifications(true);});
       head.appendChild(refresh);
       feed.appendChild(head);
-      feed.appendChild(makeEl('h3','','Latest'));
+      feed.appendChild(makeEl('h3','','Latest announcements'));
       var list=makeEl('div','hc-feed-list');
       hcFeedSkeleton(list);
       feed.appendChild(list);
@@ -25048,98 +25322,72 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(greet)greet.textContent=entered&&profile?hcGreeting():'Welcome';
     });
   }
+  /* Latest shows announcements only. Documents, gallery, surveys,
+     quizzes and other activity stay in their own sections. */
   function hcLoadFeed(force){
     hcEnsureFeed();hcPaintFeedHead();
     if(!client||!entered||!sessionUser||!profile)return Promise.resolve();
     if(hcFeedLoading)return Promise.resolve();
     if(!force&&Date.now()-hcFeedAt<45000)return Promise.resolve();
     hcFeedLoading=true;
-    var me=sessionUser.id;
-    return Promise.all([
-      hcSafe(client.from('announcements').select('id,author_id,message,created_at')
-        .order('created_at',{ascending:false}).limit(4),[]),
-      hcSafe(client.from('documents').select('id,owner_id,name,visibility,created_at')
-        .eq('visibility','shared').order('created_at',{ascending:false}).limit(4),[]),
-      hcSafe(client.from('gallery_photos').select('id,title,public_url,created_by,created_at')
-        .order('created_at',{ascending:false}).limit(3),[]),
-      hcSafe(client.from('surveys').select('id,creator_id,title,status,created_at')
-        .order('created_at',{ascending:false}).limit(3),[]),
-      hcSafe(client.from('quiz_unlocks').select('quiz_id,created_at')
-        .eq('student_id',me).order('created_at',{ascending:false}).limit(3),[])
-    ]).then(function(parts){
-      var items=[];
-      (parts[0]||[]).forEach(function(r){
-        items.push({kind:'announcement',actor_id:r.author_id,
-          title:msgPreviewText(msgDecode(r.message))||'Announcement attachment',sub:'Announcements',
-          created_at:r.created_at,goto:'announcements'});
+    var cols=annAttachCol===false
+      ?'id,author_id,message,created_at'
+      :'id,author_id,message,created_at,attachments';
+    var query=function(selectCols){
+      return client.from('announcements').select(selectCols)
+        .order('created_at',{ascending:false}).limit(6);
+    };
+    var job=annAttachCol===false
+      ?hcSafe(query(cols),[])
+      :query(cols).then(function(res){
+          if(res.error){
+            annAttachCol=false;
+            return hcSafe(query('id,author_id,message,created_at'),[]);
+          }
+          annAttachCol=true;
+          return res.data||[];
+        }).catch(function(){return [];});
+    return job.then(function(rows){
+      var items=(rows||[]).map(function(r){
+        var decoded=msgDecode(r.message);
+        decoded.attachments=msgRowAttachments(r,decoded);
+        return {kind:'announcement',actor_id:r.author_id,
+          title:msgPreviewText(decoded)||'Announcement attachment',
+          sub:'Announcement',created_at:r.created_at,goto:'announcements'};
       });
-      (parts[1]||[]).forEach(function(r){
-        items.push({kind:'document',actor_id:r.owner_id,title:r.name,
-          sub:'Shared document',created_at:r.created_at,goto:'documents'});
-      });
-      (parts[2]||[]).forEach(function(r){
-        items.push({kind:'gallery',actor_id:r.created_by,
-          title:r.title||'New photo',sub:'Photo Gallery',
-          created_at:r.created_at,goto:'gallery',thumb:r.public_url||''});
-      });
-      (parts[3]||[]).forEach(function(r){
-        if(r.status&&r.status!=='open'&&r.status!=='published'&&r.status!=='active')return;
-        items.push({kind:'survey',actor_id:r.creator_id,title:r.title,
-          sub:'Performance Survey',created_at:r.created_at,goto:'surveys'});
-      });
-      var unlocks=parts[4]||[];
-      var quizJob=unlocks.length
-        ?hcSafe(client.from('quizzes').select('id,title')
-            .in('id',unlocks.map(function(u){return u.quiz_id;})),[])
-        :Promise.resolve([]);
-      return quizJob.then(function(quizzes){
-        var titles={};
-        (quizzes||[]).forEach(function(q){titles[q.id]=q.title;});
-        unlocks.forEach(function(u){
-          items.push({kind:'quiz',actor_id:null,
-            title:titles[u.quiz_id]||'Quiz unlocked',sub:'Quiz unlocked for you',
-            created_at:u.created_at,goto:'tutorial',tut:'quizzes'});
-        });
-        items.sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
-        items=items.slice(0,6);
-        return hcFetchPeople(items.map(function(n){return n.actor_id;})).then(function(){
+      return hcFetchPeople(items.map(function(n){return n.actor_id;}))
+        .then(function(){
           document.querySelectorAll('.hc-feed-list').forEach(function(list){
             list.innerHTML='';
             if(!items.length){
-              list.appendChild(makeEl('p','hc-empty','Nothing new yet. New announcements and shared documents will show here.'));
+              list.appendChild(makeEl('p','hc-empty',
+                'No announcements yet. New announcements will show here.'));
               return;
             }
             items.forEach(function(n){
               var btn=makeEl('button','hc-feed-item');btn.type='button';
-              if(n.thumb){
-                var img=document.createElement('img');
-                img.className='hc-feed-thumb';img.alt='';img.loading='lazy';img.decoding='async';
-                img.src=n.thumb;btn.appendChild(img);
-              }else if(n.actor_id&&hcPerson(n.actor_id)){
+              if(n.actor_id&&hcPerson(n.actor_id)){
                 btn.appendChild(makeAvatar(hcPerson(n.actor_id)));
               }else{
                 var ic=makeEl('span','hc-notif-ic');
-                ic.innerHTML=HC_NOTIF_ICONS[n.kind]||HC_NOTIF_ICONS.announcement;
+                ic.innerHTML=HC_NOTIF_ICONS.announcement;
                 btn.appendChild(ic);
               }
               var txt=makeEl('span','hc-feed-txt');
               txt.appendChild(makeEl('b','',n.title));
               txt.appendChild(makeEl('span','',
-                (n.actor_id?hcPersonName(n.actor_id)+' · ':'')+n.sub+' · '+hcRelTime(n.created_at)));
+                (n.actor_id?hcPersonName(n.actor_id)+' · ':'')+
+                n.sub+' · '+hcRelTime(n.created_at)));
               btn.appendChild(txt);
               btn.addEventListener('click',function(){
-                hcGoto(n.goto,function(){
-                  if(n.tut){
-                    var tab=document.querySelector('[data-tut-tab="'+n.tut+'"]');
-                    if(tab)tab.click();
-                  }
+                hcGoto('announcements',function(){
+                  openThread('announcements');
                 });
               });
               list.appendChild(btn);
             });
           });
         });
-      });
     }).then(function(){
       hcFeedLoading=false;hcFeedAt=Date.now();
     }).catch(function(){hcFeedLoading=false;});
