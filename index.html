@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.25">
+<meta name="hc-build" content="20261218.26">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -34936,7 +34936,21 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
 .hcbot-form{width:min(720px,calc(100% - 32px));margin:6px auto calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border-radius:28px;padding:7px}
 .hcbot-group{text-transform:none;letter-spacing:0;font-size:.86rem;font-weight:800}
 .hcbot-search{border-radius:12px}
+.hcbot-confirm-card{border:1.5px solid var(--hc-tint-line);background:var(--hc-pop-hover);border-radius:18px;padding:16px;margin-top:4px}
+.hcbot-confirm-card h4{margin:0 0 12px;font-size:1.02rem;color:var(--hc-pop-ink)}
+.hcbot-confirm-rows{display:grid;gap:8px;margin:0}
+.hcbot-confirm-rows div{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:start}
+.hcbot-confirm-rows dt{font-weight:900;color:var(--purple2)}
+html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
+.hcbot-confirm-rows dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.hcbot-confirm-extra{margin:12px 0 0;color:var(--hc-pop-sub);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.hcbot-picker{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-height:240px;overflow-y:auto;padding:2px}
+.hcbot-picker button{border:1.5px solid var(--hc-tint-line);background:var(--hc-tint2);color:var(--hc-pop-ink);border-radius:99px;padding:9px 14px;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;text-align:left}
+.hcbot-picker button:hover{background:var(--hc-tint)}
+.hcbot-picker button:disabled{opacity:.55;cursor:default}
+.hcbot-picker small{display:block;color:var(--hc-pop-sub);font-weight:650;font-size:.76rem;margin-top:1px}
 @media(max-width:760px){
+  .hcbot-confirm-rows div{grid-template-columns:72px 1fr}
   .hcbot-head{padding:8px 10px}
   .hcbot-log{padding:16px 14px 12px;gap:22px}
   .hcbot-hero{padding:18px 4px 10px}
@@ -35853,11 +35867,35 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
   function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social Work');}
   function ajFail(err,fallback){
     var m=clean(err&&err.message||err||'');
-    botSay(fallback+(m&&m.length<160?' ('+m+')':'')+' Nothing was changed. Check your connection and try again.');
+    botSay(fallback+(m&&m.length<160?' ('+m+')':'')+' Check your connection and try again.');
   }
   function ajConfirm(title,summary,confirmLabel,danger,run){
     pendingAction={run:run};
-    var bubble=botSay(title+'\n\n'+summary+'\n\nTap Confirm to go ahead, or Cancel and nothing changes.');
+    var bubble=addRow('bot');
+    var card=document.createElement('div');
+    card.className='hcbot-confirm-card';
+    var head=document.createElement('h4');head.textContent=title;card.appendChild(head);
+    var rows=document.createElement('dl');rows.className='hcbot-confirm-rows';
+    var extra=[];
+    String(summary||'').split('\n').forEach(function(line){
+      var m=line.match(/^(Target|Current|New|Action):\s*(.*)$/);
+      if(m){
+        var div=document.createElement('div');
+        var dt=document.createElement('dt');dt.textContent=m[1];
+        var dd=document.createElement('dd');dd.textContent=m[2];
+        div.appendChild(dt);div.appendChild(dd);rows.appendChild(div);
+      }else if(clean(line))extra.push(line);
+    });
+    if(rows.children.length)card.appendChild(rows);
+    if(extra.length){
+      var note=document.createElement('p');
+      note.className='hcbot-confirm-extra';
+      note.textContent=extra.join('\n');
+      card.appendChild(note);
+    }
+    bubble.appendChild(card);
+    addMsgTools(bubble,title+'\n\n'+summary,true);
+    recordMessage('bot',title+'\n\n'+summary+'\n\nTap Confirm to go ahead, or Cancel and nothing changes.');
     var wrap=document.createElement('div');
     wrap.className='hcbot-actions';
     var ok=document.createElement('button');
@@ -35882,12 +35920,157 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       botSay('Cancelled. Nothing was changed.');
     });
     wrap.appendChild(ok);wrap.appendChild(no);
-    bubble.appendChild(wrap);
+    card.appendChild(wrap);
     scrollLog();
   }
   function ajAsk(prompt,handler){
     awaitingAnswer=handler;
     botSay(prompt+'\n\nReply with the details, or reply Cancel.');
+  }
+
+  /* Action parser: runs before the AJ cloud. A handbook command is
+     recognised in plain words, then carried out through the same
+     Supabase functions the Admin screens use, after Confirm. */
+  function ajParseCommand(question){
+    var q=norm(question);
+    var out={intent:null,locking:false,unit:'',number:null,next:false,
+      allUnits:false,scope:'',targetText:'',informational:false,negated:false};
+    if(/^(what can you do|help|show examples|examples|your tasks|what tasks can you do)\b/.test(q)){
+      out.intent='help';return out;
+    }
+    var imperative=/\b(can you|could you|please|i want you to|i need you to|help me to|go ahead and)\b/.test(q);
+    if(/^(how|where|why|when|what is|what are|explain|tell me about)\b/.test(q)&&!imperative){
+      out.informational=true;return out;
+    }
+    if(/\b(don t|do not|never|stop)\b[^.]*\b(unlock|lock|delete|reset|approve|post|create|add)\b/.test(q))
+      out.negated=true;
+    var unitM=q.match(/\b(week|module)\s+(\d{1,2})\b/);
+    if(unitM){out.unit=unitM[1];out.number=Number(unitM[2]);}
+    else if(/\bweek\b/.test(q))out.unit='week';
+    else if(/\bmodule\b/.test(q))out.unit='module';
+    out.next=/\bnext\b/.test(q);
+    out.allUnits=/\ball\s+(weeks|modules|tasks)\b/.test(q)||
+      (/\ball\b/.test(q)&&/\b(unlock|lock)\b/.test(q)&&!unitM&&
+       !/\ball\s+(students|timesheets)\b/.test(q));
+    if(/\b(all students|every student|everyone|for all students|to all students)\b/.test(q))
+      out.scope='all';
+    else if(/\b(for me|to me|unlock me|lock me|my week|my module|my tasks)\b/.test(q))
+      out.scope='me';
+    var tm=String(question||'').replace(/[?.!]+$/,'').match(/\b(?:for|to|of)\s+([A-Za-z][A-Za-z' ]{1,40}?)(?:\s+(?:week|module|tasks?|timesheet|password|account)\b.*)?$/i);
+    if(tm)out.targetText=clean(tm[1]).replace(/\b(please|thanks|thank you)$/i,'').trim();
+    if(out.scope)out.targetText='';
+    if(/\badd task\b/.test(q)||(/\b(add|create)\b[^.]*\btask\b[^.]*\b(module|week)\b/.test(q)&&!/\b(unlock|lock)\b/.test(q)))
+      out.intent='add_task';
+    else if(/\b(delete|remove)\b[^.]*\b(account|student|admin|user)\b/.test(q)||
+      /\bdelete\s+[A-Za-z]+\s+[A-Za-z]+\b/.test(String(question||'')))
+      out.intent='delete';
+    else if(/\b(reset|change|send)\b[^.]*\b(password|device|phone)\b/.test(q)||
+      /\bpassword reset\b/.test(q))
+      out.intent='reset';
+    else if(/\b(unlock|lock)\b/.test(q)||
+      /\b(give access to|make available|open up)\b[^.]*\b(week|module|tasks?)\b/.test(q)){
+      out.intent='unlock';
+      out.locking=/\block\b/.test(q)&&!/\bunlock\b/.test(q);
+    }
+    else if(/\bfeedback\b/.test(q)&&
+      /\b(give|write|draft|send|save|provide|add|feedback to|feedback for)\b/.test(q))
+      out.intent='feedback';
+    else if(/\b(create|add|make|set up|register|enrol|enroll)\b[^.]*\b(student|admin)?\s*account\b/.test(q)||
+      /\b(create|add|register|enrol|enroll)\b[^.]*\b(new\s+)?(student|admin)\b/.test(q))
+      out.intent='create_account';
+    else if(/\b(post|send|make|create|broadcast)\b[^.]*\bannouncement\b/.test(q)||
+      /^announce\b/.test(q)||
+      /\bsend\b[^.]*\bmessage to all students\b/.test(q))
+      out.intent='announcement';
+    else if(/\bapprove\b[^.]*\b(timesheet|timesheets|hours|sessions?)\b/.test(q))
+      out.intent='timesheet';
+    else if(/\b(add|create|make|new)\b[^.]*\b(bcs\s+)?module\b/.test(q))
+      out.intent='add_module';
+    else if(/\b(add|create)\b[^.]*\b(role play|group discussion|case study|tutorial)\b/.test(q))
+      out.intent='add_tutorial';
+    else if(/\b(add|create|make)\b[^.]*\bquiz\b/.test(q))
+      out.intent='add_quiz';
+    else if(/\b(add|create)\b[^.]*\b(research|resource|video link|link|content)\b/.test(q))
+      out.intent='add_research';
+    return out;
+  }
+  window.__HC_AJ_PARSE__=ajParseCommand;
+  function ajPicker(prompt,options,onPick){
+    var bubble=botSay(prompt);
+    var wrap=document.createElement('div');
+    wrap.className='hcbot-picker';
+    options.forEach(function(opt){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.appendChild(document.createTextNode(opt.label));
+      if(opt.sub){
+        var small=document.createElement('small');
+        small.textContent=opt.sub;btn.appendChild(small);
+      }
+      btn.addEventListener('click',function(){
+        awaitingAnswer=null;
+        wrap.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+        btn.textContent=opt.label+' ✓';
+        Promise.resolve().then(function(){return onPick(opt.value);})
+          .catch(function(err){ajFail(err,'That did not complete.');});
+      });
+      wrap.appendChild(btn);
+    });
+    bubble.appendChild(wrap);
+    scrollLog();
+    return bubble;
+  }
+  function ajMatchInText(profiles,text,adminsToo){
+    var q=' '+norm(text)+' ';
+    var pool=profiles.filter(function(p){return adminsToo||p.role!=='admin';});
+    var full=pool.filter(function(p){
+      var n=norm(p.full_name);
+      return n&&q.indexOf(' '+n+' ')>-1;
+    });
+    if(full.length===1)return {person:full[0]};
+    if(full.length>1)return {many:full};
+    var first=pool.filter(function(p){
+      var f=norm(p.full_name).split(' ')[0];
+      return f&&f.length>2&&q.indexOf(' '+f+' ')>-1;
+    });
+    if(first.length===1)return {person:first[0]};
+    if(first.length>1)return {many:first};
+    return {none:true};
+  }
+  /* Resolve a named person, or ask one short question with a picker.
+     callback receives {person}, {all:true} or {me:true}. */
+  function ajResolveOrPick(question,wanted,adminsToo,prompt,allowAll,callback,filterFn){
+    return ajProfiles().then(function(profiles){
+      var parsed=ajParseCommand(question);
+      if(allowAll&&parsed.scope==='all')return callback({all:true});
+      if(parsed.scope==='me')return callback({me:true});
+      var found={none:true};
+      if(wanted&&!/^(a student|the student|student|them|all|all students|me)$/i.test(clean(wanted)))
+        found=ajMatchPerson(profiles,wanted,adminsToo);
+      if(found.none)found=ajMatchInText(profiles,question,adminsToo);
+      if(found.person)return callback({person:found.person});
+      var pool=profiles.filter(function(p){return (adminsToo||p.role!=='admin')&&(!filterFn||filterFn(p));});
+      var options=[];
+      if(allowAll)options.push({label:'All students',sub:'Every student account',value:{all:true}});
+      var list=found.many&&found.many.length?found.many:pool;
+      list.forEach(function(person){
+        options.push({label:ajName(person),
+          sub:ajProgramLabel(person.program)+(person.role==='admin'?'':' · '+
+            (Number(person.unlocked_until||0)?'Unlocked to '+
+              (person.program==='bcs'?'Module ':'Week ')+Number(person.unlocked_until):'Locked')),
+          value:{person:person}});
+      });
+      if(!options.length){
+        botSay('There are no student accounts yet. Say Create student account and I will set one up.');
+        return;
+      }
+      ajPicker(prompt,options,function(value){return callback(value);});
+      awaitingAnswer=function(reply){
+        if(allowAll&&/^all( students)?$/i.test(clean(reply)))
+          return callback({all:true});
+        return ajResolveOrPick(reply,reply,adminsToo,prompt,allowAll,callback,filterFn);
+      };
+    });
   }
   function ajProfiles(force){
     var client=ajClient();
@@ -35927,8 +36110,8 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
         botSay('I found more than one match: '+found.many.map(ajName).join(', ')+
           '. Please repeat the command with the full name so I act on the right person.');
       }else{
-        botSay('I could not find '+(clean(wanted)||'that person')+
-          ' in the accounts. Check the spelling, or open Students to see every account.',
+        botSay('No account matches '+(clean(wanted)||'that name')+
+          '. Open Students to see every account name, then ask me again with the full name.',
           [{label:'Open Students',section:'students'}]);
       }
       return null;
@@ -36061,9 +36244,10 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
             return ajName(it.person)+': '+ajTaskLabel(it.sub.item_key);
           }).join('\n');
           ajConfirm('Give feedback to '+items.length+(items.length===1?' student':' students'),
-            'I read the latest submitted task waiting for feedback from each student and drafted specific feedback with strengths, a growth area and a next step.\n\n'+
-            preview+(items.length>6?'\nAnd '+(items.length-6)+' more.':'')+
-            '\n\nEach student will see their feedback under that task.',
+            'Target: '+items.length+' student'+(items.length===1?'':'s')+' waiting for feedback\n'+
+            'Current: latest submitted task from each student, no feedback saved yet\n'+
+            'New: specific feedback with strengths, a growth area and a next step, saved under each task\n\n'+
+            preview+(items.length>6?'\nAnd '+(items.length-6)+' more.':''),
             'Confirm feedback',false,function(){
               return items.reduce(function(chain,it){
                 return chain.then(function(){return ajSaveFeedback(it.person,it.sub,it.feedback,resubmit);});
@@ -36079,12 +36263,12 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     var wanted='';
     var m=question.match(/\b(?:to|for)\s+([A-Za-z][A-Za-z' ]{1,40}?)(?:\s+based|\s+on\s+(?:their|his|her|the)|\s+for\s+(?:week|module)|\s+week\s+\d|\s+module\s+\d|$)/i);
     if(m)wanted=clean(m[1]).replace(/\b(based|task|writing)\b.*$/i,'');
-    if(!wanted||/^(a student|the student|student|them|their task)$/i.test(wanted)){
-      ajAsk('Who should receive the feedback? Reply with the student full name, for example Ajaya Thapa. I will read their latest submitted task, draft the feedback, and show it to you before saving.',
-        function(reply){return ajFeedbackCommand('Give feedback to '+reply,norm('give feedback to '+reply));});
-      return Promise.resolve();
-    }
-    return ajResolvePerson(wanted,false).then(function(person){
+    if(!wanted||/^(a student|the student|student|them|their task)$/i.test(wanted))wanted='';
+    return ajResolveOrPick(question,wanted,false,
+      'Who should receive the feedback?',true,function(found){
+      if(found.all)return ajFeedbackCommand('Give feedback to all students',
+        'give feedback to all students');
+      var person=found.person;
       if(!person)return;
       return Promise.all([
         client.from('submissions').select('user_id,item_key,writing,submitted,updated_at')
@@ -36122,9 +36306,10 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
         var feedback=ajDraftFeedback(person,sub);
         var words=clean(sub.writing).split(' ').length;
         ajConfirm('Feedback for '+ajName(person),
-          'I read their submitted '+ajTaskLabel(sub.item_key)+' ('+words+' words). Here is the feedback I drafted from their writing:\n\n'+
-          feedback+'\n\n'+ajName(person).split(' ')[0]+' will see this under that task'+
-          (resubmit?', with a request to resubmit.':'.'),
+          'Target: '+ajName(person)+' · '+ajTaskLabel(sub.item_key)+'\n'+
+          'Current: submitted writing, '+words+' words\n'+
+          'New: feedback below, saved under that task'+
+          (resubmit?', with a request to resubmit':'')+'\n\n'+feedback,
           resubmit?'Confirm and request resubmission':'Confirm feedback',false,function(){
             return ajSaveFeedback(person,sub,feedback,resubmit).then(function(){
               botSay('Done. Feedback saved for '+ajName(person)+'. They can now read it under their '+
@@ -36132,7 +36317,7 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
             });
           });
       });
-    });
+      });
   }
   function ajEsc(v){
     return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
@@ -36204,8 +36389,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       ' is generated with your name and the date of issue.</p>';
     var title='Holistic Circle Student Handbook';
     ajConfirm('Create student handbook',
-      'I prepared the '+program+' student handbook as a Word document: welcome, how placement works, every '+
-      (bcs?'module':'week')+', task guidance, support and safety, and finishing your placement.\n\nTap Download and the document saves to this device.',
+      'Target: this device\nCurrent: handbook document not downloaded yet\n'+
+      'New: '+program+' student handbook Word document with welcome, how placement works, every '+
+      (bcs?'module':'week')+', task guidance, support and safety, and finishing your placement',
       'Download handbook',false,function(){
         ajDownload(bcs?'Holistic-Circle-BCS-Student-Handbook.doc':'Holistic-Circle-Social-Work-Student-Handbook.doc',
           ajDocShell(title,program+' placement handbook. '+hours+'.',body));
@@ -36239,8 +36425,8 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       '<li>Link it to one real placement moment, with client details removed.</li>'+
       '<li>Save your finished document in Documents in the handbook.</li></ul>';
     ajConfirm('Create document: '+title,
-      'I prepared a Word document on '+topic+(found.length?', built from matching sections of your handbook.':', with an overview, key points and reflection prompts.')+
-      '\n\nTap Download and the document saves to this device.',
+      'Target: this device\nCurrent: document not downloaded yet\n'+
+      'New: Word document on '+topic+(found.length?', built from matching sections of your handbook':', with an overview, key points and reflection prompts'),
       'Download document',false,function(){
         ajDownload(title.replace(/[^A-Za-z0-9]+/g,'-')+'.doc',
           ajDocShell(title,'Holistic Circle placement document.',body));
@@ -36304,10 +36490,13 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     var studentEmail=emailMatch?emailMatch[0].toLowerCase():'';
     if(studentEmail&&/@holisticcircle(\.|$)/.test(studentEmail))studentEmail='';
     var rest=question
-      .replace(/^(please\s+)?(create|add|make|set up)\s+(a\s+|an\s+)?(new\s+)?(student|admin)?\s*account\s*/i,'')
+      .replace(/^(can you\s+|could you\s+|please\s+)?(create|add|make|set up|register|enrol|enroll)\s+(a\s+|an\s+)?(new\s+)?(student|admin)?\s*(account\s*)?/i,'')
       .replace(/^for\s+/i,'').trim();
+    if(studentEmail)rest=rest.replace(studentEmail,'').trim();
     var parts=rest.split(',').map(clean).filter(Boolean);
-    var name=parts[0]||'';
+    var name=(parts[0]||'')
+      .replace(/\b(bcs|social work|community services|admin)\b.*$/i,'')
+      .replace(/\b(at|from)\s+[A-Z].*$/,'').trim();
     var program=isAdmin?'admin':(/bcs|community services/i.test(question)?'bcs':'social_work');
     var university='';
     parts.slice(1).forEach(function(part){
@@ -36316,9 +36505,14 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       if(!university)university=part;
     });
     if(!university){
-      var um=question.match(/\b(?:at|from|university|college)\s+([A-Z][A-Za-z& ]{2,50})$/);
+      var um=question.match(/\b(?:at|from)\s+([A-Z][A-Za-z& ]{2,50}?)(?:,|\s+\S+@\S+|$)/);
       if(um&&!/account/i.test(um[1]))university=clean(um[1]);
     }
+    if(!university){
+      var uniM=question.match(/([A-Z][A-Za-z& ]{2,50}?\b(?:University|College|Institute|TAFE|School))\b/);
+      if(uniM)university=clean(uniM[1].replace(/^.*\b(?:at|from)\s+/i,''));
+    }
+    university=clean(university).replace(/\b(bcs|social work|admin)$/i,'').trim();
     if(name.length<2||/^(a student|student|admin|account)$/i.test(name)||(!isAdmin&&(university.length<2||!studentEmail))){
       ajAsk('Reply in this format and I will create the account: Full name, '+
         (isAdmin?'Admin':'BCS or Social Work, University name, student email')+
@@ -36331,7 +36525,19 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
         });
       return Promise.resolve();
     }
-    return ajProfiles().then(function(profiles){
+    return ajProfiles(true).then(function(profiles){
+      var duplicate=profiles.filter(function(p){
+        var emails=[clean(p.email).toLowerCase(),clean(p.contact_email).toLowerCase(),
+          clean(p.student_email).toLowerCase()];
+        return !!(studentEmail&&emails.indexOf(studentEmail)>-1);
+      })[0];
+      if(duplicate){
+        botSay('No change made. An account already exists for '+ajName(duplicate)+
+          ' ('+ajUsername(duplicate)+', '+ajProgramLabel(duplicate.program)+
+          '). Say Reset password for '+ajName(duplicate)+' if they cannot log in.',
+          [{label:'Open Students',section:'students'}]);
+        return;
+      }
       var taken={};
       profiles.forEach(function(p){taken[ajUsername(p)]=true;});
       var first=norm(name).split(' ')[0]||'student';
@@ -36339,9 +36545,11 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       while(taken[username]){username=first+(n++)+'@holisticcircle';}
       var password=isAdmin?ajGenPassword():'';
       ajConfirm('Create '+(isAdmin?'Admin':'student')+' account',
-        'Name: '+name+'\n'+(isAdmin?'Account type: Admin, Supervisor account':'Program: '+ajProgramLabel(program)+'\nUniversity: '+university+'\nStudent email: '+studentEmail)+
-        '\nUsername: '+username+(isAdmin?'\nTemporary password: '+password
-          :'\nPassword: the student sets their own password from the secure setup email. Admin never sees it.')+
+        'Target: '+name+(studentEmail?' · '+studentEmail:'')+'\n'+
+        'Current: no account for this '+(isAdmin?'Admin':'student')+' yet\n'+
+        'New: '+(isAdmin?'Admin, Supervisor account':ajProgramLabel(program)+' · '+university)+
+        ' · Username '+username+(isAdmin?' · Temporary password '+password
+          :' · Secure password setup email to '+studentEmail+', student chooses their own password')+
         '\n\nNames cannot be changed after the account is created, so please check the spelling.',
         'Create account',false,function(){
           var body=isAdmin
@@ -36351,6 +36559,14 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
               redirect_to:'https://holistic-circle.github.io/'};
           return ajInvoke(body).then(function(data){
             profilesCache=null;
+            return ajProfiles(true).then(function(saved){
+              var created=saved.filter(function(x){
+                return ajUsername(x)===username.toLowerCase();
+              })[0];
+              if(!created)throw new Error('account was created but could not be verified in Students');
+              return data;
+            });
+          }).then(function(data){
             if(isAdmin){
               botSay('Done. Admin account created for '+name+
                 '.\n\nUsername: '+username+'\nTemporary password: '+password+
@@ -36375,65 +36591,201 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     var meta=window.__HC_BCS_META__||{};
     return 10+(Array.isArray(meta.custom)?meta.custom.length:0);
   }
-  function ajUnlockCommand(question,q){
-    var locking=/^lock| lock /.test(' '+q+' ')&&!/unlock/.test(q);
-    var m=question.match(/\bfor\s+([A-Za-z][A-Za-z' ]{1,40})$/i);
-    var wanted=m?clean(m[1]):'';
-    if(!wanted||/^(a student|the student|student)$/i.test(wanted)){
-      ajAsk('Which student? Reply with their full name, for example Ajaya Thapa.',
-        function(reply){
-          var cmd=question.replace(/\s+for\s+.+$/i,'')+' for '+reply;
-          return ajUnlockCommand(cmd,norm(cmd));
+  function ajUnlockTarget(person,parsed){
+    var unit=person.program==='bcs'?'Module':'Week';
+    var max=ajUnlockMax(person);
+    var now=Number(person.unlocked_until||0);
+    var until=null,label='';
+    if(parsed.allUnits){
+      until=parsed.locking?0:max;
+      label=(parsed.locking?'Lock all ':'Unlock all ')+unit.toLowerCase()+'s';
+    }else if(parsed.next&&!parsed.locking){
+      until=Math.min(max,now+1);
+      label='Unlock '+unit+' '+until;
+    }else if(parsed.next&&parsed.locking){
+      until=Math.max(0,now-1);
+      label='Lock '+unit+' '+now;
+    }else if(parsed.number){
+      var num=Math.min(max,Math.max(1,parsed.number));
+      /* Unlocking Week 2 means at least Week 2, never locking back
+         a student who is already further. Locking Week 2 means
+         Week 2 is closed, so Week 1 stays open. */
+      until=parsed.locking?Math.min(now,num-1):Math.max(now,num);
+      label=(parsed.locking?'Lock ':'Unlock ')+unit+' '+num;
+    }
+    return {unit:unit,max:max,now:now,until:until,label:label};
+  }
+  function ajUnlockOne(person,parsed){
+    var t=ajUnlockTarget(person,parsed);
+    if(t.until===null){
+      var options=[];
+      for(var n=1;n<=t.max;n++)
+        options.push({label:t.unit+' '+n,value:n});
+      options.push({label:'All '+t.unit.toLowerCase()+'s',value:'all'});
+      ajPicker('Which '+t.unit.toLowerCase()+' for '+ajName(person)+'?',options,
+        function(value){
+          var next={locking:parsed.locking,unit:parsed.unit,
+            number:value==='all'?null:value,next:false,
+            allUnits:value==='all',scope:'',targetText:''};
+          return ajUnlockOne(person,next);
         });
       return Promise.resolve();
     }
-    return ajResolvePerson(wanted,false).then(function(person){
-      if(!person)return;
-      var unit=person.program==='bcs'?'Module':'Week';
-      var max=ajUnlockMax(person);
-      var now=Number(person.unlocked_until||0);
-      var until=null,label='';
-      var numM=q.match(/(?:week|module)\s+(\d{1,2})/);
-      if(/\ball\b/.test(q)&&!numM){until=locking?0:max;label=(locking?'Lock all ':'Unlock all ')+unit.toLowerCase()+'s';}
-      else if(/next/.test(q)){until=Math.min(max,now+1);label='Unlock next '+unit.toLowerCase();}
-      else if(numM){
-        var num=Math.min(max,Math.max(1,Number(numM[1])));
-        until=locking?num-1:num;
-        label=(locking?'Lock ':'Unlock ')+unit+' '+num;
-      }else{
-        botSay('Tell me which '+(unit.toLowerCase())+', for example: Unlock '+unit+' '+(Math.min(max,now+1))+' for '+ajName(person)+'.');
-        return;
-      }
-      if(until===now){
-        botSay(ajName(person)+' already has '+now+' of '+max+' '+unit.toLowerCase()+'s unlocked. Nothing to change.');
-        return;
-      }
-      ajConfirm(label+' for '+ajName(person),
-        ajName(person)+' currently has '+now+' of '+max+' '+unit.toLowerCase()+
-        's unlocked. After this, '+until+' of '+max+' will be unlocked.'+
-        (locking?' Locked content stays blurred for the student.':' Unlocked content opens automatically, with no code to enter.'),
-        label,false,function(){
-          return ajClient().from('profiles').update({unlocked_until:until})
-            .eq('id',person.id).select('id,unlocked_until').then(function(res){
-              if(res.error)throw res.error;
-              if(!res.data||!res.data.length)throw new Error('unlock change was not saved');
-              profilesCache=null;
-              botSay('Done. '+ajName(person)+' now has '+until+' of '+max+' '+
-                unit.toLowerCase()+'s unlocked.',[{label:'Open Unlock Tasks',section:'admin'}]);
+    if(t.until===t.now){
+      botSay('No change needed. '+ajName(person)+' already has '+t.now+' of '+
+        t.max+' '+t.unit.toLowerCase()+'s unlocked'+
+        (parsed.number&&!parsed.locking?', so '+t.unit+' '+parsed.number+' is open.':'.'));
+      return Promise.resolve();
+    }
+    ajConfirm(t.label+' for '+ajName(person),
+      'Target: '+ajName(person)+' ('+ajProgramLabel(person.program)+')\n'+
+      'Current: '+t.now+' of '+t.max+' '+t.unit.toLowerCase()+'s unlocked\n'+
+      'New: '+t.until+' of '+t.max+' '+t.unit.toLowerCase()+'s unlocked'+
+      (parsed.locking?'\nLocked content stays blurred for the student.'
+        :'\nUnlocked content opens automatically, with no code to enter.'),
+      t.label,false,function(){
+        return ajClient().from('profiles').update({unlocked_until:t.until})
+          .eq('id',person.id).select('id,unlocked_until').then(function(res){
+            if(res.error)throw res.error;
+            if(!res.data||!res.data.length||Number(res.data[0].unlocked_until)!==t.until)
+              throw new Error('unlock change was not saved');
+            return ajProfiles(true).then(function(profiles){
+              var saved=profiles.filter(function(x){return x.id===person.id;})[0];
+              if(!saved||Number(saved.unlocked_until||0)!==t.until)
+                throw new Error('unlock change could not be verified');
+              botSay('Done. '+ajName(person)+' now has '+t.until+' of '+t.max+' '+
+                t.unit.toLowerCase()+'s unlocked.',
+                [{label:'Open Unlock Tasks',section:'admin'}]);
             });
+          });
+      });
+    return Promise.resolve();
+  }
+  function ajUnlockAll(parsed){
+    return ajProfiles(true).then(function(profiles){
+      var students=profiles.filter(function(person){
+        if(person.role==='admin')return false;
+        if(parsed.unit==='week')return person.program!=='bcs';
+        if(parsed.unit==='module')return person.program==='bcs';
+        return true;
+      });
+      if(!students.length){
+        botSay('There are no '+(parsed.unit==='module'?'BCS':parsed.unit==='week'?'Social Work':'')+
+          ' student accounts to change yet.');
+        return;
+      }
+      var plans=students.map(function(person){
+        return {person:person,target:ajUnlockTarget(person,parsed)};
+      });
+      if(plans.some(function(plan){return plan.target.until===null;})){
+        var unitName=parsed.unit==='module'?'module':'week';
+        var maxN=parsed.unit==='module'?10:14;
+        var options=[];
+        for(var n=1;n<=maxN;n++)options.push({label:(unitName==='module'?'Module ':'Week ')+n,value:n});
+        options.push({label:'All',value:'all'});
+        ajPicker('Which '+unitName+' for all students?',options,function(value){
+          var next={locking:parsed.locking,unit:parsed.unit,
+            number:value==='all'?null:value,next:false,
+            allUnits:value==='all',scope:'all',targetText:''};
+          return ajUnlockAll(next);
+        });
+        return;
+      }
+      var changing=plans.filter(function(plan){
+        return plan.target.until!==plan.target.now;
+      });
+      var unitLabel=parsed.unit==='module'?'Module':parsed.unit==='week'?'Week':'Week or Module';
+      var actionLabel=(parsed.locking?'Lock ':'Unlock ')+
+        (parsed.allUnits?'all '+unitLabel.toLowerCase()+'s':
+          parsed.number?unitLabel+' '+parsed.number:'next '+unitLabel.toLowerCase());
+      if(!changing.length){
+        botSay('No change needed. All '+students.length+' students already have '+
+          (parsed.number?unitLabel+' '+parsed.number+(parsed.locking?' locked.':' unlocked.')
+            :'that access.'));
+        return;
+      }
+      var currentText=plans.slice(0,6).map(function(plan){
+        return ajName(plan.person)+': '+plan.target.now+' of '+plan.target.max;
+      }).join(', ')+(plans.length>6?', and '+(plans.length-6)+' more':'');
+      ajConfirm(actionLabel+' for all students',
+        'Target: '+students.length+' student'+(students.length===1?'':'s')+
+          (parsed.unit?' ('+(parsed.unit==='module'?'BCS':'Social Work')+')':'')+'\n'+
+        'Current: '+currentText+'\n'+
+        'New: '+changing.length+' student'+(changing.length===1?'':'s')+' will change to '+
+          (parsed.allUnits?(parsed.locking?'0 unlocked':'all unlocked'):
+            parsed.locking?'at most '+(parsed.number-1)+' unlocked':
+            'at least '+parsed.number+' unlocked')+
+          (students.length-changing.length?', '+(students.length-changing.length)+' already there and unchanged':''),
+        actionLabel,false,function(){
+          return changing.reduce(function(chain,plan){
+            return chain.then(function(){
+              return ajClient().from('profiles')
+                .update({unlocked_until:plan.target.until})
+                .eq('id',plan.person.id).select('id,unlocked_until')
+                .then(function(res){
+                  if(res.error)throw res.error;
+                  if(!res.data||!res.data.length||
+                     Number(res.data[0].unlocked_until)!==plan.target.until)
+                    throw new Error('change was not saved for '+ajName(plan.person));
+                });
+            });
+          },Promise.resolve()).then(function(){
+            return ajProfiles(true).then(function(saved){
+              var byId={};
+              saved.forEach(function(x){byId[x.id]=x;});
+              var bad=changing.filter(function(plan){
+                return !byId[plan.person.id]||
+                  Number(byId[plan.person.id].unlocked_until||0)!==plan.target.until;
+              });
+              if(bad.length)throw new Error('change could not be verified for '+
+                bad.map(function(plan){return ajName(plan.person);}).join(', '));
+              botSay('Done. '+actionLabel+' is saved for '+changing.length+
+                ' student'+(changing.length===1?'':'s')+'.',
+                [{label:'Open Unlock Tasks',section:'admin'}]);
+            });
+          });
         });
     });
   }
+  function ajUnlockCommand(question,q){
+    var parsed=ajParseCommand(question);
+    var wanted=parsed.targetText;
+    var unitWord=parsed.unit==='module'?'Module':parsed.unit==='week'?'Week':'Week or Module';
+    var what=(parsed.locking?'lock ':'unlock ')+
+      (parsed.allUnits?'all '+unitWord.toLowerCase()+'s':
+        parsed.number?unitWord+' '+parsed.number:
+        parsed.next?'the next '+unitWord.toLowerCase():'the '+unitWord.toLowerCase()+' tasks');
+    return ajResolveOrPick(question,wanted,false,
+      'Who should I '+what+' for?',true,function(found){
+        if(found.all)return ajUnlockAll(parsed);
+        if(found.me){
+          botSay('No change needed. You are signed in as Admin, so every week and module is already open for you. To change a student, tap a name below or say Unlock '+
+            (parsed.number?unitWord+' '+parsed.number:'Week 2')+' for the student full name.');
+          return ajResolveOrPick('','',false,'Which student?',true,function(next){
+            if(next.all)return ajUnlockAll(parsed);
+            if(next.person)return ajUnlockOne(next.person,parsed);
+          });
+        }
+        if(found.person)return ajUnlockOne(found.person,parsed);
+      },function(person){
+        if(parsed.unit==='week')return person.program!=='bcs';
+        if(parsed.unit==='module')return person.program==='bcs';
+        return true;
+      });
+  }
   function ajAnnouncementCommand(question,q){
     var text=question
-      .replace(/^(please\s+)?(post|send|make|create)\s+(an?\s+)?announcement\s*(saying|that|:)?\s*/i,'')
+      .replace(/^(can you\s+|could you\s+|please\s+)?(post|send|make|create|broadcast)\s+(an?\s+)?announcement\s*(saying|that|:)?\s*/i,'')
+      .replace(/^(can you\s+|could you\s+|please\s+)?send\s+(a\s+)?message to all students\s*(saying|:)?\s*/i,'')
       .replace(/^announce\s*(that|:)?\s*/i,'').trim();
     if(text.length<3||/^(announcement|a message)$/i.test(text)){
       ajAsk('What should the announcement say? Reply with the exact message for all students.',
         function(reply){return ajAnnouncementCommand('Post announcement: '+reply,norm('post announcement'));});
       return Promise.resolve();
     }
-    ajConfirm('Post announcement','Every student and Admin will see this in Announcements:\n\n'+text,
+    ajConfirm('Post announcement',
+      'Target: all students and Admin in Announcements\n'+
+      'Current: not posted yet\nNew: '+text,
       'Post announcement',false,function(){
         var me=ajUser();
         return ajClient().from('announcements')
@@ -36441,6 +36793,8 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
           .select('id,author_id,message,created_at').single()
           .then(function(res){
             if(res.error)throw res.error;
+            if(!res.data||res.data.message!==text)
+              throw new Error('announcement was not saved');
             botSay('Done. Your announcement is posted for all students.',
               [{label:'Open Inbox',section:'announcements'}]);
           });
@@ -36469,8 +36823,10 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
           return sum+Math.max(0,(new Date(r.clock_out)-new Date(r.clock_in))/3600000);
         },0);
         ajConfirm('Approve timesheet'+(person?' for '+ajName(person):'s'),
-          rows.length+(rows.length===1?' completed session':' completed sessions')+
-          ' waiting, about '+hours.toFixed(1)+' hours in total. Students will see Approved on their timesheet.',
+          'Target: '+(person?ajName(person):'all students with completed sessions')+'\n'+
+          'Current: '+rows.length+(rows.length===1?' completed session':' completed sessions')+
+          ' waiting, about '+hours.toFixed(1)+' hours in total\n'+
+          'New: Approved on the timesheet',
           'Approve',false,function(){
             var me=ajProfile();
             var by=clean(me&&me.full_name)||'Supervisor';
@@ -36479,7 +36835,8 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
               .in('id',rows.map(function(r){return r.id;}))
               .select('id,approved_at').then(function(upd){
                 if(upd.error)throw upd.error;
-                if(!upd.data||upd.data.length<rows.length)
+                if(!upd.data||upd.data.length<rows.length||
+                   upd.data.some(function(r){return !r.approved_at;}))
                   throw new Error('approval was not fully saved');
                 botSay('Done. '+rows.length+(rows.length===1?' session':' sessions')+' approved.',
                   [{label:'Open Timesheet',section:'timesheet'}]);
@@ -36487,18 +36844,13 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
           });
       });
     }
-    if(all&&!wanted)return load(null);
-    if(!wanted||/^(a student|the student|student)$/i.test(wanted)){
-      ajAsk('Whose timesheet should I approve? Reply with the student full name, or reply All.',
-        function(reply){
-          if(/^all$/i.test(clean(reply)))return ajTimesheetCommand('Approve all timesheets','approve all timesheets');
-          return ajTimesheetCommand('Approve timesheet for '+reply,norm('approve timesheet for '+reply));
-        });
-      return Promise.resolve();
-    }
-    return ajResolvePerson(wanted,false).then(function(person){
-      if(person)return load(person);
-    });
+    if(all&&(!wanted||/^(all|all students|timesheets?)$/i.test(wanted)))return load(null);
+    if(!wanted||/^(a student|the student|student)$/i.test(wanted))wanted='';
+    return ajResolveOrPick(question,wanted,false,
+      'Whose timesheet should I approve?',true,function(found){
+        if(found.all)return load(null);
+        if(found.person)return load(found.person);
+      });
   }
   function ajBcsIndex(){
     return ajClient().from('content_edits').select('item_key,content')
@@ -36530,6 +36882,10 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       var cm=question.match(/module\s*:\s*(.+)$/i);
       if(cm)title=clean(cm[1].split(':')[0]);
     }
+    if(!title){
+      var bare=question.replace(/^(can you\s+|could you\s+|please\s+)?(add|create|make)\s+(a\s+)?(new\s+)?(bcs\s+)?module\s*/i,'').trim();
+      if(bare&&!/^(about|titled|called)$/i.test(bare))title=clean(bare.split(':')[0]);
+    }
     if(title.length<3){
       ajAsk('What is the new BCS module about? Reply with a title, for example: Housing support in the community. You can add tasks after a colon, separated by semicolons.',
         function(reply){return ajBcsModuleCommand('Add BCS module titled '+reply,norm('add bcs module titled '+reply));});
@@ -36546,8 +36902,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     return ajBcsIndex().then(function(index){
       var number=11+index.modules.length;
       ajConfirm('Add BCS Module '+number+': '+title,
-        'Tasks:\n'+taskTexts.map(function(t,i){return (i+1)+'. '+t;}).join('\n')+
-        '\n\nThe module appears in BCS Tasks. Unlock it for students when you are ready.',
+        'Target: BCS Tasks\nCurrent: '+(number-1)+' modules\n'+
+        'New: Module '+number+', '+title+', with '+taskTexts.length+' tasks, locked until you unlock it\n\n'+
+        taskTexts.map(function(t,i){return (i+1)+'. '+t;}).join('\n'),
         'Add module',false,function(){
           var id=ajNewId();
           var tasks=taskTexts.map(function(t){
@@ -36564,6 +36921,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
             if(res.error)throw res.error;
             index.modules.push({id:id,taskIds:tasks.map(function(t){return 'bcsc-'+id+'-'+t.id;}),hidden:false});
             return ajBcsSaveIndex(index);
+          }).then(function(){return ajBcsIndex();}).then(function(saved){
+            if(!saved.modules.some(function(m){return m.id===id;}))
+              throw new Error('module was not saved');
           }).then(function(){
             botSay('Done. BCS Module '+number+', '+title+', is added with '+tasks.length+
               ' tasks. Refresh the page to see it, then unlock it for students in Unlock Tasks.',
@@ -36573,6 +36933,10 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     });
   }
   function ajBcsTaskCommand(question,q){
+    if(/\bweek\s+\d/.test(q)&&!/\bmodule\b/.test(q)){
+      botSay('No change made. Social Work weeks are the fixed 14 weeks with 70 daily tasks, so a new task cannot be added to a week here. I can add a task to a BCS module Admin created, from Module 11 onward, or create a new BCS module with tasks.');
+      return Promise.resolve();
+    }
     var numM=q.match(/module\s+(\d{1,2})/);
     var titleM=question.match(/\btask\s+(?:titled|called)?\s*["']?(.+?)["']?\s+to\s+(?:bcs\s+)?module/i);
     var taskTitle=titleM?clean(titleM[1]):'';
@@ -36595,8 +36959,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
           if(res.error)throw res.error;
           var content=res.data&&res.data.content?res.data.content:{tasks:[]};
           ajConfirm('Add task to BCS Module '+number,
-            'New task: '+taskTitle+'\n\nModule '+(content.title?'"'+content.title+'" ':'')+
-            'will then have '+((content.tasks||[]).length+1)+' tasks for every BCS student who has it unlocked.',
+            'Target: BCS Module '+number+(content.title?', '+content.title:'')+'\n'+
+            'Current: '+((content.tasks||[]).length)+' tasks\n'+
+            'New: '+((content.tasks||[]).length+1)+' tasks, adding \u201c'+taskTitle+'\u201d',
             'Add task',false,function(){
               var task={id:ajNewId(),title:taskTitle,activities:'',
                 evidence:'Your written response in Type Here.',typeHere:'Type Here'};
@@ -36612,6 +36977,12 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
                   entry.taskIds.push('bcsc-'+entry.id+'-'+content.reflection.id);
                 return ajBcsSaveIndex(index);
               }).then(function(){
+                return ajClient().from('content_edits').select('content')
+                  .eq('item_key','bcs-custom-'+entry.id).maybeSingle();
+              }).then(function(saved){
+                var tasks=saved.data&&saved.data.content?saved.data.content.tasks||[]:[];
+                if(saved.error||!tasks.some(function(t){return t.id===task.id;}))
+                  throw new Error('task was not saved');
                 botSay('Done. Task added to BCS Module '+number+'. Refresh the page to see it in BCS Tasks.');
               });
             });
@@ -36627,20 +36998,22 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     }
     var url=urlM[0].replace(/[.,)]+$/,'');
     var title=clean(question.replace(urlM[0],'')
-      .replace(/^(please\s+)?(add|create)\s+(a\s+)?(research|resource|video|link|content)\s*(resource|item)?\s*(titled|called|:)?\s*/i,''));
+      .replace(/^(can you\s+|could you\s+|please\s+)?(add|create)\s+(a\s+)?(research|resource|video|link|content)\s*(resource|item)?\s*(titled|called|:)?\s*/i,'')
+      .replace(/\bto (the )?(research hub|ndis learning centre|videos)$/i,''));
     if(title.length<2)title='Research resource';
     var tab=/video/.test(q)?'videos':(/ndis/.test(q)?'ndis':'research');
     ajConfirm('Add Research Hub content',
-      'Title: '+title+'\nLink: '+url+'\nSection: '+(tab==='videos'?'Videos and Resources':tab==='ndis'?'NDIS Learning Centre':'Research Hub')+
-      '\n\nEvery student will see this content.',
+      'Target: '+(tab==='videos'?'Videos and Resources':tab==='ndis'?'NDIS Learning Centre':'Research Hub')+', every student\n'+
+      'Current: not in the handbook yet\nNew: '+title+' · '+url,
       'Add content',false,function(){
         var me=ajUser();
         return ajClient().from('research_items').insert({
           tab:tab,category:'general',title:title.slice(0,120),description:'',
           url:url,item_type:tab==='videos'?'video':'resource',program:'all',
           created_by:me?me.id:null
-        }).select('id,title').single().then(function(res){
+        }).select('id,title,url').single().then(function(res){
           if(res.error)throw res.error;
+          if(!res.data||res.data.url!==url)throw new Error('resource was not saved');
           botSay('Done. "'+title+'" is now in the Research Hub for students.',
             [{label:'Open Research Hub',section:'research'}]);
         });
@@ -36650,7 +37023,7 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
   function ajTutorialCommand(question,q){
     var type=/role play/.test(q)?'role_play':(/group discussion/.test(q)?'group_discussion':'case_study');
     var label=type==='role_play'?'role play':(type==='group_discussion'?'group discussion':'case study');
-    var rest=question.replace(/^(please\s+)?(add|create)\s+(a\s+)?(role play|group discussion|case study)\s*(titled|called|:)?\s*/i,'').trim();
+    var rest=question.replace(/^(can you\s+|could you\s+|please\s+)?(add|create)\s+(a\s+)?(tutorial\s+)?(role play|group discussion|case study)\s*(titled|called|:)?\s*/i,'').trim();
     var bits=rest.split(':').map(clean).filter(Boolean);
     var title=bits[0]||'';
     var scenario=bits.slice(1).join(': ');
@@ -36660,8 +37033,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       return Promise.resolve();
     }
     ajConfirm('Add '+label+': '+title,
-      (type==='group_discussion'?'Discussion question: ':'Scenario: ')+scenario+
-      '\n\nEvery student will see this in Tutorial.',
+      'Target: Tutorial, every student\nCurrent: not in Tutorial yet\n'+
+      'New: '+label+', '+title+'\n\n'+
+      (type==='group_discussion'?'Discussion question: ':'Scenario: ')+scenario,
       'Add '+label,false,function(){
         var me=ajUser();
         var content=type==='role_play'
@@ -36670,8 +37044,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
         return ajClient().from('tutorial_items').insert({
           type:type,title:title,category:'General',content:content,
           created_by:me?me.id:null
-        }).select('id,title').single().then(function(res){
+        }).select('id,title,type').single().then(function(res){
           if(res.error)throw res.error;
+          if(!res.data||res.data.title!==title)throw new Error(label+' was not saved');
           botSay('Done. '+label.charAt(0).toUpperCase()+label.slice(1)+' "'+title+'" is now in Tutorial.',
             [{label:'Open Tutorial',section:'tutorial'}]);
         });
@@ -36735,8 +37110,14 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
   function ajQuizCommand(question,q){
     var key=Object.keys(AJ_QUIZ_BANK).filter(function(k){return q.indexOf(k)>-1;})[0];
     if(!key){
-      ajAsk('I can build a quiz now on confidentiality, boundaries, NDIS or documentation. Reply with one topic, for example: Create quiz about confidentiality.',
-        function(reply){return ajQuizCommand('Create quiz about '+reply,norm('create quiz about '+reply));});
+      ajPicker('Which quiz topic?',Object.keys(AJ_QUIZ_BANK).map(function(topic){
+        return {label:AJ_QUIZ_BANK[topic].title,sub:'4 questions',value:topic};
+      }),function(topic){
+        return ajQuizCommand('Create quiz about '+topic,'create quiz about '+topic);
+      });
+      awaitingAnswer=function(reply){
+        return ajQuizCommand('Create quiz about '+reply,norm('create quiz about '+reply));
+      };
       return Promise.resolve();
     }
     var bank=AJ_QUIZ_BANK[key];
@@ -36746,7 +37127,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
         answer:item.answer,explanation:item.explanation};
     });
     ajConfirm('Create quiz: '+bank.title,
-      questions.length+' questions on '+key+', with answers and explanations. Students see it locked until you unlock it for them in Tutorial.',
+      'Target: Tutorial quizzes, every student\nCurrent: quiz not created yet\n'+
+      'New: '+bank.title+', '+questions.length+' questions on '+key+
+      ', locked until you unlock it for students',
       'Create quiz',false,function(){
         var client=ajClient();
         return client.from('quizzes').insert({
@@ -36760,8 +37143,10 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
             id:saved.id,slug:saved.slug,title:saved.title,description:saved.description,
             category:saved.category,program:saved.program,sort_order:saved.sort_order,
             question_count:questions.length
-          },{onConflict:'id'}).then(function(cat){
+          },{onConflict:'id'}).select('id,title').single().then(function(cat){
             if(cat.error)throw cat.error;
+            if(!cat.data||cat.data.title!==bank.title)
+              throw new Error('quiz was not saved');
           });
         }).then(function(){
           botSay('Done. Quiz "'+bank.title+'" is created with '+questions.length+
@@ -36773,21 +37158,18 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
   }
   function ajResetCommand(question,q){
     var device=/device|phone/.test(q);
-    var m=question.match(/\bfor\s+([A-Za-z][A-Za-z' ]{1,40})$/i);
-    var wanted=m?clean(m[1]):'';
-    if(!wanted||/^(a student|the student|student)$/i.test(wanted)){
-      ajAsk('Whose '+(device?'device':'password')+' should I reset? Reply with their full name.',
-        function(reply){
-          var cmd='Reset '+(device?'device':'password')+' for '+reply;
-          return ajResetCommand(cmd,norm(cmd));
-        });
-      return Promise.resolve();
-    }
-    return ajResolvePerson(wanted,true).then(function(person){
+    var parsed=ajParseCommand(question);
+    var wanted=parsed.targetText;
+    if(/^(a student|the student|student)$/i.test(wanted))wanted='';
+    return ajResolveOrPick(question,wanted,true,
+      'Whose '+(device?'device':'password')+' should I reset?',false,function(found){
+      var person=found.person;
       if(!person)return;
       if(device){
         ajConfirm('Reset device for '+ajName(person),
-          'Their linked phone will be removed, so they can log in on a new phone. Their writing and progress stay safe.',
+          'Target: '+ajName(person)+' ('+ajUsername(person)+')\n'+
+          'Current: linked phone on this account\n'+
+          'New: linked phone removed, so they can log in on a new phone. Writing and progress stay safe',
           'Reset device',false,function(){
             return ajClient().rpc('admin_reset_device',{p_user_id:person.id})
               .then(function(res){
@@ -36800,13 +37182,14 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       if(person.role!=='admin'){
         var contactEmail=clean(person.contact_email||person.student_email||'').toLowerCase();
         if(!contactEmail||/@(students\.|handbook\.au)/.test(contactEmail)){
-          botSay('I cannot send a password reset email for '+ajName(person)+' yet because no student email is saved. Add their email in Students, then ask me again.',
+          botSay('No change made. No student email is saved for '+ajName(person)+', so a password reset email cannot be sent. Add their email in Students, then ask me again.',
             [{label:'Open Students',section:'students'}]);
           return;
         }
         ajConfirm('Reset password for '+ajName(person),
-          'A secure password reset email will be sent to '+contactEmail+'. '+
-          ajName(person).split(' ')[0]+' chooses their new password from the link. Admin never sees it.',
+          'Target: '+ajName(person)+' ('+ajUsername(person)+')\n'+
+          'Current: password unchanged until they use the link\n'+
+          'New: secure password reset email to '+contactEmail+', student chooses the new password. Admin never sees it',
           'Send reset email',false,function(){
             return ajInvoke({action:'send_reset_email',user_id:person.id,
               email:contactEmail,contact_email:contactEmail,
@@ -36825,7 +37208,9 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
       }
       var password=ajGenPassword();
       ajConfirm('Reset password for '+ajName(person),
-        'New temporary password: '+password+'\n\nTheir old password will stop working straight away.',
+        'Target: '+ajName(person)+' ('+ajUsername(person)+')\n'+
+        'Current: old password works until you confirm\n'+
+        'New: temporary password '+password+', old password stops straight away',
         'Reset password',false,function(){
           return ajInvoke({action:'reset_password',user_id:person.id,password:password})
             .then(function(){
@@ -36834,36 +37219,38 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
                 '\nCopy it now and give it to '+ajName(person).split(' ')[0]+'. It is not stored anywhere.');
             });
         });
-    });
+      });
   }
   function ajDeleteCommand(question,q){
-    var m=question.match(/\b(?:for|account)\s+([A-Za-z][A-Za-z' ]{1,40})$/i);
-    var wanted=m?clean(m[1]).replace(/^(student|admin)\s+/i,''):'';
-    if(!wanted||/^(a student|the student|student|admin)$/i.test(wanted)){
-      ajAsk('Which account should be deleted? Reply with the full name. I will ask you to confirm before anything is removed.',
-        function(reply){return ajDeleteCommand('Delete account for '+reply,norm('delete account for '+reply));});
-      return Promise.resolve();
-    }
-    return ajResolvePerson(wanted,true).then(function(person){
+    var parsed=ajParseCommand(question);
+    var wanted=parsed.targetText.replace(/^(student|admin)\s+/i,'');
+    if(/^(a student|the student|student|admin)$/i.test(wanted))wanted='';
+    return ajResolveOrPick(question,wanted,true,
+      'Which account should be deleted?',false,function(found){
+      var person=found.person;
       if(!person)return;
       var me=ajUser();
       var isMain=clean(person.email).toLowerCase()==='admin@handbook.au';
       if(isMain||(me&&me.id===person.id)){
-        botSay('That account is protected and cannot be deleted here. The main Admin account and your own account always stay.');
+        botSay('No change made. '+ajName(person)+' is protected and cannot be deleted here. The main Admin account and your own account always stay.');
         return;
       }
       ajConfirm('Delete account for '+ajName(person),
-        'This removes the login for '+ajName(person)+' ('+ajUsername(person)+
-        '), their handbook records. This cannot be undone.',
+        'Target: '+ajName(person)+' ('+ajUsername(person)+', '+ajProgramLabel(person.program)+')\n'+
+        'Current: account and handbook records exist\n'+
+        'New: login and handbook records removed. This cannot be undone',
         'Delete account',true,function(){
           return ajInvoke({action:'delete_student',user_id:person.id}).then(function(){
             profilesCache=null;
-          }).then(function(){
+            return ajProfiles(true);
+          }).then(function(saved){
+            if(saved.some(function(x){return x.id===person.id;}))
+              throw new Error('account could not be verified as deleted');
             botSay('Done. Account deleted for '+ajName(person)+'.',
               [{label:'Open Students',section:'students'}]);
           });
         });
-    });
+      });
   }
   function ajPolish(text){
     var out=String(text||'').trim()
@@ -37034,7 +37421,7 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
         'Create a student handbook\n'+
         'Create student account for Parash Thapa, BCS, Victoria University, parash@gmail.com\n'+
         'Create Admin account for Parash Thapa\n'+
-        'Unlock Week 3 for Ajaya, or Lock Module 2 for Ajaya\n'+
+        'Unlock the Week 2 tasks, Unlock Week 2 for Parash Thapa, Unlock Module 2 for all students, or Lock Week 2 for Parash Thapa\n'+
         'Post announcement: Placement starts at 9 am tomorrow\n'+
         'Approve timesheet for Ajaya, or Approve all timesheets\n'+
         'Add BCS module about housing support\n'+
@@ -37062,48 +37449,63 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     }
     return Promise.resolve();
   }
-  function ajAdminOnly(){
-    botSay('That is an Admin task, so I cannot do it from a student account. Message Admin in the Inbox and they can do it for you.',
+  var AJ_ADMIN_LABELS={
+    unlock:'unlocking or locking weeks and modules',
+    feedback:'giving student feedback',
+    create_account:'creating accounts',
+    announcement:'posting announcements',
+    timesheet:'approving timesheets',
+    add_module:'adding modules',
+    add_task:'adding tasks',
+    add_research:'adding Research Hub content',
+    add_tutorial:'adding Tutorial content',
+    add_quiz:'creating quizzes',
+    reset:'resetting passwords or devices',
+    delete:'deleting accounts'
+  };
+  function ajAdminOnly(intent,parsed){
+    var what=AJ_ADMIN_LABELS[intent]||'that task';
+    var detail='';
+    if(intent==='unlock'&&parsed){
+      var unit=parsed.unit==='module'?'Module':parsed.unit==='week'?'Week':'Week or Module';
+      detail=' Students cannot '+(parsed.locking?'lock':'unlock')+' their own '+
+        (parsed.number?unit+' '+parsed.number:unit.toLowerCase()+' tasks')+'.';
+    }
+    botSay('Admin only: '+what+' cannot be done from a student account.'+detail+
+      ' I have not changed anything. Message Admin in the Inbox with the exact '+
+      (intent==='unlock'?'week or module':'request')+' and Admin can do it for you.',
       [{label:'Open Inbox',section:'announcements'}]);
     return Promise.resolve();
   }
   function ajTryAction(question,q){
-    if(/^(what can you do|help|show examples|examples|your tasks|what tasks can you do)\b/.test(q))
-      return ajHelp();
-    if(/^(how|where|why|when)\b/.test(q))return null;
+    var parsed=ajParseCommand(question);
+    if(parsed.intent==='help')return ajHelp();
+    if(parsed.informational)return null;
     var admin=ajIsAdmin(),student=ajIsStudent();
-    var isFeedback=/\b(give|write|draft|send|save|provide)\b[^.]*\bfeedback\b|\bfeedback to\b/.test(q);
-    var isCreateAccount=/\b(create|add|make|set up)\b[^.]*\b(student|admin)?\s*account\b/.test(q);
-    var isUnlock=/\b(unlock|lock)\b/.test(q)&&/\b(week|module|next|all|tasks?)\b/.test(q);
-    var isAnnouncement=/\b(post|send|make|create)\b[^.]*\bannouncement\b|^announce\b/.test(q);
-    var isTimesheet=/\bapprove\b[^.]*\btimesheet/.test(q);
-    var isBcsModule=/\b(add|create|make)\b[^.]*\bbcs module\b/.test(q);
-    var isBcsTask=/\badd task\b[^.]*\bmodule\b/.test(q);
-    var isResearch=/\b(add|create)\b[^.]*\b(research|resource|video link)\b/.test(q);
-    var isTutorial=/\b(add|create)\b[^.]*\b(role play|group discussion|case study)\b/.test(q);
-    var isQuiz=/\b(add|create|make)\b[^.]*\bquiz\b/.test(q);
-    var isReset=/\breset\b[^.]*\b(password|device|phone)\b/.test(q);
-    var isDelete=/\bdelete\b[^.]*\b(account|student|admin)\b/.test(q);
-    var adminTask=isFeedback||isCreateAccount||isUnlock||isAnnouncement||isTimesheet||
-      isBcsModule||isBcsTask||isResearch||isTutorial||isQuiz||isReset||isDelete;
-    if(adminTask&&!admin){
-      if(student)return ajAdminOnly();
-      botSay('Log in as Admin first, then I can do that task for you.');
-      return Promise.resolve();
-    }
-    if(admin){
-      if(isFeedback)return ajFeedbackCommand(question,q);
-      if(isCreateAccount)return ajCreateAccount(question,q);
-      if(isBcsTask)return ajBcsTaskCommand(question,q);
-      if(isBcsModule)return ajBcsModuleCommand(question,q);
-      if(isUnlock)return ajUnlockCommand(question,q);
-      if(isAnnouncement)return ajAnnouncementCommand(question,q);
-      if(isTimesheet)return ajTimesheetCommand(question,q);
-      if(isResearch)return ajResearchCommand(question,q);
-      if(isTutorial)return ajTutorialCommand(question,q);
-      if(isQuiz)return ajQuizCommand(question,q);
-      if(isReset)return ajResetCommand(question,q);
-      if(isDelete)return ajDeleteCommand(question,q);
+    if(parsed.intent&&AJ_ADMIN_LABELS[parsed.intent]){
+      if(parsed.negated){
+        botSay('Understood. I will not do that, and nothing has been changed.');
+        return Promise.resolve();
+      }
+      if(!admin){
+        if(student)return ajAdminOnly(parsed.intent,parsed);
+        botSay('Admin only: log in through the Admin entry first, then tell me again and I will do it. Nothing has been changed.');
+        return Promise.resolve();
+      }
+      switch(parsed.intent){
+        case 'feedback':return ajFeedbackCommand(question,q);
+        case 'create_account':return ajCreateAccount(question,q);
+        case 'add_task':return ajBcsTaskCommand(question,q);
+        case 'add_module':return ajBcsModuleCommand(question,q);
+        case 'unlock':return ajUnlockCommand(question,q);
+        case 'announcement':return ajAnnouncementCommand(question,q);
+        case 'timesheet':return ajTimesheetCommand(question,q);
+        case 'add_research':return ajResearchCommand(question,q);
+        case 'add_tutorial':return ajTutorialCommand(question,q);
+        case 'add_quiz':return ajQuizCommand(question,q);
+        case 'reset':return ajResetCommand(question,q);
+        case 'delete':return ajDeleteCommand(question,q);
+      }
     }
     if(/\b(create|make|download|generate)\b[^.]*\b(student )?handbook\b/.test(q)){
       if(!admin&&!student){botSay('Log in first, then I can create the student handbook document for you.');return Promise.resolve();}
@@ -37115,15 +37517,22 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
     }
     if(student||admin){
       if(/\b(improve|polish|fix|rewrite|draft)\b[^.]*\b(writing|reflection|task|response|answer)\b/.test(q)){
-        if(admin&&!/\bmy\b/.test(q)){
-          botSay('Tell me whose writing, or paste the writing after a colon and I will improve it here. For student feedback, say Give feedback to the student name.');
-          return Promise.resolve();
+        if(admin&&!/\bmy\b/.test(q)&&question.indexOf(':')===-1){
+          return ajResolveOrPick(question,'',false,
+            'Whose writing should I give feedback on?',true,function(found){
+              if(found.all)return ajFeedbackCommand('Give feedback to all students',
+                'give feedback to all students');
+              if(found.person)return ajFeedbackCommand(
+                'Give feedback to '+ajName(found.person),
+                norm('give feedback to '+ajName(found.person)));
+            });
         }
         return ajWritingCommand(question,q);
       }
       if(/\bplan\b[^.]*\b(week|module|day|placement)\b/.test(q)&&student)
         return ajPlanCommand(question,q);
-      if(/\b(summarise|summarize|summary)\b/.test(q))
+      if(/\b(summarise|summarize|summary)\b/.test(q)&&
+         /\b(my|tasks?|writing|student)\b/.test(q))
         return ajSummariseCommand(question,q);
     }
     return null;
@@ -38221,18 +38630,20 @@ html[data-theme-mode="dark"] .hcbot-quick .hcbot-qic{color:#e9d5ff}
         .catch(function(err){ajFail(err,'That did not work.');}));
       return;
     }
-    var proPromise=null;
-    try{proPromise=proTry(question,q);}catch(err){proPromise=Promise.reject(err);}
-    if(proPromise){
-      finish(Promise.resolve(proPromise).catch(function(err){
-        ajFail(err,'That task did not complete.');
-      }));
-      return;
-    }
+    /* Database actions first: a handbook command is carried out
+       here, never sent to the AJ cloud for a general answer. */
     var actionPromise=null;
     try{actionPromise=ajTryAction(question,q);}catch(err){actionPromise=Promise.reject(err);}
     if(actionPromise){
       finish(Promise.resolve(actionPromise).catch(function(err){
+        ajFail(err,'That task did not complete.');
+      }));
+      return;
+    }
+    var proPromise=null;
+    try{proPromise=proTry(question,q);}catch(err){proPromise=Promise.reject(err);}
+    if(proPromise){
+      finish(Promise.resolve(proPromise).catch(function(err){
         ajFail(err,'That task did not complete.');
       }));
       return;
