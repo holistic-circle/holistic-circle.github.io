@@ -335,6 +335,19 @@ body:not(.hc-admin) .admin-only{display:none!important}
 .avatar-msg{min-height:1.45em;margin:14px 0 0;font-weight:750}
 .avatar-msg.error{color:#b00020}
 .avatar-msg.success{color:#2e7d52}
+.hc-edit-bar{display:none}
+body.hc-admin .hc-edit-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 14px}
+.hc-edit-btn{background:linear-gradient(135deg,#57157a,#3d0c57);color:#fff;border:0;border-radius:99px;padding:11px 22px;font:inherit;font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(61,12,87,.25)}
+.hc-edit-btn:focus-visible{outline:3px solid #ffc000;outline-offset:3px}
+.hc-edited-badge{font-weight:800;color:#2e7d52}
+.hc-edit-field{display:block;margin:0 0 14px}
+.hc-edit-field>span{display:block;font-weight:850;color:#3d0c57;margin:0 0 6px}
+.hc-edit-field input,.hc-edit-field textarea{width:100%;box-sizing:border-box;padding:12px 14px;border:2px solid #e3d3f2;border-radius:13px;font:inherit;font-size:16px;color:#292929;background:#fffdf9;resize:vertical}
+.hc-edit-field input:focus,.hc-edit-field textarea:focus{border-color:#57157a;outline:none;box-shadow:0 0 0 4px rgba(87,21,122,.14)}
+.hc-edit-task-head{margin:22px 0 12px;padding-top:16px;border-top:2px solid #f0e4fa;color:#57157a}
+.content-edit-card{width:min(680px,100%)}
+@media(max-width:560px){.hc-edit-btn{flex:1 1 100%}}
+
 @media(max-width:560px){.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.avatar-card{padding:20px 16px}.welcome-avatar{width:54px;height:54px}.welcome-hand{display:none}}
 @media(prefers-reduced-motion:reduce){.preset-avatar{transition:none}.preset-avatar:hover{transform:none}}
 
@@ -1828,6 +1841,21 @@ body.hc-admin .task-feedback{display:none!important}
     <div class="avatar-footer">
       <button type="button" class="avatar-cancel" id="avatarCancelBtn">Cancel</button>
       <button type="button" class="avatar-save" id="avatarSaveBtn">Save picture</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="avatar-modal" id="contentEditModal" hidden>
+  <div class="avatar-card content-edit-card" role="dialog" aria-modal="true" aria-labelledby="contentEditTitle">
+    <h2 id="contentEditTitle">Edit tasks</h2>
+    <p>Change the title, objective, week at a glance and every task below. Saved changes are visible to all students in this week or module. Student writing, Submit buttons and feedback stay as they are.</p>
+    <div id="contentEditFields"></div>
+    <p class="avatar-msg" id="contentEditMsg" aria-live="polite"></p>
+    <div class="avatar-footer">
+      <button type="button" class="avatar-remove" id="contentEditResetBtn">Reset to original</button>
+      <button type="button" class="avatar-cancel" id="contentEditCancelBtn">Cancel</button>
+      <button type="button" class="avatar-save" id="contentEditSaveBtn">Save changes</button>
     </div>
   </div>
 </div>
@@ -5378,7 +5406,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(isRateLimit(err))return 'Too many tries. Wait a few minutes and try again.';
     if(m.indexOf('invalid email')>-1||m.indexOf('unable to validate email')>-1)return pendingCard==='admin'?'Enter your Admin username, for example admin.':'Enter a valid email address.';
     if(isNetworkError(err))return NETWORK_MSG;
-    if(context==='login')return pendingCard==='admin'?'Could not log in. Check your username and password and try again.':'Could not log in. Check your username and password and try again.';
+    if(context==='login')return 'Could not log in'+(m?': '+String((err&&err.message)||err):'')+'. Check your username and password and try again.';
     return 'Something went wrong. Please try again.';
   }
   function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
@@ -5585,16 +5613,36 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       img.src=url;
     });
   }
-  function saveAvatarValue(value){
-    return client.from('profiles').update({avatar_url:value}).eq('id',sessionUser.id).select().maybeSingle()
+  function saveAvatarValue(value,attempt){
+    attempt=attempt||0;
+    return client.from('profiles').update({avatar_url:value}).eq('id',sessionUser.id).select('id,avatar_url').maybeSingle()
       .then(function(res){
         if(res.error)throw res.error;
-        if(!res.data)throw new Error('not saved');
+        if(!res.data)throw new Error('your account row could not be updated');
         profile.avatar_url=value;
         if(profilesById[profile.id])profilesById[profile.id].avatar_url=value;
         paintAccountLabel();
         try{paintAnnouncements({scroll:'preserve'});}catch(e){}
         try{if(allProfiles.length){paintStudentGrid();paintUnlockGrid();paintAdminGrid();}}catch(e){}
+      })
+      .catch(function(err){
+        /* Retry once, and if the returning row is the problem, save
+           with a plain update of avatar_url only. */
+        if(attempt===0){
+          return new Promise(function(r){setTimeout(r,700);})
+            .then(function(){return saveAvatarValue(value,1);});
+        }
+        if(attempt===1){
+          return client.from('profiles').update({avatar_url:value}).eq('id',sessionUser.id)
+            .then(function(res){
+              if(res.error)throw res.error;
+              profile.avatar_url=value;
+              if(profilesById[profile.id])profilesById[profile.id].avatar_url=value;
+              paintAccountLabel();
+              try{paintAnnouncements({scroll:'preserve'});}catch(e){}
+            });
+        }
+        throw err;
       });
   }
   function saveAvatar(){
@@ -5613,25 +5661,32 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
     }else{
       var path=sessionUser.id+'/avatar.jpg';
-      work=client.storage.from('avatars').upload(path,pendingAvatar.blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'})
-        .then(function(res){
-          if(res.error)throw res.error;
-          var pub=client.storage.from('avatars').getPublicUrl(path);
-          var url=pub&&pub.data?pub.data.publicUrl:'';
-          if(!url)throw new Error('no url');
-          return saveAvatarValue(url+'?v='+Date.now());
-        });
+      var uploadOnce=function(){
+        return client.storage.from('avatars').upload(path,pendingAvatar.blob,{upsert:true,contentType:'image/jpeg',cacheControl:'3600'})
+          .then(function(res){
+            if(res.error)throw res.error;
+            var pub=client.storage.from('avatars').getPublicUrl(path);
+            var url=pub&&pub.data?pub.data.publicUrl:'';
+            if(!url)throw new Error('the photo uploaded but no picture link came back');
+            return saveAvatarValue(url+'?v='+Date.now());
+          });
+      };
+      work=uploadOnce().catch(function(){
+        return new Promise(function(r){setTimeout(r,700);}).then(uploadOnce);
+      });
     }
     work.then(function(){
       setBusy(avatarSaveBtn,false);
       if(avatarUploadBtn)avatarUploadBtn.disabled=false;
       if(avatarRemoveBtn)avatarRemoveBtn.disabled=false;
-      closeAvatarModal();
-    }).catch(function(){
+      setAvatarMsg('Profile picture saved.','success');
+      setTimeout(closeAvatarModal,750);
+    }).catch(function(err){
       setBusy(avatarSaveBtn,false);
       if(avatarUploadBtn)avatarUploadBtn.disabled=false;
       if(avatarRemoveBtn)avatarRemoveBtn.disabled=false;
-      setAvatarMsg('Could not save your picture. Check your connection and try again. If it keeps happening, tell your supervisor.');
+      var reason=err&&err.message?String(err.message):'';
+      setAvatarMsg('Could not save your picture'+(reason?': '+reason:'')+'. Check your connection and try again. If it keeps happening, tell your supervisor this message.');
     });
   }
   var accountAvatarBtn=$('accountAvatarBtn'),changePhotoBtn=$('changePhotoBtn');
@@ -5692,17 +5747,39 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       if(accountProgram){accountProgram.hidden=true;accountProgram.textContent='';}
     }
   }
-  function fetchProfile(userId){
+  function cacheProfile(p){
+    if(!p||!p.id)return;
+    try{localStorage.setItem('hc-profile-cache',JSON.stringify({
+      id:p.id,full_name:p.full_name||'',username:p.username||'',email:p.email||'',
+      role:p.role||'',program:p.program||'',status:p.status||'',
+      university:p.university||'',avatar_url:p.avatar_url||'',
+      unlocked_until:p.unlocked_until||0}));}catch(e){}
+  }
+  function cachedProfile(userId){
+    try{
+      var p=JSON.parse(localStorage.getItem('hc-profile-cache')||'null');
+      if(p&&p.id===userId)return p;
+    }catch(e){}
+    return null;
+  }
+  function fetchProfile(userId,attempt){
+    attempt=attempt||0;
     return client.from('profiles').select('*').eq('id',userId).maybeSingle()
       .then(function(res){
         if(res.error)throw res.error;
-        if(res.data)return res.data;
-        return new Promise(function(resolve){setTimeout(resolve,700);})
-          .then(function(){return client.from('profiles').select('*').eq('id',userId).maybeSingle();})
-          .then(function(res2){
-            if(res2.error)throw res2.error;
-            return res2.data||null;
-          });
+        if(res.data){cacheProfile(res.data);return res.data;}
+        if(attempt<2){
+          return new Promise(function(resolve){setTimeout(resolve,700);})
+            .then(function(){return fetchProfile(userId,attempt+1);});
+        }
+        return null;
+      })
+      .catch(function(err){
+        if(attempt<2){
+          return new Promise(function(resolve){setTimeout(resolve,700*(attempt+1));})
+            .then(function(){return fetchProfile(userId,attempt+1);});
+        }
+        throw err;
       });
   }
   function refreshSession(){
@@ -5718,9 +5795,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         paintAccountLabel();
         return p;
       }).catch(function(){
-        profile=null;
+        /* Remembered session fallback: a signed in account whose
+           profile fetch hiccups still routes from the last known
+           profile on this device. Server rules still gate every
+           account request that follows. */
+        profile=cachedProfile(sessionUser.id);
         paintAccountLabel();
-        return null;
+        return profile;
       });
     }).catch(function(){
       sessionUser=null;profile=null;paintAccountLabel();
@@ -5994,6 +6075,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(client&&client.rpc){
           try{client.rpc('touch_last_seen').then(function(){},function(){});}catch(e){}
         }
+        loadContentEditsForStudent(p);
         loadOwnTracking();
       });
     });
@@ -6062,6 +6144,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
               window.__HC_ADMIN_AUTHED__=true;
               window.__HC_ENTER_ADMIN_PAYLOAD__(result.payload,result.key);
               return;
+            }
+            var remembered=readRememberedAdmin();
+            if(remembered&&sessionUser&&remembered.userId===sessionUser.id){
+              return openAdminWithKey(remembered.key).then(function(opened2){
+                if(opened2)return;
+                window.__HC_ADMIN_AUTHED__=false;
+                openAuth('admin','login');
+                setMsg(loginMsg,'This Admin account could not open the handbook yet. Ask the main Admin to log in once, then try again.');
+                loginPassword.focus();
+              });
             }
             window.__HC_ADMIN_AUTHED__=false;
             openAuth('admin','login');
@@ -6176,8 +6268,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       loginPassword.setAttribute('spellcheck','false');
       loginEmail.value='';
     }
+    loginNote.hidden=isAdmin;
     loginNote.textContent=isAdmin
-      ?'Use your own Admin username, for example ashwin.joshi, or admin for the main Admin account. Forgot your password? Ask another Admin to reset it in Create Account.'
+      ?''
       :'Your account is created by Admin. Use the username and password given to you. Forgot your password? Ask Admin to reset it.';
     loginPassword.value='';
     paintForgotRow();
@@ -6375,7 +6468,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .then(function(res){
         if(res.error)throw res.error;
         sessionUser=res.data.user;
-        return fetchProfile(sessionUser.id);
+        return fetchProfile(sessionUser.id).catch(function(err){
+          var cached=cachedProfile(sessionUser.id);
+          if(cached&&(pendingCard!=='admin'||cached.role==='admin'))return cached;
+          var wrapped=new Error('You are signed in, but your account details could not load'+(err&&err.message?': '+err.message:'')+'. Tap Log in again. If it keeps happening, tell your supervisor this message.');
+          wrapped.hcProfileError=true;
+          throw wrapped;
+        });
       })
       .then(function(p){
         setBusy(loginBtn,false);
@@ -6393,6 +6492,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       })
       .catch(function(err){
         setBusy(loginBtn,false);
+        if(err&&err.hcProfileError){
+          setMsg(loginMsg,err.message);
+          return;
+        }
         if(isEmailNotConfirmed(err)&&pendingCard==='admin'){
           loginPassword.value='';
           showCodeScreen({
@@ -6582,6 +6685,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var certInput=$('certNameInput');if(certInput)certInput.value='';
         paintAccountLabel();setSyncStatus('',false);
         allProfiles=[];
+        contentEdits={};
         selectedStudentId=null;deleteCandidate=null;
         if(studentDetail)studentDetail.hidden=true;
         if(pendingReviewBadge){pendingReviewBadge.textContent='0';pendingReviewBadge.hidden=true;}
@@ -6685,6 +6789,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     paintAccountLabel();
     setSyncStatus('',false);
     startAnnouncements();
+    loadContentEditsForAdmin();
     loadStudents();
   };
 
@@ -9034,6 +9139,555 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   [studentGrid,unlockGrid,adminGrid].forEach(function(grid){
     if(grid)grid.addEventListener('click',onAdminGridClick);
   });
+
+
+  /* ----- supervisor Edit: weekly task content overrides -----
+     Admin edits a whole week or module. Changes save to
+     public.content_edits (item_key sw-week-1 / bcs-module-1,
+     content jsonb, updated_by) and apply for every student after
+     their unlocked week or module decrypts. Type Here boxes,
+     Submit buttons and feedback item keys are never touched. */
+  var contentEdits={},originalContent={},editTarget=null,applyingEdit=false;
+  function editKey(kind,n){return kind==='bcs'?'bcs-module-'+(n+1):'sw-week-'+(n+1);}
+  function editDetail(kind,n){return document.getElementById(kind==='bcs'?'bcs-module-'+n:'week-'+n);}
+  function editBody(kind,n){var d=editDetail(kind,n);return d?d.querySelector('[data-locked-body]'):null;}
+  function editThemeEl(kind,n){
+    var d=editDetail(kind,n);
+    return d?d.querySelector(kind==='bcs'?'.bcs-heading-theme':'.week-heading-theme'):null;
+  }
+  function editCardThemeEl(kind,n){
+    var card=document.querySelector(kind==='bcs'
+      ?'.bcs-module-card[data-bcs-module="'+n+'"] .bcs-module-theme'
+      :'.week-card[data-week="'+n+'"] .week-theme');
+    return card;
+  }
+  function bodyHasTasks(body){return !!(body&&body.querySelector('.task,.bcs-task'));}
+  function snapshotOriginal(kind,n){
+    var key=editKey(kind,n);
+    if(originalContent[key])return true;
+    var body=editBody(kind,n);
+    if(!bodyHasTasks(body))return false;
+    var theme=editThemeEl(kind,n);
+    originalContent[key]={html:body.innerHTML,theme:theme?theme.textContent:''};
+    return true;
+  }
+  function textOf(el){
+    if(!el)return '';
+    var clone=el.cloneNode(true);
+    clone.querySelectorAll('br').forEach(function(br){br.replaceWith(document.createTextNode('\n'));});
+    clone.querySelectorAll('li,p,div,h4,h5').forEach(function(node){
+      node.appendChild(document.createTextNode('\n'));
+    });
+    return String(clone.textContent||'')
+      .split('\n').map(function(line){return line.replace(/\s+/g,' ').trim();})
+      .join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  function stripEvidence(text){
+    return String(text||'').replace(/^evidence( to submit)?\s*[:\-]?\s*/i,'').trim();
+  }
+  function findObjectiveEl(body){
+    var marked=body.querySelector('[data-hc-objective]');
+    if(marked)return marked;
+    var heads=body.querySelectorAll('h4,h5,h3');
+    for(var i=0;i<heads.length;i++){
+      if(/objective/i.test(heads[i].textContent)){
+        var next=heads[i].nextElementSibling;
+        if(next&&!next.classList.contains('task')&&!next.classList.contains('bcs-task'))return next;
+        return heads[i].parentElement;
+      }
+    }
+    var byClass=body.querySelector('[class*="objective"]');
+    if(byClass)return byClass;
+    var paras=body.querySelectorAll(':scope > p');
+    for(var j=0;j<paras.length;j++){
+      if(clean(paras[j].textContent))return paras[j];
+    }
+    return null;
+  }
+  function findGlanceOl(body){
+    var marked=body.querySelector('[data-hc-glance] ol,ol[data-hc-glance]');
+    if(marked)return marked;
+    var ols=body.querySelectorAll('ol');
+    for(var i=0;i<ols.length;i++){
+      if(!ols[i].closest('.task,.bcs-task'))return ols[i];
+    }
+    return null;
+  }
+  function extractTask(kind,taskEl){
+    var title='',activities='',evidence='';
+    if(kind==='bcs'){
+      var strong=taskEl.querySelector('.bcs-task-body > strong,strong');
+      title=strong?clean(strong.textContent):'';
+      var act=taskEl.querySelector('[data-hc-activities]');
+      if(act)activities=textOf(act);
+      else{
+        var ul=taskEl.querySelector('.bcs-task-body ul,ul');
+        if(ul)activities=textOf(ul);
+      }
+      var ev=taskEl.querySelector('[data-hc-evidence],.bcs-evidence');
+      if(ev)evidence=stripEvidence(textOf(ev));
+      if(!activities){
+        var bodyEl=taskEl.querySelector('.bcs-task-body')||taskEl;
+        var clone=bodyEl.cloneNode(true);
+        clone.querySelectorAll('strong,textarea,button,[data-hc-evidence],.bcs-evidence,.bcs-task-row,.task-feedback').forEach(function(n){n.remove();});
+        activities=textOf(clone);
+      }
+    }else{
+      var span=taskEl.querySelector('span:not(.day-pill):not(.tick-label)');
+      if(span){
+        var st=span.querySelector('strong');
+        title=st?clean(st.textContent):'';
+        var ev2=span.querySelector('[data-hc-evidence]');
+        if(ev2)evidence=stripEvidence(textOf(ev2));
+        var act2=span.querySelector('[data-hc-activities]');
+        if(act2)activities=textOf(act2);
+        else{
+          var clone2=span.cloneNode(true);
+          clone2.querySelectorAll('[data-hc-evidence]').forEach(function(n){n.remove();});
+          var firstStrong=clone2.querySelector('strong');
+          if(firstStrong)firstStrong.remove();
+          /* Evidence written inline at the end of the task text. */
+          var raw=textOf(clone2);
+          var match=raw.match(/evidence( to submit)?\s*[:\-]\s*([\s\S]*)$/i);
+          if(match&&!evidence){
+            evidence=match[2].trim();
+            raw=raw.slice(0,match.index).trim();
+          }
+          activities=raw;
+        }
+        if(!title){
+          var firstLine=activities.split('\n')[0]||'';
+          title=clean(firstLine).slice(0,90);
+        }
+      }
+    }
+    return {title:title,activities:activities,evidence:evidence};
+  }
+  function extractContent(kind,n){
+    var body=editBody(kind,n),theme=editThemeEl(kind,n);
+    var out={theme:theme?clean(theme.textContent):'',objective:'',glance:'',tasks:[]};
+    if(!body)return out;
+    var obj=findObjectiveEl(body);
+    if(obj){
+      var objText=textOf(obj);
+      out.objective=objText.replace(/^(learning )?objectives?\s*[:\-]?\s*/i,'').trim();
+      if(out.objective===clean(obj.textContent)&&/objective/i.test(obj.textContent)&&obj.querySelector('h4,h5')){
+        out.objective=textOf(obj).split('\n').slice(1).join('\n').trim();
+      }
+    }
+    var ol=findGlanceOl(body);
+    if(ol){
+      out.glance=[].slice.call(ol.querySelectorAll(':scope > li'))
+        .map(function(li){return clean(li.textContent);}).filter(Boolean).join('\n');
+    }
+    body.querySelectorAll(kind==='bcs'?'.bcs-task':'.task').forEach(function(taskEl){
+      out.tasks.push(extractTask(kind,taskEl));
+    });
+    return out;
+  }
+  function rewireBody(kind,body){
+    if(kind==='bcs'){if(window.__HC_BCS_WIRE__)window.__HC_BCS_WIRE__(body);}
+    else if(window.__HC_WIRE_TASKS__)window.__HC_WIRE_TASKS__(body);
+  }
+  function restoreOriginal(kind,n){
+    var key=editKey(kind,n),orig=originalContent[key],body=editBody(kind,n);
+    if(!orig||!body)return false;
+    applyingEdit=true;
+    body.innerHTML=orig.html;
+    var theme=editThemeEl(kind,n);if(theme)theme.textContent=orig.theme;
+    var cardTheme=editCardThemeEl(kind,n);if(cardTheme)cardTheme.textContent=orig.theme;
+    rewireBody(kind,body);
+    applyingEdit=false;
+    paintProgress();
+    try{paintTaskFeedback();}catch(e){}
+    return true;
+  }
+  function applyContentEdit(kind,n,content){
+    if(!content||!snapshotOriginal(kind,n))return false;
+    if(!restoreOriginal(kind,n))return false;
+    var body=editBody(kind,n);
+    applyingEdit=true;
+    if(content.theme){
+      var theme=editThemeEl(kind,n);if(theme)theme.textContent=content.theme;
+      var cardTheme=editCardThemeEl(kind,n);if(cardTheme)cardTheme.textContent=content.theme;
+    }
+    if(content.objective){
+      var obj=findObjectiveEl(body);
+      if(obj){
+        obj.setAttribute('data-hc-objective','1');
+        obj.style.whiteSpace='pre-wrap';
+        obj.textContent=content.objective;
+      }else{
+        var objCard=document.createElement('div');
+        objCard.className='card';objCard.setAttribute('data-hc-objective','1');
+        var oh=document.createElement('h4');oh.textContent='Objective';
+        var op=document.createElement('p');op.style.whiteSpace='pre-wrap';op.textContent=content.objective;
+        objCard.appendChild(oh);objCard.appendChild(op);
+        body.insertBefore(objCard,body.firstChild);
+      }
+    }
+    if(content.glance){
+      var lines=String(content.glance).split('\n').map(function(l){return l.trim();}).filter(Boolean);
+      var ol=findGlanceOl(body);
+      if(!ol){
+        var glanceCard=document.createElement('div');
+        glanceCard.className='card '+(kind==='bcs'?'bcs-glance':'');
+        glanceCard.setAttribute('data-hc-glance','1');
+        var gh=document.createElement('h4');
+        gh.textContent=(kind==='bcs'?'Module':'Week')+' at a glance';
+        ol=document.createElement('ol');
+        glanceCard.appendChild(gh);glanceCard.appendChild(ol);
+        var firstTask=body.querySelector('.task,.bcs-task');
+        if(firstTask)body.insertBefore(glanceCard,firstTask);
+        else body.appendChild(glanceCard);
+      }
+      ol.setAttribute('data-hc-glance','1');
+      ol.innerHTML='';
+      lines.forEach(function(line){
+        var li=document.createElement('li');li.textContent=line;ol.appendChild(li);
+      });
+    }
+    var taskEls=body.querySelectorAll(kind==='bcs'?'.bcs-task':'.task');
+    (content.tasks||[]).forEach(function(task,i){
+      var taskEl=taskEls[i];
+      if(!taskEl||!task)return;
+      if(kind==='bcs'){
+        var strong=taskEl.querySelector('.bcs-task-body > strong,strong');
+        if(strong&&task.title)strong.textContent=task.title;
+        if(task.activities){
+          var ul=taskEl.querySelector('[data-hc-activities],.bcs-task-body ul,ul');
+          var actLines=String(task.activities).split('\n').map(function(l){return l.trim();}).filter(Boolean);
+          if(ul&&ul.tagName==='UL'){
+            ul.setAttribute('data-hc-activities','1');
+            ul.innerHTML='';
+            actLines.forEach(function(line){
+              var li=document.createElement('li');li.textContent=line;ul.appendChild(li);
+            });
+          }else if(strong){
+            var actDiv=document.createElement('div');
+            actDiv.setAttribute('data-hc-activities','1');
+            actDiv.style.whiteSpace='pre-wrap';actDiv.textContent=task.activities;
+            strong.after(actDiv);
+          }
+        }
+        if(task.evidence){
+          var ev=taskEl.querySelector('[data-hc-evidence],.bcs-evidence');
+          if(!ev){
+            ev=document.createElement('span');
+            ev.className='bcs-evidence';
+            var ta=taskEl.querySelector('textarea');
+            if(ta)ta.parentNode.insertBefore(ev,ta);
+            else taskEl.appendChild(ev);
+          }
+          ev.setAttribute('data-hc-evidence','1');
+          ev.textContent='Evidence to submit: '+task.evidence;
+        }
+      }else{
+        var span=taskEl.querySelector('span:not(.day-pill):not(.tick-label)');
+        if(span){
+          span.innerHTML='';
+          var titleEl=document.createElement('strong');
+          titleEl.textContent=task.title||'';
+          span.appendChild(titleEl);
+          if(task.activities){
+            var actEl=document.createElement('div');
+            actEl.setAttribute('data-hc-activities','1');
+            actEl.style.whiteSpace='pre-wrap';
+            actEl.textContent=task.activities;
+            span.appendChild(actEl);
+          }
+          if(task.evidence){
+            var evEl=document.createElement('div');
+            evEl.className='bcs-evidence';
+            evEl.setAttribute('data-hc-evidence','1');
+            evEl.style.whiteSpace='pre-wrap';
+            evEl.textContent='Evidence to submit: '+task.evidence;
+            span.appendChild(evEl);
+          }
+        }
+      }
+    });
+    applyingEdit=false;
+    paintProgress();
+    try{paintTaskFeedback();}catch(e){}
+    paintEditBadges();
+    return true;
+  }
+  function editBadgeText(row){
+    if(!row||!row.content)return '';
+    var meta=row.content._meta||{};
+    var when=meta.at?new Date(meta.at):null;
+    var dateText=when&&!isNaN(when.getTime())
+      ?when.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'}):'';
+    return 'Edited'+(meta.byName?' by '+meta.byName:'')+(dateText?' · '+dateText:'');
+  }
+  function ensureEditBars(){
+    [['sw',14],['bcs',10]].forEach(function(pair){
+      var kind=pair[0];
+      for(var n=0;n<pair[1];n++){
+        var detail=editDetail(kind,n);
+        if(!detail||detail.querySelector('.hc-edit-bar'))continue;
+        var bar=document.createElement('div');
+        bar.className='hc-edit-bar';
+        var btn=document.createElement('button');
+        btn.type='button';btn.className='hc-edit-btn';
+        btn.textContent='✎ Edit '+(kind==='bcs'?'module':'week')+' tasks';
+        btn.setAttribute('aria-label','Edit '+(kind==='bcs'?'Module ':'Week ')+(n+1)+' tasks');
+        (function(k,index){
+          btn.addEventListener('click',function(){openEditForm(k,index);});
+        })(kind,n);
+        var badge=document.createElement('span');
+        badge.className='hc-edited-badge';
+        bar.appendChild(btn);bar.appendChild(badge);
+        var heading=detail.querySelector('h3');
+        if(heading)heading.after(bar);
+        else detail.appendChild(bar);
+      }
+    });
+    paintEditBadges();
+  }
+  function paintEditBadges(){
+    [['sw',14],['bcs',10]].forEach(function(pair){
+      var kind=pair[0];
+      for(var n=0;n<pair[1];n++){
+        var detail=editDetail(kind,n);
+        if(!detail)continue;
+        var badge=detail.querySelector('.hc-edited-badge');
+        if(badge)badge.textContent=editBadgeText(contentEdits[editKey(kind,n)]);
+      }
+    });
+  }
+  function applyStoredEdits(attempt){
+    attempt=attempt||0;
+    var pending=false;
+    Object.keys(contentEdits).forEach(function(key){
+      var match=key.match(/^(sw-week|bcs-module)-(\d+)$/);
+      if(!match)return;
+      var kind=match[1]==='bcs-module'?'bcs':'sw';
+      var n=Number(match[2])-1;
+      if(bodyHasTasks(editBody(kind,n))){
+        if(!editDetail(kind,n).dataset.hcEditApplied){
+          if(applyContentEdit(kind,n,contentEdits[key].content)){
+            editDetail(kind,n).dataset.hcEditApplied=key;
+          }
+        }
+      }else pending=true;
+    });
+    paintEditBadges();
+    if(pending&&attempt<20){
+      setTimeout(function(){applyStoredEdits(attempt+1);},600);
+    }
+  }
+  function loadContentEdits(keys){
+    if(!client||!keys.length)return Promise.resolve(false);
+    return client.from('content_edits').select('item_key,content,updated_by')
+      .in('item_key',keys)
+      .then(function(res){
+        if(res.error)throw res.error;
+        (res.data||[]).forEach(function(row){contentEdits[row.item_key]=row;});
+        applyStoredEdits(0);
+        return true;
+      })
+      .catch(function(){return false;});
+  }
+  function loadContentEditsForStudent(p){
+    var kind=p&&p.program==='bcs'?'bcs':'sw';
+    var keys=[];
+    for(var n=0;n<unlockedUntil(p);n++)keys.push(editKey(kind,n));
+    return loadContentEdits(keys);
+  }
+  function loadContentEditsForAdmin(){
+    var keys=[];
+    for(var w=0;w<14;w++)keys.push(editKey('sw',w));
+    for(var m=0;m<10;m++)keys.push(editKey('bcs',m));
+    ensureEditBars();
+    return loadContentEdits(keys);
+  }
+  /* Snapshot originals the moment a week or module decrypts, before
+     any edit is applied, and forget them when it relocks. */
+  if(window.MutationObserver){
+    var editObserver=new MutationObserver(function(){
+      if(applyingEdit)return;
+      [['sw',14],['bcs',10]].forEach(function(pair){
+        var kind=pair[0];
+        for(var n=0;n<pair[1];n++){
+          var body=editBody(kind,n),key=editKey(kind,n);
+          if(bodyHasTasks(body)){
+            if(!originalContent[key])snapshotOriginal(kind,n);
+          }else if(originalContent[key]){
+            delete originalContent[key];
+            var detail=editDetail(kind,n);
+            if(detail)delete detail.dataset.hcEditApplied;
+          }
+        }
+      });
+    });
+    ['section-journey','section-bcs'].forEach(function(id){
+      var sec=document.getElementById(id);
+      if(sec)editObserver.observe(sec,{childList:true,subtree:true});
+    });
+  }
+  ensureEditBars();
+
+  /* ----- Edit form ----- */
+  var editModal=$('contentEditModal'),editFields=$('contentEditFields');
+  var editTitle=$('contentEditTitle'),editMsg=$('contentEditMsg');
+  var editSaveBtn=$('contentEditSaveBtn'),editResetBtn=$('contentEditResetBtn');
+  var editCancelBtn=$('contentEditCancelBtn');
+  var editReturnFocus=null,editResetArmed=false;
+  function setEditMsg(text,type){
+    if(!editMsg)return;
+    editMsg.textContent=text||'';
+    editMsg.className='avatar-msg'+(text?' '+(type||'error'):'');
+  }
+  function editField(label,value,rows,fieldName){
+    var wrap=document.createElement('label');
+    wrap.className='hc-edit-field';
+    var span=document.createElement('span');span.textContent=label;
+    var input;
+    if(rows){
+      input=document.createElement('textarea');
+      input.rows=rows;
+    }else{
+      input=document.createElement('input');
+      input.type='text';
+    }
+    input.value=value||'';
+    input.setAttribute('data-edit-field',fieldName);
+    wrap.appendChild(span);wrap.appendChild(input);
+    return wrap;
+  }
+  function openEditForm(kind,n){
+    if(!isApprovedAdmin(profile)||!editModal)return;
+    if(!bodyHasTasks(editBody(kind,n))){
+      setSyncStatus('This '+(kind==='bcs'?'module':'week')+' is still loading. Wait a moment and tap Edit again.',true);
+      return;
+    }
+    snapshotOriginal(kind,n);
+    editTarget={kind:kind,n:n};
+    editResetArmed=false;
+    if(editResetBtn)editResetBtn.textContent='Reset to original';
+    var current=extractContent(kind,n);
+    var unit=kind==='bcs'?'Module':'Week';
+    var dayNames=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+    editTitle.textContent='Edit '+unit+' '+(n+1)+' tasks';
+    editFields.innerHTML='';
+    editFields.appendChild(editField(unit+' title / theme',current.theme,0,'theme'));
+    editFields.appendChild(editField('Objective',current.objective,4,'objective'));
+    editFields.appendChild(editField(unit+' at a glance (one line for each point)',current.glance,6,'glance'));
+    current.tasks.forEach(function(task,i){
+      var head=document.createElement('h3');
+      head.className='hc-edit-task-head';
+      head.textContent=kind==='bcs'?('Task '+(i+1)):((dayNames[i]||'Day '+(i+1))+' task');
+      editFields.appendChild(head);
+      editFields.appendChild(editField('Task title',task.title,0,'task-'+i+'-title'));
+      editFields.appendChild(editField('Activities / instructions',task.activities,6,'task-'+i+'-activities'));
+      editFields.appendChild(editField('Evidence to submit',task.evidence,3,'task-'+i+'-evidence'));
+    });
+    var row=contentEdits[editKey(kind,n)];
+    setEditMsg(row?editBadgeText(row)+'. Saving again updates it for all students.':'',row?'success':'');
+    if(editResetBtn)editResetBtn.hidden=!row;
+    editReturnFocus=document.activeElement;
+    editModal.hidden=false;
+    var first=editFields.querySelector('input,textarea');
+    if(first)first.focus();
+  }
+  function closeEditForm(){
+    if(editModal)editModal.hidden=true;
+    editTarget=null;editResetArmed=false;
+    if(editReturnFocus&&editReturnFocus.focus)editReturnFocus.focus();
+  }
+  function collectEditForm(){
+    var get=function(name){
+      var el=editFields.querySelector('[data-edit-field="'+name+'"]');
+      return el?el.value.trim():'';
+    };
+    var content={
+      theme:get('theme'),objective:get('objective'),glance:get('glance'),tasks:[]
+    };
+    for(var i=0;;i++){
+      if(!editFields.querySelector('[data-edit-field="task-'+i+'-title"]'))break;
+      content.tasks.push({
+        title:get('task-'+i+'-title'),
+        activities:get('task-'+i+'-activities'),
+        evidence:get('task-'+i+'-evidence')
+      });
+    }
+    return content;
+  }
+  function saveContentEdit(){
+    if(!editTarget||!client||!sessionUser)return;
+    var kind=editTarget.kind,n=editTarget.n,key=editKey(kind,n);
+    var content=collectEditForm();
+    if(!content.theme){setEditMsg('Enter the '+(kind==='bcs'?'module':'week')+' title.');return;}
+    content._meta={byName:currentDisplayName(),at:new Date().toISOString()};
+    setBusy(editSaveBtn,true,'Saving...');
+    setEditMsg('');
+    var attempt=function(){
+      return client.from('content_edits')
+        .upsert({item_key:key,content:content,updated_by:sessionUser.id},{onConflict:'item_key'})
+        .select('item_key,content,updated_by').maybeSingle()
+        .then(function(res){
+          if(res.error)throw res.error;
+          return res.data||{item_key:key,content:content,updated_by:sessionUser.id};
+        });
+    };
+    attempt().catch(function(){
+      return new Promise(function(r){setTimeout(r,700);}).then(attempt);
+    }).then(function(row){
+      contentEdits[key]=row;
+      var detail=editDetail(kind,n);
+      if(detail)delete detail.dataset.hcEditApplied;
+      applyContentEdit(kind,n,content);
+      if(detail)detail.dataset.hcEditApplied=key;
+      paintEditBadges();
+      setBusy(editSaveBtn,false);
+      setEditMsg('Saved. Students will see these changes in this '+(kind==='bcs'?'module':'week')+'.','success');
+      setTimeout(closeEditForm,900);
+    }).catch(function(err){
+      setBusy(editSaveBtn,false);
+      setEditMsg('Could not save your changes'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+    });
+  }
+  function resetContentEdit(){
+    if(!editTarget||!client)return;
+    if(!editResetArmed){
+      editResetArmed=true;
+      if(editResetBtn)editResetBtn.textContent='Tap again to reset to original';
+      setEditMsg('This removes your edited version for all students and brings back the original tasks.');
+      return;
+    }
+    var kind=editTarget.kind,n=editTarget.n,key=editKey(kind,n);
+    setBusy(editResetBtn,true,'Resetting...');
+    client.from('content_edits').delete().eq('item_key',key)
+      .then(function(res){
+        if(res.error)throw res.error;
+        delete contentEdits[key];
+        restoreOriginal(kind,n);
+        var detail=editDetail(kind,n);
+        if(detail)delete detail.dataset.hcEditApplied;
+        paintEditBadges();
+        setBusy(editResetBtn,false);
+        setEditMsg('Reset to original. Students will see the original tasks again.','success');
+        setTimeout(closeEditForm,900);
+      })
+      .catch(function(err){
+        setBusy(editResetBtn,false);
+        editResetArmed=false;
+        if(editResetBtn)editResetBtn.textContent='Reset to original';
+        setEditMsg('Could not reset'+(err&&err.message?': '+err.message:'')+'. Check your connection and try again.');
+      });
+  }
+  if(editSaveBtn)editSaveBtn.addEventListener('click',saveContentEdit);
+  if(editResetBtn)editResetBtn.addEventListener('click',resetContentEdit);
+  if(editCancelBtn)editCancelBtn.addEventListener('click',closeEditForm);
+  if(editModal){
+    editModal.addEventListener('click',function(e){if(e.target===editModal)closeEditForm();});
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!editModal.hidden)closeEditForm();
+    });
+  }
+
 
   /* ----- start ----- */
   if(hasRecoveryLink){
