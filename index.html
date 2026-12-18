@@ -4899,8 +4899,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   try{
     if(window.supabase&&window.supabase.createClient){
+      /* Student login is remembered on this device: the session is
+         stored in local storage and its token auto refreshes, so a
+         student who has logged in once enters straight from their
+         program card after a refresh or reopening the browser, until
+         they log out. Admin is different by design below: the Admin
+         card always asks for Step 1 email and password again, even
+         when an Admin session is still stored. */
       client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+        auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage},
         global:{fetch:accountFetch}
       });
     }
@@ -4936,6 +4943,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
 
   var sessionUser=null,profile=null,pendingCard='student',authMode='login';
   var entered=false,loggingOut=false,refreshing=false,refreshPromise=null,routingCard=false,statusPrimaryAction=null;
+  var adminFreshLogin=false;
   var recoveryMode=false,recoveryReady=false,recoveryEmail='';
   var pendingVerify=null,resendTimer=null,resendSeconds=0,verifyingCode=false;
   var profilesById={},submittedCounts={};
@@ -5174,6 +5182,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     paintAccountLabel();
     if(!p){checkAgain();return Promise.resolve();}
     if(p.role==='admin'){
+      /* Step 2 only follows a Step 1 login done just now. A stored
+         Admin session on its own goes back to Step 1. */
+      if(!adminFreshLogin){openAuth('admin','login');loginEmail.value='';loginPassword.value='';return Promise.resolve();}
       window.__HC_ADMIN_AUTHED__=true;
       showPanel('admin');
       if(window.__HC_OPEN_ADMIN_STEP__)window.__HC_OPEN_ADMIN_STEP__();
@@ -5234,6 +5245,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   });
   function openAuth(card,mode){
     pendingCard=card;
+    if(card==='admin'){window.__HC_ADMIN_AUTHED__=false;adminFreshLogin=false;}
     loginTyped=false;
     showPanel('auth');
     var isAdmin=card==='admin',isBcs=card==='bcs';
@@ -5428,7 +5440,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
 
-  $('authBackBtn').addEventListener('click',function(){stopResendTimer();showPanel('choices');});
+  $('authBackBtn').addEventListener('click',function(){stopResendTimer();window.__HC_ADMIN_AUTHED__=false;showPanel('choices');});
+  /* Going back from the Admin password step clears that unlock, so
+     Admin must start again at Step 1 email and password. */
+  var adminBackBtn=$('adminBackBtn');
+  if(adminBackBtn)adminBackBtn.addEventListener('click',function(){
+    window.__HC_ADMIN_AUTHED__=false;adminFreshLogin=false;
+    var adminPasswordInput=$('adminPassword');
+    if(adminPasswordInput)adminPasswordInput.value='';
+  });
   $('statusBackBtn').addEventListener('click',function(){showPanel('choices');});
   document.querySelectorAll('[data-toggle-pass]').forEach(function(btn){
     btn.addEventListener('click',function(){
@@ -5476,6 +5496,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             loginEmail.focus();
           });
         }
+        if(pendingCard==='admin')adminFreshLogin=true;
         return routeProfile(p);
       })
       .catch(function(err){
@@ -5656,7 +5677,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       loggingOut=true;
       var done=function(){
         sessionUser=null;profile=null;entered=false;
-        window.__HC_ADMIN_AUTHED__=false;
+        window.__HC_ADMIN_AUTHED__=false;adminFreshLogin=false;
         clearTaskCache();clearUnlockKeys();
         removeKey('hc-student-name');removeKey('hc-account-owner');
         removeKey('hc-bookmarks-student');removeKey('hc-bookmarks-bcs');removeKey('hc-bookmarks-admin');
@@ -5686,25 +5707,47 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   statusLogoutBtn.addEventListener('click',logout);
   window.__HC_ACCOUNT_LOGOUT__=logout;
 
-  /* Entry cards route silently from the existing session. The entry
-     screen itself never shows who is logged in: a matching approved
-     student enters straight away, a matching pending student sees the
-     waiting screen, Admin opens the Admin password step, and any other
-     session is met with that entry's login form so the right account
-     can sign in. */
+  /* Entry cards route silently from the remembered session. The entry
+     screen itself stays three clean cards and never shows who is
+     logged in. A student who has logged in once enters straight away
+     from their own program card, across refresh and reopening the
+     browser, until they log out. Tapping the other program card (or a
+     student card while logged in as Admin) shows a plain message to
+     log out to switch. Admin never skips Step 1: tapping the Admin
+     card always asks for Admin email and password first, even when an
+     Admin session is still stored on this device, and only a fresh
+     Step 1 login opens the Step 2 Admin password. */
+  function showSwitchMessage(card,p){
+    var wantLabel=card==='bcs'?'BCS Student':'Social Work Student';
+    var loggedInAs=p.role==='admin'?'Admin':'a '+programLabel(p.program)+' student';
+    showStatus({
+      icon:p.role==='admin'?'admin':(p.program==='bcs'?'bcs':'student'),
+      iconClass:p.role==='admin'?'admin-icon':(p.program==='bcs'?'bcs-icon':''),
+      title:'Already logged in',
+      lead:'You are logged in as '+loggedInAs+' on this device. Log out to switch to '+wantLabel+'.',
+      name:clean(p.full_name),email:clean(p.email),
+      program:p.role==='admin'?'Admin':programLabel(p.program),
+      university:clean(p.university),
+      state:statusLabel(p),
+      primaryLabel:'Back to entry choices',
+      primaryAction:function(){showPanel('choices');}
+    });
+  }
   function routeCard(card,p){
     pendingCard=card;
-    if(!sessionUser){openAuth(card,'login');return;}
     if(card==='admin'){
-      if(p&&p.role==='admin'){routeProfile(p);return;}
       window.__HC_ADMIN_AUTHED__=false;
       openAuth('admin','login');
+      loginEmail.value='';
+      loginPassword.value='';
+      setTimeout(function(){loginEmail.focus();},0);
       return;
     }
+    if(!sessionUser){openAuth(card,'login');return;}
     var wantProgram=card==='bcs'?'bcs':'social_work';
     if(p&&p.role!=='admin'&&p.program===wantProgram){routeProfile(p);return;}
     if(!p){checkAgain();return;}
-    openAuth(card,'login');
+    showSwitchMessage(card,p);
   }
   window.__HC_ACCOUNT_CARD__=function(card){
     if(recoveryMode){showResetForm();return;}
@@ -5716,6 +5759,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   };
   window.__HC_ACCOUNT_ON_SHOW_ENTRY__=function(){
     entered=false;
+    window.__HC_ADMIN_AUTHED__=false;adminFreshLogin=false;
     if(recoveryMode){showResetForm();return;}
     showPanel('choices');
     refreshSession();
@@ -6255,7 +6299,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         return;
       }
       if(event==='SIGNED_OUT'){
-        sessionUser=null;profile=null;paintAccountLabel();
+        sessionUser=null;profile=null;window.__HC_ADMIN_AUTHED__=false;paintAccountLabel();
         return;
       }
       if((event==='SIGNED_IN'||event==='INITIAL_SESSION')&&!entered){
