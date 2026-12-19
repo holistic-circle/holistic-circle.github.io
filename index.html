@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.46">
+<meta name="hc-build" content="20261218.47">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -15130,7 +15130,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(msgThreadAva)msgThreadAva.setAttribute('aria-label',isGroup?'Announcements':msgPersonName(peer));
     if(msgThreadSub){
       msgThreadSub.textContent=isGroup
-        ?'Everyone at Holistic Circle'
+        ?'Holistic Circle'
         :msgActiveText(peer);
     }
     if(msgEncBar){
@@ -36970,6 +36970,29 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
 .aj-avatar--hero{width:68px;height:68px;font-size:1.5rem;margin:0 auto 16px}
 .aj-avatar--hero .aj-avatar-spark{top:-5px;right:-5px}
 
+/* Build .47 fixes: no truncated headings, Ask AJ never covers cards.
+   Sidebar and Inbox headings wrap in full instead of ellipsis. */
+.sidebar h1,.sidebar .nav-label,.msg-thread-txt strong,.msg-thread-txt span,
+.ann-toolbar-txt strong,.ann-toolbar-txt span{
+  white-space:normal;overflow:visible;text-overflow:clip;
+  overflow-wrap:break-word;max-width:100%}
+.msg-thread-txt .msg-thread-name-line{flex-wrap:wrap}
+.msg-enc-bar{flex-wrap:wrap}
+html{scroll-padding-bottom:120px}
+main{padding-bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(max-width:1100px){
+  .sidebar{width:238px;flex-basis:238px;padding:18px 12px}
+  .sidebar h1{font-size:.9rem;letter-spacing:.03em!important;line-height:1.4}
+  .sidebar .logos img{max-width:44%}
+  .hcbot-fab{right:14px}
+}
+@media(min-width:761px) and (max-width:1100px){
+  /* Round avatar button only, with a reserved right lane in main,
+     so Ask AJ never sits over cards or their controls. */
+  main{padding-right:88px}
+  .hcbot-fab{padding:10px}
+  .hcbot-fab>span:last-child{display:none}
+}
 @media(prefers-reduced-motion:reduce){.hcbot-attachsheet{animation:none}.hcbot-attach{transition:none}}
 @media(max-width:760px){
   .hcbot-confirm-rows div{grid-template-columns:72px 1fr}
@@ -36984,7 +37007,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
   .hcbot-drawer{width:min(320px,88vw)}
 }
 </style>
-<button type="button" class="hcbot-fab" id="hcBotFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
+<button type="button" class="hcbot-fab" id="hcBotFab" aria-label="Ask AJ" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
   <span class="aj-avatar aj-avatar--fab" aria-hidden="true">AJ<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
   <span>Ask AJ</span>
 </button>
@@ -38291,18 +38314,52 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       .replace(/\s*-\s*Topic$/i,'').replace(/\s*VEVO$/i,'').trim();
     var title=rawTitle,artist=channel;
     var parts=rawTitle.split(/\s+[-–—]\s+/);
-    if(parts.length>=2&&parts[0].length<=48&&parts.slice(1).join(' - ').length>=2){
-      artist=parts[0].trim();
-      title=parts.slice(1).join(' - ').trim();
+    if(parts.length>=2){
+      /* Split "Artist - Title" or "Title - Artist" only when the
+         channel name confirms which side is the artist. Otherwise
+         keep the full video title, so title, artist, thumbnail and
+         link always describe the same video. */
+      var left=parts[0].trim(),right=parts.slice(1).join(' - ').trim();
+      var ch=norm(channel),lf=norm(left),rt=norm(right);
+      var leftIsArtist=!!ch&&!!lf&&(ch.indexOf(lf)>-1||lf.indexOf(ch)>-1);
+      var rightIsArtist=!!ch&&!!rt&&(ch.indexOf(rt)>-1||rt.indexOf(ch)>-1);
+      if(leftIsArtist&&!rightIsArtist&&right.length>=2){artist=left;title=right;}
+      else if(rightIsArtist&&!leftIsArtist&&left.length>=2){artist=right;title=left;}
     }
     /* Thumbnails only from YouTube's own host, otherwise derive
        one from the validated video ID. Never load an arbitrary
        image host from search data. */
     var thumb=String(src.thumbnail||'');
-    if(!/^https:\/\/i\.ytimg\.com\//i.test(thumb))
+    if(!/^https:\/\/i\.ytimg\.com\//i.test(thumb)||
+       thumb.indexOf('/vi/'+id+'/')===-1)
       thumb='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
     return {kind:'youtube',videoId:id,title:title,artist:artist,
       url:String(src.url),thumbnail:thumb,why:'',searchLink:false};
+  }
+  /* A why line must fit its own card. If it names a different
+     pick in the list (title or artist words that are not part of
+     this card), drop it and let the generic mood line take over. */
+  function ytWhyNamesOther(why,videos,idx){
+    var generic={official:1,video:1,audio:1,song:1,songs:1,music:1,
+      lyrics:1,lyric:1,full:1,feat:1,featuring:1,remix:1,cover:1,
+      nepali:1,hindi:1,english:1,new:1,latest:1,best:1,top:1,
+      romantic:1,love:1,channel:1,records:1,entertainment:1};
+    function tokens(text){
+      return norm(text).split(' ').filter(function(w){
+        return w.length>3&&!generic[w];
+      });
+    }
+    var own={};
+    tokens((videos[idx].title||'')+' '+(videos[idx].artist||''))
+      .forEach(function(w){own[w]=true;});
+    var whyWords={};
+    tokens(why).forEach(function(w){whyWords[w]=true;});
+    return videos.some(function(v,i){
+      if(i===idx)return false;
+      return tokens((v.title||'')+' '+(v.artist||'')).some(function(w){
+        return whyWords[w]&&!own[w];
+      });
+    });
   }
   function ytLocalWhy(videos,desc){
     var label=desc.label?desc.label+' ':'';
@@ -38339,6 +38396,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       (desc.label?' for '+desc.label+' listening':'')+'.\n'+
       'Then one line per video, numbered to match, each a single short sentence on why that pick fits the request. '+
       'Base each line only on the title, artist and the request. Do not invent facts, years, lyrics or chart positions. '+
+      'In each numbered line, talk only about that numbered pick and the mood of the request. Never name, quote or describe any other song or artist in the line, and do not repeat a different pick title. '+
       'Do not include any link, URL or video ID anywhere.\n'+
       (desc.vague
         ?'Then a final line starting FOLLOWUP: asking whether they want a particular mood or language next, with two or three examples.\n'
@@ -38403,6 +38461,9 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         encodeURIComponent(query)};
   }
   function ytPresent(question,videos,intro,followup,desc){
+    videos.forEach(function(v,i){
+      if(v.why&&ytWhyNamesOther(v.why,videos,i))v.why='';
+    });
     ytLocalWhy(videos,desc);
     videos.forEach(function(v,i){v.rank=i+1;});
     var lines=videos.map(function(v,i){
