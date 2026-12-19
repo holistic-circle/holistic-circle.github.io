@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.32">
+<meta name="hc-build" content="20261218.33">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -4121,6 +4121,9 @@ html[data-theme="black"] .drive-tab.active{background:#404040!important}
 .ts-approval-actions button.approve{background:#1d7a4a;border-color:#1d7a4a;color:#fff}
 .ts-approval-actions button.block{color:#b91c1c;border-color:#f3c2c2}
 .ts-approval-actions button:disabled{opacity:.5;cursor:default}
+.ts-approval-meta{margin-top:8px;display:grid;gap:2px;color:var(--muted);font-weight:650;font-size:.9rem;line-height:1.4;overflow-wrap:anywhere}
+.ts-approval-meta b{color:var(--purple)}
+.ts-approval-err{color:#b91c1c!important}
 .ts-menu button.approve{color:#14532d}
 .ts-qr-link{word-break:break-all;background:#faf5ff;border:1px solid #e4d4f5;border-radius:12px;padding:10px 12px;font-weight:700;color:var(--purple);margin-top:12px;font-size:.9rem;text-align:left}
 .ts-qr-link span{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
@@ -10910,7 +10913,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      student data opens until Admin approves. Status is checked
      by realtime and a quiet poll, and approval enters the
      handbook automatically while the session is still valid. */
-  var approvalTimer=null,approvalChannel=null,approvalChecking=false;
+  var approvalTimer=null,approvalChannel=null,approvalChecking=false,approvalVisBound=false;
   function stopApprovalWatch(){
     if(approvalTimer){clearInterval(approvalTimer);approvalTimer=null;}
     if(approvalChannel&&client&&client.removeChannel){
@@ -10975,12 +10978,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       approvalChecking=false;
       if(manual&&btn)setBusy(btn,false);
       if(!p)return null;
+      var prev=profile;
       profile=p;
       if(p.status==='approved'){
         stopApprovalWatch();
+        setMsg($('approvalMsg'),'Approved. Opening your handbook now.','success');
         return routeProfile(p);
       }
-      showApprovalScreen(p,false);
+      var unchanged=prev&&prev.status===p.status&&
+        clean(prev.full_name)===clean(p.full_name)&&
+        prev.program===p.program&&
+        clean(prev.university)===clean(p.university);
+      if(!unchanged)showApprovalScreen(p,false);
       if(manual)setMsg($('approvalMsg'),
         p.status==='rejected'?'Admin has not approved this account yet. Please contact Admin or Ashwin.'
         :p.status==='suspended'?'This account is suspended. Please contact Admin or Ashwin.'
@@ -11001,7 +11010,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(document.hidden)return;
         if(!approvalPanel||approvalPanel.hidden){stopApprovalWatch();return;}
         checkApprovalStatus(false);
-      },10000);
+      },4000);
+    }
+    if(!approvalVisBound){
+      approvalVisBound=true;
+      var approvalWake=function(){
+        if(document.hidden)return;
+        if(approvalPanel&&!approvalPanel.hidden)checkApprovalStatus(false);
+      };
+      document.addEventListener('visibilitychange',approvalWake);
+      window.addEventListener('focus',approvalWake);
     }
     if(!approvalChannel&&client.channel&&p&&p.id){
       try{
@@ -20354,16 +20372,28 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     line.appendChild(makeEl('span','',lastActiveText(p)));
     return line;
   }
+  function pendingApprovalCount(){
+    return allProfiles.filter(function(p){
+      return p.role!=='admin'&&p.status==='pending'&&clean(p.full_name);
+    }).length;
+  }
   function paintPendingBadge(){
     var awaiting=totalAwaitingFeedback();
+    var pendingApprovals=pendingApprovalCount();
     var awaitingStat=$('statAwaitingFeedback');
     if(awaitingStat)awaitingStat.textContent=String(awaiting);
     var chipCount=$('stuAwaitingCount');
     if(chipCount){chipCount.textContent=String(awaiting);chipCount.hidden=awaiting===0;}
     if(pendingReviewBadge){
-      pendingReviewBadge.textContent=String(awaiting);
-      pendingReviewBadge.hidden=awaiting===0;
-      pendingReviewBadge.setAttribute('aria-label',awaiting+' submission'+(awaiting===1?'':'s')+' awaiting feedback');
+      var badgeTotal=awaiting+pendingApprovals;
+      pendingReviewBadge.textContent=String(badgeTotal);
+      pendingReviewBadge.hidden=badgeTotal===0;
+      var badgeParts=[];
+      if(pendingApprovals)badgeParts.push(pendingApprovals+' student'+
+        (pendingApprovals===1?'':'s')+' waiting for approval');
+      if(awaiting)badgeParts.push(awaiting+' submission'+
+        (awaiting===1?'':'s')+' awaiting feedback');
+      pendingReviewBadge.setAttribute('aria-label',badgeParts.join(', '));
     }
     return awaiting;
   }
@@ -20402,6 +20432,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       unlockSummary.textContent=students.length+' student'+(students.length===1?'':'s')+
         (lockedCount?' · '+lockedCount+' not unlocked yet':' · all unlocked');
     }
+    try{paintAdminHome();}catch(e){}
     var adminsSummary=$('adminsSummary');
     if(adminsSummary){
       var adminCount=allProfiles.filter(function(p){return p.role==='admin';}).length;
@@ -21052,8 +21083,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     allProfiles=rows.slice().sort(function(a,b){
       var r=rank(a)-rank(b);
       if(r)return r;
+      if(rank(a)===0){
+        var at=new Date(a.updated_at||a.created_at||0).getTime()||0;
+        var bt=new Date(b.updated_at||b.created_at||0).getTime()||0;
+        if(bt!==at)return bt-at;
+      }
       return clean(a.full_name).localeCompare(clean(b.full_name));
     });
+    var liveScrollY=window.scrollY||0;
     paintDashboard();
     /* Live refreshes must never wipe what Admin is typing, for
        example feedback or a student email. That part repaints
@@ -21072,6 +21109,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(selectedStudentId&&profilesById[selectedStudentId]&&studentDetail&&!studentDetail.hidden){
       if(!typingIn(studentDetail))renderStudentDetail(selectedStudentId,false);
     }
+    /* A live update never moves Admin: search, filter, open student
+       and scroll position all stay exactly where they were. */
+    if(liveScrollY&&Math.abs((window.scrollY||0)-liveScrollY)>1)
+      window.scrollTo(0,liveScrollY);
   }
   /* Admin Students loading is split into separate queries so one
      failing table never blocks the rest. public.submissions has no
@@ -21481,26 +21522,46 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     try{if(navigator.vibrate)navigator.vibrate(120);}catch(e){}
   }
 
-  /* New pending student popup for Admin, like a submission popup.
-     First load only sets the baseline. Realtime on profiles plus
-     the 10 second poll mean no refresh is needed. */
+  /* New pending student approval request for Admin, like a message.
+     Realtime on profiles plus a quiet profiles poll every few
+     seconds mean Admin never refreshes, wherever Admin is in the
+     handbook. The first load only sets the baseline, so students
+     already waiting when Admin signs in show in the badge and the
+     Pending list without popping up again. Dismissing a popup
+     keeps the badge and never pops the same request again; if
+     another Admin approves or rejects, the popup closes live. */
+  var dismissedPendingPopups={};
   function notifyNewPendingStudents(){
     var items=allProfiles.filter(function(p){
       return p.role!=='admin'&&p.status==='pending'&&clean(p.full_name);
     });
     var now={};
     items.forEach(function(p){now[p.id]=p;});
+    /* Close popups for students no longer pending, for example
+       approved or rejected by another Admin, and forget their
+       dismissal so a later new request can pop again. */
+    var box=document.getElementById('hcSubmissionToasts');
+    if(box){
+      box.querySelectorAll('[data-pending-key]').forEach(function(card){
+        if(!now[card.getAttribute('data-pending-key')])card.remove();
+      });
+    }
+    Object.keys(dismissedPendingPopups).forEach(function(id){
+      if(!now[id])delete dismissedPendingPopups[id];
+    });
     if(knownPendingStudents===null){
       knownPendingStudents=now;return;
     }
-    var fresh=items.filter(function(p){return !knownPendingStudents[p.id];});
+    var fresh=items.filter(function(p){
+      return !knownPendingStudents[p.id]&&!dismissedPendingPopups[p.id];
+    });
     knownPendingStudents=now;
     var studentsSec=document.getElementById('section-students');
     fresh.filter(function(p){
       var alreadyOpen=studentsSec&&studentsSec.classList.contains('active')&&
         selectedStudentId===p.id&&studentDetail&&!studentDetail.hidden;
       return !alreadyOpen;
-    }).slice(0,3).forEach(showPendingStudentPopup);
+    }).forEach(showPendingStudentPopup);
   }
   function showPendingStudentPopup(p){
     var box=document.getElementById('hcSubmissionToasts');
@@ -21513,6 +21574,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     if(box.querySelector('[data-pending-key="'+p.id+'"]'))return;
     var name=clean(p.full_name)||'Student';
+    var programName=p.program==='bcs'?'BCS Student':'Social Work Student';
+    var email=studentContactEmail(p)||clean(p.email);
+    var when=formatDateTime(p.updated_at||p.created_at);
     var card=document.createElement('div');
     card.className='ts-approval-toast';
     card.setAttribute('data-pending-key',p.id);
@@ -21523,26 +21587,52 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     head.appendChild(dot);
     var textWrap=document.createElement('div');
     textWrap.appendChild(makeEl('h4','','New student waiting for approval'));
-    textWrap.appendChild(makeEl('p','',name+' · '+programLabel(p.program)+
-      (clean(p.university)?' · '+clean(p.university):'')));
+    textWrap.appendChild(makeEl('p','',name+' · '+programName));
     head.appendChild(textWrap);
     var dismiss=makeEl('button','ts-approval-x','×');
     dismiss.type='button';
-    dismiss.setAttribute('aria-label','Dismiss');
+    dismiss.setAttribute('aria-label','Dismiss approval request for '+name);
     head.appendChild(dismiss);
     card.appendChild(head);
-    var actions=makeEl('div','ts-approval-actions');
-    var open=makeEl('button','approve','Open Pending');
-    open.type='button';
-    actions.appendChild(open);
-    card.appendChild(actions);
-    var timer=setTimeout(function(){card.remove();},20000);
-    function close(){clearTimeout(timer);card.remove();}
-    dismiss.addEventListener('click',function(e){
-      e.stopPropagation();close();
+    var meta=makeEl('div','ts-approval-meta');
+    [[programName,'Program'],
+     [clean(p.university),'University'],
+     [email,'Email'],
+     [when?'Requested '+when:'','Time']].forEach(function(item){
+      if(!item[0])return;
+      var line=document.createElement('span');
+      line.appendChild(makeEl('b','',item[1]+': '));
+      line.appendChild(document.createTextNode(item[0]));
+      meta.appendChild(line);
     });
-    open.addEventListener('click',function(e){
-      e.stopPropagation();close();
+    card.appendChild(meta);
+    var errLine=makeEl('p','ts-approval-err','');
+    errLine.hidden=true;
+    card.appendChild(errLine);
+    var actions=makeEl('div','ts-approval-actions');
+    var approveBtn=makeEl('button','approve','Approve');
+    approveBtn.type='button';
+    approveBtn.setAttribute('aria-label','Approve '+name);
+    var rejectBtn=makeEl('button','block','Reject');
+    rejectBtn.type='button';
+    rejectBtn.setAttribute('aria-label','Reject '+name);
+    var viewBtn=makeEl('button','','View');
+    viewBtn.type='button';
+    viewBtn.setAttribute('aria-label','View '+name+' in Students, Pending');
+    actions.appendChild(approveBtn);
+    actions.appendChild(rejectBtn);
+    actions.appendChild(viewBtn);
+    card.appendChild(actions);
+    function close(){card.remove();}
+    dismiss.addEventListener('click',function(e){
+      e.stopPropagation();
+      dismissedPendingPopups[p.id]=true;
+      close();
+    });
+    viewBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      dismissedPendingPopups[p.id]=true;
+      close();
       studentChip='pending';
       document.querySelectorAll('[data-student-chip]').forEach(function(c){
         c.setAttribute('aria-pressed',
@@ -21553,8 +21643,80 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       paintStudentGrid();
       renderStudentDetail(p.id,true);
     });
+    function decide(status){
+      approveBtn.disabled=true;rejectBtn.disabled=true;viewBtn.disabled=true;
+      errLine.hidden=true;
+      var busyBtn=status==='approved'?approveBtn:rejectBtn;
+      busyBtn.textContent='Saving…';
+      updateProfileRow(p.id,{status:status}).then(function(row){
+        mergeProfileRow(row);
+        delete dismissedPendingPopups[p.id];
+        close();
+        renderStudents(allProfiles.slice());
+        notifyNewPendingStudents();
+        try{hcToast(status==='approved'
+          ?'Approved. '+name+' can now open the handbook.'
+          :'Rejected. '+name+' cannot open the handbook.',
+          'success');}catch(e){}
+        loadStudents(true);
+      }).catch(function(){
+        approveBtn.disabled=false;rejectBtn.disabled=false;viewBtn.disabled=false;
+        approveBtn.textContent='Approve';rejectBtn.textContent='Reject';
+        errLine.textContent='That did not save. Check your connection and tap again.';
+        errLine.hidden=false;
+      });
+    }
+    approveBtn.addEventListener('click',function(e){
+      e.stopPropagation();decide('approved');
+    });
+    rejectBtn.addEventListener('click',function(e){
+      e.stopPropagation();decide('rejected');
+    });
     box.appendChild(card);
     try{if(navigator.vibrate)navigator.vibrate(120);}catch(e){}
+    /* Browser notification only when permission was already given
+       for messages and announcements. No new permission prompt. */
+    try{
+      if('Notification' in window&&Notification.permission==='granted'&&
+         document.visibilityState==='hidden'){
+        var note=new Notification('New student waiting for approval',{
+          body:name+' · '+programName,tag:'hc-pending-'+p.id,renotify:true
+        });
+        note.onclick=function(){
+          try{window.focus();}catch(e){}
+          note.close();
+        };
+      }
+    }catch(e){}
+  }
+  /* Lightweight live profiles check: one small query every few
+     seconds while Admin is signed in and the page is visible, so
+     approval requests, badge, Admin Home, Students Pending and
+     the Accounts sheet update with no refresh even when realtime
+     is unavailable. Unchanged data repaints nothing. */
+  var profilesPollTimer=null,profilesPollBusy=false,profilesWakeBound=false;
+  function profilesSignature(rows){
+    return (rows||[]).map(function(p){
+      return [p.id,p.role,p.status,clean(p.full_name),p.program,
+        clean(p.university),clean(p.email),clean(p.contact_email),
+        clean(p.username),p.unlocked_until||0,
+        clean(p.avatar_url)].join('|');
+    }).sort().join('\n');
+  }
+  function pollProfilesLive(){
+    if(!client||!window.__HC_ADMIN_AUTHED__||!entered)return;
+    if(document.hidden||profilesPollBusy||loadStudentsBusy)return;
+    profilesPollBusy=true;
+    client.from('profiles').select('*')
+      .order('created_at',{ascending:true})
+      .then(function(res){
+        profilesPollBusy=false;
+        if(res.error||!res.data)return;
+        if(!window.__HC_ADMIN_AUTHED__||!entered)return;
+        if(profilesSignature(res.data)===profilesSignature(allProfiles))return;
+        renderStudents(res.data);
+        notifyNewPendingStudents();
+      },function(){profilesPollBusy=false;});
   }
   function startSubmissionWatcher(){
     if(!client||!window.__HC_ADMIN_AUTHED__)return;
@@ -21567,6 +21729,23 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         loadStudents(true);
       },10000);
     }
+    if(!profilesPollTimer){
+      profilesPollTimer=setInterval(function(){
+        if(!window.__HC_ADMIN_AUTHED__||!entered){
+          stopSubmissionWatcher();return;
+        }
+        pollProfilesLive();
+      },4000);
+    }
+    if(!profilesWakeBound){
+      profilesWakeBound=true;
+      var profilesWake=function(){
+        if(document.hidden)return;
+        if(window.__HC_ADMIN_AUTHED__&&entered)pollProfilesLive();
+      };
+      document.addEventListener('visibilitychange',profilesWake);
+      window.addEventListener('focus',profilesWake);
+    }
     if(!submissionChannel&&client.channel){
       try{
         var queue=function(){
@@ -21575,16 +21754,24 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             submissionQueueTimer=null;loadStudents(true);
           },350);
         };
+        /* A profile change, for example a student finishing setup
+           and becoming pending, takes the fast profiles path so
+           the approval popup lands straight away. If realtime is
+           unavailable the 4 second poll above covers it quietly,
+           with no error banner. */
+        var profileQueue=function(){
+          setTimeout(pollProfilesLive,150);
+        };
         submissionChannel=client.channel('hc-submissions-admin')
           .on('postgres_changes',
             {event:'*',schema:'public',table:'submissions'},queue)
           .on('postgres_changes',
             {event:'*',schema:'public',table:'grades'},queue)
           .on('postgres_changes',
-            {event:'*',schema:'public',table:'profiles'},queue)
+            {event:'*',schema:'public',table:'profiles'},profileQueue)
           .subscribe(function(status){
             submissionRealtimeOk=status==='SUBSCRIBED';
-            if(submissionRealtimeOk)loadStudents(true);
+            if(submissionRealtimeOk){pollProfilesLive();loadStudents(true);}
           });
       }catch(e){submissionChannel=null;submissionRealtimeOk=false;}
     }
@@ -21593,6 +21780,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(submissionPollTimer){
       clearInterval(submissionPollTimer);submissionPollTimer=null;
     }
+    if(profilesPollTimer){
+      clearInterval(profilesPollTimer);profilesPollTimer=null;
+    }
+    profilesPollBusy=false;
     if(submissionQueueTimer){
       clearTimeout(submissionQueueTimer);submissionQueueTimer=null;
     }
@@ -21602,6 +21793,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     submissionChannel=null;submissionRealtimeOk=false;
     knownAwaitingSubmissions=null;
     knownPendingStudents=null;
+    dismissedPendingPopups={};
     var box=document.getElementById('hcSubmissionToasts');
     if(box)box.remove();
   }
@@ -23491,7 +23683,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     updateProfileRow(id,payload)
       .then(function(row){
         mergeProfileRow(row);
-        refreshStudentViews();
+        renderStudents(allProfiles.slice());
+        notifyNewPendingStudents();
         var freshText=successText(profilesById[id]);
         [unlockGrid,studentGrid,studentDetail].forEach(function(host){
           if(!host)return;
@@ -28870,9 +29063,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var sw=students.filter(function(p){return p.program!=='bcs';}).length;
     var bcs=students.filter(function(p){return p.program==='bcs';}).length;
     var awaiting=0;
-    if(pendingReviewBadge&&!pendingReviewBadge.hidden){
-      awaiting=parseInt(pendingReviewBadge.textContent,10)||0;
-    }
+    try{awaiting=totalAwaitingFeedback();}catch(e){}
     ahSet('ahStudentsCount','ahStudentsSub',
       profiles.length?students.length:null,
       profiles.length
