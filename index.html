@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.41">
+<meta name="hc-build" content="20261218.42">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -33044,7 +33044,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         '<input id="tsScanFullName" type="text" autocomplete="name" '+
         'autocapitalize="words" spellcheck="false" maxlength="60" '+
         'value="'+esc(draft)+'" '+
-        'placeholder="e.g. Parash Thapa" required>'+
+        'placeholder="" required>'+
         (suggestNames.length
           ?'<div class="ts-scan-suggest"><span>Did you mean:</span>'+
            suggestNames.map(function(n){
@@ -36752,11 +36752,11 @@ body.hc-scan-mode .hcbot-fab,body.hc-scan-mode .hcbot-panel,html.hc-scan-check .
 html[data-theme-mode="dark"] .hcbot-link{color:#d8b4fe;border-color:#a855f7}
 html[data-theme="black"] .hcbot-link{color:#fff;border-color:#888}
 .hcbot-link:hover{background:var(--hc-tint)}
-.hcbot-src{display:block;margin-top:8px;padding:9px 11px;border:1px solid var(--hc-pop-line);border-radius:12px;background:var(--hc-pop-bg);text-decoration:none;color:var(--hc-pop-ink)}
+.hcbot-src{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;margin:8px 6px 0 0;padding:5px 10px;border:1px solid var(--hc-pop-line);border-radius:99px;background:var(--hc-pop-bg);text-decoration:none;color:var(--hc-pop-ink);font-size:.78rem;line-height:1.35;vertical-align:top}
 .hcbot-src:hover{background:var(--hc-pop-hover)}
-.hcbot-src b{display:block;font-size:.9rem;line-height:1.35}
-.hcbot-src span{display:block;color:var(--hc-pop-sub);font-size:.82rem;line-height:1.45;margin-top:2px}
-.hcbot-src small{display:block;color:var(--purple2);font-size:.76rem;font-weight:700;margin-top:3px;overflow-wrap:anywhere}
+.hcbot-src b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.hcbot-src span{display:none}
+.hcbot-src small{color:var(--purple2);font-size:.72rem;font-weight:700;overflow-wrap:anywhere}
 html[data-theme-mode="dark"] .hcbot-src small{color:#d8b4fe}
 .hcbot-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hcbot-confirm{border:0;border-radius:99px;padding:10px 20px;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;font:inherit;font-weight:900;cursor:pointer}.hcbot-confirm.danger{background:linear-gradient(135deg,#b42318,#7a271a)}.hcbot-cancel{border:1.5px solid var(--hc-pop-line);border-radius:99px;padding:10px 18px;background:transparent;color:var(--hc-pop-ink);font:inherit;font-weight:850;cursor:pointer}.hcbot-confirm:disabled,.hcbot-cancel:disabled{opacity:.55;cursor:default}.hcbot-note{margin-top:10px;padding-top:9px;border-top:1px solid var(--hc-pop-line);color:var(--hc-pop-sub);font-size:.82rem;line-height:1.5}
 .hcbot-typing{display:inline-flex;gap:5px;padding:14px 16px}
@@ -37005,8 +37005,8 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         <h2 id="hcBotTitle">AJ</h2>
         <label class="hcbot-sr" for="hcProModel" style="position:absolute;left:-9999px">AJ model</label>
         <select id="hcProModel" aria-label="AJ model">
+          <option value="smart" selected>AJ Smart</option>
           <option value="fast">AJ Fast</option>
-          <option value="smart">AJ Smart</option>
         </select>
       </span>
       <span style="flex:1 1 auto"></span>
@@ -37052,9 +37052,11 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
    Order of answers: safety first, then database actions, then
    handbook guidance only when the question clearly asks about the
    handbook, placement, tasks or account. Every other question is a
-   general question: AJ cloud answers it and internet search through
-   the chatbot-search Edge Function adds sources, with a direct
-   Wikipedia and DuckDuckGo fallback if the function is unavailable.
+   general question and AJ Smart answers it from the model first, in
+   a natural conversational way, with no search and no source cards.
+   Internet search runs only for current, local, price, law, date or
+   explicitly sourced questions, and AJ then writes the answer in its
+   own words with small source links at the end.
    One shared word never turns a general question into a handbook
    answer, and client details are never added by the handbook. */
 (function(){
@@ -37349,13 +37351,14 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     });
     bubble.appendChild(wrap);
   }
+  /* Small source links at the end of a searched answer only.
+     No snippet cards: AJ writes the answer in its own words. */
   function addSources(bubble,sources){
     (sources||[]).slice(0,4).forEach(function(src){
       if(!src||!src.url||!/^https?:\/\//i.test(src.url))return;
       var a=document.createElement('a');
       a.className='hcbot-src';a.href=src.url;a.target='_blank';a.rel='noopener';
-      var b=document.createElement('b');b.textContent=clean(src.title)||src.url;a.appendChild(b);
-      if(src.snippet){var s=document.createElement('span');s.textContent=clean(src.snippet).slice(0,220);a.appendChild(s);}
+      var b=document.createElement('b');b.textContent=(clean(src.title)||src.url).slice(0,60);a.appendChild(b);
       var small=document.createElement('small');
       try{small.textContent=new URL(src.url).hostname.replace(/^www\./,'');}catch(e){small.textContent=src.url;}
       a.appendChild(small);
@@ -37376,9 +37379,18 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       /\bverify before using this in assessment\b/i,
       /\bcloud unavailable, answering locally\b/i,
       /\bcloud with local fallback\b/i,
-      /\blocal fallback\b/i
+      /\blocal fallback\b/i,
+      /^\s*(general knowledge|internet sources|from the internet|from wikipedia)\s*[:.]/i
     ];
-    var out=String(text||'').split('\n').map(function(line){
+    var rawLines=String(text||'').split('\n');
+    for(var li=0;li<rawLines.length;li++){
+      if(/^\s*#{0,3}\s*(sources|references)\s*:?\s*$/i.test(rawLines[li])){
+        rawLines=rawLines.slice(0,li);break;
+      }
+    }
+    var out=rawLines.map(function(line){
+      line=line.replace(/^\s*as an ai( language model)?[,]?\s*/i,'')
+        .replace(/^\s*according to wikipedia[,]?\s*/i,'');
       var cut=line.length;
       starts.forEach(function(re){
         var m=line.match(re);
@@ -37870,11 +37882,58 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       return 'Australia states and territories and their capital cities total land area';
     return query;
   }
+  /* Conversational questions go to the model, even when they mention
+     placement or a supervisor. Advice, feelings, opinions, writing,
+     study help, explanations and brainstorming are answered like a
+     helpful assistant would, not from a handbook page or a search
+     result. Clear handbook lookups still stay handbook first. */
+  function ajConversational(q){
+    if(/\b(handbook|week \d|module \d|my task|my tasks|timesheet|unlock|locked|submit|log in|login|password|certificate|feedback on my|submitted|ashwin email|admin email|phone number|contact details)\b/.test(q)&&
+       !/\b(stressed|anxious|overwhelmed|nervous|worried|burnout|should i|what should i do|advice|write|draft|email to)\b/.test(q))
+      return false;
+    if(/^(open|go to|show|take me to|find)\b/.test(q))return false;
+    if(/\b(stressed|stress|anxious|anxiety|overwhelmed|nervous|worried|burnout|exhausted|lonely|frustrated|scared|afraid|cope|coping|self care|confidence|motivation|motivated)\b/.test(q))return true;
+    if(/\b(should i|what should i do|do you think|your opinion|advice|advise|recommend|pros and cons|is it better|which is better|help me decide)\b/.test(q))return true;
+    if(/\b(write|draft|compose|rewrite|improve|polish|brainstorm|ideas for|give me ideas)\b/.test(q))return true;
+    if(/\b(explain|teach me|help me understand|difference between|how does|why does|why do|examples of|what does .* mean)\b/.test(q)&&
+       !/\b(handbook|week \d|module \d|my task|timesheet|unlock)\b/.test(q))return true;
+    if(/\b(i feel|i am feeling|im feeling|i m feeling|feeling)\b/.test(q))return true;
+    return false;
+  }
+  /* Search only when the answer can change or must be sourced:
+     current events, news, weather, prices, laws, dates, local
+     details, or when the user asks for sources or the latest.
+     Everything else is answered from the model first. */
+  function ajNeedsSearch(question,q){
+    q=q||norm(question);
+    if(/\b(search the internet|search online|google|look it up online|internet search|with sources|cite|sources for|latest|most recent|up to date|current guidelines)\b/.test(q))return true;
+    if(ajConversational(q))return false;
+    if(/\b(my (current |next )?(week|module|task|tasks|timesheet)|current week|current module|handbook|unlock|certificate|feedback)\b/.test(q))return false;
+    if(/\b(news|headlines|breaking|weather|forecast|temperature (today|tomorrow|in)|rain (today|tomorrow))\b/.test(q))return true;
+    if(/\b(today|tonight|tomorrow|this week|this weekend|right now|currently|current)\b/.test(q)&&
+       /\b(who|what|when|where|price|cost|open|closed|happening|news|weather|score|rate|law|rule|minister|prime minister|president)\b/.test(q))return true;
+    if(/\b(price|cost|how much (is|does|do|for)|ticket|rent|fee|fees|fare|exchange rate|interest rate|salary|wage|pay rate)\b/.test(q)&&
+       !/\b(explain|difference|mean|concept|theory)\b/.test(q))return true;
+    if(/\b(law|legislation|legal requirement|regulation|regulations|act \d{4}|penalty|fine for|is it legal|mandatory reporting|reportable conduct)\b/.test(q))return true;
+    if(/\b(when is|when does|what date|deadline|closing date|public holiday|opening hours|what time does .* (open|close))\b/.test(q))return true;
+    if(/\b(near me|in melbourne|in victoria|in clayton|address of|phone number of|how to get to)\b/.test(q)&&
+       /\b(where|address|phone|open|hours|near|get to|located)\b/.test(q))return true;
+    if(/\b(who is the (current )?(prime minister|premier|minister|president|ceo)|population of|score|who won|election)\b/.test(q))return true;
+    return false;
+  }
   function generalInstruction(question){
     var q=norm(question);
-    var extra='Answer the question asked directly. If the wording is ambiguous, cover the main meaning first and mention the other meaning briefly.';
-    if(/\b(areas|regions)\b/.test(q)&&/\baustralia\b/.test(q))
-      extra='The user is asking about the areas of Australia. List the six states and two mainland territories with their capital cities, and briefly note the total land area.';
+    var extra='Answer the exact question asked, direct answer first, then a clear explanation with an example or steps where that helps. Write a complete answer in a natural tone, a few short paragraphs or a tidy list, not a one line summary. If the wording is ambiguous, cover the main meaning first and mention the other meaning briefly. Ask a follow up question only if it genuinely helps.';
+    if(/\b(areas|regions|states|territories)\b/.test(q)&&/\baustralia\b/.test(q))
+      extra='The user is asking about the areas of Australia, in their own words. Explain it naturally like a person would: Australia is one country made up of six states and two mainland territories, name each with its capital city in a tidy list, note roughly how big the country is overall, and add one or two useful contrasts, for example Western Australia being the largest state and Tasmania the smallest, and most people living along the east and south east coast. Do not sound like an encyclopedia entry.';
+    else if(/\b(stressed|anxious|overwhelmed|nervous|worried|burnout|cope|coping)\b/.test(q))
+      extra='The user is feeling stressed or anxious. Be warm and human first, normalise the feeling in one or two sentences, then give practical steps they can actually do today and this week, in a short list. Mention talking to their supervisor or a trusted person early if it keeps building. Do not give medical advice or a diagnosis, and do not turn this into a handbook summary.';
+    else if(/\b(email|letter|message)\b/.test(q)&&/\b(write|draft|compose)\b/.test(q))
+      extra='Give a ready to use draft first, not advice about writing. For an email include a subject line, a polite greeting, short clear paragraphs, a specific ask or next step, and a professional sign off. Use [brackets] only for personal details the user must fill in, such as their name or a date. After the draft, one short line offering a shorter or more formal version is enough.';
+    else if(/\b(explain|teach|understand|difference between|how does|why does)\b/.test(q))
+      extra='Explain it step by step in plain Australian English, starting with the simple answer, then how it works, then a real life example. Define any jargon the first time you use it. Finish with the one thing worth remembering.';
+    else if(/\b(should i|what should i do|advice|recommend|do you think|pros and cons)\b/.test(q))
+      extra='Give a clear recommendation first with your reasoning, then the main options or trade offs, then the practical next step. Be honest about uncertainty instead of sitting on the fence with vague filler.';
     return extra;
   }
 
@@ -37914,7 +37973,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       },
       body:JSON.stringify({
         query:query,
-        context:'Answer the exact question asked from the search sources, in plain Australian English. Do not steer general questions to a handbook, placement or social work unless the question asks about that.',
+        context:'Answer the exact question asked from the search sources, in your own words, in plain Australian English. Direct answer first, then explanation. Do not copy source or Wikipedia wording, do not label the answer, and do not steer general questions to a handbook, placement or social work unless the question asks about that.',
         role:role(),
         program:role()==='bcs'?'Bachelor of Community Services':(role()==='admin'?'Admin':'Social Work')
       })
@@ -37929,7 +37988,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       }).filter(function(s){return /^https?:\/\//i.test(s.url);});
       if(!answer&&sources.length)answer=sources[0].snippet||sources[0].title;
       if(!answer)throw new Error('empty');
-      return {answer:answer,sources:sources};
+      return {answer:answer,sources:sources,synthesized:true};
     });
   }
   function stripHTML(v){
@@ -37943,7 +38002,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       encodeURIComponent(auQuery),{},12000)
       .then(function(res){return res.ok?res.json():null;})
       .then(function(data){
-        var rows=data&&data.query&&data.query.search?data.query.search:[];
+        var rows=data&&data.query&&data.query.search?data.query.search.slice(0,2):[];
         return rows.map(function(r){
           return {title:r.title,
             url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(r.title.replace(/ /g,'_')),
@@ -37971,18 +38030,86 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         if(s&&s.url&&!seen[s.url]){seen[s.url]=true;sources.push(s);}
       });
       if(!sources.length)throw new Error('no public results');
-      var lead=sources.filter(function(s){return s.snippet&&s.snippet.length>60;})[0]||sources[0];
-      return {answer:lead.snippet||lead.title,sources:sources.slice(0,4)};
+      var lead=sources.filter(function(s){return s.snippet&&s.snippet.length>60&&!/wikipedia\.org/i.test(s.url);})[0]||
+        sources.filter(function(s){return s.snippet&&s.snippet.length>60;})[0]||sources[0];
+      return {answer:lead.snippet||lead.title,sources:sources.slice(0,4),synthesized:false};
     });
   }
-  function internetAnswer(query,handbookLinks){
+  /* Searched questions only: search runs first, then AJ Smart
+     writes the answer in its own words from those sources, with
+     small source links at the end. Source text is never dumped
+     as the answer. If synthesis is unavailable, an already
+     summarised search answer is used, or a short trimmed lead
+     with its links, never a full encyclopedia extract. */
+  function searchedAnswer(question,handbookLinks){
+    var query=searchQueryFor(question);
     return viaEdgeFunction(query).catch(function(){return viaPublicSearch(query);})
       .then(function(result){
-        botSay(result.answer,handbookLinks,result.sources);
+        var sources=(result.sources||[]).slice(0,4);
+        var sourceText=sources.map(function(s,i){
+          return '['+(i+1)+'] '+s.title+' ('+s.url+')'+(s.snippet?': '+clean(s.snippet).slice(0,500):'');
+        }).join('\n');
+        var instruction='This question needed current or sourced information, so search results are provided below. '+
+          'Write the answer yourself in your own words: direct answer first, then the useful detail, in a natural tone. '+
+          'Do not copy the wording below, do not quote Wikipedia, do not add a source list or label the answer, '+
+          'small source links are shown under your answer automatically. If the sources disagree or look out of date, say so plainly.\n\nSearch results:\n'+sourceText;
+        return cloudAnswer(question,instruction,{search:true}).then(function(cloud){
+          return streamSay(cloud.answer,handbookLinks||[],sources);
+        }).catch(function(){
+          if(result.synthesized&&result.answer)
+            return streamSay(result.answer,handbookLinks||[],sources);
+          var lead=clean(result.answer||'');
+          var sentences=lead.match(/[^.!?]+[.!?]+/g)||[];
+          var short=sentences.slice(0,2).join(' ').trim()||lead.slice(0,320);
+          return streamSay((short?short+'\n\n':'')+
+            'I could not write a full answer from the sources just now, so the source links below are the best place to check the detail.',
+            handbookLinks||[],sources);
+        });
       },function(){
-        botSay('Internet search is not answering right now. Check your connection and try again, or ask the question in shorter words.',
-          handbookLinks||[]);
+        /* Search failed: still answer from the model, and be honest
+           that it may not be current, instead of showing nothing. */
+        return cloudAnswer(question,'Search was unavailable for this question, which may need current information. Answer from what you know, direct answer first, and plainly note that details such as prices, dates or rules may have changed and are worth checking.',{search:true})
+          .then(function(cloud){return streamSay(cloud.answer,handbookLinks||[],[]);})
+          .catch(function(){
+            botSay('I could not reach AJ or search just now. Check your connection and try again in a moment.',
+              handbookLinks||[]);
+          });
       });
+  }
+  function internetAnswer(query,handbookLinks){
+    return searchedAnswer(query,handbookLinks);
+  }
+  /* If the model is unreachable, a conversational question still
+     gets a human answer for the common cases, never a Wikipedia
+     extract. Everything else asks for a retry, honestly. */
+  function ajLocalFallback(question,handbookLinks){
+    var q=norm(question);
+    if(/\b(stressed|anxious|overwhelmed|nervous|worried|burnout)\b/.test(q)){
+      return streamSay('That feeling before placement is very common, and it does not mean you are not ready. It usually means you care about doing well.\n\n'+
+        'For today:\n'+
+        '- Slow your breathing for a minute: breathe in for 4, hold for 4, breathe out for 6. Repeat it a few times.\n'+
+        '- Write down the one thing worrying you most, and one small step for it. A named worry is easier to carry than a vague one.\n'+
+        '- Prepare the basics tonight: clothes, bag, transport and arrival time, so the morning asks less of you.\n'+
+        '- Get some air and a proper break, and go easy on caffeine if your mind is racing.\n\n'+
+        'This week, tell your supervisor early if the load feels heavy. Supervisors expect nerves from students and would much rather hear it from you than guess. You do not have to prove yourself on day one: arriving on time, listening well and asking good questions is a strong start.\n\n'+
+        'If stress ever feels unsafe or overwhelming, call Lifeline any time on 13 11 14.',
+        handbookLinks||[]);
+    }
+    if(/\b(areas|regions|states|territories)\b/.test(q)&&/\baustralia\b/.test(q)){
+      return streamSay('Australia is one big country made up of six states and two mainland territories, each with its own capital city:\n\n'+
+        '- **New South Wales**, capital Sydney\n'+
+        '- **Victoria**, capital Melbourne\n'+
+        '- **Queensland**, capital Brisbane\n'+
+        '- **Western Australia**, capital Perth\n'+
+        '- **South Australia**, capital Adelaide\n'+
+        '- **Tasmania**, capital Hobart, the island state below the mainland\n'+
+        '- **Australian Capital Territory**, capital Canberra, which is also the national capital\n'+
+        '- **Northern Territory**, capital Darwin\n\n'+
+        'The whole country covers about 7.7 million square kilometres, so distances are huge: Western Australia alone is the largest state, while Tasmania is the smallest. Most people live along the east and south east coast, in and around Sydney, Melbourne and Brisbane, and the middle of the country is mostly dry outback with very few people.',
+        handbookLinks||[]);
+    }
+    return streamSay('I could not reach AJ just now, so I will not guess at that one. Check your connection and ask me again in a moment, and I will answer it properly.',
+      handbookLinks||[]);
   }
 
   function handbookSearch(query){
@@ -39676,7 +39803,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         'Create quiz about confidentiality\n'+
         'Reset password for Ajaya, or Reset device for Ajaya\n'+
         'Delete account for a student\n\n'+
-        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Tap the plus button for Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your library, run JavaScript, calculate, plan with a checklist, and listen to answers. Image generation is not available yet.\n\n'+
+        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks. AJ Smart answers by default, in a natural way, and searches only when a question needs current information. Tap the plus button for Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your library, run JavaScript, calculate, plan with a checklist, and listen to answers. Image generation is not available yet.\n\n'+
         'I always show you what I am about to do and wait for Confirm. I can also answer handbook questions and search the internet with sources.');
     }else if(ajIsStudent()){
       botSay('I can do these tasks for you. Just tell me in plain words:\n\n'+
@@ -39687,7 +39814,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         'Create a student handbook\n'+
         'Create a document about confidentiality\n'+
         'Search the internet for NDIS Practice Standards\n\n'+
-        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks, with AJ Fast or AJ Smart. Tap the plus button for Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your library, run JavaScript, calculate, plan with a checklist, and listen to answers. Image generation is not available yet.\n\n'+
+        'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks. AJ Smart answers by default, in a natural way, and searches only when a question needs current information. Tap the plus button for Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your library, run JavaScript, calculate, plan with a checklist, and listen to answers. Image generation is not available yet.\n\n'+
         'I can also answer handbook questions about tasks, timesheet, documents, quizzes and surveys. Admin tasks, like unlocking weeks or giving feedback, stay with Admin.');
     }else{
       botSay('Log in first, then I can do tasks for your role. Students can plan, draft writing, summarise and create documents. Admin can also give feedback, invite students, approve students, unlock tasks and post announcements.');
@@ -39799,18 +39926,23 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
   /* ---------- AJ platform ----------
      Clean Chat with automatic intent, model choice, files, data, code,
      calculator, planner and voice, inside the handbook.
-     AJ Fast and AJ Smart call the AJ cloud Worker when it answers
-     and fall back to local handbook tools when it does not.
+     AJ Smart is the default model and answers general questions
+     from the model first, like a helpful assistant. AJ Fast stays
+     available in the model picker for anyone who chooses it.
      Handbook actions
      still ask for Confirm before anything is saved. */
   var AJ_WORKER='https://aj-ai.parashthp2059.workers.dev/chat';
   /* Clean Chat only: no mode chips. AJ infers research, writing,
      code, data, planning or a multi step task from the prompt. */
-  var proIntent='chat',proModel='fast',proCloud=null;
+  var proIntent='chat',proModel='smart',proCloud=null;
   var proPrefs=null,proPrefsKey='';
   var proAttachments=[],proSentAttach=[],proLastQuestion='',proRawQuestion='';
   function proDefaultPrefs(){
-    return {feedback:[],checklists:{},model:'fast'};
+    return {feedback:[],checklists:{},model:'smart',modelChosen:false};
+  }
+  function paintProStatus(){
+    var sel=document.getElementById('hcProModel');
+    if(sel&&sel.value!==proModel)sel.value=proModel;
   }
   function loadPro(){
     var key=accountKey();
@@ -39822,7 +39954,11 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       if(parsed&&typeof parsed==='object'){
         proPrefs.feedback=Array.isArray(parsed.feedback)?parsed.feedback.slice(-50):[];
         proPrefs.checklists=parsed.checklists&&typeof parsed.checklists==='object'?parsed.checklists:{};
-        proPrefs.model=parsed.model==='smart'?'smart':'fast';
+        /* Smart is the default now. An older saved Fast value was
+           the old default, not a choice, so it moves to Smart.
+           Fast only sticks when the user picked it themselves. */
+        proPrefs.modelChosen=!!parsed.modelChosen;
+        proPrefs.model=(parsed.modelChosen&&parsed.model==='fast')?'fast':'smart';
       }
     }catch(e){}
     proModel=proPrefs.model;
@@ -40003,15 +40139,31 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       return 'Attached file: '+a.name+'\n'+a.text.slice(0,6000);
     }).join('\n\n').slice(0,12000);
   }
-  function cloudAnswer(question,instruction){
+  var AJ_SYSTEM='You are AJ, a helpful personal assistant for Holistic Circle students and Admin. '+
+    'Answer like ChatGPT, Claude or Muse would: warm, clear, practical and natural, in plain Australian English with Australian context where it matters. '+
+    'Give the direct answer first, then the explanation, examples or steps that make it useful. '+
+    'Be complete rather than brief: most questions deserve a few short paragraphs or a tidy list, not a one line summary or an encyclopedia extract. '+
+    'Match the length to the question: a simple fact can be short, while advice, writing help, study help and explanations should be thorough. '+
+    'For a writing request, give a ready to use draft first, with [brackets] only where personal details are needed. '+
+    'For feelings or stress, be empathetic first, then practical. '+
+    'Ask a follow up question only when it genuinely helps. '+
+    'No vague filler, no repeating the question back, no "As an AI", no "general knowledge" or "internet sources" labels, and no source list unless sources were searched for this answer. '+
+    'Do not mention Holistic Circle, placement, tasks or the handbook unless the user asks about them or it is directly relevant. '+
+    'Never ask for or repeat client details. If you are unsure, or something may have changed, say so plainly instead of inventing facts. '+
+    'Use simple markdown only where it helps readability: short headings, bold and lists.';
+  function cloudAnswer(question,instruction,opts){
     loadPro();
+    var useSearch=!!(opts&&opts.search);
     var body={
-      model:proModel,mode:proIntent,
+      model:proModel||'smart',mode:proIntent,
       messages:proContextMessages(question),
       attachment:attachText(),
       images:proSentAttach.filter(function(a){return a.dataUrl;})
         .map(function(a){return {name:a.name,image:a.dataUrl};}),
-      context:'You are AJ. Answer the question the user actually asked, directly and in plain Australian English. General knowledge, geography, history, science, maths, language and creative questions are answered from general knowledge and the internet, not from a handbook. Only mention Holistic Circle, placement, tasks or handbook sections when the user asks about them. Never ask for or repeat client details.'+(instruction?' '+instruction:'')
+      system:AJ_SYSTEM,
+      instruction:instruction||'',
+      style:'conversational',detail:'complete',search:useSearch,
+      context:AJ_SYSTEM+(instruction?' '+instruction:'')
     };
     return fetchJSON(AJ_WORKER,{
       method:'POST',
@@ -40041,9 +40193,11 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       throw err;
     });
   }
-  function cloudOrLocal(question,localFn,note){
-    return cloudAnswer(question).then(function(result){
-      return streamSay(result.answer,[],result.sources);
+  function cloudOrLocal(question,localFn,instruction){
+    return cloudAnswer(question,instruction||generalInstruction(question)).then(function(result){
+      /* Model first answers carry no source cards. Sources only
+         appear when a question was actually searched. */
+      return streamSay(result.answer,[],[]);
     }).catch(function(){
       return localFn();
     });
@@ -40359,7 +40513,9 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     var topic=clean(question.replace(/^(deep research|research|investigate|report on)\s*(on|about|for)?\s*/i,''))
       .replace(/[?.]$/,'')||question;
     return cloudAnswer('Deep research report with sources on: '+topic+
-      '. Structure: summary, key findings, evidence, different views, gaps, practical next steps for a placement student in Victoria, Australia. Cite sources.')
+      '. Structure: summary, key findings, evidence, different views, gaps, practical next steps for a placement student in Victoria, Australia.',
+      'Write this in your own words like a thoughtful research assistant, direct summary first. Do not copy encyclopedia wording and do not add a source list in the text, small source links are shown under the answer.',
+      {search:true})
       .then(function(result){
         return streamSay('Deep Research: '+topic+'\n\n'+result.answer,[],result.sources);
       }).catch(function(){
@@ -40397,7 +40553,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         var polished=ajPolish(supplied);
         return streamSay('Here is your improved writing ('+clean(polished).split(' ').length+
           ' words). Your meaning is unchanged:\n\n'+polished);
-      });
+      },'Improve the supplied writing and return the improved version first, keeping the meaning and the writer voice. Then, in two or three short lines, say what you changed and why. Keep client names and details out.');
     }
     return cloudOrLocal(question,function(){
       var topic=clean(question.replace(/^(write|draft|create|compose)\s+(a|an|the)?\s*/i,''))
@@ -40419,7 +40575,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         '## Main points\n- First point, with one specific example.\n- Second point, linked to ethics or professional standards.\n- Third point, with what you learned or recommend.\n\n'+
         '## Closing\nName the next step and who will do it.\n\n'+
         'Paste your draft after Improve: and I will polish it.');
-    });
+    },generalInstruction(question)+' The draft itself is the answer. Do not give a structure to fill in instead of writing it, and do not search or cite sources for a writing request.');
   }
 
   /* ---------- attachments ---------- */
@@ -40833,9 +40989,8 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     var calc=calcTry(question,q);
     if(calc)return calc;
     if(/^(run|execute)\b/.test(q)&&extractCode(proRawQuestion||question))return codeAnswer(question,q);
-    if(/\b(latest|breaking|current|today|tonight|this week|weather|forecast|news|headlines)\b/.test(q)&&
-       !handbookIntent(q))
-      return internetAnswer(searchQueryFor(question),[]);
+    if(ajNeedsSearch(question,q)&&!handbookIntent(q))
+      return searchedAnswer(question,[]);
     if(proIntent==='research'){
       if(handbookIntent(q)&&!/^(deep research|research report)\b/.test(q)&&
          !/\b(search the internet|search online|google|look it up online|internet search)\b/.test(q))
@@ -40864,48 +41019,32 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
   (function wireModel(){
     var modelSel=document.getElementById('hcProModel');
     if(modelSel)modelSel.addEventListener('change',function(){
-      proModel=modelSel.value==='smart'?'smart':'fast';
+      loadPro();
+      proModel=modelSel.value==='fast'?'fast':'smart';
+      if(proPrefs)proPrefs.modelChosen=true;
       savePro();paintProStatus();
       if(noteEl)noteEl.textContent='';
     });
   })();
 
 
-  /* General questions: AJ cloud writes the answer and internet
-     search runs beside it for sources. Current questions go to
-     internet search first. Handbook links only ride along when
-     directly relevant, never as the answer. */
+  /* General questions: AJ Smart answers from the model first, in
+     a natural conversational way, with no search and no source
+     cards. Search runs only for current, local, price, law, date
+     or explicitly sourced questions, and then AJ writes the
+     answer in its own words with small source links at the end.
+     Handbook links only ride along when directly relevant. */
   function generalAnswer(question,relatedLinks){
     var q=norm(question);
-    var query=searchQueryFor(question);
-    if(/\b(latest|breaking|current|today|tonight|this week|weather|forecast|news|headlines)\b/.test(q))
-      return internetAnswer(query,relatedLinks||[]);
-    var searchPromise=viaEdgeFunction(query)
-      .catch(function(){return viaPublicSearch(query);})
-      .then(function(r){return r;},function(){return null;});
-    var cloudPromise=cloudAnswer(question,generalInstruction(question))
-      .then(function(r){return r;},function(){return null;});
-    var cloudCapped=Promise.race([cloudPromise,
-      new Promise(function(resolve){
-        setTimeout(function(){resolve(null);},22000);
-      })]);
-    return Promise.all([searchPromise,cloudCapped]).then(function(parts){
-      var search=parts[0],cloud=parts[1];
-      if(cloud&&cloud.answer)
-        return streamSay(cloud.answer,relatedLinks||[],
-          search&&search.sources&&search.sources.length?search.sources:cloud.sources);
-      if(search&&search.answer){
-        botSay(search.answer,relatedLinks||[],search.sources);
-        return null;
-      }
-      return cloudPromise.then(function(lateCloud){
-        if(lateCloud&&lateCloud.answer)
-          return streamSay(lateCloud.answer,relatedLinks||[],lateCloud.sources);
-        botSay('I could not reach AJ cloud or internet search just now. Check your connection and try again.',
-          relatedLinks||[]);
-        return null;
+    if(ajNeedsSearch(question,q))
+      return searchedAnswer(question,relatedLinks||[]);
+    return cloudAnswer(question,generalInstruction(question),{search:false})
+      .then(function(cloud){
+        return streamSay(cloud.answer,relatedLinks||[],[]);
+      })
+      .catch(function(){
+        return ajLocalFallback(question,relatedLinks||[]);
       });
-    });
   }
 
   function ask(raw){
@@ -41029,7 +41168,10 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       return;
     }
     var wantsInternet=/\b(search the internet|search online|google|look it up online|internet search)\b/.test(q);
-    var hbIntent=!wantsInternet&&handbookIntent(q);
+    /* Advice, feelings, opinions and explanations go to AJ Smart
+       even when they mention placement or a supervisor, so a
+       stressed student gets a human answer, not a handbook page. */
+    var hbIntent=!wantsInternet&&!ajConversational(q)&&handbookIntent(q);
     var faq=hbIntent?faqMatch(q):null;
     if(faq){
       finish().then(function(){
@@ -41067,9 +41209,10 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         botSay('I could not find that in your handbook. Check the section name or task wording, or ask Ashwin or Admin and they will point you the right way.',hbLinks);
       });
     }else{
-      /* General question: AJ cloud plus internet search with
-         sources. A handbook link rides along only when directly
-         relevant, and the answer never says From your handbook. */
+      /* General question: AJ Smart answers from the model first.
+         Search only runs when the question needs current or
+         sourced information. A handbook link rides along only
+         when directly relevant. */
       done=generalAnswer(question,relatedHandbookLink(results,question));
     }
     /* Keep the typing dots up while the search runs. */
