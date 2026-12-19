@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.40">
+<meta name="hc-build" content="20261218.41">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -4524,7 +4524,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <form id="loginForm" autocomplete="off" novalidate>
           <div class="auth-field">
             <label for="loginEmail" id="loginIdLabel">Email</label>
-            <input id="loginEmail" name="hc-student-email" type="email" inputmode="email" autocomplete="off" data-lpignore="true" autocapitalize="none" spellcheck="false" required>
+            <input id="loginEmail" name="hc-student-email" type="email" inputmode="email" autocomplete="off" data-lpignore="true" autocapitalize="none" spellcheck="false" placeholder="" required>
           </div>
           <div class="auth-field">
             <label for="loginPassword">Password</label>
@@ -4553,7 +4553,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <form id="forgotForm" hidden novalidate>
           <div class="auth-field">
             <label for="forgotEmail">Email</label>
-            <input id="forgotEmail" name="email" type="text" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" required>
+            <input id="forgotEmail" name="email" type="text" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="" required>
           </div>
           <p class="auth-msg" id="forgotMsg" aria-live="polite"></p>
           <button type="submit" class="entry-btn" id="forgotBtn">Send reset email <span aria-hidden="true">→</span></button>
@@ -6509,7 +6509,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     <form id="inviteStudentsForm" novalidate>
       <div class="auth-field">
         <label for="inviteEmails">Student email</label>
-        <textarea class="bulk-emails" id="inviteEmails" name="inviteEmails" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" rows="1" aria-describedby="inviteEmailsHint inviteCount"></textarea>
+        <textarea class="bulk-emails" id="inviteEmails" name="inviteEmails" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" rows="1" placeholder="" aria-describedby="inviteEmailsHint inviteCount"></textarea>
         <p class="auth-hint" id="inviteEmailsHint">Maximum 30 at a time</p>
         <p class="bulk-count" id="inviteCount" aria-live="polite">No emails yet.</p>
         <div class="bulk-invalid" id="inviteInvalid" hidden></div>
@@ -6537,7 +6537,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         </div>
         <div class="auth-field">
           <label for="newAdminUsername">Username</label>
-          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" required>
+          <input id="newAdminUsername" name="adminUsername" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="" required>
           <p class="auth-hint">Made automatically from the first name. You can edit it. If that username is already in use, a number is added. The Admin logs in with this exact username.</p>
         </div>
         <div class="auth-field">
@@ -21397,7 +21397,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var input=document.createElement('input');
       input.id='accountEmail-'+p.id;
       input.type='text';input.autocomplete='off';input.autocapitalize='none';
-      input.spellcheck=false;input.inputMode='email';
+      input.spellcheck=false;input.inputMode='email';input.placeholder='';
       input.value='';
       input.setAttribute('data-account-email-input','');
       field.appendChild(input);
