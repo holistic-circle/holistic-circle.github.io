@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.47">
+<meta name="hc-build" content="20261218.48">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -36978,6 +36978,52 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
   overflow-wrap:break-word;max-width:100%}
 .msg-thread-txt .msg-thread-name-line{flex-wrap:wrap}
 .msg-enc-bar{flex-wrap:wrap}
+/* Build .48 fix: Announcements chat header never wraps letter by
+   letter at narrow width. Title and subtitle wrap as whole words on
+   normal horizontal lines, the avatar and action icons shrink first
+   so they cannot squeeze the title lane, and the panel stays inside
+   the screen. */
+#section-announcements .msg-shell,#section-announcements .msg-main{
+  min-width:0;max-width:100%;box-sizing:border-box}
+#section-announcements .msg-thread-head{
+  display:flex;flex-wrap:nowrap;align-items:center;min-width:0;
+  max-width:100%;box-sizing:border-box}
+#section-announcements .msg-thread-head .msg-back,
+#section-announcements .msg-thread-head #msgThreadAva,
+#section-announcements .msg-thread-head .msg-head-icon{
+  flex:0 0 auto;min-width:0}
+#section-announcements .msg-thread-head #msgThreadAva{display:flex}
+#section-announcements .msg-thread-id{
+  flex:1 1 auto;min-width:0;max-width:100%;box-sizing:border-box}
+#section-announcements .msg-thread-txt .msg-thread-name-line{
+  display:flex;flex-wrap:nowrap;align-items:center;gap:3px;
+  min-width:0;max-width:100%}
+#section-announcements .msg-thread-txt strong,
+#section-announcements .msg-thread-txt #msgThreadSub,
+#section-announcements .ann-toolbar-txt strong,
+#section-announcements .ann-toolbar-txt span{
+  white-space:normal;word-break:normal;overflow-wrap:normal;
+  hyphens:none;min-width:0;max-width:100%}
+#section-announcements .msg-thread-txt strong{flex:0 1 auto}
+#section-announcements .msg-thread-txt #msgThreadSub{display:block}
+#section-announcements .msg-thread-chev{flex:0 0 auto}
+@media(max-width:640px){
+  #section-announcements .msg-thread-head{gap:6px;padding:7px 8px}
+  #section-announcements .msg-thread-ava{flex-basis:32px;width:32px;height:32px}
+  #section-announcements .msg-thread-head .msg-back,
+  #section-announcements .msg-thread-head .msg-head-icon{
+    flex-basis:32px;width:32px;height:32px}
+  #section-announcements .msg-thread-id{padding:3px 4px}
+}
+@media(max-width:420px){
+  #section-announcements .msg-thread-head{gap:4px;padding:6px 6px}
+  #section-announcements .msg-thread-ava{flex-basis:30px;width:30px;height:30px}
+  #section-announcements .msg-thread-head .msg-back,
+  #section-announcements .msg-thread-head .msg-head-icon{
+    flex-basis:30px;width:30px;height:30px}
+  #section-announcements .msg-thread-txt strong{font-size:.9rem}
+  #section-announcements .msg-thread-txt #msgThreadSub{font-size:.74rem}
+}
 html{scroll-padding-bottom:120px}
 main{padding-bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(max-width:1100px){
