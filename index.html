@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.43">
+<meta name="hc-build" content="20261218.44">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -36752,6 +36752,23 @@ html[data-theme="black"] .hcbot-link{color:#fff;border-color:#888}
 .hcbot-src b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
 .hcbot-src span{display:none}
 .hcbot-src small{color:var(--purple2);font-size:.72rem;font-weight:700;overflow-wrap:anywhere}
+.hcpro-link{color:var(--purple2);font-weight:700;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+html[data-theme-mode="dark"] .hcpro-link{color:#d8b4fe}
+.hcyt-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.hcyt-card{display:flex;gap:12px;align-items:flex-start;padding:10px;border:1px solid var(--hc-pop-line);border-radius:16px;background:var(--hc-pop-bg);color:var(--hc-pop-ink);text-decoration:none}
+.hcyt-card:hover{background:var(--hc-pop-hover)}
+.hcyt-thumb{position:relative;flex:0 0 124px;width:124px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,var(--purple2),var(--purple));align-self:center}
+.hcyt-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.hcyt-thumb .hcyt-play{position:absolute;inset:0;display:grid;place-items:center}
+.hcyt-thumb .hcyt-play i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.62);color:#fff;font-style:normal}
+.hcyt-thumb .hcyt-play svg{width:16px;height:16px;fill:#fff;margin-left:2px}
+.hcyt-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hcyt-title{font-weight:850;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hcyt-artist{font-size:.86rem;color:var(--hc-pop-sub);line-height:1.35}
+.hcyt-why{font-size:.88rem;line-height:1.45}
+.hcyt-watch{margin-top:auto;padding-top:5px;font-size:.84rem;font-weight:850;color:var(--purple2)}
+html[data-theme-mode="dark"] .hcyt-watch{color:#d8b4fe}
+@media(max-width:520px){.hcyt-thumb{flex-basis:84px;width:84px}.hcyt-card{gap:10px;padding:9px}}
 html[data-theme-mode="dark"] .hcbot-src small{color:#d8b4fe}
 .hcbot-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.hcbot-confirm{border:0;border-radius:99px;padding:10px 20px;background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;font:inherit;font-weight:900;cursor:pointer}.hcbot-confirm.danger{background:linear-gradient(135deg,#b42318,#7a271a)}.hcbot-cancel{border:1.5px solid var(--hc-pop-line);border-radius:99px;padding:10px 18px;background:transparent;color:var(--hc-pop-ink);font:inherit;font-weight:850;cursor:pointer}.hcbot-confirm:disabled,.hcbot-cancel:disabled{opacity:.55;cursor:default}.hcbot-note{margin-top:10px;padding-top:9px;border-top:1px solid var(--hc-pop-line);color:var(--hc-pop-sub);font-size:.82rem;line-height:1.5}
 .hcbot-typing{display:inline-flex;gap:5px;padding:14px 16px}
@@ -37154,7 +37171,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       return m.role==='own';}).length===0)
       chat.title=clean(text).slice(0,60)||chat.title;
     chat.messages.push({role:kind,text:redactSecrets(text).slice(0,8000),
-      links:(links||[]).slice(0,6),sources:(sources||[]).slice(0,4),
+      links:(links||[]).slice(0,6),sources:(sources||[]).slice(0,6),
       note:note?redactSecrets(note).slice(0,1000):'',at:Date.now()});
     if(chat.messages.length>200)chat.messages=chat.messages.slice(-200);
     chat.updated=Date.now();
@@ -37348,8 +37365,68 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
   }
   /* Small source links at the end of a searched answer only.
      No snippet cards: AJ writes the answer in its own words. */
+  function addYouTubeCards(bubble,videos){
+    if(!videos.length)return;
+    var list=document.createElement('div');
+    list.className='hcyt-list';
+    videos.slice(0,5).forEach(function(v,i){
+      var a=document.createElement('a');
+      a.className='hcyt-card';a.href=v.url;a.target='_blank';a.rel='noopener';
+      a.setAttribute('aria-label',(v.searchLink?'Search YouTube for ':'Watch on YouTube: ')+
+        clean(v.title)+(v.artist?' by '+clean(v.artist):''));
+      var thumb=document.createElement('span');
+      thumb.className='hcyt-thumb';
+      if(v.thumbnail&&/^https:\/\/i\.ytimg\.com\//i.test(v.thumbnail)){
+        var img=document.createElement('img');
+        img.src=v.thumbnail;img.alt='';img.loading='lazy';
+        img.referrerPolicy='no-referrer';
+        img.addEventListener('error',function(){img.remove();});
+        thumb.appendChild(img);
+      }
+      var play=document.createElement('span');
+      play.className='hcyt-play';play.setAttribute('aria-hidden','true');
+      play.innerHTML='<i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i>';
+      thumb.appendChild(play);
+      a.appendChild(thumb);
+      var body=document.createElement('span');
+      body.className='hcyt-body';
+      var title=document.createElement('span');
+      title.className='hcyt-title';
+      title.textContent=(v.rank||(i+1))+'. '+clean(v.title);
+      body.appendChild(title);
+      if(clean(v.artist)){
+        var artist=document.createElement('span');
+        artist.className='hcyt-artist';artist.textContent=clean(v.artist);
+        body.appendChild(artist);
+      }
+      if(clean(v.why)){
+        var why=document.createElement('span');
+        why.className='hcyt-why';why.textContent=clean(v.why);
+        body.appendChild(why);
+      }
+      var watch=document.createElement('span');
+      watch.className='hcyt-watch';
+      watch.textContent=v.searchLink?'Search on YouTube \u2197':'Watch on YouTube \u2197';
+      body.appendChild(watch);
+      a.appendChild(body);
+      list.appendChild(a);
+    });
+    bubble.appendChild(list);
+  }
+  function copyTextWithLinks(text,sources){
+    var vids=(sources||[]).filter(function(s){return s&&s.kind==='youtube'&&s.url;});
+    if(!vids.length)return text;
+    return text+'\n\n'+vids.map(function(v,i){
+      return (v.rank||(i+1))+'. '+clean(v.title)+
+        (clean(v.artist)?' \u2014 '+clean(v.artist):'')+'\n'+v.url;
+    }).join('\n');
+  }
   function addSources(bubble,sources){
-    (sources||[]).slice(0,4).forEach(function(src){
+    var all=sources||[];
+    addYouTubeCards(bubble,all.filter(function(s){
+      return s&&s.kind==='youtube'&&/^https?:\/\//i.test(s.url||'');
+    }));
+    all.filter(function(s){return !s||s.kind!=='youtube';}).slice(0,4).forEach(function(src){
       if(!src||!src.url||!/^https?:\/\//i.test(src.url))return;
       var a=document.createElement('a');
       a.className='hcbot-src';a.href=src.url;a.target='_blank';a.rel='noopener';
@@ -37401,7 +37478,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     bubble.appendChild(renderRich(text));
     addSources(bubble,sources);
     addLinks(bubble,links);
-    addMsgTools(bubble,text,true);
+    addMsgTools(bubble,text,true,copyTextWithLinks(text,sources));
     scrollLog();
     recordMessage('bot',text,links,sources,'');
     return bubble;
@@ -37957,7 +38034,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     }
     return fetch(url,opts);
   }
-  function viaEdgeFunction(query){
+  function viaEdgeFunction(query,opts){
     var token=sessionToken();
     return fetchJSON(SUPABASE_URL+'/functions/v1/chatbot-search',{
       method:'POST',
@@ -37968,7 +38045,12 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       },
       body:JSON.stringify({
         query:query,
-        context:'Answer the exact question asked from the search sources, in your own words, in plain Australian English. Direct answer first, then explanation. Do not copy source or Wikipedia wording, do not label the answer, and do not steer general questions to a handbook, placement or social work unless the question asks about that.',
+        intent:(opts&&opts.youtube)?'youtube_songs':'search',
+        youtube:!!(opts&&opts.youtube),
+        maxResults:(opts&&opts.youtube)?5:undefined,
+        context:(opts&&opts.youtube)
+          ?'The user wants song, music or video suggestions with real YouTube links. Search for actual YouTube videos matching the request and return up to 5 video results, each with its real youtube.com/watch or youtu.be URL exactly as returned by search, the video title, the channel or artist name, and a thumbnail URL if available. Never invent a video ID or a link. Do not return Wikipedia or article pages for this request.'
+          :'Answer the exact question asked from the search sources, in your own words, in plain Australian English. Direct answer first, then explanation. Do not copy source or Wikipedia wording, do not label the answer, and do not steer general questions to a handbook, placement or social work unless the question asks about that.',
         role:role(),
         program:role()==='bcs'?'Bachelor of Community Services':(role()==='admin'?'Admin':'Social Work')
       })
@@ -37978,9 +38060,22 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     }).then(function(data){
       if(!data)throw new Error('empty');
       var answer=clean(data.answer||data.summary||data.text||'');
-      var sources=(data.sources||data.results||[]).map(function(s){
-        return {title:clean(s.title||s.name||''),url:String(s.url||s.link||''),snippet:clean(s.snippet||s.description||s.extract||'')};
-      }).filter(function(s){return /^https?:\/\//i.test(s.url);});
+      var rawSources=[].concat(data.sources||[],data.videos||[],
+        data.youtube||[],data.results||[],data.items||[]);
+      var sources=rawSources.map(function(s){
+        if(!s||typeof s!=='object')return null;
+        var thumb=s.thumbnail||s.thumbnailUrl||s.thumb||s.image||'';
+        if(!thumb&&s.thumbnails){
+          var th=Array.isArray(s.thumbnails)?s.thumbnails[0]:s.thumbnails;
+          thumb=(th&&(th.url||th))||'';
+        }
+        return {title:clean(s.title||s.name||''),
+          url:String(s.url||s.link||s.videoUrl||s.watchUrl||''),
+          snippet:clean(s.snippet||s.description||s.extract||''),
+          thumbnail:String(thumb||''),
+          channel:clean(s.channel||s.channelTitle||s.artist||s.author||s.uploader||''),
+          kind:String(s.kind||'')};
+      }).filter(function(s){return s&&/^https?:\/\//i.test(s.url);});
       if(!answer&&sources.length)answer=sources[0].snippet||sources[0].title;
       if(!answer)throw new Error('empty');
       return {answer:answer,sources:sources,synthesized:true};
@@ -38077,6 +38172,304 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
   /* If the model is unreachable, a conversational question still
      gets a human answer for the common cases, never a Wikipedia
      extract. Everything else asks for a retry, honestly. */
+
+  /* ---------- YouTube song and video suggestions ----------
+     Like ChatGPT with real links: detect a song, music or video
+     request, search for actual YouTube videos, and show five
+     numbered picks with title, artist, one line on why it fits,
+     a thumbnail and a clickable Watch on YouTube link. Only
+     links returned by search are ever shown as video links.
+     AJ never invents a video ID: if search cannot return direct
+     videos, the picks are song names with a clearly labelled
+     YouTube search link for each one instead. */
+  function ajYouTubeIntent(q){
+    q=q||'';
+    var media=/\b(songs?|music|videos?|playlist|tracks?|album)\b/.test(q);
+    if(/\bwhat should i (listen|play)\b/.test(q))return true;
+    if(!media&&!/\byoutube\b/.test(q))return false;
+    /* Handbook tutorials and placement videos stay handbook. */
+    if(/\b(tutorial|handbook|ndis|placement|week \d|module \d|timesheet|quiz|survey)\b/.test(q)&&
+       !/\b(songs?|music|playlist)\b/.test(q))return false;
+    if(/\b(create|upload|edit|record|film|download|make)\b[^.]*\b(video|song)\b/.test(q)&&
+       !/\b(suggest|recommend|playlist)\b/.test(q))return false;
+    var ask=/\b(suggest|suggestions?|recommend|recommendations?|give me|show me|find me|send me|share|list|name|play|listen|watch|any good|best|top|popular|favourite|favorite|what should i)\b/.test(q);
+    if(/\byoutube\b/.test(q)&&(media||ask||/\blinks?\b/.test(q)))return true;
+    if(media&&ask)return true;
+    if(/\b(songs?|music|playlist|videos?)\b[^.]*\b(for|to)\b/.test(q))return true;
+    if(/\b(i want|i need|looking for|in the mood for|feel like)\b[^.]*\b(songs?|music|videos?|playlist)\b/.test(q))return true;
+    if(/^(songs?|music|videos?)\b/.test(q)||
+       (media&&q.split(' ').length<=5&&
+        /\b(nepali|hindi|english|punjabi|korean|romantic|sad|happy|calm|chill|lofi|pop|rock|jazz|classical|acoustic|devotional|bhajan|old|new|latest)\b/.test(q)))
+      return true;
+    return false;
+  }
+  function ytDescriptors(question,q){
+    var groups=[
+      ['nepali','hindi','english','punjabi','korean','spanish','tamil','telugu',
+       'bengali','urdu','arabic','japanese','chinese','french','italian',
+       'portuguese','sinhala','pashto','dari','vietnamese','thai','indonesian',
+       'tagalog','filipino','marathi','gujarati','kannada','malayalam'],
+      ['lofi','lo fi','pop','rock','jazz','classical','hip hop','rap','country',
+       'folk','acoustic','instrumental','devotional','bhajan','k pop','kpop',
+       'bollywood','ghazal','sufi','reggae','metal','blues','soul','edm','dance'],
+      ['romantic','love','sad','happy','calm','relaxing','chill','peaceful',
+       'motivational','motivated','energetic','upbeat','emotional','nostalgic',
+       'old','classic','90s','80s','2000s','new','latest','trending'],
+      ['study','studying','focus','workout','gym','running','sleep','sleeping',
+       'party','driving','travel','morning','evening','night','rain','work',
+       'meditation','yoga','wedding','birthday','christmas','stressed','lonely']
+    ];
+    var found=[];
+    groups.forEach(function(words){
+      words.forEach(function(w){
+        if(new RegExp('\\b'+w.replace(/ /g,'\\s+')+'\\b').test(q)&&found.indexOf(w)===-1)
+          found.push(w);
+      });
+    });
+    /* Natural label order: calm nepali, hindi romantic, upbeat english pop. */
+    var moodFirst=['romantic','love','sad','happy','calm','relaxing','chill',
+      'peaceful','motivational','energetic','upbeat','emotional','nostalgic',
+      'old','classic','new','latest','trending'];
+    found.sort(function(a,b){
+      var ai=moodFirst.indexOf(a),bi=moodFirst.indexOf(b);
+      return (ai===-1?99:ai)-(bi===-1?99:bi);
+    });
+    var stop={suggest:1,recommend:1,youtube:1,song:1,songs:1,music:1,video:1,
+      videos:1,playlist:1,give:1,show:1,find:1,send:1,share:1,list:1,please:1,
+      some:1,any:1,good:1,best:1,top:1,me:1,for:1,to:1,the:1,a:1,an:1,of:1,
+      i:1,want:1,need:1,listen:1,watch:1,play:1,link:1,links:1,with:1,
+      can:1,you:1,aj:1,what:1,should:1,name:1,popular:1,favourite:1,favorite:1};
+    var rest=q.split(' ').filter(function(w){
+      return w&&!stop[w]&&found.indexOf(w)===-1;
+    });
+    return {words:found,label:found.join(' '),
+      vague:!found.length&&rest.length<=1};
+  }
+  function ytSearchQueries(question){
+    var core=clean(question)
+      .replace(/\b(on|from) youtube\b/gi,' ')
+      .replace(/\b(please|aj|can you|could you|suggest|recommend|give me|show me|find me|send me|share|list|some|any good|youtube|video links?|links?|with)\b/gi,' ')
+      .replace(/\s+/g,' ').replace(/\s+(on|for|to|me)$/i,'').trim();
+    if(!core||/^(songs?|music|videos?)$/i.test(core))core='popular songs';
+    if(!/\b(songs?|music|videos?|playlist)\b/i.test(core))core+=' songs';
+    var queries=['site:youtube.com/watch '+core+' official video',
+      core+' youtube official audio video',
+      core+' best songs youtube'];
+    return queries.filter(function(v,i){return queries.indexOf(v)===i;});
+  }
+  function ytVideoId(url){
+    var m=String(url||'').match(
+      /(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|live\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+    return m?m[1]:'';
+  }
+  function ytCleanTitle(title){
+    return clean(title)
+      .replace(/\s*[-|]\s*YouTube\s*$/i,'')
+      .replace(/\s*\((official\s+)?(music\s+)?(video|audio|lyric video|lyrics)\)\s*/gi,' ')
+      .replace(/\s*\[(official\s+)?(music\s+)?(video|audio|lyrics?)\]\s*/gi,' ')
+      .replace(/\s+/g,' ').trim();
+  }
+  function ytVideoFromSource(src){
+    var id=ytVideoId(src&&src.url);
+    if(!id)return null;
+    var rawTitle=ytCleanTitle(src.title||'');
+    if(!rawTitle)return null;
+    var channel=clean(src.channel||'')
+      .replace(/\s*-\s*Topic$/i,'').replace(/\s*VEVO$/i,'').trim();
+    var title=rawTitle,artist=channel;
+    var parts=rawTitle.split(/\s+[-–—]\s+/);
+    if(parts.length>=2&&parts[0].length<=48&&parts.slice(1).join(' - ').length>=2){
+      artist=parts[0].trim();
+      title=parts.slice(1).join(' - ').trim();
+    }
+    /* Thumbnails only from YouTube's own host, otherwise derive
+       one from the validated video ID. Never load an arbitrary
+       image host from search data. */
+    var thumb=String(src.thumbnail||'');
+    if(!/^https:\/\/i\.ytimg\.com\//i.test(thumb))
+      thumb='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+    return {kind:'youtube',videoId:id,title:title,artist:artist,
+      url:String(src.url),thumbnail:thumb,why:'',searchLink:false};
+  }
+  function ytLocalWhy(videos,desc){
+    var label=desc.label?desc.label+' ':'';
+    var lines=desc.label?[
+      'A strong first pick for '+label+'listening, right on the mood you asked for.',
+      'Keeps the same '+label+'feel going without repeating the first pick.',
+      'A good one to leave playing when you want that '+label+'mood to settle in.',
+      'Adds a slightly different flavour while still fitting your request.',
+      'Rounds the list out nicely, and worth saving if you like the others.'
+    ]:[
+      'A strong starting pick from the top YouTube results for your request.',
+      'Another well liked option, good to play straight after the first.',
+      'A different flavour in the same mix, so the list does not feel flat.',
+      'Worth saving to a playlist if you enjoy the first few.',
+      'Rounds the list out nicely for a longer listen.'
+    ];
+    videos.forEach(function(v,i){if(!v.why)v.why=lines[i%lines.length];});
+  }
+  function ytStripUrls(text){
+    return clean(String(text||'')
+      .replace(/https?:\/\/\S+/gi,'')
+      .replace(/\[[^\]]*\]\([^)]*\)/g,''));
+  }
+  /* AJ Smart writes the natural intro and the why lines from the
+     real titles search returned. It is never asked for links, so
+     it cannot invent one. Local lines cover any failure. */
+  function ytCloudLines(question,videos,desc){
+    var list=videos.map(function(v,i){
+      return (i+1)+'. '+v.title+(v.artist?' by '+v.artist:'');
+    }).join('\n');
+    var instruction='The user asked for song, music or video suggestions. Real YouTube videos were found by search and are listed below. '+
+      'Write a warm, natural reply in exactly this format and nothing else:\n'+
+      'INTRO: one or two friendly sentences introducing the picks'+
+      (desc.label?' for '+desc.label+' listening':'')+'.\n'+
+      'Then one line per video, numbered to match, each a single short sentence on why that pick fits the request. '+
+      'Base each line only on the title, artist and the request. Do not invent facts, years, lyrics or chart positions. '+
+      'Do not include any link, URL or video ID anywhere.\n'+
+      (desc.vague
+        ?'Then a final line starting FOLLOWUP: asking whether they want a particular mood or language next, with two or three examples.\n'
+        :'Do not add a follow up question.\n')+
+      '\nVideos found:\n'+list;
+    return cloudAnswer(question,instruction,{search:false,timeout:20000})
+      .then(function(cloud){
+        var intro='',whys={},followup='';
+        String(cloud.answer||'').split('\n').forEach(function(line){
+          var t=line.trim();
+          var im=t.match(/^INTRO:\s*(.+)$/i);
+          var fm=t.match(/^FOLLOWUP:\s*(.+)$/i);
+          var nm=t.match(/^(\d+)[.):]\s*(.+)$/);
+          if(im)intro=ytStripUrls(im[1]);
+          else if(fm)followup=ytStripUrls(fm[1]);
+          else if(nm)whys[Number(nm[1])]=ytStripUrls(nm[2]);
+        });
+        var got=Object.keys(whys).length;
+        if(!intro&&got<Math.min(3,videos.length))return null;
+        videos.forEach(function(v,i){
+          if(whys[i+1])v.why=whys[i+1].slice(0,220);
+        });
+        return {intro:intro,followup:desc.vague?followup:''};
+      }).catch(function(){return null;});
+  }
+  /* Search could not return direct videos: AJ Smart names five
+     songs instead, and each one gets a clearly labelled YouTube
+     search link. No direct video link is ever made up. */
+  function ytCloudSongNames(question,desc,count){
+    var instruction='The user asked for song or music suggestions'+
+      (desc.label?' ('+desc.label+')':'')+
+      '. Name exactly '+count+' real, well known songs that fit. '+
+      'Reply in exactly this format and nothing else:\n'+
+      'INTRO: one warm sentence introducing the picks.\n'+
+      'Then '+count+' numbered lines, each exactly: Title — Artist — one short sentence on why it fits.\n'+
+      'Do not include any link, URL or video ID anywhere. '+
+      'Only name songs you are confident really exist.';
+    return cloudAnswer(question,instruction,{search:false,timeout:20000})
+      .then(function(cloud){
+        var intro='',picks=[];
+        String(cloud.answer||'').split('\n').forEach(function(line){
+          var t=line.trim();
+          var im=t.match(/^INTRO:\s*(.+)$/i);
+          if(im){intro=ytStripUrls(im[1]);return;}
+          var nm=t.match(/^\d+[.):]\s*(.+)$/);
+          if(!nm)return;
+          var bits=nm[1].split(/\s+[—–-]\s+/);
+          if(bits.length<2)return;
+          var title=ytStripUrls(bits[0].replace(/\*\*/g,''));
+          var artist=ytStripUrls(bits[1].replace(/\*\*/g,''));
+          var why=ytStripUrls(bits.slice(2).join(' - '));
+          if(title&&artist)picks.push({title:title,artist:artist,why:why});
+        });
+        return picks.length?{intro:intro,picks:picks.slice(0,count)}:null;
+      }).catch(function(){return null;});
+  }
+  function ytSearchCard(title,artist,why){
+    var query=clean((artist?artist+' ':'')+title);
+    return {kind:'youtube',title:title,artist:artist||'',why:why||'',
+      searchLink:true,thumbnail:'',
+      url:'https://www.youtube.com/results?search_query='+
+        encodeURIComponent(query)};
+  }
+  function ytPresent(question,videos,intro,followup,desc){
+    ytLocalWhy(videos,desc);
+    videos.forEach(function(v,i){v.rank=i+1;});
+    var lines=videos.map(function(v,i){
+      return (i+1)+'. **'+v.title+'**'+(v.artist?' — '+v.artist:'')+
+        '\n'+v.why;
+    });
+    var text=(intro||'Here are five picks for you:')+'\n\n'+lines.join('\n\n');
+    if(followup)text+='\n\n'+followup;
+    return streamSay(text,[],videos);
+  }
+  function youtubeAnswer(question){
+    var q=norm(question);
+    var desc=ytDescriptors(question,q);
+    var queries=ytSearchQueries(question);
+    var videos=[],seen={};
+    function collect(result){
+      (result&&result.sources||[]).forEach(function(src){
+        var v=ytVideoFromSource(src);
+        if(v&&!seen[v.videoId]){seen[v.videoId]=true;videos.push(v);}
+      });
+    }
+    function searchStep(i){
+      if(videos.length>=5||i>=queries.length||i>=2)
+        return Promise.resolve();
+      return viaEdgeFunction(queries[i],{youtube:true})
+        .then(collect).catch(function(){})
+        .then(function(){return searchStep(i+1);});
+    }
+    return searchStep(0).then(function(){
+      videos=videos.slice(0,5);
+      if(videos.length>=5){
+        return ytCloudLines(question,videos,desc).then(function(lines){
+          var intro=(lines&&lines.intro)||
+            ('Here are five '+(desc.label?desc.label+' ':'')+
+             'picks on YouTube for you. Tap any card to watch:');
+          var followup=(lines&&lines.followup)||(desc.vague
+            ?'Want me to narrow it down by mood or language next, for example calm Nepali songs, Hindi romantic songs, or upbeat English pop?'
+            :'');
+          return ytPresent(question,videos,intro,followup,desc);
+        });
+      }
+      /* Fewer than five direct videos came back. Keep every real
+         link found, then top the list up to five with named songs
+         and clearly labelled YouTube search links. */
+      var need=5-videos.length;
+      return ytCloudSongNames(question,desc,need).then(function(named){
+        var picks=(named&&named.picks)||[];
+        var have={};
+        videos.forEach(function(v){have[norm(v.title)]=true;});
+        picks.forEach(function(pick){
+          if(videos.length<5&&!have[norm(pick.title)]){
+            have[norm(pick.title)]=true;
+            videos.push(ytSearchCard(pick.title,pick.artist,pick.why));
+          }
+        });
+        if(videos.length<5){
+          var core=desc.label?desc.label+' songs':'popular songs';
+          core=core.charAt(0).toUpperCase()+core.slice(1);
+          ['official video','best songs','top hits','playlist','latest songs']
+            .forEach(function(extra){
+              if(videos.length<5)
+                videos.push(ytSearchCard(core+' \u2014 '+extra,'',
+                  'Opens a YouTube search so you can pick the version you like.'));
+            });
+        }
+        var intro;
+        if(videos.some(function(v){return !v.searchLink;})){
+          intro='Here are five picks for you. The cards marked Watch on YouTube open the video directly, and any marked Search on YouTube open a YouTube search for that song:';
+        }else{
+          intro=((named&&named.intro)?named.intro+' ':'')+
+            'I could not pull direct video links just now, so each pick below has a YouTube search link instead. Tap one and the top result should be the song:';
+        }
+        var followup=desc.vague
+          ?'Tell me a mood or language, for example calm Nepali songs or Hindi romantic songs, and I will make the next list more personal.'
+          :'';
+        return ytPresent(question,videos,intro,followup,desc);
+      });
+    });
+  }
+
   function ajLocalFallback(question,handbookLinks){
     var q=norm(question);
     if(/\b(stressed|anxious|overwhelmed|nervous|worried|burnout)\b/.test(q)){
@@ -39968,9 +40361,26 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
   }
   /* Rich text: headings, bold, lists and code blocks, always escaped. */
   function proInline(escaped){
-    return escaped
+    var anchors=[];
+    function anchor(url,label){
+      anchors.push('<a class="hcpro-link" href="'+url+
+        '" target="_blank" rel="noopener">'+label+'</a>');
+      return '\u0001'+(anchors.length-1)+'\u0002';
+    }
+    var out=String(escaped)
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        function(m,label,url){return anchor(url,label);})
+      .replace(/https?:\/\/[^\s<]+/g,function(url){
+        var trail='';
+        var tm=url.match(/[.,;:!?]+$/);
+        if(tm){trail=tm[0];url=url.slice(0,-trail.length);}
+        return anchor(url,url)+trail;
+      })
       .replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
       .replace(/`([^`]+)`/g,'<code>$1</code>');
+    return out.replace(/\u0001(\d+)\u0002/g,function(m,i){
+      return anchors[Number(i)]||'';
+    });
   }
   function renderRich(text){
     var wrap=document.createElement('div');
@@ -40058,10 +40468,10 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     b.addEventListener('click',function(){fn(b);});
     return b;
   }
-  function addMsgTools(bubble,text,isBot){
+  function addMsgTools(bubble,text,isBot,copyOverride){
     var row=document.createElement('div');
     row.className='hcpro-tools';
-    row.appendChild(toolBtn('copy','Copy',function(b){copyText(text,b);}));
+    row.appendChild(toolBtn('copy','Copy',function(b){copyText(copyOverride||text,b);}));
     if(isBot){
       row.appendChild(toolBtn('read','Read aloud',function(b){speakText(text,b);}));
       row.appendChild(toolBtn('reply','Reply',function(){
@@ -40095,7 +40505,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       bubble.appendChild(renderRich(text));
       addSources(bubble,sources);
       addLinks(bubble,links);
-      addMsgTools(bubble,text,true);
+      addMsgTools(bubble,text,true,copyTextWithLinks(text,sources));
       scrollLog();
       recordMessage('bot',text,links,sources,'');
     }
@@ -40145,6 +40555,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     'No vague filler, no repeating the question back, no "As an AI", no "general knowledge" or "internet sources" labels, and no source list unless sources were searched for this answer. '+
     'Do not mention Holistic Circle, placement, tasks or the handbook unless the user asks about them or it is directly relevant. '+
     'Never ask for or repeat client details. If you are unsure, or something may have changed, say so plainly instead of inventing facts. '+
+    'Never invent a URL, a YouTube link or a video ID. For song, music or video suggestions, only use links provided by search; otherwise name the song and artist and offer a YouTube search link, clearly labelled as a search link. '+
     'Use simple markdown only where it helps readability: short headings, bold and lists.';
   function cloudAnswer(question,instruction,opts){
     loadPro();
@@ -40164,7 +40575,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body)
-    },45000).then(function(res){
+    },(opts&&opts.timeout)||45000).then(function(res){
       if(!res.ok)throw new Error('cloud unavailable');
       return res.json();
     }).then(function(data){
@@ -40177,10 +40588,16 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
           answer=clean(data.message.content);
       }
       if(!answer)throw new Error('empty cloud answer');
-      var sources=((data&&data.sources)||[]).map(function(s){
-        return {title:clean(s.title||s.name||''),url:String(s.url||s.link||''),
-          snippet:clean(s.snippet||s.description||'')};
-      }).filter(function(s){return /^https?:\/\//i.test(s.url);});
+      var sources=[].concat((data&&data.sources)||[],(data&&data.videos)||[])
+        .map(function(s){
+          if(!s||typeof s!=='object')return null;
+          return {title:clean(s.title||s.name||''),
+            url:String(s.url||s.link||s.videoUrl||''),
+            snippet:clean(s.snippet||s.description||''),
+            thumbnail:String(s.thumbnail||s.thumbnailUrl||s.thumb||s.image||''),
+            channel:clean(s.channel||s.channelTitle||s.artist||s.author||''),
+            kind:String(s.kind||'')};
+        }).filter(function(s){return s&&/^https?:\/\//i.test(s.url);});
       proCloud=true;paintProStatus();
       return {answer:String(data.answer||data.text||data.content||data.output||answer),sources:sources};
     }).catch(function(err){
@@ -40980,6 +41397,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       return streamSay('Image generation is not available in AJ yet, so I will not pretend to create one. I can help you write the image prompt, plan the design, or create a document instead. Say Write an image prompt for, then describe it.');
     }
     if(/^(what can you do|help|show examples|examples|your tasks|what tasks can you do)\b/.test(q))return null;
+    if(ajYouTubeIntent(q))return youtubeAnswer(question);
     if(navIntent(q))return null;
     var calc=calcTry(question,q);
     if(calc)return calc;
@@ -41031,6 +41449,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
      Handbook links only ride along when directly relevant. */
   function generalAnswer(question,relatedLinks){
     var q=norm(question);
+    if(ajYouTubeIntent(q))return youtubeAnswer(question);
     if(ajNeedsSearch(question,q))
       return searchedAnswer(question,relatedLinks||[]);
     return cloudAnswer(question,generalInstruction(question),{search:false})
