@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.30">
+<meta name="hc-build" content="20261218.31">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -14,7 +14,60 @@
    clean login if the session has expired. */
 (function(){
   try{
-    var link=String(window.location.hash||'')+String(window.location.search||'');
+    /* Password setup and reset email links win over everything:
+       entry choices, remembered login, Admin lock, QR scan and
+       auto update. Detect every Supabase return form before first
+       paint, in the query and in the hash: type invite, recovery,
+       signup or magiclink, access and refresh tokens with no type,
+       a PKCE code, a token hash, a password setup marker, and
+       error returns for expired links. A setup still in progress
+       in this tab (refresh or auto update reload after the tokens
+       were cleaned from the address) also wins, from its pending
+       flag, which never holds a token or password. */
+    var authParams={};
+    var collectAuth=function(text){
+      String(text||'').replace(/^[#?]/,'').split('&').forEach(function(pair){
+        if(!pair)return;
+        var i=pair.indexOf('=');
+        var k=i>-1?pair.slice(0,i):pair;
+        var v=i>-1?pair.slice(i+1):'';
+        try{authParams[decodeURIComponent(k)]=decodeURIComponent(v.replace(/\+/g,' '));}
+        catch(e){authParams[k]=v;}
+      });
+    };
+    collectAuth(window.location.search);
+    collectAuth(window.location.hash);
+    var authType=String(authParams.type||'').toLowerCase();
+    var authError=!!(authParams.error||authParams.error_code||
+      authParams.error_description);
+    var authTokens=!!(authParams.access_token||authParams.refresh_token||
+      authParams.token_hash||authParams.code);
+    var authMarker=authParams['password-setup']==='1'||
+      authParams.password_setup==='1';
+    var authTyped=['invite','recovery','signup','magiclink','email_change']
+      .indexOf(authType)>-1;
+    var pendingSetup=null;
+    try{
+      pendingSetup=JSON.parse(
+        sessionStorage.getItem('hc-password-setup-pending')||'null');
+      if(pendingSetup&&(!pendingSetup.ts||
+          Date.now()-pendingSetup.ts>12*60*60*1000)){
+        sessionStorage.removeItem('hc-password-setup-pending');
+        pendingSetup=null;
+      }
+    }catch(e){pendingSetup=null;}
+    if(authError||authTyped||authTokens||authMarker||pendingSetup){
+      window.__HC_AUTH_LINK__={
+        type:authType||(pendingSetup&&pendingSetup.type)||'',
+        error:authError,
+        restored:!authError&&!authTokens&&!authMarker&&!!pendingSetup
+      };
+      document.documentElement.classList.add('hc-auth-link-check');
+      /* The email link replaces any QR scan left in this tab. The
+         student can scan the QR code again after setting up. */
+      try{sessionStorage.removeItem('hc-timesheet-token');}catch(e){}
+      return;
+    }
     /* QR timesheet scan: only the clock screen may show, never the
        entry choices, sidebar, home or the Admin register. */
     try{
@@ -26,7 +79,6 @@
         return;
       }
     }catch(e){}
-    if(link.indexOf('type=recovery')>-1||link.indexOf('error')>-1)return;
     var remembered=!!localStorage.getItem('hc-profile-cache');
     for(var i=0;!remembered&&i<localStorage.length;i++){
       var k=localStorage.key(i);
@@ -726,6 +778,27 @@ body.hc-admin .student-name-card{display:none!important}
 .entry-back[hidden],.status-secondary[hidden]{display:none!important}
 html.hc-remembered-check #entryChoices{display:none!important}
 html.hc-remembered-check #entryLoading{display:block!important}
+/* Email setup link landing, before the account script runs: the
+   Set your password panel only, never Choose your entry, a login
+   form, the QR clock or AJ. */
+html.hc-auth-link-check #entryChoices,html.hc-auth-link-check #entryLoading{display:none!important}
+html.hc-auth-link-check #authPanel{display:block!important}
+html.hc-auth-link-check #loginForm,html.hc-auth-link-check #codeForm,html.hc-auth-link-check #forgotForm{display:none!important}
+html.hc-auth-link-check #resetForm{display:block!important}
+html.hc-auth-link-check #authBackBtn{display:none!important}
+html.hc-auth-link-check .hcbot-fab,html.hc-auth-link-check .hcbot-panel,body.hc-password-setup .hcbot-fab,body.hc-password-setup .hcbot-panel{display:none!important}
+.reset-note{margin:0 0 16px;padding:13px 15px;border-radius:14px;background:var(--hc-tint2);border:1.5px solid var(--hc-tint-line);color:var(--purple);font-weight:700;line-height:1.5}
+.reset-note[hidden]{display:none!important}
+.reset-program-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.reset-program-card{display:block;border:2px solid #e4a96a;border-radius:16px;background:#fff;padding:16px;cursor:pointer;line-height:1.4}
+.reset-program-card input{position:absolute;opacity:0;width:1px;height:1px}
+.reset-program-card b{display:block;color:var(--purple);font-size:1.02rem}
+.reset-program-card small{display:block;color:#656565;font-weight:700;margin-top:3px}
+.reset-program-card:has(input:checked){border-color:var(--purple2);background:var(--hc-tint2);box-shadow:0 0 0 4px color-mix(in srgb,var(--purple2) 16%,transparent)}
+.reset-program-card:has(input:focus-visible){outline:3px solid #ffc000;outline-offset:2px}
+@media(max-width:560px){.reset-program-options{grid-template-columns:minmax(0,1fr)}}
+#resetForm .auth-field[hidden],#resetBtn[hidden]{display:none!important}
+#resetBtn:disabled{opacity:.55;cursor:not-allowed}
 .entry-loading{text-align:center;padding:34px 10px 40px}
 .entry-loading[hidden]{display:none!important}
 .entry-loading h2{margin:18px 0 0}
@@ -2011,6 +2084,33 @@ html[data-theme="black"] :where(.stu-search,.stu-refresh,.stu-chip,.stu-list,.st
 .account-tab[aria-selected="true"]{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;border-color:var(--purple);box-shadow:0 10px 24px color-mix(in srgb,var(--purple) 25%,transparent)}
 .account-tab[aria-selected="true"] small{color:var(--hc-tint-line)}
 .account-panel[hidden]{display:none!important}
+.bulk-emails{width:100%;box-sizing:border-box;min-height:190px;padding:14px 18px;border:2px solid var(--hc-tint-line);border-radius:16px;font:inherit;font-size:16px;line-height:1.55;color:#292929;background:#fff;-webkit-text-fill-color:#292929;resize:vertical}
+.bulk-emails:focus{border-color:var(--purple2);box-shadow:0 0 0 4px color-mix(in srgb,var(--purple2) 16%,transparent);outline:none}
+.bulk-count{margin:10px 0 0;font-weight:850;color:var(--purple);line-height:1.5}
+.bulk-count.over{color:#b00020}
+.bulk-invalid{margin:12px 0 0;padding:13px 15px;border-radius:14px;background:#fff1f1;border:1.5px solid #e5a3a3;color:#7a271a;line-height:1.55}
+.bulk-invalid[hidden]{display:none!important}
+.bulk-invalid b{display:block;margin-bottom:4px}
+.bulk-invalid ul{margin:0;padding-left:20px;overflow-wrap:anywhere}
+.bulk-results{margin-top:20px;padding-top:18px;border-top:1.5px solid var(--hc-tint-line)}
+.bulk-results[hidden]{display:none!important}
+.bulk-results h4{margin:0 0 6px;color:var(--purple);font-size:1.08rem}
+.bulk-summary{margin:0 0 12px;font-weight:850;line-height:1.5}
+.bulk-result-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bulk-result-list li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;padding:11px 14px;border-radius:13px;background:var(--hc-tint2);border:1px solid var(--hc-tint-line);overflow-wrap:anywhere}
+.bulk-result-list .bulk-email{font-weight:850;color:var(--purple)}
+.bulk-result-list .bulk-state{font-weight:900}
+.bulk-result-list li.sent .bulk-state{color:#23714a}
+.bulk-result-list li.failed{background:#fff1f1;border-color:#e5a3a3}
+.bulk-result-list li.failed .bulk-state{color:#b00020}
+.bulk-result-list .bulk-error{flex:1 1 100%;color:#7a271a;line-height:1.45}
+.bulk-retry{margin-top:14px;min-height:50px;border-radius:99px;border:2px solid var(--hc-tint-line);background:#fff;color:var(--purple2);font:inherit;font-weight:900;padding:11px 22px;cursor:pointer}
+.bulk-retry[hidden]{display:none!important}
+.bulk-retry:disabled{opacity:.55;cursor:default}
+html[data-theme-mode="dark"] .bulk-emails{background:#211a2e;border-color:#6d4c9f;color:#fff;-webkit-text-fill-color:#fff}
+html[data-theme-mode="dark"] .bulk-invalid,html[data-theme-mode="dark"] .bulk-result-list li.failed{background:#3a1d22;border-color:#7a3434;color:#fecaca}
+html[data-theme-mode="dark"] .bulk-result-list li.failed .bulk-error{color:#fecaca}
+html[data-theme-mode="dark"] .bulk-retry{background:#211a2e;color:#e9d5ff}
 .admin-list-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:22px 0 6px}
 .admin-list-head h3{margin:0;color:var(--purple);font-size:1.3rem}
 .admin-list-head p{margin:4px 0 0;color:var(--muted);font-weight:700}
@@ -4387,8 +4487,8 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="auth-panel" id="authPanel" hidden>
         <button type="button" class="entry-back" id="authBackBtn"><span aria-hidden="true">←</span> Back to entry choices</button>
         <div class="entry-icon" id="authIcon" aria-hidden="true"></div>
-        <h2 class="entry-heading" id="authTitle">Student login</h2>
-        <p class="entry-lead" id="authLead"></p>
+        <h2 class="entry-heading" id="authTitle">Set your password</h2>
+        <p class="entry-lead" id="authLead">Welcome to Holistic Circle. Choose your own password for your account. At least 10 characters. Only you will know this password.</p>
         <form id="loginForm" autocomplete="off" novalidate>
           <div class="auth-field">
             <label for="loginEmail" id="loginIdLabel">Username</label>
@@ -4429,6 +4529,30 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
           <p class="entry-note" id="forgotNote">Enter the email address Admin has for your account. If an account exists for that email, we will send a secure link to set a new password.</p>
         </form>
         <form id="resetForm" hidden novalidate>
+          <p class="reset-note" id="resetNote" hidden></p>
+          <div class="auth-field" id="resetNameField" hidden>
+            <label for="resetFullName">Full name</label>
+            <input id="resetFullName" name="fullName" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="60">
+          </div>
+          <div class="auth-field" id="resetUniversityField" hidden>
+            <label for="resetUniversity">University / College</label>
+            <input id="resetUniversity" name="university" type="text" autocomplete="organization" autocapitalize="words" spellcheck="false" maxlength="100">
+          </div>
+          <div class="auth-field" id="resetProgramField" hidden>
+            <label id="resetProgramLabel">Choose your program</label>
+            <div class="reset-program-options" role="radiogroup" aria-labelledby="resetProgramLabel">
+              <label class="reset-program-card">
+                <input type="radio" name="resetProgram" value="social_work">
+                <b>Social Work Student</b>
+                <small>500 hours</small>
+              </label>
+              <label class="reset-program-card">
+                <input type="radio" name="resetProgram" value="bcs">
+                <b>BCS Student</b>
+                <small>200 hours</small>
+              </label>
+            </div>
+          </div>
           <div class="auth-field">
             <label for="resetPassword">New password</label>
             <div class="auth-pass-wrap">
@@ -4438,7 +4562,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
             <p class="auth-hint">At least 10 characters</p>
           </div>
           <div class="auth-field">
-            <label for="resetPasswordConfirm">Confirm new password</label>
+            <label for="resetPasswordConfirm">Confirm password</label>
             <div class="auth-pass-wrap">
               <input id="resetPasswordConfirm" name="confirmPassword" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" minlength="10" required>
               <button type="button" class="entry-toggle" data-toggle-pass="resetPasswordConfirm" aria-pressed="false" aria-label="Show password">Show</button>
@@ -4446,8 +4570,9 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
             <p class="auth-hint">At least 10 characters</p>
           </div>
           <p class="auth-msg" id="resetMsg" aria-live="polite"></p>
-          <button type="submit" class="entry-btn" id="resetBtn">Set new password <span aria-hidden="true">→</span></button>
-          <button type="button" class="status-secondary" id="resetRequestBtn" hidden>Request a new link</button>
+          <button type="submit" class="entry-btn" id="resetBtn">Set my password <span aria-hidden="true">→</span></button>
+          <button type="button" class="status-secondary" id="resetRequestBtn" hidden>Use Forgot password</button>
+          <button type="button" class="status-secondary" id="resetBackBtn" hidden>Back to entry choices</button>
         </form>
       </div>
       <form class="entry-name-form" id="studentNameForm" hidden>
@@ -6334,12 +6459,13 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
 <section class="portal-section admin-only" id="section-create-account">
   <div class="sec-head sec-head-plain"><div class="sec-head-txt"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.6"/><path d="M3.5 20.5c0-3.6 2.9-5.8 6.5-5.8 1.6 0 3 .4 4.1 1.3"/><path d="M18.5 14v6M15.5 17h6"/></svg></span><h2>Create Account</h2></div></div>
   <div class="account-tabs" role="tablist" aria-label="Account type">
-    <button type="button" class="account-tab" id="tabCreateStudent" role="tab" aria-selected="true" aria-controls="panelCreateStudent">Create student account</button>
+    <button type="button" class="account-tab" id="tabCreateStudent" role="tab" aria-selected="true" aria-controls="panelCreateStudent">Single student</button>
+    <button type="button" class="account-tab" id="tabBulkInvite" role="tab" aria-selected="false" aria-controls="panelBulkInvite">Bulk invite</button>
     <button type="button" class="account-tab" id="tabCreateAdmin" role="tab" aria-selected="false" aria-controls="panelCreateAdmin">Create admin account</button>
   </div>
   <div class="account-panel" id="panelCreateStudent" role="tabpanel" aria-labelledby="tabCreateStudent">
   <div class="create-student-card">
-    <h3>Create student account</h3>
+    <h3>Single student</h3>
     
     <form id="createStudentForm" novalidate>
       <div class="create-student-grid">
@@ -6371,6 +6497,34 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <p class="auth-msg" id="createStudentMsg" aria-live="polite"></p>
       <button type="submit" class="entry-btn admin create-student-submit" id="createStudentBtn">Create account and email setup link <span aria-hidden="true">→</span></button>
     </form>
+  </div>
+  </div>
+  <div class="account-panel" id="panelBulkInvite" role="tabpanel" aria-labelledby="tabBulkInvite" hidden>
+  <div class="create-student-card">
+    <h3>Bulk invite</h3>
+    <p>Send many students their own invite link in one batch. Each student taps the link in their email, chooses Social Work Student or BCS Student, adds their full name and university, and chooses their own password. Maximum 30 students per batch.</p>
+    <form id="bulkInviteForm" novalidate>
+      <div class="auth-field">
+        <label for="bulkUniversity">University / College (optional)</label>
+        <input id="bulkUniversity" name="bulkUniversity" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="100">
+        <p class="auth-hint">For the whole group. Leave blank and each student adds their own when they set their password.</p>
+      </div>
+      <div class="auth-field">
+        <label for="bulkEmails">Student emails</label>
+        <textarea class="bulk-emails" id="bulkEmails" name="bulkEmails" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" rows="8" aria-describedby="bulkEmailsHint bulkCount"></textarea>
+        <p class="auth-hint" id="bulkEmailsHint">Paste one student email per line, or separate emails with commas. Any normal email format and domain is accepted. Duplicates are removed automatically.</p>
+        <p class="bulk-count" id="bulkCount" aria-live="polite">No emails yet.</p>
+        <div class="bulk-invalid" id="bulkInvalid" hidden></div>
+      </div>
+      <p class="auth-msg" id="bulkMsg" aria-live="polite"></p>
+      <button type="submit" class="entry-btn admin create-student-submit" id="bulkSendBtn" disabled>Send invite links <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="bulk-results" id="bulkResults" hidden>
+      <h4>Invite results</h4>
+      <p class="bulk-summary" id="bulkSummary" aria-live="polite"></p>
+      <ul class="bulk-result-list" id="bulkResultList"></ul>
+      <button type="button" class="bulk-retry" id="bulkRetryBtn" hidden>Retry failed only</button>
+    </div>
   </div>
   </div>
   <div class="account-panel" id="panelCreateAdmin" role="tabpanel" aria-labelledby="tabCreateAdmin" hidden>
@@ -6642,7 +6796,15 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
   var ADMIN_ONLY={admin:1,'admin-home':1,students:1,'create-account':1};
   var entered=false,ownerId='',restoring=false,userMoved=false;
   var saveTimer=null,lastHash='',current=null,restoreTimers=[];
+  function authSetupPresent(){
+    try{
+      return !!window.__HC_AUTH_LINK__||
+        !!window.__HC_PASSWORD_SETUP_ACTIVE__||
+        !!sessionStorage.getItem('hc-password-setup-pending');
+    }catch(e){return !!window.__HC_AUTH_LINK__;}
+  }
   function scanMode(){
+    if(authSetupPresent())return false;
     try{
       return !!new URLSearchParams(location.search).get('timesheet')||
         !!sessionStorage.getItem('hc-timesheet-token')||
@@ -6711,6 +6873,8 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       hash+='/'+encodeURIComponent(route.driveTab);
     else if(route.section==='create-account'&&route.accountTab==='admin')
       hash+='/admin';
+    else if(route.section==='create-account'&&route.accountTab==='bulk')
+      hash+='/bulk';
     return hash;
   }
   function stateFor(route){
@@ -6752,8 +6916,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       route.driveTab=activeTab('[data-drive-tab]','data-drive-tab')||'all';
     }else if(route.section==='create-account'){
       var adminTab=document.getElementById('tabCreateAdmin');
+      var bulkTab=document.getElementById('tabBulkInvite');
       route.accountTab=adminTab&&adminTab.getAttribute('aria-selected')==='true'
-        ?'admin':'student';
+        ?'admin'
+        :bulkTab&&bulkTab.getAttribute('aria-selected')==='true'
+          ?'bulk':'student';
     }else if(route.section==='students'){
       var detail=document.getElementById('studentDetail');
       if(detail&&!detail.hidden&&detail.dataset.hcStudentId)
@@ -6770,6 +6937,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     return route;
   }
   function saveNow(){
+    if(authSetupPresent())return;
     if(!entered||restoring||scanMode()||entryOpen()||!ownerId)return;
     var route=snapshot();
     if(!route)return;
@@ -6843,6 +7011,10 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     }else if(route.section==='create-account'&&route.accountTab==='admin'){
       var tab=document.getElementById('tabCreateAdmin');
       if(tab&&tab.getAttribute('aria-selected')!=='true')tab.click();
+    }else if(route.section==='create-account'&&route.accountTab==='bulk'){
+      var bulkTabEl=document.getElementById('tabBulkInvite');
+      if(bulkTabEl&&bulkTabEl.getAttribute('aria-selected')!=='true')
+        bulkTabEl.click();
     }else if(route.section==='students'&&route.studentId){
       var detail=document.getElementById('studentDetail');
       var already=detail&&!detail.hidden&&
@@ -6863,6 +7035,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     saveNow();
   }
   function restore(role,profileId){
+    if(authSetupPresent())return false;
     if(scanMode())return false;
     ownerId=String(profileId||ownerId||'');
     var saved=readSaved(ownerId);
@@ -6981,6 +7154,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     },
     isRestoring:function(){return restoring;},
     leave:function(){
+      if(authSetupPresent())return;
       saveBeforeLeave();
       entered=false;restoring=false;
       restoreTimers.forEach(clearTimeout);restoreTimers=[];
@@ -7061,6 +7235,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     document.getElementById('weekGrid').hidden=false;
   }
   function show(id,opts){
+    if(window.__HC_AUTH_LINK__||window.__HC_PASSWORD_SETUP_ACTIVE__)return;
     if(window.__HC_SCAN_MODE__)return;
     opts=opts||{};
     /* The NDIS Learning Centre and Videos and Resources live inside
@@ -8731,7 +8906,21 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     welcomePop.hidden=false;
     startQuoteTimer();
   }
+  function authSetupPresent(){
+    try{
+      return !!window.__HC_AUTH_LINK__||
+        !!window.__HC_PASSWORD_SETUP_ACTIVE__||
+        !!sessionStorage.getItem('hc-password-setup-pending');
+    }catch(e){return !!window.__HC_AUTH_LINK__;}
+  }
   function enter(role){
+    if(authSetupPresent()){
+      screen.hidden=false;
+      setInert(true);
+      document.body.classList.add('hc-entry-open');
+      if(window.__HC_SHOW_PASSWORD_SETUP__)window.__HC_SHOW_PASSWORD_SETUP__();
+      return;
+    }
     var enteringHandbook=!screen.hidden;
     var isAdmin=role==='admin';
     var isBcs=role==='bcs';
@@ -8804,6 +8993,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
        !(restored&&(navType==='reload'||location.hash)))showQuote();
   }
   function showEntry(){
+    if(authSetupPresent()){
+      /* Never strip the email link tokens or bounce to entry
+         choices while Set your password is open. */
+      screen.hidden=false;
+      setInert(true);
+      document.body.classList.add('hc-entry-open');
+      if(window.__HC_SHOW_PASSWORD_SETUP__)window.__HC_SHOW_PASSWORD_SETUP__();
+      return;
+    }
     if(window.__HC_ROUTE__)window.__HC_ROUTE__.leave();
     try{localStorage.removeItem(ROLE_KEY);}catch(e){}
     window.__HC_ADMIN__=false;
@@ -9768,8 +9966,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var SUPABASE_URL='https://lhkcjszpbufyqhdxeige.supabase.co';
   var SUPABASE_KEY='sb_publishable_QWj-pYjYsYMDJRXYTEa48A_AtPFnNpt';
   var STUDENT_DOMAIN='students.holistic-circle.github.io';
-  var SITE_URL='https://holistic-circle.github.io/';
-  /* Read any password recovery return before the client cleans the URL. */
+  /* Setup and reset email links land on the main handbook address,
+     where the landing code below opens Set your password straight
+     away, never Choose your entry. */
+  var SITE_URL='https://holisticcircle.pages.dev/';
+  /* Read any password setup or reset return before the client
+     cleans the URL. Every Supabase return form counts, in the
+     query and in the hash: type invite, recovery, signup or
+     magiclink, access and refresh tokens with no type at all, a
+     PKCE code, a token hash, a password setup marker (with or
+     without tokens, so a stripped link still shows a clear
+     message instead of the entry page), and error returns. */
   var recoveryParams=(function(){
     var out={};
     var collect=function(text){
@@ -9781,12 +9988,89 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         try{out[decodeURIComponent(k)]=decodeURIComponent(v.replace(/\+/g,' '));}catch(e){out[k]=v;}
       });
     };
-    try{collect(window.location.hash);collect(window.location.search);}catch(e){}
+    try{collect(window.location.search);collect(window.location.hash);}catch(e){}
     return out;
   })();
-  var hasRecoveryLink=recoveryParams.type==='recovery'||recoveryParams.type==='invite';
-  var isInviteLink=recoveryParams.type==='invite';
-  var hasAuthLinkError=!!(recoveryParams.error||recoveryParams.error_code);
+  /* A setup still in progress in this tab. Written when an email
+     link lands and cleared when the password is set, the link is
+     expired, or the student goes back to entry choices. It holds
+     only the link kind, account id, program and username, never a
+     token or password, so a refresh or auto update reload during
+     password setting returns to Set your password from the
+     session the link already established. */
+  var SETUP_PENDING_KEY='hc-password-setup-pending';
+  function readSetupPending(){
+    try{
+      var v=JSON.parse(sessionStorage.getItem(SETUP_PENDING_KEY)||'null');
+      if(v&&v.ts&&Date.now()-v.ts<=12*60*60*1000)return v;
+      if(v)sessionStorage.removeItem(SETUP_PENDING_KEY);
+    }catch(e){}
+    return null;
+  }
+  function writeSetupPending(patch){
+    try{
+      var v=readSetupPending()||{};
+      Object.keys(patch||{}).forEach(function(k){v[k]=patch[k];});
+      v.ts=Date.now();
+      sessionStorage.setItem(SETUP_PENDING_KEY,JSON.stringify(v));
+      return v;
+    }catch(e){return null;}
+  }
+  function clearSetupPendingStorage(){
+    try{sessionStorage.removeItem(SETUP_PENDING_KEY);}catch(e){}
+  }
+  function clearPasswordSetup(){
+    clearSetupPendingStorage();
+    window.__HC_AUTH_LINK__=null;
+    window.__HC_PASSWORD_SETUP_ACTIVE__=false;
+    document.documentElement.classList.remove('hc-auth-link-check');
+    if(document.body)document.body.classList.remove('hc-password-setup');
+  }
+  var setupPendingAtLoad=readSetupPending();
+  var authLinkType=String(recoveryParams.type||'').toLowerCase();
+  var hasAuthLinkError=!!(recoveryParams.error||recoveryParams.error_code||
+    recoveryParams.error_description);
+  var hasSetupMarker=recoveryParams['password-setup']==='1'||
+    recoveryParams.password_setup==='1';
+  var hasAuthTokens=!!(recoveryParams.access_token||
+    recoveryParams.refresh_token||recoveryParams.token_hash||
+    recoveryParams.code);
+  var hasTypedAuthLink=['invite','recovery','signup','magiclink',
+    'email_change'].indexOf(authLinkType)>-1;
+  var restoredSetup=!hasAuthLinkError&&!hasAuthTokens&&!hasSetupMarker&&
+    !hasTypedAuthLink&&!!setupPendingAtLoad;
+  var hasRecoveryLink=!hasAuthLinkError&&(hasTypedAuthLink||hasAuthTokens||
+    hasSetupMarker||restoredSetup);
+  var isInviteLink=authLinkType==='invite'||authLinkType==='signup'||
+    authLinkType==='magiclink'||
+    ((hasSetupMarker||hasAuthTokens)&&authLinkType!=='recovery'&&
+      authLinkType!=='email_change')||
+    (restoredSetup&&setupPendingAtLoad.type!=='recovery');
+  if(hasRecoveryLink&&!restoredSetup){
+    writeSetupPending({type:isInviteLink?'invite':'recovery'});
+  }
+  /* Who this device was signed in as before the email link, so a
+     setup link opened on an Admin device can say plainly that the
+     other account is signed out on this device. Only the account
+     id and role are read, never any token. */
+  var previousAccountId='',previousAccountRole='';
+  try{
+    var previousCached=JSON.parse(
+      localStorage.getItem('hc-profile-cache')||'null');
+    if(previousCached&&previousCached.id){
+      previousAccountId=String(previousCached.id);
+      previousAccountRole=String(previousCached.role||'');
+    }
+  }catch(e){}
+  var setupProfile=null,setupUserId='',authLinkExpired=false;
+  var setupEstablishing=null,setupFinishing=false;
+  var replacedOtherAccount=!!(setupPendingAtLoad&&
+    setupPendingAtLoad.replacedOther);
+  var setupNeedsProfile=false;
+  var setupPasswordSet=!!(setupPendingAtLoad&&
+    setupPendingAtLoad.passwordSet);
+  if(setupPendingAtLoad&&setupPendingAtLoad.userId)
+    setupUserId=String(setupPendingAtLoad.userId);
   var client=null;
   /* Give every account request a firm time limit so a blocked or stalled
      connection reports back instead of spinning forever. */
@@ -9827,6 +10111,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var forgotForm=$('forgotForm'),forgotEmail=$('forgotEmail'),forgotMsg=$('forgotMsg'),forgotBtn=$('forgotBtn');
   var resetForm=$('resetForm'),resetPassword=$('resetPassword'),resetPasswordConfirm=$('resetPasswordConfirm');
   var resetMsg=$('resetMsg'),resetBtn=$('resetBtn'),resetRequestBtn=$('resetRequestBtn');
+  var resetNote=$('resetNote'),resetBackBtn=$('resetBackBtn');
+  var resetNameField=$('resetNameField'),resetUniversityField=$('resetUniversityField');
+  var resetProgramField=$('resetProgramField');
+  var resetFullName=$('resetFullName'),resetUniversity=$('resetUniversity');
   var accountLabel=$('accountLabel'),accountProgram=$('accountProgram'),syncStatus=$('syncStatus');
   var accountAvatar=$('accountAvatar'),sidebarProfileHead=$('sidebarProfileHead');
   var welcomeChangeBtn=$('welcomeChangeBtn');
@@ -9851,15 +10139,29 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      Open handbook link on the clock screen is the only way in. */
   var scanMode=false,scanPassword='';
   try{
-    var scanQueryToken=new URLSearchParams(window.location.search).get('timesheet');
-    if(scanQueryToken)sessionStorage.setItem('hc-timesheet-token',scanQueryToken);
-    scanMode=!!(scanQueryToken||sessionStorage.getItem('hc-timesheet-token'));
+    /* An email setup link wins over a QR scan left in this tab. */
+    if(hasRecoveryLink||hasAuthLinkError){
+      sessionStorage.removeItem('hc-timesheet-token');
+      scanMode=false;
+    }else{
+      var scanQueryToken=new URLSearchParams(window.location.search).get('timesheet');
+      if(scanQueryToken)sessionStorage.setItem('hc-timesheet-token',scanQueryToken);
+      scanMode=!!(scanQueryToken||sessionStorage.getItem('hc-timesheet-token'));
+    }
   }catch(e){}
   window.__HC_SCAN_MODE__=scanMode;
   var autoEntryInFlight=false,autoEntryAttempted=false,autoEntryGeneration=0;
   var suppressAutoEntry=false,entryManual=false;
   var adminLocked=false,adminLockBusy=false;
   var recoveryMode=false,recoveryReady=false,recoveryEmail='';
+  function setPasswordSetupActive(on){
+    window.__HC_PASSWORD_SETUP_ACTIVE__=!!on;
+    if(document.body)document.body.classList.toggle('hc-password-setup',!!on);
+    if(on)document.documentElement.classList.add('hc-auth-link-check');
+  }
+  function passwordSetupActive(){
+    return recoveryMode||hasRecoveryLink||hasAuthLinkError||authLinkExpired;
+  }
   var pendingVerify=null,resendTimer=null,resendSeconds=0,verifyingCode=false;
   var profilesById={},submittedCounts={};
 
@@ -10627,10 +10929,15 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      the handbook yet show the clean login for that entry with one plain
      message. Signing in there replaces any session on this device. */
   function showLoginMessage(card,msg){
+    if(passwordSetupActive()){window.__HC_SHOW_PASSWORD_SETUP__();return;}
     openAuth(card||pendingCard||'student','login');
     if(msg)setMsg(loginMsg,msg);
   }
   function checkAgain(){
+    if(passwordSetupActive()){
+      window.__HC_SHOW_PASSWORD_SETUP__();
+      return Promise.resolve(null);
+    }
     return refreshSession().then(function(p){
       if(!sessionUser){showPanel('choices');return null;}
       if(!p){
@@ -10722,6 +11029,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
   function routeProfile(p,waitingMsg,enteredPassword){
+    if(passwordSetupActive()){
+      window.__HC_SHOW_PASSWORD_SETUP__();
+      return Promise.resolve();
+    }
     if(scanMode){profile=p;paintAccountLabel();return Promise.resolve();}
     profile=p;
     paintAccountLabel();
@@ -10808,6 +11119,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   /* ----- auth panel ----- */
   function setAuthMode(mode){
     authMode=mode;
+    if(mode!=='reset'){
+      document.documentElement.classList.remove('hc-auth-link-check');
+      if(document.body)document.body.classList.remove('hc-password-setup');
+      window.__HC_PASSWORD_SETUP_ACTIVE__=false;
+    }
     loginForm.hidden=mode!=='login';
     if(codeForm)codeForm.hidden=mode!=='code';
     forgotForm.hidden=mode!=='forgot';
@@ -10984,6 +11300,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           codeInput.value='';
           pendingVerify=null;
           recoveryMode=true;recoveryReady=true;
+          setupUserId=String(user.id);
+          isInviteLink=false;
+          writeSetupPending({type:'recovery',userId:setupUserId,role:'admin'});
           showResetForm();
           return null;
         })
@@ -11041,7 +11360,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
 
-  $('authBackBtn').addEventListener('click',function(){stopResendTimer();entryManual=true;cancelAutoEntry();window.__HC_ADMIN_AUTHED__=false;showPanel('choices');});
+  $('authBackBtn').addEventListener('click',function(){
+    if(passwordSetupActive()){window.__HC_SHOW_PASSWORD_SETUP__();return;}
+    stopResendTimer();entryManual=true;cancelAutoEntry();
+    window.__HC_ADMIN_AUTHED__=false;showPanel('choices');
+  });
   document.querySelectorAll('[data-toggle-pass]').forEach(function(btn){
     btn.addEventListener('click',function(){
       var input=$(btn.getAttribute('data-toggle-pass'));
@@ -11182,28 +11505,298 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     setAuthMode('forgot');
     setTimeout(function(){forgotEmail.focus();},0);
   }
-  function showResetForm(){
-    recoveryMode=true;
-    showPanel('auth');
-    authPanel.classList.toggle('admin-auth',pendingCard==='admin');
-    authIcon.className='entry-icon'+(pendingCard==='admin'?' admin-icon':pendingCard==='bcs'?' bcs-icon':'');
-    authIcon.innerHTML=ICONS.mail;
-    resetBtn.classList.toggle('admin',pendingCard==='admin');
+  function setupProgramLabel(prof){
+    if(prof&&prof.role==='admin')return 'Admin';
+    if(prof&&prof.program==='bcs')return 'BCS Student';
+    if(prof)return 'Social Work Student';
+    var pending=readSetupPending();
+    if(pending&&pending.role==='admin')return 'Admin';
+    if(pending&&pending.program==='bcs')return 'BCS Student';
+    return 'Social Work Student';
+  }
+  function paintSetupLead(){
+    var prof=setupProfile||profile;
+    var name=prof?clean(prof.full_name):'';
+    if(/^(admin|profile|supervisor)$/i.test(name))name='';
+    if(authLinkExpired){
+      authTitle.textContent='This link has expired';
+      authLead.textContent='This link has expired. Ask Admin to resend setup link, or use Forgot password.';
+      if(resetNote)resetNote.hidden=true;
+      return;
+    }
     authTitle.textContent=isInviteLink?'Set your password':'Set new password';
-    authLead.textContent=isInviteLink
-      ?'Welcome to Holistic Circle. Choose your own password for your account. At least 10 characters. Only you will know this password.'
-      :'Choose a new password for your account. At least 10 characters.';
-    resetBtn.disabled=false;
+    if(setupNeedsProfile){
+      authLead.textContent='Welcome to Holistic Circle'+(name?', '+name:'')+
+        '. Add your full name and university, choose your program, and '+
+        'choose your own password. At least 10 characters. Only you will '+
+        'know this password.';
+    }else if(prof&&prof.role==='admin'){
+      authLead.textContent=(name?name+', choose':'Choose')+
+        ' your own Admin password. At least 10 characters. Only you will know this password.';
+    }else if(prof){
+      authLead.textContent='Welcome to Holistic Circle'+(name?', '+name:'')+
+        '. Choose your own password for your '+setupProgramLabel(prof)+
+        ' account. At least 10 characters. Only you will know this password.';
+    }else{
+      authLead.textContent=isInviteLink
+        ?'Welcome to Holistic Circle. Choose your own password for your account. At least 10 characters. Only you will know this password.'
+        :'Choose a new password for your account. At least 10 characters. Only you will know this password.';
+    }
+    if(resetNote){
+      resetNote.hidden=!replacedOtherAccount;
+      if(replacedOtherAccount){
+        resetNote.textContent='This device was signed in to another account. '+
+          'That account is signed out on this device now. After you set '+
+          'your password, log in with your username below. Admin can log '+
+          'in again from the Admin entry.';
+      }
+    }
+    if(!resetBtn.disabled||!resetBtn.dataset.hcLabel){
+      resetBtn.innerHTML=(setupPasswordSet?'Finish setup'
+        :isInviteLink?'Set my password':'Set new password')+
+        ' <span aria-hidden="true">\u2192</span>';
+    }
+  }
+  /* Bulk invite students choose their own program on this screen.
+     Single student accounts Admin already completed (name,
+     university and program present) are not asked again. Any
+     invite profile still incomplete asks for full name,
+     university and program choice here, saved once with the
+     password, then locked as before. */
+  function paintSetupProfileFields(){
+    var prof=setupProfile;
+    var name=prof?clean(prof.full_name):'';
+    var realName=name&&!/^(admin|profile|supervisor)$/i.test(name)?name:'';
+    setupNeedsProfile=!!(isInviteLink&&
+      (!prof?recoveryReady
+        :prof.role!=='admin'&&(!realName||!clean(prof.university)||
+          (prof.program!=='social_work'&&prof.program!=='bcs'))));
+    if(resetNameField)resetNameField.hidden=!setupNeedsProfile;
+    if(resetUniversityField)resetUniversityField.hidden=!setupNeedsProfile;
+    if(resetProgramField)resetProgramField.hidden=!setupNeedsProfile;
+    if(setupNeedsProfile&&prof){
+      if(resetFullName&&!resetFullName.value&&realName)
+        resetFullName.value=realName;
+      if(resetUniversity&&!resetUniversity.value&&clean(prof.university))
+        resetUniversity.value=clean(prof.university);
+      /* No program is preselected: the student chooses. */
+    }
+    [resetPassword,resetPasswordConfirm].forEach(function(input){
+      var field=input?input.closest('.auth-field'):null;
+      if(field)field.hidden=setupPasswordSet;
+    });
+  }
+  /* Submit stays disabled until everything needed is ready: for a
+     bulk invite, full name, university and program choice, plus a
+     password of at least 10 characters typed the same in both
+     password boxes. */
+  function paintResetSubmitState(){
+    if(authLinkExpired||resetBtn.dataset.hcLabel){
+      resetBtn.disabled=true;return;
+    }
+    var ready=true;
+    if(setupNeedsProfile){
+      var radio=document.querySelector('input[name="resetProgram"]:checked');
+      if(!resetFullName||clean(resetFullName.value).length<2)ready=false;
+      if(!resetUniversity||clean(resetUniversity.value).length<2)ready=false;
+      if(!radio||(radio.value!=='social_work'&&radio.value!=='bcs'))
+        ready=false;
+    }
+    if(!setupPasswordSet){
+      if(resetPassword.value.length<10)ready=false;
+      if(resetPassword.value!==resetPasswordConfirm.value)ready=false;
+    }
+    resetBtn.disabled=!ready;
+  }
+  function showSetupEntryScreen(){
+    /* The setup screen lives in the entry card. Bring that card
+       forward and uncover it from any Admin lock visual, without
+       clearing the stored lock: the lock only goes for good once
+       the setup session has replaced the Admin session, and Admin
+       content behind the card stays inert either way. */
+    var screen=$('entryScreen');
+    if(screen)screen.hidden=false;
+    document.body.classList.add('hc-entry-open');
+    if(adminLocked){
+      adminLocked=false;
+      var box=$('adminLock');
+      if(box)box.hidden=true;
+      document.body.classList.remove('hc-admin-locked');
+      document.querySelectorAll('.topbar,.layout').forEach(function(el){
+        if('inert' in el)el.inert=true;
+      });
+      if(screen&&'inert' in screen)screen.inert=false;
+    }
+  }
+  function showResetForm(){
+    var already=authMode==='reset'&&recoveryMode&&!authLinkExpired;
+    recoveryMode=true;
+    authLinkExpired=false;
+    setPasswordSetupActive(true);
+    showSetupEntryScreen();
+    showPanel('auth');
+    var prof=setupProfile||profile;
+    var card=prof?cardForProfile(prof):pendingCard;
+    authPanel.classList.toggle('admin-auth',card==='admin');
+    authIcon.className='entry-icon'+(card==='admin'?' admin-icon':card==='bcs'?' bcs-icon':'');
+    authIcon.innerHTML=ICONS.mail;
+    resetBtn.classList.toggle('admin',card==='admin');
+    resetForm.querySelectorAll('.auth-field').forEach(function(f){
+      if(f!==resetNameField&&f!==resetUniversityField&&
+          f!==resetProgramField)f.hidden=false;
+    });
+    paintSetupProfileFields();
+    resetBtn.hidden=false;
+    if(!setupEstablishing)resetBtn.disabled=false;
     resetRequestBtn.hidden=true;
-    setMsg(resetMsg,'');
+    if(resetBackBtn)resetBackBtn.hidden=false;
+    if(!already)setMsg(resetMsg,'');
     setAuthMode('reset');
-    setTimeout(function(){resetPassword.focus();},0);
+    paintSetupLead();
+    paintResetSubmitState();
+    if(!already)setTimeout(function(){
+      if(setupNeedsProfile&&resetFullName&&!clean(resetFullName.value))
+        resetFullName.focus();
+      else if(!setupPasswordSet)resetPassword.focus();
+    },0);
   }
   function setResetExpired(){
+    recoveryMode=true;
     recoveryReady=false;
+    authLinkExpired=true;
+    setPasswordSetupActive(true);
+    /* The link itself is finished, so a refresh must not loop back
+       here from the pending flag. This screen stays until the
+       student chooses Forgot password or entry choices. */
+    clearSetupPendingStorage();
+    showSetupEntryScreen();
+    showPanel('auth');
+    authPanel.classList.remove('admin-auth');
+    authIcon.className='entry-icon';
+    authIcon.innerHTML=ICONS.mail;
+    resetForm.querySelectorAll('.auth-field').forEach(function(f){f.hidden=true;});
+    resetBtn.hidden=true;
     resetBtn.disabled=true;
     resetRequestBtn.hidden=false;
-    setMsg(resetMsg,'That link has expired or is not valid. Request a new link below.');
+    resetRequestBtn.textContent='Use Forgot password';
+    if(resetBackBtn)resetBackBtn.hidden=false;
+    setMsg(resetMsg,'');
+    setAuthMode('reset');
+    paintSetupLead();
+    setTimeout(function(){resetRequestBtn.focus();},0);
+  }
+  window.__HC_SHOW_PASSWORD_SETUP__=function(){
+    if(authLinkExpired||hasAuthLinkError)setResetExpired();
+    else if(recoveryMode||hasRecoveryLink)showResetForm();
+  };
+  /* Establish the session the email link carries, replacing any
+     Admin or other account signed in on this browser, then keep
+     Set your password on screen for that invited account only.
+     Tokens are cleaned from the address only after the session is
+     safely established, and the pending flag then carries the
+     screen across a refresh from that established session. */
+  function establishSetupSession(){
+    if(setupEstablishing)return setupEstablishing;
+    if(hasAuthLinkError){setResetExpired();return Promise.resolve(false);}
+    showResetForm();
+    if(!client){
+      resetBtn.disabled=true;
+      setMsg(resetMsg,'The account service could not load. Check your connection and refresh this page. Your email link stays in the address until it works.');
+      return Promise.resolve(false);
+    }
+    var job;
+    if(recoveryParams.access_token&&recoveryParams.refresh_token){
+      job=client.auth.setSession({
+        access_token:recoveryParams.access_token,
+        refresh_token:recoveryParams.refresh_token
+      }).then(function(res){
+        if(res.error)throw res.error;
+        return res.data?res.data.session:null;
+      });
+    }else if(recoveryParams.code&&client.auth.exchangeCodeForSession){
+      job=client.auth.exchangeCodeForSession(recoveryParams.code)
+        .then(function(res){
+          if(res.error)throw res.error;
+          return res.data?res.data.session:null;
+        });
+    }else if(recoveryParams.token_hash&&client.auth.verifyOtp){
+      var verifyType=['invite','recovery','signup','magiclink','email_change']
+        .indexOf(authLinkType)>-1?authLinkType:(isInviteLink?'invite':'recovery');
+      job=client.auth.verifyOtp({token_hash:recoveryParams.token_hash,
+        type:verifyType}).then(function(res){
+          if(res.error)throw res.error;
+          return res.data?res.data.session:null;
+        });
+    }else{
+      job=client.auth.getSession().then(function(res){
+        return res&&res.data?res.data.session:null;
+      });
+    }
+    setupEstablishing=job.then(function(session){
+      if(!session||!session.user){
+        var expired=new Error('expired');
+        expired.hcExpired=true;
+        throw expired;
+      }
+      var pending=readSetupPending();
+      if(restoredSetup&&pending&&pending.userId&&
+          String(pending.userId)!==String(session.user.id)){
+        /* A different account has since signed in on this tab, so
+           the abandoned setup no longer owns the screen. */
+        setupEstablishing=null;
+        recoveryMode=false;hasRecoveryLink=false;authLinkExpired=false;
+        clearPasswordSetup();
+        tryDirectEntry();
+        return false;
+      }
+      sessionUser=session.user;
+      setupUserId=String(session.user.id);
+      recoveryReady=true;
+      recoveryEmail=clean(session.user.email).toLowerCase();
+      writeSetupPending({type:isInviteLink?'invite':'recovery',
+        userId:setupUserId});
+      cleanAuthUrl();
+      resetBtn.disabled=false;
+      return fetchProfile(session.user.id).then(function(prof){
+        setupProfile=prof;
+        profile=prof;
+        if(prof){
+          pendingCard=cardForProfile(prof);
+          if(previousAccountId&&previousAccountId!==setupUserId){
+            replacedOtherAccount=true;
+          }
+          writeSetupPending({program:prof.program||'',
+            role:prof.role||'',username:profileUsername(prof),
+            replacedOther:replacedOtherAccount});
+          if(replacedOtherAccount){
+            /* The Admin session this link replaced is gone, so its
+               lock and remembered unlock go with it. */
+            clearAdminLock();
+            clearRememberedAdmin();
+          }
+        }
+        paintAccountLabel();
+        showResetForm();
+        return true;
+      }).catch(function(){
+        showResetForm();
+        return true;
+      });
+    }).catch(function(err){
+      setupEstablishing=null;
+      if(isNetworkError(err)){
+        showResetForm();
+        resetBtn.disabled=true;
+        setMsg(resetMsg,'Could not check this email link. Check your internet connection, then refresh this page. The link stays in the address until it works.');
+        return false;
+      }
+      setResetExpired();
+      return false;
+    }).then(function(ok){
+      setupEstablishing=null;
+      return ok;
+    });
+    return setupEstablishing;
   }
   $('forgotLink').addEventListener('click',function(){openForgot();});
   $('forgotBackBtn').addEventListener('click',function(){
@@ -11212,12 +11805,61 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(card==='admin'&&clean(forgotEmail.value))loginEmail.value=clean(forgotEmail.value);
     paintForgotRow();
   });
-  resetRequestBtn.addEventListener('click',function(){
-    recoveryMode=false;recoveryReady=false;
+  function leavePasswordSetup(){
+    recoveryMode=false;recoveryReady=false;authLinkExpired=false;
+    hasRecoveryLink=false;hasAuthLinkError=false;
     resetPassword.value='';resetPasswordConfirm.value='';
+    clearPasswordSetup();
     cleanAuthUrl();
-    if(recoveryEmail)forgotEmail.value=recoveryEmail;
-    openForgot('','error',pendingCard==='admin'?'admin':pendingCard);
+  }
+  resetRequestBtn.addEventListener('click',function(){
+    var card=pendingCard==='admin'?'admin':pendingCard;
+    var email=recoveryEmail;
+    leavePasswordSetup();
+    if(email&&validEmail(email)&&!isStudentAddress(email)&&
+        email.slice(-12)!=='@handbook.au')forgotEmail.value=email;
+    openForgot('','error',card);
+  });
+  if(resetBackBtn)resetBackBtn.addEventListener('click',function(){
+    /* Leaving setup signs the setup session out, so this device is
+       never left signed in as the invited student and the entry
+       choices cannot bounce straight into their handbook. An
+       untouched Admin session behind an expired link stays as it
+       was; tapping the Admin entry still routes as before. */
+    var setupSession=!!(recoveryReady&&sessionUser&&
+      (!setupUserId||String(sessionUser.id)===setupUserId));
+    leavePasswordSetup();
+    entryManual=true;suppressAutoEntry=true;cancelAutoEntry();
+    var showChoices=function(){
+      sessionUser=setupSession?null:sessionUser;
+      if(setupSession){profile=null;setupProfile=null;
+        removeKey('hc-profile-cache');paintAccountLabel();}
+      var screen=$('entryScreen');
+      if(screen)screen.hidden=false;
+      document.body.classList.add('hc-entry-open');
+      showPanel('choices');
+    };
+    if(setupSession&&client&&client.auth.signOut){
+      client.auth.signOut().then(showChoices).catch(showChoices);
+    }else showChoices();
+  });
+  [resetFullName,resetUniversity,resetPassword,resetPasswordConfirm]
+    .forEach(function(input){
+      if(!input)return;
+      input.addEventListener('input',function(){
+        if(input===resetPassword||input===resetPasswordConfirm){
+          if(resetPassword.value&&resetPasswordConfirm.value&&
+              resetPassword.value!==resetPasswordConfirm.value){
+            setMsg(resetMsg,'The two passwords do not match. Enter the same password in both boxes.');
+          }else if(resetMsg.textContent.indexOf('do not match')>-1){
+            setMsg(resetMsg,'');
+          }
+        }
+        paintResetSubmitState();
+      });
+    });
+  document.querySelectorAll('input[name="resetProgram"]').forEach(function(radio){
+    radio.addEventListener('change',paintResetSubmitState);
   });
   forgotForm.addEventListener('submit',function(e){
     e.preventDefault();
@@ -11276,55 +11918,159 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   });
   resetForm.addEventListener('submit',function(e){
     e.preventDefault();
+    if(resetBtn.dataset.hcLabel)return;
+    if(authLinkExpired){setResetExpired();return;}
     var password=resetPassword.value,confirm=resetPasswordConfirm.value;
-    if(password.length<10){setMsg(resetMsg,'Password must be at least 10 characters.');resetPassword.focus();return;}
-    if(password!==confirm){setMsg(resetMsg,'The two passwords do not match. Enter the same password in both boxes.');resetPasswordConfirm.focus();return;}
+    var needsProfile=setupNeedsProfile;
+    var fullName=resetFullName?clean(resetFullName.value):'';
+    var university=resetUniversity?clean(resetUniversity.value):'';
+    var programRadio=document.querySelector(
+      'input[name="resetProgram"]:checked');
+    var chosenProgram=programRadio?programRadio.value:'';
+    if(needsProfile){
+      if(fullName.length<2){setMsg(resetMsg,'Enter your full name.');if(resetFullName)resetFullName.focus();return;}
+      if(university.length<2){setMsg(resetMsg,'Enter your university or college.');if(resetUniversity)resetUniversity.focus();return;}
+      if(chosenProgram!=='social_work'&&chosenProgram!=='bcs'){
+        setMsg(resetMsg,'Choose your program: Social Work Student or BCS Student.');
+        var firstRadio=document.querySelector('input[name="resetProgram"]');
+        if(firstRadio)firstRadio.focus();
+        return;
+      }
+    }
+    if(!setupPasswordSet){
+      if(password.length<10){setMsg(resetMsg,'Password must be at least 10 characters.');resetPassword.focus();return;}
+      if(password!==confirm){setMsg(resetMsg,'The two passwords do not match. Enter the same password in both boxes.');resetPasswordConfirm.focus();return;}
+    }
     if(!client){setMsg(resetMsg,'The account service could not load. Check your connection and refresh this page.');return;}
+    if(!recoveryReady){
+      setMsg(resetMsg,'Checking your email link. One moment.');
+      establishSetupSession().then(function(ok){
+        if(ok&&recoveryReady){
+          setMsg(resetMsg,'Your link is ready. Tap '+
+            (isInviteLink?'Set my password':'Set new password')+' again.');
+          resetBtn.focus();
+        }
+      });
+      return;
+    }
     setMsg(resetMsg,'');
-    setBusy(resetBtn,true,'Setting new password');
+    setBusy(resetBtn,true,setupPasswordSet?'Finishing setup'
+      :isInviteLink?'Setting your password':'Setting new password');
+    var profileStage=false;
     client.auth.getSession().then(function(res){
       var session=res&&res.data?res.data.session:null;
-      if(!session){setBusy(resetBtn,false);setResetExpired();return null;}
-      return client.auth.updateUser({password:password});
+      if(!session||!session.user){
+        setBusy(resetBtn,false);setResetExpired();return null;
+      }
+      if(setupUserId&&String(session.user.id)!==setupUserId){
+        /* Never set a password on a different account that happens
+           to be signed in on this browser. */
+        setBusy(resetBtn,false);setResetExpired();return null;
+      }
+      sessionUser=session.user;
+      if(setupPasswordSet)return {data:{user:session.user}};
+      var update={password:password};
+      if(needsProfile){
+        update.data={full_name:fullName,university:university,
+          program:chosenProgram};
+      }
+      return client.auth.updateUser(update);
+    }).then(function(res){
+      if(!res)return null;
+      if(res.error)throw res.error;
+      if(!needsProfile)return res;
+      /* Password is set. Save name, university and the student
+         chosen program once, with this student session. If this
+         step fails, Finish setup retries only this step. */
+      setupPasswordSet=true;
+      writeSetupPending({passwordSet:true});
+      profileStage=true;
+      return invokeAdminStudents({action:'complete_invite_profile',
+        full_name:fullName,university:university,program:chosenProgram})
+        .then(function(data){
+          if(data&&data.ok===false){
+            throw new Error(data.error||data.message||
+              'Your details could not be saved.');
+          }
+          if(setupProfile){
+            setupProfile.full_name=fullName;
+            setupProfile.university=university;
+            setupProfile.program=chosenProgram;
+            profile=setupProfile;
+          }
+          return res;
+        });
     }).then(function(res){
       if(!res)return;
       if(res.error)throw res.error;
-      recoveryMode=false;recoveryReady=false;
+      setupFinishing=true;
+      recoveryMode=false;recoveryReady=false;authLinkExpired=false;
+      hasRecoveryLink=false;hasAuthLinkError=false;
       resetPassword.value='';resetPasswordConfirm.value='';
       cleanAuthUrl();
-      var doneEmail=recoveryEmail||(sessionUser?clean(sessionUser.email):'');
-      var doneUsername=doneEmail?displayUsername(doneEmail):'';
-      var doneCard=isStudentAddress(doneEmail)
-        ?(pendingCard==='bcs'?'bcs':'student')
-        :(pendingCard==='admin'?'admin':'student');
+      var prof=setupProfile||profile;
+      var pending=readSetupPending();
+      var doneCard=needsProfile?(chosenProgram==='bcs'?'bcs':'student')
+        :prof?cardForProfile(prof)
+        :(pending&&pending.program==='bcs'?'bcs'
+          :pending&&pending.role==='admin'?'admin'
+          :pendingCard==='admin'?'admin'
+          :pendingCard==='bcs'?'bcs':'student');
+      var doneUsername=prof?profileUsername(prof)
+        :(pending&&pending.username?pending.username:'');
+      if(!doneUsername){
+        var doneEmail=recoveryEmail||(sessionUser?clean(sessionUser.email):'');
+        doneUsername=doneEmail?displayUsername(doneEmail):'';
+      }
+      var doneLabel=needsProfile
+        ?(chosenProgram==='bcs'?'BCS Student':'Social Work Student')
+        :setupProgramLabel(prof);
+      var replaced=replacedOtherAccount;
       var wasInvite=isInviteLink;isInviteLink=false;
+      clearPasswordSetup();
       var done=function(){
-        sessionUser=null;profile=null;clearRememberedAdmin();clearAdminLock();hideAdminLock();removeKey('hc-profile-cache');paintAccountLabel();
+        sessionUser=null;profile=null;setupProfile=null;setupUserId='';
+        replacedOtherAccount=false;setupFinishing=false;
+        setupNeedsProfile=false;setupPasswordSet=false;
+        clearRememberedAdmin();clearAdminLock();hideAdminLock();
+        removeKey('hc-profile-cache');paintAccountLabel();
+        entryManual=true;cancelAutoEntry();
         openAuth(doneCard,'login');
         if(doneUsername)loginEmail.value=doneUsername;
         paintForgotRow();
-        setMsg(loginMsg,wasInvite
-          ?'Your password is set. Log in with your username and your new password.'
-          :'Your password has been updated. Log in with your new password.','success');
+        setMsg(loginMsg,'Password set. Log in as '+doneLabel+
+          ' with your username and your new password.'+
+          (replaced?' The other account that was signed in on this '+
+            'device is signed out. Admin can log in again from the '+
+            'Admin entry.':''),'success');
         setTimeout(function(){loginPassword.focus();},50);
       };
+      /* Sign the setup session out: the student logs in themselves
+         next, and an Admin device is never left signed in as them. */
       if(client.auth.signOut)client.auth.signOut().then(done).catch(done);
       else done();
     }).catch(function(err){
       setBusy(resetBtn,false);
-      var m=String((err&&err.message)||'').toLowerCase();
+      var detail=String((err&&err.message)||err||'');
+      var m=detail.toLowerCase();
+      if(profileStage){
+        paintSetupProfileFields();
+        paintSetupLead();
+        paintResetSubmitState();
+        setMsg(resetMsg,'Your password is set, but your name, university '+
+          'and program could not be saved'+(detail?'. The server said: '+
+          detail:'')+'. Check your details, then tap Finish setup to try again.');
+        return;
+      }
       if(m.indexOf('same')>-1||m.indexOf('different from the old')>-1){
         setMsg(resetMsg,'Choose a password that is different from your old password.');
         resetPassword.focus();
         return;
       }
       if(m.indexOf('at least')>-1||m.indexOf('weak')>-1){
-        setMsg(resetMsg,'Password must be at least 10 characters.');
+        setMsg(resetMsg,'Password must be at least 10 characters.'+
+          (detail?' The server said: '+detail:''));
         resetPassword.focus();
-        return;
-      }
-      if(m.indexOf('session')>-1||m.indexOf('expired')>-1||m.indexOf('invalid')>-1||m.indexOf('jwt')>-1){
-        setResetExpired();
         return;
       }
       if(isRateLimit(err)){
@@ -11335,7 +12081,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         setMsg(resetMsg,NETWORK_MSG);
         return;
       }
-      setMsg(resetMsg,'Could not update your password. Please try again.');
+      if(m.indexOf('session')>-1||m.indexOf('expired')>-1||
+          m.indexOf('invalid')>-1||m.indexOf('jwt')>-1||
+          m.indexOf('not authenticated')>-1){
+        setResetExpired();
+        return;
+      }
+      setMsg(resetMsg,'Could not update your password'+
+        (detail?': '+detail:'')+'. Please try again.');
     });
   });
 
@@ -11351,6 +12104,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }catch(e){}
   }
   function logout(){
+    if(passwordSetupActive()&&!setupFinishing){
+      window.__HC_SHOW_PASSWORD_SETUP__();return;
+    }
     if(loggingOut)return;
     var finish=function(){
       loggingOut=true;
@@ -11610,12 +12366,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     autoEntryInFlight=false;
   }
   function tryDirectEntry(){
+    if(passwordSetupActive()){
+      window.__HC_SHOW_PASSWORD_SETUP__();
+      return Promise.resolve(false);
+    }
     if(scanMode){
       /* Scan: load who is signed in for the clock screen only. */
       window.__HC_SCAN_SESSION__=client?refreshSession():Promise.resolve(null);
       return window.__HC_SCAN_SESSION__.then(function(){return false;});
     }
-    if(entered||loggingOut||recoveryMode||hasRecoveryLink||hasAuthLinkError)return Promise.resolve(false);
+    if(entered||loggingOut)return Promise.resolve(false);
     var lock=readAdminLock();
     if(lock){showAdminLock(lock);return Promise.resolve(false);}
     if(suppressAutoEntry){
@@ -11671,6 +12431,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
   }
   function routeCard(card,p){
+    if(passwordSetupActive()){
+      window.__HC_SHOW_PASSWORD_SETUP__();
+      return Promise.resolve();
+    }
     var lock=readAdminLock();
     if(lock){showAdminLock(lock);return Promise.resolve();}
     pendingCard=card;
@@ -11703,7 +12467,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return Promise.resolve();
   }
   window.__HC_ACCOUNT_CARD__=function(card){
-    if(recoveryMode){showResetForm();return;}
+    if(passwordSetupActive()){window.__HC_SHOW_PASSWORD_SETUP__();return;}
     if(routingCard)return;
     routingCard=true;
     entryManual=true;
@@ -11713,6 +12477,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       .then(function(){routingCard=false;},function(){routingCard=false;});
   };
   window.__HC_ACCOUNT_ON_SHOW_ENTRY__=function(){
+    if(passwordSetupActive()){window.__HC_SHOW_PASSWORD_SETUP__();return;}
     if(scanMode)return;
     if(readAdminLock()){showAdminLock();return;}
     entered=false;heavyStarted={};
@@ -11720,7 +12485,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     ownTaskFeedback={};ownSubmissions={};taskFeedbackByStudent={};
     if(typeof stopSubmissionWatcher==='function')stopSubmissionWatcher();
     window.__HC_ADMIN_AUTHED__=false;
-    if(recoveryMode){showResetForm();return;}
+    if(passwordSetupActive()){window.__HC_SHOW_PASSWORD_SETUP__();return;}
     if(suppressAutoEntry){
       suppressAutoEntry=false;
       entryManual=true;
@@ -19991,7 +20756,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     panel.appendChild(makeEl('h4','','Account access'));
     var email=studentContactEmail(p);
     panel.appendChild(makeEl('p','',email
-      ?'Setup and reset links go to '+email+'. The student chooses their own password from the link. Admin never sees it.'
+      ?'Setup and reset links go to '+email+'. The student taps the link in that email to choose their own password, then logs in with their username. Admin never sees the password.'
       :'No email on file for this student yet. Enter their email and the setup link is sent in the same tap. They still log in with their username.'));
     var msg=document.createElement('p');
     msg.className='student-card-msg';msg.setAttribute('aria-live','polite');
@@ -20037,7 +20802,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             return;
           }
           msg.className='student-card-msg success';
-          msg.textContent='Setup link sent to '+value+'. The student chooses their own password from the link.';
+          msg.textContent='Setup link sent to '+value+'. The student taps the link in that email to choose their own password. Ask them to check spam or promotions if it is not in their inbox.';
           saveBtn.disabled=false;saveBtn.textContent='Save email and send setup link';
           loadStudents(true);
         }).catch(function(err){
@@ -21539,7 +22304,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var ACCOUNT_ACTIONS={
     setup:{edge:'send_setup_email',label:'Resend setup link',
       confirmText:function(p,email){return 'Resend the password setup link to '+(clean(p.full_name)||'this student')+' at '+email+'? They will choose their own password from the link.';},
-      done:function(p,email){return 'Setup link sent to '+email+'. '+(clean(p.full_name)||'The student')+' chooses their own password from the link.';}},
+      done:function(p,email){return 'Setup link sent to '+email+'. '+(clean(p.full_name)||'The student')+' taps the link in that email to choose their own password. Ask them to check spam or promotions if it is not in their inbox.';}},
     reset:{edge:'send_reset_email',label:'Reset password',
       confirmText:function(p,email){return 'Send a secure password reset email to '+(clean(p.full_name)||'this student')+' at '+email+'? They will choose a new password from the link. Their current password keeps working until they set a new one.';},
       done:function(p,email){return 'Password reset email sent to '+email+'. '+(clean(p.full_name)||'The student')+' chooses their new password from the secure link.';}},
@@ -21872,7 +22637,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var emailDetail=emailSent?'':emailErrorDetail(data);
         showCredentials('Student account created',
           emailSent
-            ?'Account created. Setup link sent to '+email+'. The student chooses their own password from the link, then logs in with the username below.'
+            ?'Account created. Setup email sent to '+email+'. The student taps the link in that email to choose their own password, then logs in with the username below. Ask them to check spam or promotions if it is not in their inbox.'
             :'Account created, but the setup link could not be sent to '+email+
               (emailDetail?'. The server said: '+emailDetail:'')+
               '. The student is saved in Students. Use Resend setup link on their row to try again.',
@@ -21882,7 +22647,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         newStudentUniversity.value='';
         if(newStudentEmail)newStudentEmail.value='';
         setMsg(createStudentMsg,(emailSent
-          ?'Account created for '+name+'. Setup link sent to '+email+'. The student chooses their own password from the link.'
+          ?'Account created for '+name+'. Setup email sent to '+email+'. The student taps the link in that email to choose their own password, then logs in with their username.'
           :'Account created for '+name+', but the setup link could not be sent to '+email+
             (emailDetail?'. The server said: '+emailDetail:'')+
             '. Use Resend setup link on their row in Students to try again.')+usernameNote,
@@ -21899,19 +22664,278 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
   });
 
-  /* ----- Create Account tabs and create admin account ----- */
-  function showAccountTab(admin){
-    var tabStudent=$('tabCreateStudent'),tabAdmin=$('tabCreateAdmin');
-    var panelStudent=$('panelCreateStudent'),panelAdmin=$('panelCreateAdmin');
-    if(tabStudent)tabStudent.setAttribute('aria-selected',admin?'false':'true');
-    if(tabAdmin)tabAdmin.setAttribute('aria-selected',admin?'true':'false');
-    if(panelStudent)panelStudent.hidden=!!admin;
-    if(panelAdmin)panelAdmin.hidden=!admin;
-    if(admin&&window.__HC_ADMIN_AUTHED__)loadStudents();
+  /* ----- Create Account tabs: Single student, Bulk invite, Admin ----- */
+  function showAccountTab(mode){
+    if(mode===true)mode='admin';
+    if(mode===false||!mode)mode='student';
+    var tabs={student:$('tabCreateStudent'),bulk:$('tabBulkInvite'),
+      admin:$('tabCreateAdmin')};
+    var panels={student:$('panelCreateStudent'),bulk:$('panelBulkInvite'),
+      admin:$('panelCreateAdmin')};
+    Object.keys(tabs).forEach(function(key){
+      if(tabs[key])tabs[key].setAttribute('aria-selected',
+        key===mode?'true':'false');
+      if(panels[key])panels[key].hidden=key!==mode;
+    });
+    if(mode==='admin'&&window.__HC_ADMIN_AUTHED__)loadStudents();
   }
+  window.__HC_OPEN_BULK_INVITE__=function(){showAccountTab('bulk');};
   var tabCreateStudent=$('tabCreateStudent'),tabCreateAdmin=$('tabCreateAdmin');
-  if(tabCreateStudent)tabCreateStudent.addEventListener('click',function(){showAccountTab(false);});
-  if(tabCreateAdmin)tabCreateAdmin.addEventListener('click',function(){showAccountTab(true);});
+  var tabBulkInvite=$('tabBulkInvite');
+  if(tabCreateStudent)tabCreateStudent.addEventListener('click',function(){showAccountTab('student');});
+  if(tabBulkInvite)tabBulkInvite.addEventListener('click',function(){showAccountTab('bulk');});
+  if(tabCreateAdmin)tabCreateAdmin.addEventListener('click',function(){showAccountTab('admin');});
+
+  /* ----- Bulk invite -----
+     Admin pastes student emails only. Each student gets their own
+     unique invite link by email, then chooses Social Work Student
+     or BCS Student, adds full name and university, and chooses
+     their own password on the landing screen. One call sends the
+     batch; per student results come back from the server and are
+     shown exactly as returned, never guessed. */
+  var bulkInviteForm=$('bulkInviteForm'),bulkUniversity=$('bulkUniversity');
+  var bulkEmails=$('bulkEmails'),bulkCount=$('bulkCount');
+  var bulkInvalid=$('bulkInvalid'),bulkMsg=$('bulkMsg');
+  var bulkSendBtn=$('bulkSendBtn'),bulkResults=$('bulkResults');
+  var bulkSummary=$('bulkSummary'),bulkResultList=$('bulkResultList');
+  var bulkRetryBtn=$('bulkRetryBtn');
+  var bulkSending=false,bulkBatch=[],bulkBatchUniversity='';
+  function bulkValidEmail(v){
+    if(!validEmail(v))return false;
+    if(/[<>()\[\]\"']/.test(v))return false;
+    var domain=v.slice(v.indexOf('@')+1);
+    var labels=domain.split('.');
+    if(labels.length<2)return false;
+    if(labels[labels.length-1].length<2)return false;
+    return labels.every(function(label){
+      return /^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/i.test(label);
+    });
+  }
+  function parseBulkEmails(raw){
+    var valid=[],seen={},invalid=[],invalidSeen={},duplicates=0;
+    String(raw||'').split(/[\s,;]+/).forEach(function(token){
+      var email=clean(token).toLowerCase().replace(/^[<\(]+|[>\)\.]+$/g,'');
+      if(!email)return;
+      if(!bulkValidEmail(email)){
+        if(!invalidSeen[email]){invalidSeen[email]=true;invalid.push(email);}
+        return;
+      }
+      if(seen[email]){duplicates++;return;}
+      seen[email]=true;
+      valid.push(email);
+    });
+    return {valid:valid,invalid:invalid,duplicates:duplicates};
+  }
+  function paintBulkInvite(){
+    if(!bulkEmails)return parseBulkEmails('');
+    var parsed=parseBulkEmails(bulkEmails.value);
+    var over=parsed.valid.length>30;
+    var parts=[];
+    if(parsed.valid.length){
+      parts.push(parsed.valid.length+' valid unique '+
+        (parsed.valid.length===1?'email':'emails')+' ready.');
+    }else parts.push('No valid emails yet.');
+    if(parsed.duplicates){
+      parts.push(parsed.duplicates+' duplicate'+
+        (parsed.duplicates===1?'':'s')+' removed.');
+    }
+    if(parsed.invalid.length){
+      parts.push(parsed.invalid.length+' invalid '+
+        (parsed.invalid.length===1?'line':'lines')+' to fix below.');
+    }
+    if(over){
+      parts.push('Maximum 30 per batch because the email limit is 30 '+
+        'per hour. Remove '+(parsed.valid.length-30)+' or split this '+
+        'list into smaller batches.');
+    }
+    if(bulkCount){
+      bulkCount.textContent=parts.join(' ');
+      bulkCount.classList.toggle('over',over||parsed.invalid.length>0);
+    }
+    if(bulkInvalid){
+      bulkInvalid.hidden=!parsed.invalid.length;
+      bulkInvalid.innerHTML='';
+      if(parsed.invalid.length){
+        var head=document.createElement('b');
+        head.textContent='Fix or remove these lines before sending:';
+        bulkInvalid.appendChild(head);
+        var list=document.createElement('ul');
+        parsed.invalid.forEach(function(email){
+          var item=document.createElement('li');
+          item.textContent=email;
+          list.appendChild(item);
+        });
+        bulkInvalid.appendChild(list);
+      }
+    }
+    if(bulkSendBtn){
+      bulkSendBtn.disabled=bulkSending||!parsed.valid.length||
+        parsed.invalid.length>0||over;
+    }
+    return parsed;
+  }
+  function paintBulkResults(){
+    if(!bulkResults||!bulkResultList)return;
+    bulkResults.hidden=!bulkBatch.length;
+    var sent=bulkBatch.filter(function(r){return r.ok;}).length;
+    var failed=bulkBatch.length-sent;
+    if(bulkSummary){
+      bulkSummary.textContent=bulkBatch.length
+        ?sent+' sent, '+failed+' failed, of '+bulkBatch.length+
+          ' invite'+(bulkBatch.length===1?'':'s')+'.'+
+          (sent?' Each sent student has their own invite link by '+
+            'email. Ask them to check spam or promotions if it is '+
+            'not in their inbox.':'')
+        :'';
+    }
+    bulkResultList.innerHTML='';
+    bulkBatch.forEach(function(result){
+      var item=document.createElement('li');
+      item.className=result.ok?'sent':'failed';
+      var email=document.createElement('span');
+      email.className='bulk-email';
+      email.textContent=result.email;
+      var state=document.createElement('span');
+      state.className='bulk-state';
+      state.textContent=result.ok?'Sent':'Failed';
+      item.appendChild(email);
+      item.appendChild(state);
+      if(!result.ok&&result.error){
+        var error=document.createElement('span');
+        error.className='bulk-error';
+        error.textContent=result.error;
+        item.appendChild(error);
+      }
+      bulkResultList.appendChild(item);
+    });
+    if(bulkRetryBtn){
+      bulkRetryBtn.hidden=!failed;
+      bulkRetryBtn.disabled=bulkSending;
+      bulkRetryBtn.textContent='Retry failed only'+
+        (failed?' ('+failed+')':'');
+    }
+  }
+  function sendBulkInvite(emails,university,isRetry){
+    if(bulkSending||!emails.length)return Promise.resolve();
+    bulkSending=true;
+    setMsg(bulkMsg,'');
+    if(bulkSendBtn)setBusy(bulkSendBtn,true,'Sending invite links');
+    if(bulkRetryBtn)bulkRetryBtn.disabled=true;
+    [bulkEmails,bulkUniversity].forEach(function(el){
+      if(el)el.disabled=true;
+    });
+    paintBulkInvite();
+    return invokeAdminStudents({action:'bulk_invite',
+      university:university,emails:emails})
+      .then(function(data){
+        var results=data&&Array.isArray(data.results)?data.results:null;
+        if(!results){
+          var detail=data&&(data.error||data.message);
+          throw new Error(detail?String(detail)
+            :'The server did not return invite results for this batch.');
+        }
+        var byEmail={};
+        results.forEach(function(result){
+          if(result&&result.email){
+            byEmail[clean(result.email).toLowerCase()]=result;
+          }
+        });
+        var mapped=emails.map(function(email){
+          var result=byEmail[email];
+          if(!result){
+            return {email:email,ok:false,
+              error:'No result was returned for this email.'};
+          }
+          return {email:email,ok:result.ok===true,
+            error:result.ok===true?''
+              :clean(result.error||result.message)||
+                'The invite could not be sent.'};
+        });
+        if(isRetry){
+          var retryByEmail={};
+          mapped.forEach(function(r){retryByEmail[r.email]=r;});
+          bulkBatch=bulkBatch.map(function(r){
+            return retryByEmail[r.email]||r;
+          });
+        }else{
+          bulkBatch=mapped;
+          bulkBatchUniversity=university;
+        }
+        /* Sent emails leave the box so the same batch cannot be
+           sent twice by mistake. Failed emails stay for fixing. */
+        var sentNow={};
+        mapped.forEach(function(r){if(r.ok)sentNow[r.email]=true;});
+        if(bulkEmails&&Object.keys(sentNow).length){
+          var remaining=parseBulkEmails(bulkEmails.value).valid
+            .filter(function(email){return !sentNow[email];});
+          var invalidLeft=parseBulkEmails(bulkEmails.value).invalid;
+          bulkEmails.value=remaining.concat(invalidLeft).join('\n');
+        }
+        paintBulkResults();
+        loadStudents(true);
+      })
+      .catch(function(err){
+        var detail=String((err&&err.message)||err||'');
+        var message='Bulk invite could not be sent'+
+          (detail?'. The server said: '+detail:'')+
+          '. No invite is marked sent unless the server confirms it.';
+        setMsg(bulkMsg,message);
+        var failed=emails.map(function(email){
+          return {email:email,ok:false,error:message};
+        });
+        if(isRetry){
+          var failedByEmail={};
+          failed.forEach(function(r){failedByEmail[r.email]=r;});
+          bulkBatch=bulkBatch.map(function(r){
+            return failedByEmail[r.email]||r;
+          });
+        }else{
+          bulkBatch=failed;
+          bulkBatchUniversity=university;
+        }
+        paintBulkResults();
+      })
+      .then(function(){
+        bulkSending=false;
+        if(bulkSendBtn)setBusy(bulkSendBtn,false);
+        [bulkEmails,bulkUniversity].forEach(function(el){
+          if(el)el.disabled=false;
+        });
+        paintBulkInvite();
+        paintBulkResults();
+      });
+  }
+  if(bulkEmails)bulkEmails.addEventListener('input',paintBulkInvite);
+  if(bulkInviteForm)bulkInviteForm.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(bulkSending)return;
+    var parsed=paintBulkInvite();
+    if(parsed.invalid.length){
+      setMsg(bulkMsg,'Fix or remove the invalid lines first, then send.');
+      bulkEmails.focus();
+      return;
+    }
+    if(!parsed.valid.length){
+      setMsg(bulkMsg,'Paste at least one student email first.');
+      bulkEmails.focus();
+      return;
+    }
+    if(parsed.valid.length>30){
+      setMsg(bulkMsg,'Maximum 30 students per batch because the email '+
+        'limit is 30 per hour. Split this list into smaller batches.');
+      bulkEmails.focus();
+      return;
+    }
+    sendBulkInvite(parsed.valid,
+      bulkUniversity?clean(bulkUniversity.value):'',false);
+  });
+  if(bulkRetryBtn)bulkRetryBtn.addEventListener('click',function(){
+    if(bulkSending)return;
+    var failed=bulkBatch.filter(function(r){return !r.ok;})
+      .map(function(r){return r.email;});
+    if(failed.length)sendBulkInvite(failed,bulkBatchUniversity,true);
+  });
+  paintBulkInvite();
   var createAdminForm=$('createAdminForm');
   var newAdminName=$('newAdminName'),newAdminUsername=$('newAdminUsername');
   var newAdminPassword=$('newAdminPassword'),createAdminMsg=$('createAdminMsg');
@@ -27798,34 +28822,40 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   },6000);
 
   /* ----- start ----- */
-  if(hasRecoveryLink){
+  /* Email setup and reset links first, before remembered login,
+     Admin lock, QR scan or direct entry. An expired link shows
+     its own clear screen, never a silent entry page. */
+  if(hasAuthLinkError){
+    setResetExpired();
+  }else if(hasRecoveryLink){
     showResetForm();
-    if(client&&client.auth.getSession){
-      client.auth.getSession().then(function(res){
-        var session=res&&res.data?res.data.session:null;
-        if(session){recoveryReady=true;cleanAuthUrl();}
-        else if(recoveryMode&&!recoveryReady){setResetExpired();cleanAuthUrl();}
-      }).catch(function(){
-        if(recoveryMode&&!recoveryReady)setResetExpired();
-      });
-    }else{
-      setResetExpired();
-    }
-  }else if(hasAuthLinkError){
-    cleanAuthUrl();
-    pendingCard='student';
-    openForgot('That email link has expired or is not valid. Enter your email below and we will send you a new secure link to set your password.','error','student');
+    establishSetupSession();
+  }else{
+    tryDirectEntry();
   }
-  /* Direct entry on load from the remembered login. Recovery and
-     expired email links keep their own clean screens. */
-  if(hasRecoveryLink||hasAuthLinkError)refreshSession();
-  else tryDirectEntry();
   if(client&&client.auth&&client.auth.onAuthStateChange){
     client.auth.onAuthStateChange(function(event,session){
       if(event==='PASSWORD_RECOVERY'){
-        recoveryReady=true;
+        if(session&&session.user){
+          sessionUser=session.user;
+          setupUserId=String(session.user.id);
+          recoveryReady=true;
+        }
+        recoveryMode=true;
         showResetForm();
-        cleanAuthUrl();
+        if(!recoveryReady)establishSetupSession();
+        return;
+      }
+      if(passwordSetupActive()&&!setupFinishing){
+        /* The setup session replacing another account, or any
+           session event while Set your password is open, never
+           routes to Admin home, student home or entry choices. */
+        if(event==='SIGNED_IN'&&session&&session.user){
+          sessionUser=session.user;
+          if(!setupUserId)setupUserId=String(session.user.id);
+          if(String(session.user.id)===setupUserId)recoveryReady=true;
+        }
+        window.__HC_SHOW_PASSWORD_SETUP__();
         return;
       }
       if(event==='SIGNED_OUT'){
@@ -29674,6 +30704,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      the clock screen stays put after clocking. */
   var scanToken='',scanMode=false;
   try{
+    /* An email setup link wins over any QR scan in this tab. */
+    if(window.__HC_AUTH_LINK__||window.__HC_PASSWORD_SETUP_ACTIVE__||
+        sessionStorage.getItem('hc-password-setup-pending')){
+      sessionStorage.removeItem('hc-timesheet-token');
+      scanToken='';scanMode=false;
+      throw new Error('password setup');
+    }
     var q=new URLSearchParams(window.location.search);
     var queryToken=(q.get('timesheet')||'').trim();
     scanToken=queryToken;
@@ -34287,6 +35324,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   try{
     if(new URLSearchParams(location.search).get('timesheet')||
        sessionStorage.getItem('hc-timesheet-token'))return;
+    /* Never check, pill or reload over an email setup link or a
+       setup still in progress: a reload could strip the tokens or
+       move the student off Set your password. The next normal
+       visit picks the update up. */
+    if(window.__HC_AUTH_LINK__||window.__HC_PASSWORD_SETUP_ACTIVE__||
+       sessionStorage.getItem('hc-password-setup-pending'))return;
   }catch(e){}
   var meta=document.querySelector('meta[name="hc-build"]');
   var CURRENT=meta?String(meta.getAttribute('content')||''):'';
@@ -34683,7 +35726,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
 .hcbot-fab-aj{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffc000;color:var(--purple);font-weight:900;font-size:.82rem;letter-spacing:.02em}
 .hcbot-fab:hover{filter:brightness(1.12)}
 .hcbot-fab:focus-visible,.hcbot-panel button:focus-visible,.hcbot-panel a:focus-visible,.hcbot-input:focus-visible{outline:3px solid #ffc000;outline-offset:2px}
-body.hc-scan-mode .hcbot-fab,body.hc-scan-mode .hcbot-panel,html.hc-scan-check .hcbot-fab,html.hc-scan-check .hcbot-panel,body.hc-admin-locked .hcbot-fab,body.hc-admin-locked .hcbot-panel{display:none!important}
+body.hc-scan-mode .hcbot-fab,body.hc-scan-mode .hcbot-panel,html.hc-scan-check .hcbot-fab,html.hc-scan-check .hcbot-panel,body.hc-admin-locked .hcbot-fab,body.hc-admin-locked .hcbot-panel,html.hc-auth-link-check .hcbot-fab,html.hc-auth-link-check .hcbot-panel,body.hc-password-setup .hcbot-fab,body.hc-password-setup .hcbot-panel{display:none!important}
 .hcbot-panel{position:fixed;right:18px;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:491;width:min(410px,calc(100vw - 24px));height:min(650px,calc(100dvh - 118px));display:flex;flex-direction:column;background:var(--hc-pop-bg);color:var(--hc-pop-ink);border:1px solid var(--hc-pop-line);border-radius:24px;box-shadow:0 26px 70px rgba(20,5,35,.42);overflow:hidden}
 .hcbot-panel[hidden]{display:none!important}
 .hcbot-head{display:flex;align-items:center;gap:12px;padding:16px 18px;background:linear-gradient(135deg,var(--purple2),var(--purple) 65%,var(--hc-deep));color:#fff}
@@ -35643,7 +36686,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
      }},
     {keys:['need an account','create account','new account','register','sign up','no account','get an account'],entry:true,
      answer:function(){
-       if(role()==='admin'&&!entryOpen())return {text:'Open Create Account and enter the student full name, email, program and university. The username is made automatically. When you tap Create account and email setup link, the account is created and the setup link is emailed to the student automatically in the same step. The student chooses their own password from the link. Names cannot be changed after the account is created, so check the spelling first.',links:[{label:'Open Create Account',section:'create-account'}]};
+       if(role()==='admin'&&!entryOpen())return {text:'For one student, open Create Account, Single student, and enter the student full name, email, program and university. The username is made automatically and the setup link is emailed in the same step. For many students, use Bulk invite: paste their emails and each student gets their own link, chooses Social Work Student or BCS Student, and chooses their own password.',links:[{label:'Open Create Account',section:'create-account'}]};
        return {text:'Student accounts are created by Admin, so there is no public sign up. Ask Ashwin or Admin to create your account. A setup link is emailed to you automatically, you choose your own password from the link, then log in with your username.',links:[]};
      }},
     {keys:['submit','type here','write my task','complete a task','finish a task','hand in'],
@@ -36637,7 +37680,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
             ?{action:'create_admin',full_name:name,username:username,password:password}
             :{action:'invite',full_name:name,username:username,email:studentEmail,
               contact_email:studentEmail,program:program,university:university,
-              redirect_to:'https://holistic-circle.github.io/'};
+              redirect_to:'https://holisticcircle.pages.dev/'};
           return ajInvoke(body).then(function(data){
             profilesCache=null;
             return ajProfiles(true).then(function(saved){
@@ -37280,7 +38323,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
           'Send reset email',false,function(){
             return ajInvoke({action:'send_reset_email',user_id:person.id,
               email:contactEmail,contact_email:contactEmail,
-              redirect_to:'https://holistic-circle.github.io/'}).then(function(data){
+              redirect_to:'https://holisticcircle.pages.dev/'}).then(function(data){
               if(data&&(data.email_sent===false||data.sent===false)){
                 botSay('The password reset email could not be sent to '+contactEmail+'. Check the email address and try again from Students.',
                   [{label:'Open Students',section:'students'}]);
@@ -37569,6 +38612,19 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     if(parsed.intent==='help')return ajHelp();
     if(parsed.informational)return null;
     var admin=ajIsAdmin(),student=ajIsStudent();
+    if(/\b(bulk invite|bulk mail|bulk email|send multiple (invite )?links|invite multiple students)\b/.test(q)){
+      if(!admin){
+        if(student)return ajAdminOnly('create_account',parsed);
+        botSay('Admin only: log in through the Admin entry first, then tell me again and I will open Bulk invite. Nothing has been changed.');
+        return Promise.resolve();
+      }
+      botSay('Opening Bulk invite. Paste the student emails there, one per line or comma separated, add a group university only if they share one, then tap Send invite links. Each student gets their own link and chooses Social Work Student or BCS Student themselves. I do not take email lists in chat.');
+      setTimeout(function(){
+        openSection('create-account');
+        if(window.__HC_OPEN_BULK_INVITE__)window.__HC_OPEN_BULK_INVITE__();
+      },450);
+      return Promise.resolve();
+    }
     if(parsed.intent&&AJ_ADMIN_LABELS[parsed.intent]){
       if(parsed.negated){
         botSay('Understood. I will not do that, and nothing has been changed.');
