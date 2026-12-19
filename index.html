@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.45">
+<meta name="hc-build" content="20261218.46">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -36878,6 +36878,20 @@ html[data-theme-mode="dark"] .hcbot-menu button.danger{color:#fda29b}
 .hcpro-tool:hover{background:var(--hc-pop-hover);color:var(--hc-pop-ink)}
 .hcpro-tool.on{color:var(--purple2)}
 html[data-theme-mode="dark"] .hcpro-tool.on{color:#d8b4fe}
+.hcpro-tool-file{width:auto;height:34px;padding:0 11px;border-radius:99px;gap:5px;font:inherit;font-size:.78rem;font-weight:900;letter-spacing:.02em}
+.hcpro-tool-file svg{width:16px;height:16px}
+.hcpro-tool-file:disabled{opacity:.6;cursor:wait}
+.aj-file-card{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px;padding:14px;border:1.5px solid var(--hc-tint-line);border-radius:18px;background:var(--hc-pop-hover)}
+.aj-file-btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:12px 20px;font:inherit;font-weight:900;cursor:pointer;color:#fff;box-shadow:0 8px 20px rgba(61,10,92,.22)}
+.aj-file-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.aj-file-btn--pdf{background:linear-gradient(135deg,#b42318,#7a271a)}
+.aj-file-btn--docx{background:linear-gradient(135deg,var(--purple2),var(--purple))}
+.aj-file-btn:hover{filter:brightness(1.1)}
+.aj-file-btn:focus-visible,.hcpro-tool-file:focus-visible{outline:3px solid #ffc000;outline-offset:2px}
+.aj-file-btn:disabled{opacity:.65;cursor:wait}
+.aj-file-status{flex:1 1 100%;color:var(--hc-pop-sub);font-size:.86rem;font-weight:700;overflow-wrap:anywhere}
+.aj-file-status:empty{display:none}
+@media(max-width:520px){.aj-file-btn{flex:1 1 140px;justify-content:center;padding:12px 14px}}
 .hcpro-rich h4{margin:14px 0 6px;font-size:1.02rem;color:var(--hc-pop-ink)}
 .hcpro-rich h4:first-child{margin-top:0}
 .hcpro-rich code{background:var(--hc-pop-hover);border:1px solid var(--hc-pop-line);border-radius:6px;padding:1px 5px;font-size:.88em}
@@ -36993,7 +37007,6 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       <span class="hcbot-avatar" id="hcBotAvatar" aria-hidden="true">AJ</span>
       <div style="min-width:0">
         <b id="hcBotAccount">Guest</b>
-        <span>Chats saved on this device for your account</span>
       </div>
     </div>
   </aside>
@@ -37469,7 +37482,10 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     bubble.appendChild(renderRich(text));
     addSources(bubble,sources);
     addLinks(bubble,links);
-    addMsgTools(bubble,text,true,copyTextWithLinks(text,sources));
+    var isFile=note==='aj-file';
+    if(isFile)ajAddFileButtons(bubble,text,'AJ Document');
+    addMsgTools(bubble,text,true,copyTextWithLinks(text,sources),
+      isFile?{noFileTools:true}:null);
     scrollLog();
     recordMessage('bot',text,links,sources,'');
     return bubble;
@@ -37761,7 +37777,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         '- Tutorial with role plays, group discussion, case studies and quizzes with scores\n'+
         '- Performance surveys with anonymous responses and results, Photo Gallery, Search and Bookmarks\n\n'+
         (admin?'**Admin tools in AJ**\n- Tell AJ to unlock weeks, give feedback, create accounts, post announcements, approve timesheets, add content or reset passwords. AJ shows the change and waits for your Confirm before saving.'
-              :'**Help in AJ**\n- Ask AJ to plan your week, improve your writing, summarise your tasks, create a document, or answer handbook and placement questions.'),
+              :'**Help in AJ**\n- Ask AJ to plan your week, improve your writing, summarise your tasks, create a PDF or DOCX document, or answer handbook and placement questions.'),
         links:entryOpen()?[]:(admin?[{label:'Open Students',section:'students'},{label:'Open Unlock Tasks',section:'admin'},{label:'Open Documents',section:'documents'}]
                                    :[{label:'Open Documents',section:'documents'}])};
      }},
@@ -38600,7 +38616,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       card.appendChild(note);
     }
     bubble.appendChild(card);
-    addMsgTools(bubble,title+'\n\n'+summary,true);
+    addMsgTools(bubble,title+'\n\n'+summary,true,null,{noFileTools:true});
     recordMessage('bot',title+'\n\n'+summary+'\n\nTap Confirm to go ahead, or Cancel and nothing changes.');
     var wrap=document.createElement('div');
     wrap.className='hcbot-actions';
@@ -39178,6 +39194,257 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       });
     return Promise.resolve();
   }
+  /* ----- Ask AJ for a PDF or DOCX file ----- */
+  function ajFileIntent(question,q){
+    var hasPdf=/\bpdf\b/.test(q);
+    var hasDocx=/\b(docx|word document|word file|microsoft word)\b/.test(q);
+    var hasDoc=/\b(document|doc|file)\b/.test(q);
+    if(!hasPdf&&!hasDocx&&!hasDoc)return null;
+    /* Questions about files are answered, not turned into files. */
+    if(/^(how|what|why|when|where|which|explain|tell me)\b/.test(q)&&
+       !/\b(can you|could you|please make|please create|make me|create me|give me)\b/.test(q))
+      return null;
+    if(/\b(read|open|check|summarise|summarize|explain)\b[^.]*\b(this|the|my|attached)\b[^.]*\b(pdf|docx|document|file)\b/.test(q)&&
+       !/\b(make|create|generate|export|convert|download)\b/.test(q))
+      return null;
+    var wants=/\b(make|create|generate|export|download|convert|turn|save|write|draft|prepare|give me|i want|i need|as a|into a|in pdf|in docx|pdf please|docx please)\b/.test(q);
+    if(!wants)return null;
+    if(hasDoc&&!hasPdf&&!hasDocx&&
+       !/\b(make|create|generate|download|write|draft|prepare)\b[^.]*\b(document|doc|file)\b/.test(q)&&
+       !/\b(document|doc|file)\b[^.]*\b(about|on|for)\b/.test(q))
+      return null;
+    return {pdf:hasPdf,docx:hasDocx,generic:hasDoc&&!hasPdf&&!hasDocx};
+  }
+  function ajFileTopic(question){
+    var t=clean(question)
+      .replace(/^(can you|could you|can aj|could aj|please|aj|hey aj)[,\s]+/i,'')
+      .replace(/\b(make|create|generate|export|download|convert|turn|save|prepare|give me)\b/gi,' ')
+      .replace(/\b(it|this|that)?\s*(as|into|to)\s+(a\s+)?(pdf|docx|word document|word file|document|file)\b/gi,' ')
+      .replace(/\b(a|an|the)?\s*(pdf|docx|word document|word file|document|doc|file)\b/gi,' ')
+      .replace(/\bplease\b/gi,' ')
+      .replace(/\bfor me\b/gi,' ')
+      .replace(/^(and\s+)+|(\s+and)+$/gi,' ')
+      .replace(/\s+/g,' ').trim()
+      .replace(/^(about|on|for|titled|called)\s+/i,'')
+      .replace(/[?.!]+$/,'').trim();
+    t=t.replace(/\s+and\s+(it|this|that)$/i,'').replace(/\s+and$/i,'').trim();
+    if(/^(it|this|that|and|above|your last answer|last answer|previous answer)$/i.test(t))
+      return '';
+    return t;
+  }
+  function ajFileTitleFrom(question,topic){
+    var q=norm(question);
+    var kind=/\bemail\b/.test(q)?'Email':
+      /\bletter\b/.test(q)?'Letter':
+      /\breflection\b/.test(q)?'Reflection':
+      /\breport\b/.test(q)?'Report':
+      /\bessay\b/.test(q)?'Essay':
+      /\bhandbook\b/.test(q)?'Holistic Circle Student Handbook':'Document';
+    var subject=clean(topic)
+      .replace(/^(write|draft|compose|a|an|the)\s+/i,'')
+      .replace(new RegExp('^'+kind+'\\s+(about|on|for|to)?\\s*','i'),'')
+      .trim();
+    if(kind==='Holistic Circle Student Handbook')return kind;
+    if(kind==='Email'||kind==='Letter'){
+      var toM=String(question).match(/\b(?:email|letter)\s+to\s+([A-Za-z][A-Za-z' ]{0,30}?)(?:\s+about|\s+regarding|\s+for\b|,|$)/i);
+      var aboutM=String(question).match(/\b(?:about|regarding)\s+(.+?)(?:\s+and\s+(?:make|create|export|download)\b|[?.!]|$)/i);
+      var about=aboutM?clean(aboutM[1]):'';
+      if(about)about=about.charAt(0).toUpperCase()+about.slice(1);
+      return (kind+(toM?' to '+clean(toM[1]):'')+
+        (about?': '+about:'')).slice(0,90);
+    }
+    if(!subject||subject.length<3)return kind==='Document'?'AJ Document':kind;
+    subject=subject.charAt(0).toUpperCase()+subject.slice(1);
+    if(new RegExp('^'+kind+'\\b','i').test(subject))return subject.slice(0,90);
+    return (kind==='Document'?subject:kind+': '+subject).slice(0,90);
+  }
+  function ajLocalDocument(question,topic){
+    var q=norm(question);
+    var title=ajFileTitleFrom(question,topic);
+    var subject=clean(topic)
+      .replace(/^(write|draft|compose)\s+(a|an|the)?\s*/i,'')
+      .replace(/^(email|letter|reflection|report|essay|document)\s+(about|on|for|to)?\s*/i,'')
+      .trim()||'this topic';
+    var found=[];
+    /* Handbook sections only go into a document for an approved
+       student or Admin, never signed out or waiting approval. */
+    try{
+      if(ajIsAdmin()||ajIsStudent())
+        found=handbookSearch(subject).slice(0,3);
+    }catch(e){found=[];}
+    if(/\b(email|letter)\b/.test(q)){
+      var toM=String(question).match(/\b(?:email|letter)\s+to\s+([A-Za-z][A-Za-z' ]{0,30}?)(?:\s+about|\s+regarding|\s+for\b|,|$)/i);
+      var who=toM?clean(toM[1]):'[Name]';
+      var aboutM=String(question).match(/\b(?:about|regarding)\s+(.+?)(?:\s+and\s+(?:make|create|export|download)\b|[?.!]|$)/i);
+      var about=aboutM?clean(aboutM[1]):subject;
+      return '# '+title+'\n\nSubject: '+about.charAt(0).toUpperCase()+
+        about.slice(1)+'\n\nDear '+who+',\n\n'+
+        'I am writing about '+about+'. [Add the key detail here, such as the date, time or what has changed.]\n\n'+
+        '[Add one short paragraph with anything the reader needs to know or decide.]\n\n'+
+        'Please let me know if you need anything else from me.\n\n'+
+        'Kind regards,\n[Your full name]\n[Your program, Holistic Circle placement]';
+    }
+    if(/\breflection\b/.test(q)){
+      return '# '+title+'\n\n## Description\n'+
+        'Today I reflected on '+subject+'. [Describe what happened in two or three sentences, with client names and identifying details removed.]\n\n'+
+        '## Feelings\nI noticed [what you felt] because [what mattered to you in that moment].\n\n'+
+        '## Evaluation\nWhat went well was [one specific strength]. What was harder was [one honest challenge].\n\n'+
+        '## Analysis\nThis connects to person centred practice, confidentiality and professional boundaries because [link your decision to ethics, standards and the person goals and choices].\n\n'+
+        '## Conclusion\nI learned [your main learning]. Next time I will [one clear change].\n\n'+
+        '## Action plan\n- Bring one question about '+subject+' to supervision with Ashwin.\n'+
+        '- Practise [the skill you named] on my next placement day.\n'+
+        '- Review my writing for client details before I submit it.';
+    }
+    var sections;
+    if(found.length){
+      sections=found.map(function(r){
+        return '## '+clean(r.title)+'\n'+clean(r.snippet||r.desc||'')+
+          '\n\nFrom your handbook: '+clean(r.context)+'.';
+      }).join('\n\n');
+    }else{
+      sections='## Overview\n'+subject.charAt(0).toUpperCase()+
+        subject.slice(1)+' matters in everyday placement practice. Start with the purpose, the people involved, and the standards that guide safe, respectful work.\n\n'+
+        '## Key points\n- Keep the person goals, choices and dignity at the centre.\n'+
+        '- Protect confidentiality and remove client names and identifying details from all writing.\n'+
+        '- Record clearly, escalate risk early, and use supervision.\n'+
+        '- Reflect on what you learned and name your next step.\n\n'+
+        '## Reflection\nWhat did you notice? What challenged you? What will you do next time, and what will you bring to supervision?';
+    }
+    return '# '+title+'\n\n'+sections+'\n\n## Next steps\n'+
+      '- Discuss '+subject+' with Ashwin in supervision.\n'+
+      '- Link it to one real placement moment, with client details removed.\n'+
+      '- Save your finished document in Documents in the handbook.';
+  }
+  function ajHandbookMarkdown(question,q){
+    var bcs=/\bbcs\b|community services/.test(q);
+    var program=bcs?'Bachelor of Community Services':'Social Work';
+    var hours=bcs?'200 hours, 10 modules and 30 tasks'
+      :'500 hours, 14 weeks and 70 daily tasks';
+    var units=[];
+    if(bcs){
+      document.querySelectorAll('.bcs-module-card').forEach(function(card,i){
+        var theme=card.querySelector('.bcs-module-theme');
+        var t=theme?clean(theme.textContent):'';
+        units.push('Module '+(i+1)+(t&&t.indexOf('Locked')!==0?': '+t:''));
+      });
+      if(units.length<10)for(var i=units.length;i<10;i++)
+        units.push('Module '+(i+1));
+    }else{
+      document.querySelectorAll('.week-card').forEach(function(card,i){
+        var theme=card.querySelector('.week-theme');
+        var t=theme?clean(theme.textContent):'';
+        units.push('Week '+(i+1)+(t&&t.indexOf('Locked')!==0?': '+t:''));
+      });
+      if(units.length<14)for(var j=units.length;j<14;j++)
+        units.push('Week '+(j+1));
+    }
+    return '# Holistic Circle Student Handbook\n\n'+
+      program+' placement handbook. '+hours+'.\n\n'+
+      '## Welcome\nWelcome to Holistic Circle. This handbook guides your '+
+      program+' placement of '+hours+'. Ashwin Joshi, Specialist Support Coordinator and Field Supervisor, is your first contact: ashwin@holisticcircle.au. For handbook access and paperwork, email Admin at admin@holisticcircle.au.\n\n'+
+      '## How your placement works\n'+
+      '- Log in with your email and the password you chose when you created your account.\n'+
+      '- Locked '+(bcs?'modules':'weeks')+' open when Admin unlocks them for you. There is no code to enter.\n'+
+      '- Write in the Type Here box inside each task and tap Submit. Supervisor feedback appears under your task.\n'+
+      '- Clock in and clock out in Timesheet every placement day, or scan the office QR code.\n'+
+      '- Use Documents for files and folders, Research Hub and Tutorial for learning, and the Inbox for announcements and messages.\n'+
+      '- Never include client names or identifying details in your writing, documents or messages.\n\n'+
+      '## Your '+(bcs?'modules':'weeks')+'\n'+
+      units.map(function(u,i){return (i+1)+'. '+u;}).join('\n')+'\n\n'+
+      '## Doing each task well\n'+
+      '- Describe what you did and observed, with client details removed.\n'+
+      '- Reflect honestly: what you noticed, what challenged you, what you learned.\n'+
+      '- Link your decisions to ethics, professional standards and the person goals and choices.\n'+
+      '- Finish with one next step for your practice, and bring questions to supervision.\n\n'+
+      '## Support and safety\nIf you are running late or sick, call Ashwin first, as early as you can and before your start time, then send a text with your full name, the reason and how long you expect to be away. For urgent support any time, call Lifeline on 13 11 14. If anyone is in immediate danger, call 000.\n\n'+
+      '## Finishing your placement\nWhen every task shows Submitted, your signed Holistic Circle certificate for '+
+      (bcs?'200 hours of Bachelor of Community Services placement'
+        :'500 hours of Social Work placement')+
+      ' is generated with your name and the date of issue.\n\n'+
+      'Holistic Circle. Confidential student material. Please do not share outside your placement.';
+  }
+  function ajFileShow(content,fallbackTitle){
+    var waitRow=log.querySelector('.hcbot-typing');
+    if(waitRow&&waitRow.parentElement)waitRow.parentElement.remove();
+    var text=stripAjBanner(content);
+    var bubble=botSay(text,[],[],'aj-file');
+    scrollLog();
+    return bubble;
+  }
+  function ajFileAnswer(question,q){
+    var raw=String(proRawQuestion||question||'');
+    /* Text supplied after a colon is used exactly as written. */
+    var supplied='';
+    var colon=raw.match(/:\s*([\s\S]{40,})$/);
+    if(colon&&!/^subject\s*:/i.test(raw.trim()))supplied=colon[1].trim();
+    if(supplied)return Promise.resolve(
+      ajFileShow(supplied,ajFileTitleFrom(question,ajFileTopic(question))));
+    /* An attached file the user wants converted. */
+    var attached=(typeof proSentAttach!=='undefined'?proSentAttach:[])
+      .filter(function(a){return a.text&&clean(a.text).length>20;});
+    if(attached.length&&/\b(attached|attachment|this file|convert)\b/.test(q)){
+      var att=attached[0];
+      var attTitle=clean(String(att.name||'').replace(/\.[a-z0-9]+$/i,'')
+        .replace(/[-_]+/g,' '))||'AJ Document';
+      return Promise.resolve(ajFileShow(
+        '# '+attTitle+'\n\n'+String(att.text).trim(),attTitle));
+    }
+    if(/\b(handbook)\b/.test(q)&&
+       /\b(create|make|generate|download|export|pdf|docx|document|file)\b/.test(q)){
+      if(!ajIsAdmin()&&!ajIsStudent()){
+        botSay('Log in with an approved student or Admin account first, then I can make the student handbook PDF and DOCX for you. You can still ask me to make a PDF or DOCX document on another topic here.');
+        return Promise.resolve();
+      }
+      return Promise.resolve(ajFileShow(ajHandbookMarkdown(question,q),
+        'Holistic Circle Student Handbook'));
+    }
+    var topic=ajFileTopic(question);
+    var wantsPrevious=/\b(that|this|above|last answer|previous answer|your answer|it)\b/.test(q)&&
+      !/\b(about|on|titled|called)\s+\S/.test(q);
+    if(wantsPrevious||!topic||topic.length<3){
+      var chat=currentChat();
+      var lastBot='';
+      if(chat){
+        for(var i=chat.messages.length-1;i>=0;i--){
+          if(chat.messages[i].role==='bot'&&
+             clean(chat.messages[i].text).length>40&&
+             !/tap confirm to go ahead/i.test(chat.messages[i].text)){
+            lastBot=chat.messages[i].text;break;
+          }
+        }
+      }
+      if(lastBot&&wantsPrevious&&q!=='create a document')
+        return Promise.resolve(ajFileShow(lastBot,'AJ Document'));
+      if(!topic||topic.length<3){
+        ajAsk('What should the document be about? Reply with a topic, for example: Reflection about confidentiality on placement. I will write it, then show Download PDF and Download DOCX buttons.',
+          function(reply){
+            var next=/\b(pdf|docx|document|file|email|letter|reflection|report|essay)\b/i.test(reply)
+              ?reply:'Create a document about '+reply;
+            return ajFileAnswer(next,norm(next));
+          });
+        return Promise.resolve();
+      }
+    }
+    var fallbackTitle=ajFileTitleFrom(question,topic);
+    var instruction='Write the document the user asked for, ready to download as PDF and DOCX. '+
+      'Reply with the document only: no introduction, no explanation, no offer to change it. '+
+      'Start with one markdown title line like # Title, then short headings, paragraphs and lists where they help. '+
+      'For an email or letter include Subject, greeting, body and sign off. '+
+      'For a reflection write in first person with clear headings and do not invent a specific client, incident or date; use [brackets] where personal detail is needed. '+
+      'Never include client names or identifying details. Plain Australian English, concrete and complete, no vague filler.';
+    return cloudAnswer(question,instruction,{search:false})
+      .then(function(cloud){
+        var text=stripAjBanner(cloud.answer);
+        if(clean(text).length<60)throw new Error('short document');
+        if(!/^#\s+/.test(text.trim())&&!/^subject\s*:/im.test(text))
+          text='# '+fallbackTitle+'\n\n'+text;
+        return ajFileShow(text,fallbackTitle);
+      })
+      .catch(function(){
+        return ajFileShow(ajLocalDocument(question,topic),fallbackTitle);
+      });
+  }
+
   function ajGenPassword(){
     var upper='ABCDEFGHJKLMNPQRSTUVWXYZ',lower='abcdefghjkmnpqrstuvwxyz',digits='23456789';
     var all=upper+lower+digits;
@@ -40175,6 +40442,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         'Give feedback to Ajaya based on their task\n'+
         'Give feedback to all students\n'+
         'Create a student handbook\n'+
+        'Make a PDF reflection about confidentiality, or a DOCX email to Ashwin\n'+
         'Invite students: opens Invite Students, enter student email only there\n'+
         'Create Admin account: full name\n'+
         'Approve student or Reject student: opens Students, Pending\n'+
@@ -40198,11 +40466,12 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         'Summarise my tasks\n'+
         'Create a student handbook\n'+
         'Create a document about confidentiality\n'+
+        'Make a PDF or DOCX file from your answer\n'+
         'Search the internet for NDIS Practice Standards\n\n'+
         'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks. AJ Smart answers by default, in a natural way, and searches only when a question needs current information. Tap the plus button for Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your library, run JavaScript, calculate, plan with a checklist, and listen to answers. Image generation is not available yet.\n\n'+
         'I can also answer handbook questions about tasks, timesheet, documents, quizzes and surveys. Admin tasks, like unlocking weeks or giving feedback, stay with Admin.');
     }else{
-      botSay('Log in first, then I can do tasks for your role. Students can plan, draft writing, summarise and create documents. Admin can also give feedback, invite students, approve students, unlock tasks and post announcements.');
+      botSay('You can ask me to make a PDF or DOCX document here, signed in or signed out, for example: Make a PDF reflection about confidentiality. Log in first for handbook tasks for your role. Students can plan, draft writing and summarise. Admin can also give feedback, invite students, approve students, unlock tasks and post announcements.');
     }
     return Promise.resolve();
   }
@@ -40278,12 +40547,10 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       }
     }
     if(/\b(create|make|download|generate)\b[^.]*\b(student )?handbook\b/.test(q)){
-      if(!admin&&!student){botSay('Log in first, then I can create the student handbook document for you.');return Promise.resolve();}
-      return ajHandbookDoc(question,q);
+      return ajFileAnswer(question,q);
     }
     if(/\b(create|make|write|download|generate)\b[^.]*\b(document|doc|file)\b/.test(q)){
-      if(!admin&&!student){botSay('Log in first, then I can create documents for you.');return Promise.resolve();}
-      return ajDocumentDoc(question,q);
+      return ajFileAnswer(question,q);
     }
     if(student||admin){
       if(/\b(improve|polish|fix|rewrite|draft)\b[^.]*\b(writing|reflection|task|response|answer)\b/.test(q)){
@@ -40426,6 +40693,669 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     }
     return wrap;
   }
+  /* ---------- AJ PDF and DOCX files ----------
+     Real files made on this device: a clean A4 PDF and an editable
+     Word .docx, from the answer on screen. Nothing is uploaded and
+     no paid service is used, so this works signed in or signed out. */
+  function ajFileInline(text){
+    var runs=[],rest=String(text||'')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'$1 ($2)')
+      .replace(/`([^`]+)`/g,'$1');
+    var re=/(\*\*[^*]+\*\*|\*[^*\n]+\*|__[^_]+__)/g,last=0,m;
+    while((m=re.exec(rest))!==null){
+      if(m.index>last)runs.push({text:rest.slice(last,m.index)});
+      var tok=m[0];
+      if(tok.slice(0,2)==='**'||tok.slice(0,2)==='__')
+        runs.push({text:tok.slice(2,-2),bold:true});
+      else runs.push({text:tok.slice(1,-1),italic:true});
+      last=m.index+tok.length;
+    }
+    if(last<rest.length)runs.push({text:rest.slice(last)});
+    return runs.filter(function(r){return r.text;});
+  }
+  function ajFilePlain(text){
+    return ajFileInline(text).map(function(r){return r.text;}).join('')
+      .replace(/\s+/g,' ').trim();
+  }
+  function ajFileParse(text,fallbackTitle){
+    var lines=String(text||'').replace(/\r\n?/g,'\n').split('\n');
+    var blocks=[],title='',i,line,t,m;
+    for(i=0;i<lines.length;i++){
+      line=lines[i];t=line.trim();
+      if(!t)continue;
+      if(/^```/.test(t))continue;
+      if(/^(-{3,}|\*{3,}|_{3,})$/.test(t))continue;
+      if(/^\|?[\s:|-]+\|?$/.test(t)&&t.indexOf('-')>-1)continue;
+      m=t.match(/^(#{1,4})\s+(.*)$/);
+      if(m){
+        var headText=ajFilePlain(m[2]);
+        if(!title&&blocks.length===0&&m[1].length===1){title=headText;continue;}
+        blocks.push({type:'h'+Math.min(3,Math.max(1,m[1].length)),
+          runs:ajFileInline(m[2])});
+        continue;
+      }
+      m=t.match(/^subject\s*:\s*(.+)$/i);
+      if(m&&!title&&blocks.length===0)title=ajFilePlain(m[1]);
+      m=t.match(/^[-*•]\s+(.*)$/);
+      if(m){blocks.push({type:'bullet',runs:ajFileInline(m[1])});continue;}
+      m=t.match(/^(\d{1,3})[.)]\s+(.*)$/);
+      if(m){blocks.push({type:'number',num:Number(m[1]),
+        runs:ajFileInline(m[2])});continue;}
+      if(/^>\s?/.test(t)){
+        blocks.push({type:'quote',runs:ajFileInline(t.replace(/^>\s?/,''))});
+        continue;
+      }
+      if(t.charAt(0)==='|'&&t.charAt(t.length-1)==='|'){
+        var cells=t.slice(1,-1).split('|').map(function(c){
+          return ajFilePlain(c);}).filter(Boolean);
+        if(cells.length)blocks.push({type:'p',
+          runs:[{text:cells.join('  —  ')}]});
+        continue;
+      }
+      /* A lone bold line reads as a heading in AJ answers. */
+      m=t.match(/^\*\*([^*]{2,90})\*\*:?$/);
+      if(m){
+        if(!title&&blocks.length===0){title=ajFilePlain(m[1]);continue;}
+        blocks.push({type:'h2',runs:ajFileInline(m[1])});
+        continue;
+      }
+      blocks.push({type:'p',runs:ajFileInline(t)});
+    }
+    if(!title){
+      var first=blocks[0];
+      var firstText=first?first.runs.map(function(r){return r.text;})
+        .join('').trim():'';
+      if(first&&(first.type==='h1'||first.type==='h2')&&firstText){
+        title=firstText;blocks.shift();
+      }else if(firstText&&firstText.length<=80&&
+          !/[.!?]$/.test(firstText)&&blocks.length>1){
+        title=firstText.replace(/:$/,'');blocks.shift();
+      }else title=clean(fallbackTitle||'')||'AJ Document';
+    }
+    if(!blocks.length)blocks.push({type:'p',runs:[{text:title}]});
+    return {title:title.slice(0,120),blocks:blocks};
+  }
+  function ajFileName(title,ext){
+    var base=String(title||'AJ Document')
+      .normalize?String(title||'AJ Document').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g,''):String(title||'AJ Document');
+    base=base.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
+      .slice(0,60).replace(/-+$/,'');
+    return (base||'AJ-Document')+'.'+ext;
+  }
+  function ajFileDate(){
+    try{
+      return new Date().toLocaleDateString('en-AU',
+        {day:'numeric',month:'long',year:'numeric'});
+    }catch(e){return '';}
+  }
+  function ajDownloadBlob(blob,filename){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},6000);
+  }
+
+  /* ----- PDF: A4, built in Helvetica, page numbers, footer ----- */
+  function ajPdfBytes(text){
+    var map={'€':128,'…':133,'‘':145,'’':146,'“':147,'”':148,
+      '•':149,'–':150,'—':151,'™':153,'✓':149,'✔':149,'★':42,
+      '○':111,'→':62,'←':60,'↔':45,' ':160};
+    var out='',i,ch,code;
+    var s=String(text||'');
+    for(i=0;i<s.length;i++){
+      ch=s.charAt(i);code=s.charCodeAt(i);
+      if(map[ch]!==undefined)out+=String.fromCharCode(map[ch]);
+      else if(code<256)out+=ch;
+      else if(ch.normalize){
+        var flat=ch.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        out+=(flat&&flat.charCodeAt(0)<256)?flat.charAt(0):'';
+      }
+    }
+    return out;
+  }
+  function ajPdfEsc(text){
+    return ajPdfBytes(text).replace(/\\/g,'\\\\')
+      .replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  }
+  /* Real Helvetica widths, so bold words never touch the next word. */
+  var AJ_PDF_W={
+    regular:[278,278,355,556,556,889,667,222,333,333,389,584,278,333,278,278,
+      556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,
+      667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,
+      667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,
+      556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,
+      722,500,500,500,334,260,334,584],
+    bold:[278,333,474,556,556,889,722,278,333,333,389,584,278,333,278,278,
+      556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,
+      722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,
+      667,611,722,667,944,667,667,611,333,278,333,474,556,333,556,611,556,611,
+      611,278,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,
+      722,556,556,500,334,280,334,584]
+  };
+  function ajPdfCharW(ch,size,bold){
+    var code=ch.charCodeAt(0);
+    var table=bold?AJ_PDF_W.bold:AJ_PDF_W.regular;
+    var w=(code>=32&&code<=126)?table[code-32]:556;
+    return w/1000*size;
+  }
+  function ajPdfTextW(text,size,bold){
+    var w=0,i;
+    for(i=0;i<text.length;i++)w+=ajPdfCharW(text.charAt(i),size,bold);
+    return w;
+  }
+  function ajPdfWrap(runs,size,maxW){
+    var tokens=[];
+    runs.forEach(function(run){
+      String(run.text||'').split(/(\s+)/).forEach(function(part){
+        if(!part)return;
+        if(/^\s+$/.test(part))tokens.push({text:' ',space:true,
+          bold:run.bold,italic:run.italic});
+        else tokens.push({text:part,bold:run.bold,italic:run.italic});
+      });
+    });
+    var lines=[],line=[],lineW=0;
+    function pushLine(){
+      while(line.length&&line[line.length-1].space)line.pop();
+      if(line.length)lines.push(line);
+      line=[];lineW=0;
+    }
+    tokens.forEach(function(tok){
+      var w=ajPdfTextW(tok.text,size,tok.bold);
+      if(tok.space){
+        if(line.length&&lineW+w<=maxW){line.push(tok);lineW+=w;}
+        return;
+      }
+      if(w>maxW){
+        /* One very long word or link: split it by characters. */
+        var rest=tok.text;
+        while(rest){
+          var take='',takeW=0;
+          while(rest&&takeW+ajPdfCharW(rest.charAt(0),size,tok.bold)
+              <=maxW-lineW){
+            takeW+=ajPdfCharW(rest.charAt(0),size,tok.bold);
+            take+=rest.charAt(0);rest=rest.slice(1);
+          }
+          if(!take){pushLine();continue;}
+          line.push({text:take,bold:tok.bold,italic:tok.italic});
+          lineW+=takeW;
+          if(rest)pushLine();
+        }
+        return;
+      }
+      if(lineW+w>maxW&&line.length)pushLine();
+      line.push(tok);lineW+=w;
+    });
+    pushLine();
+    return lines.length?lines:[[]];
+  }
+  function ajMakePdfBlob(text,fallbackTitle){
+    var doc=ajFileParse(text,fallbackTitle);
+    var W=595.28,H=841.89,ML=56,MR=56,TOP=86,BOTTOM=64;
+    var bodyW=W-ML-MR;
+    var pages=[[]],y=TOP;
+    function ops(){return pages[pages.length-1];}
+    function newPage(){pages.push([]);y=TOP;}
+    function ensure(h){if(y+h>H-BOTTOM)newPage();}
+    function textOp(x,yy,size,font,color,str){
+      ops().push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+
+        x.toFixed(1)+' '+(H-yy).toFixed(1)+' Tm ('+ajPdfEsc(str)+') Tj ET');
+    }
+    function rule(yy,color,width){
+      ops().push(color+' RG '+width+' w '+ML+' '+(H-yy).toFixed(1)+
+        ' m '+(W-MR)+' '+(H-yy).toFixed(1)+' l S');
+    }
+    function drawRuns(runs,x,yy,size,color){
+      var cx=x,group=null,groupText='';
+      function flush(){
+        if(!group||!groupText)return;
+        var font=group.bold?(group.italic?'F4':'F2')
+          :(group.italic?'F3':'F1');
+        textOp(cx,yy,size,font,color,groupText);
+        cx+=ajPdfTextW(groupText,size,group.bold);
+        group=null;groupText='';
+      }
+      runs.forEach(function(run){
+        if(group&&!!group.bold===!!run.bold&&
+           !!group.italic===!!run.italic){
+          groupText+=run.text;
+        }else{
+          flush();group=run;groupText=run.text;
+        }
+      });
+      flush();
+      return cx;
+    }
+    /* Title block on page one. */
+    var titleLines=ajPdfWrap([{text:doc.title,bold:true}],23,bodyW);
+    titleLines.forEach(function(line){
+      ensure(30);y+=24;
+      drawRuns(line,ML,y,23,'0.34 0.08 0.48');
+      y+=6;
+    });
+    y+=2;
+    textOp(ML,y+12,10,'F1','0.42 0.35 0.5',
+      'Holistic Circle  •  '+ajFileDate());
+    y+=22;rule(y,'0.96 0.62 0.12',2.2);y+=20;
+    doc.blocks.forEach(function(block){
+      var size,leading,before,color,indent=0,marker='';
+      if(block.type==='h1'){size=16;leading=21;before=16;color='0.34 0.08 0.48';}
+      else if(block.type==='h2'){size=13.5;leading=18;before=14;color='0.34 0.08 0.48';}
+      else if(block.type==='h3'){size=11.5;leading=16;before=11;color='0.48 0.18 0.55';}
+      else if(block.type==='bullet'||block.type==='number'){
+        size=11;leading=16;before=3;color='0.16 0.13 0.2';indent=20;
+        marker=block.type==='bullet'?'•':(block.num+'.');
+      }
+      else if(block.type==='quote'){
+        size=11;leading=16;before=6;color='0.32 0.26 0.4';indent=16;
+      }
+      else{size=11;leading=16.5;before=5;color='0.16 0.13 0.2';}
+      var runs=block.runs;
+      if(block.type==='h1'||block.type==='h2'||block.type==='h3')
+        runs=runs.map(function(r){
+          return {text:r.text,bold:true,italic:r.italic};});
+      var lines=ajPdfWrap(runs,size,bodyW-indent);
+      y+=before;
+      if(block.type==='h1'||block.type==='h2'||block.type==='h3')
+        ensure(leading+34);
+      lines.forEach(function(line,li){
+        ensure(leading);
+        y+=leading-4;
+        if(marker&&li===0)
+          textOp(ML+2,y,size,'F2','0.73 0.42 0.15',marker);
+        if(block.type==='quote'&&li===0){
+          ops().push('0.96 0.62 0.12 RG 2.4 w '+(ML+2)+' '+
+            (H-y+11).toFixed(1)+' m '+(ML+2)+' '+
+            (H-y-4-Math.max(0,lines.length-1)*leading).toFixed(1)+' l S');
+        }
+        drawRuns(line,ML+indent,y,size,color);
+        y+=4;
+      });
+    });
+    /* Header and footer on every page, with page numbers. */
+    var total=pages.length;
+    pages.forEach(function(pageOps,pi){
+      var head='BT /F2 8.5 Tf 0.34 0.08 0.48 rg 1 0 0 1 '+ML+' '+
+        (H-44).toFixed(1)+' Tm (HOLISTIC CIRCLE) Tj ET\n'+
+        '0.96 0.62 0.12 RG 1.4 w '+ML+' '+(H-52).toFixed(1)+' m '+
+        (W-MR)+' '+(H-52).toFixed(1)+' l S';
+      var foot='0.9 0.84 0.94 RG 0.8 w '+ML+' 48 m '+(W-MR)+
+        ' 48 l S\n'+
+        'BT /F1 8.5 Tf 0.42 0.35 0.5 rg 1 0 0 1 '+ML+
+        ' 36 Tm (Holistic Circle) Tj ET';
+      var label='Page '+(pi+1)+' of '+total;
+      foot+='\nBT /F1 8.5 Tf 0.42 0.35 0.5 rg 1 0 0 1 '+
+        (W-MR-ajPdfTextW(label,8.5,false)).toFixed(1)+
+        ' 36 Tm ('+label+') Tj ET';
+      pageOps.unshift(head);
+      pageOps.push(foot);
+    });
+    /* Assemble objects with a correct cross reference table. */
+    var objects=[];
+    function addObj(body){objects.push(body);return objects.length;}
+    var catalogId=1,pagesId=2;
+    objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
+    objects[pagesId-1]='';
+    var fontIds={};
+    [['F1','Helvetica'],['F2','Helvetica-Bold'],
+     ['F3','Helvetica-Oblique'],['F4','Helvetica-BoldOblique']]
+     .forEach(function(f){
+       fontIds[f[0]]=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /'+
+         f[1]+' /Encoding /WinAnsiEncoding >>');
+     });
+    var fontDict='<< '+Object.keys(fontIds).map(function(k){
+      return '/'+k+' '+fontIds[k]+' 0 R';}).join(' ')+' >>';
+    var pageIds=[];
+    pages.forEach(function(pageOps){
+      var stream=pageOps.join('\n');
+      var contentId=addObj('<< /Length '+stream.length+' >>\nstream\n'+
+        stream+'\nendstream');
+      var pageId=addObj('<< /Type /Page /Parent '+pagesId+' 0 R '+
+        '/MediaBox [0 0 '+W+' '+H+'] /Resources << /Font '+fontDict+
+        ' >> /Contents '+contentId+' 0 R >>');
+      pageIds.push(pageId);
+    });
+    objects[pagesId-1]='<< /Type /Pages /Kids ['+
+      pageIds.map(function(id){return id+' 0 R';}).join(' ')+
+      '] /Count '+pageIds.length+' >>';
+    var infoId=addObj('<< /Title ('+ajPdfEsc(doc.title)+
+      ') /Author (AJ, Holistic Circle) /Creator (AJ) >>');
+    var pdf='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
+    var offsets=[0];
+    objects.forEach(function(body,i){
+      offsets[i+1]=pdf.length;
+      pdf+=(i+1)+' 0 obj\n'+body+'\nendobj\n';
+    });
+    var xref=pdf.length;
+    pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+    for(var oi=1;oi<=objects.length;oi++){
+      var off='0000000000'+offsets[oi];
+      pdf+=off.slice(-10)+' 00000 n \n';
+    }
+    pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+
+      ' 0 R /Info '+infoId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+    var bytes=new Uint8Array(pdf.length);
+    for(var bi=0;bi<pdf.length;bi++)bytes[bi]=pdf.charCodeAt(bi)&255;
+    return {blob:new Blob([bytes],{type:'application/pdf'}),
+      filename:ajFileName(doc.title,'pdf'),title:doc.title,
+      pages:total};
+  }
+
+  /* ----- DOCX: real Word file, editable, made on this device ----- */
+  function ajXmlEsc(v){
+    return String(v||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+  }
+  function ajUtf8(str){
+    if(window.TextEncoder)return new TextEncoder().encode(str);
+    var bin=unescape(encodeURIComponent(str));
+    var out=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+    return out;
+  }
+  var ajCrcTable=null;
+  function ajCrc32(bytes){
+    if(!ajCrcTable){
+      ajCrcTable=[];
+      for(var n=0;n<256;n++){
+        var c=n;
+        for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+        ajCrcTable[n]=c>>>0;
+      }
+    }
+    var crc=0xFFFFFFFF;
+    for(var i=0;i<bytes.length;i++)
+      crc=ajCrcTable[(crc^bytes[i])&255]^(crc>>>8);
+    return (crc^0xFFFFFFFF)>>>0;
+  }
+  function ajZipStore(files){
+    var chunks=[],central=[],offset=0;
+    var now=new Date();
+    var dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|
+      ((Math.floor(now.getSeconds()/2))&31);
+    var dosDate=(((Math.max(1980,now.getFullYear())-1980)&127)<<9)|
+      (((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+    function u16(v){return [v&255,(v>>>8)&255];}
+    function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];}
+    files.forEach(function(file){
+      var name=ajUtf8(file.name),data=ajUtf8(file.data);
+      var crc=ajCrc32(data);
+      var local=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),
+        u16(dosTime),u16(dosDate),u32(crc),u32(data.length),
+        u32(data.length),u16(name.length),u16(0));
+      chunks.push(new Uint8Array(local),name,data);
+      central.push({name:name,crc:crc,size:data.length,offset:offset});
+      offset+=local.length+name.length+data.length;
+    });
+    var centralStart=offset;
+    central.forEach(function(entry){
+      var head=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),
+        u16(0),u16(dosTime),u16(dosDate),u32(entry.crc),u32(entry.size),
+        u32(entry.size),u16(entry.name.length),u16(0),u16(0),u16(0),
+        u16(0),u32(0),u32(entry.offset));
+      chunks.push(new Uint8Array(head),entry.name);
+      offset+=head.length+entry.name.length;
+    });
+    var end=[].concat(u32(0x06054b50),u16(0),u16(0),u16(files.length),
+      u16(files.length),u32(offset-centralStart),u32(centralStart),
+      u16(0));
+    chunks.push(new Uint8Array(end));
+    return new Blob(chunks,{type:
+      'application/vnd.openxmlformats-officedocument.'+
+      'wordprocessingml.document'});
+  }
+  function ajDocxRuns(runs,forceBold){
+    return runs.map(function(run){
+      var props='';
+      if(run.bold||forceBold)props+='<w:b/>';
+      if(run.italic)props+='<w:i/>';
+      return '<w:r>'+(props?'<w:rPr>'+props+'</w:rPr>':'')+
+        '<w:t xml:space="preserve">'+ajXmlEsc(run.text)+'</w:t></w:r>';
+    }).join('');
+  }
+  function ajMakeDocxBlob(text,fallbackTitle){
+    var doc=ajFileParse(text,fallbackTitle);
+    var body='';
+    body+='<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr>'+
+      ajDocxRuns([{text:doc.title}])+'</w:p>';
+    body+='<w:p><w:pPr><w:pStyle w:val="Subtitle"/><w:pBdr>'+
+      '<w:bottom w:val="single" w:sz="18" w:space="8" w:color="F59E0B"/>'+
+      '</w:pBdr></w:pPr>'+ajDocxRuns([{text:'Holistic Circle  •  '+
+      ajFileDate()}])+'</w:p>';
+    doc.blocks.forEach(function(block){
+      if(block.type==='h1'||block.type==='h2'||block.type==='h3'){
+        var style='Heading'+block.type.charAt(1);
+        body+='<w:p><w:pPr><w:pStyle w:val="'+style+'"/></w:pPr>'+
+          ajDocxRuns(block.runs)+'</w:p>';
+      }else if(block.type==='bullet'||block.type==='number'){
+        body+='<w:p><w:pPr><w:pStyle w:val="ListParagraph"/><w:numPr>'+
+          '<w:ilvl w:val="0"/><w:numId w:val="'+
+          (block.type==='bullet'?1:2)+'"/></w:numPr></w:pPr>'+
+          ajDocxRuns(block.runs)+'</w:p>';
+      }else if(block.type==='quote'){
+        body+='<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr>'+
+          ajDocxRuns(block.runs)+'</w:p>';
+      }else{
+        body+='<w:p>'+ajDocxRuns(block.runs)+'</w:p>';
+      }
+    });
+    var documentXml='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<w:document '+
+      'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '+
+      'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'+
+      '<w:body>'+body+
+      '<w:sectPr><w:footerReference w:type="default" r:id="rId3"/>'+
+      '<w:pgSz w:w="11906" w:h="16838"/>'+
+      '<w:pgMar w:top="1134" w:right="1134" w:bottom="1134" '+
+      'w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>'+
+      '</w:sectPr></w:body></w:document>';
+    var stylesXml='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<w:styles '+
+      'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+      '<w:docDefaults><w:rPrDefault><w:rPr>'+
+      '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>'+
+      '<w:sz w:val="22"/><w:szCs w:val="22"/><w:color w:val="292929"/>'+
+      '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>'+
+      '<w:spacing w:after="160" w:line="360" w:lineRule="auto"/>'+
+      '</w:pPr></w:pPrDefault></w:docDefaults>'+
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">'+
+      '<w:name w:val="Normal"/><w:qFormat/></w:style>'+
+      '<w:style w:type="paragraph" w:styleId="Title">'+
+      '<w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:qFormat/>'+
+      '<w:pPr><w:spacing w:before="0" w:after="80"/></w:pPr><w:rPr>'+
+      '<w:b/><w:color w:val="57157A"/><w:sz w:val="52"/><w:szCs w:val="52"/>'+
+      '</w:rPr></w:style>'+
+      '<w:style w:type="paragraph" w:styleId="Subtitle">'+
+      '<w:name w:val="Subtitle"/><w:basedOn w:val="Normal"/><w:qFormat/>'+
+      '<w:pPr><w:spacing w:before="0" w:after="320"/></w:pPr><w:rPr>'+
+      '<w:color w:val="6B5A7A"/><w:sz w:val="20"/><w:szCs w:val="20"/>'+
+      '</w:rPr></w:style>'+
+      '<w:style w:type="paragraph" w:styleId="Heading1">'+
+      '<w:name w:val="heading 1"/><w:basedOn w:val="Normal"/>'+
+      '<w:next w:val="Normal"/><w:qFormat/>'+
+      '<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/>'+
+      '<w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/>'+
+      '<w:color w:val="57157A"/><w:sz w:val="32"/><w:szCs w:val="32"/>'+
+      '</w:rPr></w:style>'+
+      '<w:style w:type="paragraph" w:styleId="Heading2">'+
+      '<w:name w:val="heading 2"/><w:basedOn w:val="Normal"/>'+
+      '<w:next w:val="Normal"/><w:qFormat/>'+
+      '<w:pPr><w:keepNext/><w:spacing w:before="300" w:after="100"/>'+
+      '<w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/>'+
+      '<w:color w:val="57157A"/><w:sz w:val="27"/><w:szCs w:val="27"/>'+
+      '</w:rPr></w:style>'+
+      '<w:style w:type="paragraph" w:styleId="Heading3">'+
+      '<w:name w:val="heading 3"/><w:basedOn w:val="Normal"/>'+
+      '<w:next w:val="Normal"/><w:qFormat/>'+
+      '<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/>'+
+      '<w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/>'+
+      '<w:color w:val="7B2D8B"/><w:sz w:val="23"/><w:szCs w:val="23"/>'+
+      '</w:rPr></w:style>'+
+      '<w:style w:type="paragraph" w:styleId="ListParagraph">'+
+      '<w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/>'+
+      '<w:qFormat/><w:pPr><w:spacing w:after="80"/>'+
+      '<w:ind w:left="720"/></w:pPr></w:style>'+
+      '<w:style w:type="paragraph" w:styleId="Quote">'+
+      '<w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:qFormat/>'+
+      '<w:pPr><w:ind w:left="420"/><w:pBdr>'+
+      '<w:left w:val="single" w:sz="18" w:space="10" w:color="F59E0B"/>'+
+      '</w:pBdr></w:pPr><w:rPr><w:i/><w:color w:val="4C3A5E"/></w:rPr>'+
+      '</w:style></w:styles>';
+    var numberingXml='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<w:numbering '+
+      'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+      '<w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">'+
+      '<w:start w:val="1"/><w:numFmt w:val="bullet"/>'+
+      '<w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr>'+
+      '<w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl>'+
+      '</w:abstractNum>'+
+      '<w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0">'+
+      '<w:start w:val="1"/><w:numFmt w:val="decimal"/>'+
+      '<w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr>'+
+      '<w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl>'+
+      '</w:abstractNum>'+
+      '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num>'+
+      '<w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num>'+
+      '</w:numbering>';
+    var footerXml='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<w:ftr '+
+      'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+      '<w:p><w:pPr><w:pBdr>'+
+      '<w:top w:val="single" w:sz="6" w:space="6" w:color="E4D2F5"/>'+
+      '</w:pBdr><w:tabs><w:tab w:val="right" w:pos="9638"/></w:tabs>'+
+      '<w:spacing w:before="80" w:after="0"/></w:pPr>'+
+      '<w:r><w:rPr><w:color w:val="6B5A7A"/><w:sz w:val="17"/>'+
+      '<w:szCs w:val="17"/></w:rPr>'+
+      '<w:t xml:space="preserve">Holistic Circle\tPage </w:t></w:r>'+
+      '<w:fldSimple w:instr=" PAGE "><w:r><w:rPr>'+
+      '<w:color w:val="6B5A7A"/><w:sz w:val="17"/><w:szCs w:val="17"/>'+
+      '</w:rPr><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>';
+    var nowIso=new Date().toISOString();
+    var coreXml='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<cp:coreProperties '+
+      'xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" '+
+      'xmlns:dc="http://purl.org/dc/elements/1.1/" '+
+      'xmlns:dcterms="http://purl.org/dc/terms/" '+
+      'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'+
+      '<dc:title>'+ajXmlEsc(doc.title)+'</dc:title>'+
+      '<dc:creator>AJ, Holistic Circle</dc:creator>'+
+      '<cp:lastModifiedBy>AJ</cp:lastModifiedBy>'+
+      '<dcterms:created xsi:type="dcterms:W3CDTF">'+nowIso+
+      '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">'+
+      nowIso+'</dcterms:modified></cp:coreProperties>';
+    var contentTypes='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<Types '+
+      'xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+      '<Default Extension="rels" ContentType="application/vnd.'+
+      'openxmlformats-package.relationships+xml"/>'+
+      '<Default Extension="xml" ContentType="application/xml"/>'+
+      '<Override PartName="/word/document.xml" ContentType="application/'+
+      'vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
+      '<Override PartName="/word/styles.xml" ContentType="application/'+
+      'vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+
+      '<Override PartName="/word/numbering.xml" ContentType="application/'+
+      'vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/>'+
+      '<Override PartName="/word/footer1.xml" ContentType="application/'+
+      'vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>'+
+      '<Override PartName="/docProps/core.xml" ContentType="application/'+
+      'vnd.openxmlformats-package.core-properties+xml"/></Types>';
+    var rootRels='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<Relationships '+
+      'xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/'+
+      'officeDocument/2006/relationships/officeDocument" '+
+      'Target="word/document.xml"/>'+
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/'+
+      'package/2006/relationships/metadata/core-properties" '+
+      'Target="docProps/core.xml"/></Relationships>';
+    var docRels='<?xml version="1.0" encoding="UTF-8" '+
+      'standalone="yes"?>\n<Relationships '+
+      'xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/'+
+      'officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/'+
+      'officeDocument/2006/relationships/numbering" '+
+      'Target="numbering.xml"/>'+
+      '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/'+
+      'officeDocument/2006/relationships/footer" Target="footer1.xml"/>'+
+      '</Relationships>';
+    var blob=ajZipStore([
+      {name:'[Content_Types].xml',data:contentTypes},
+      {name:'_rels/.rels',data:rootRels},
+      {name:'docProps/core.xml',data:coreXml},
+      {name:'word/document.xml',data:documentXml},
+      {name:'word/styles.xml',data:stylesXml},
+      {name:'word/numbering.xml',data:numberingXml},
+      {name:'word/footer1.xml',data:footerXml},
+      {name:'word/_rels/document.xml.rels',data:docRels}
+    ]);
+    return {blob:blob,filename:ajFileName(doc.title,'docx'),
+      title:doc.title};
+  }
+  function ajFileDownload(kind,text,fallbackTitle,btn,statusEl){
+    var label=btn?btn.innerHTML:'';
+    try{
+      if(btn){btn.disabled=true;btn.textContent='Preparing...';}
+      var made=kind==='pdf'?ajMakePdfBlob(text,fallbackTitle)
+        :ajMakeDocxBlob(text,fallbackTitle);
+      ajDownloadBlob(made.blob,made.filename);
+      if(btn){
+        btn.textContent='Downloaded ✓';
+        setTimeout(function(){btn.disabled=false;btn.innerHTML=label;},
+          1800);
+      }
+      if(statusEl)statusEl.textContent=made.filename+' downloaded.';
+      return made;
+    }catch(err){
+      if(btn){btn.disabled=false;btn.innerHTML=label;}
+      if(statusEl)statusEl.textContent=
+        'That file could not be made. Copy the text above and try again.';
+      if(noteEl)noteEl.textContent=
+        'That file could not be made on this device. Copy the text above and try again.';
+      return null;
+    }
+  }
+  var AJ_FILE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true">'+
+    '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/>'+
+    '<path d="M4 21h16"/></svg>';
+  function ajAddFileButtons(bubble,text,fallbackTitle){
+    if(!bubble||bubble.querySelector('.aj-file-card'))return null;
+    var card=document.createElement('div');
+    card.className='aj-file-card';
+    var status=document.createElement('span');
+    status.className='aj-file-status';
+    status.setAttribute('aria-live','polite');
+    [['pdf','Download PDF'],['docx','Download DOCX']].forEach(function(pair){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='aj-file-btn aj-file-btn--'+pair[0];
+      btn.innerHTML=AJ_FILE_ICON;
+      btn.appendChild(document.createTextNode(pair[1]));
+      btn.setAttribute('aria-label',pair[1]+' file of this answer');
+      btn.addEventListener('click',function(){
+        ajFileDownload(pair[0],text,fallbackTitle,btn,status);
+      });
+      card.appendChild(btn);
+    });
+    card.appendChild(status);
+    bubble.appendChild(card);
+    return card;
+  }
+  function ajFileSuitable(text){
+    var t=clean(text);
+    if(t.length<420)return false;
+    if(/^(cancelled|done\.|i could not|log in first|admin only)/i.test(t))
+      return false;
+    return true;
+  }
+  window.__HC_AJ_FILES__={
+    parse:ajFileParse,filename:ajFileName,
+    pdf:ajMakePdfBlob,docx:ajMakeDocxBlob,
+    suitable:ajFileSuitable
+  };
+
   function copyText(text,btn){
     function done(){if(btn){btn.classList.add('on');btn.title='Copied';btn.setAttribute('aria-label','Copied');setTimeout(function(){btn.classList.remove('on');btn.title='Copy';btn.setAttribute('aria-label','Copy');},1400);}}
     function failed(){if(btn){btn.title='Copy failed';btn.setAttribute('aria-label','Copy failed');}}
@@ -40456,7 +41386,8 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
   var AJ_ICONS={
     copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
     read:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7"></path><path d="M18.5 5.5a9 9 0 0 1 0 13"></path></svg>',
-    reply:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 5-5"></path><path d="M4 12h9a7 7 0 0 1 7 7v1"></path></svg>'
+    reply:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17l-5-5 5-5"></path><path d="M4 12h9a7 7 0 0 1 7 7v1"></path></svg>',
+    download:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"></path><path d="M7 10l5 5 5-5"></path><path d="M4 21h16"></path></svg>'
   };
   function toolBtn(icon,label,fn){
     var b=document.createElement('button');
@@ -40465,12 +41396,26 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     b.addEventListener('click',function(){fn(b);});
     return b;
   }
-  function addMsgTools(bubble,text,isBot,copyOverride){
+  function addMsgTools(bubble,text,isBot,copyOverride,opts){
     var row=document.createElement('div');
     row.className='hcpro-tools';
     row.appendChild(toolBtn('copy','Copy',function(b){copyText(copyOverride||text,b);}));
     if(isBot){
       row.appendChild(toolBtn('read','Read aloud',function(b){speakText(text,b);}));
+      if(!(opts&&opts.noFileTools)&&ajFileSuitable(text)){
+        [['pdf','PDF'],['docx','DOCX']].forEach(function(pair){
+          var fb=document.createElement('button');
+          fb.type='button';fb.className='hcpro-tool hcpro-tool-file';
+          fb.innerHTML=AJ_ICONS.download;
+          fb.appendChild(document.createTextNode(pair[1]));
+          fb.title='Download '+pair[1];
+          fb.setAttribute('aria-label','Download this answer as '+pair[1]);
+          fb.addEventListener('click',function(){
+            ajFileDownload(pair[0],copyOverride||text,'AJ Document',fb,null);
+          });
+          row.appendChild(fb);
+        });
+      }
       row.appendChild(toolBtn('reply','Reply',function(){
         var quote=String(text||'').replace(/\s+/g,' ').trim().slice(0,240);
         input.value='> '+quote+(quote.length>=240?'...':'')+'\n\n';
@@ -40502,7 +41447,10 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       bubble.appendChild(renderRich(text));
       addSources(bubble,sources);
       addLinks(bubble,links);
-      addMsgTools(bubble,text,true,copyTextWithLinks(text,sources));
+      var isFile=note==='aj-file';
+      if(isFile)ajAddFileButtons(bubble,text,'AJ Document');
+      addMsgTools(bubble,text,true,copyTextWithLinks(text,sources),
+        isFile?{noFileTools:true}:null);
       scrollLog();
       recordMessage('bot',text,links,sources,'');
     }
@@ -40553,6 +41501,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     'Do not mention Holistic Circle, placement, tasks or the handbook unless the user asks about them or it is directly relevant. '+
     'Never ask for or repeat client details. If you are unsure, or something may have changed, say so plainly instead of inventing facts. '+
     'Never invent a URL, a YouTube link or a video ID. For song, music or video suggestions, only use links provided by search; otherwise name the song and artist and offer a YouTube search link, clearly labelled as a search link. '+
+    'You can create downloadable PDF and DOCX files in this chat when the user asks; the download buttons appear under your answer. '+
     'Use simple markdown only where it helps readability: short headings, bold and lists.';
   function cloudAnswer(question,instruction,opts){
     loadPro();
@@ -41536,6 +42485,18 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       var handler=awaitingAnswer;awaitingAnswer=null;
       finish(Promise.resolve().then(function(){return handler(question);})
         .catch(function(err){ajFail(err,'That did not work.');}));
+      return;
+    }
+    /* PDF and DOCX files are made on this device and work signed
+       in or signed out, before handbook actions and approval. */
+    var fileIntent=null;
+    try{fileIntent=ajFileIntent(question,q);}catch(err){fileIntent=null;}
+    if(fileIntent){
+      finish(Promise.resolve().then(function(){
+        return ajFileAnswer(question,q);
+      }).catch(function(err){
+        ajFail(err,'That file did not finish.');
+      }));
       return;
     }
     /* A student waiting for Admin approval sees no handbook
