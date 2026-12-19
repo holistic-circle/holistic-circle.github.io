@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.49">
+<meta name="hc-build" content="20261218.50">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="theme-color" content="#57157a">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236d28d9'/%3E%3Cstop offset='1' stop-color='%233d0c57'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='23.5' fill='none' stroke='%23ff8a1e' stroke-width='4'/%3E%3Ctext x='32' y='40' font-family='Arial,Helvetica,sans-serif' font-size='21' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EHC%3C/text%3E%3C/svg%3E">
@@ -37120,6 +37120,32 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
 }
 @media(prefers-reduced-motion:reduce){.hcbot-fab-resize,.hcbot-panel-resize{transition:none}}
 @media print{.hcbot-fab-menu,.hcbot-fab-resize,.hcbot-panel-resize{display:none!important}}
+
+/* Build .50: AJ has two modes. Chat talks, Co-work does tasks. */
+.hcbot-mode{padding:10px 14px 4px;background:var(--hc-pop-bg)}
+.hcbot-mode-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:720px;margin:0 auto;padding:4px;border:1.5px solid var(--hc-tint-line);border-radius:99px;background:var(--hc-tint2)}
+.hcbot-mode-seg button{border:0;border-radius:99px;background:transparent;color:var(--hc-pop-sub);font:inherit;padding:9px 10px;cursor:pointer;line-height:1.25}
+.hcbot-mode-seg button b{display:block;font-size:.98rem;font-weight:900}
+.hcbot-mode-seg button small{display:block;font-size:.74rem;font-weight:700;opacity:.9}
+.hcbot-mode-seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;box-shadow:0 6px 16px rgba(87,21,122,.35)}
+.hcbot-mode-seg button:focus-visible{outline:3px solid var(--purple2);outline-offset:2px}
+.hcbot-plan{list-style:none;margin:12px 0 0;padding:12px 14px;border:1.5px solid var(--hc-tint-line);border-radius:14px;background:var(--hc-pop-bg);display:grid;gap:8px}
+.hcbot-plan li{display:flex;gap:10px;align-items:flex-start;color:var(--hc-pop-sub);font-weight:700;line-height:1.4}
+.hcbot-plan .hcbot-plan-ic{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--hc-tint-line);font-size:.78rem;font-weight:900;color:var(--purple2);background:var(--hc-tint2)}
+html[data-theme-mode="dark"] .hcbot-plan .hcbot-plan-ic{color:#e9d5ff}
+.hcbot-plan li.active{color:var(--hc-pop-ink)}
+.hcbot-plan li.active .hcbot-plan-ic{border-color:var(--purple2);animation:hcbotPlanPulse 1s ease-in-out infinite}
+.hcbot-plan li.done{color:var(--hc-pop-ink)}
+.hcbot-plan li.done .hcbot-plan-ic{background:linear-gradient(135deg,var(--purple2),var(--purple));border-color:transparent;color:#fff}
+.hcbot-plan li.failed{color:#b42318}
+.hcbot-plan li.failed .hcbot-plan-ic{background:#b42318;border-color:transparent;color:#fff}
+@keyframes hcbotPlanPulse{50%{transform:scale(1.14)}}
+.hcbot-confirm-error{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#fde8e8;color:#7a271a;font-weight:750;line-height:1.45;overflow-wrap:anywhere}
+html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecdc2}
+.hcbot-result-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:760px){.hcbot-mode{padding:8px 10px 2px}.hcbot-mode-seg button{padding:8px 6px}.hcbot-mode-seg button small{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){.hcbot-plan li.active .hcbot-plan-ic{animation:none}}
+@media print{.hcbot-mode{display:none!important}}
 </style>
 <button type="button" class="hcbot-fab" id="hcBotFab" data-aj-size="medium" aria-label="Ask AJ" title="Ask AJ. Drag to move, long press for size" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
   <span class="aj-avatar aj-avatar--fab" aria-hidden="true">AJ<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
@@ -37179,6 +37205,12 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
       </button>
       <button type="button" class="hcbot-close" id="hcBotClose" aria-label="Close AJ">✕</button>
+    </div>
+    <div class="hcbot-mode">
+      <div class="hcbot-mode-seg" role="group" aria-label="AJ mode">
+        <button type="button" id="hcBotModeChat" aria-pressed="true"><b>Chat</b><small>Ask anything</small></button>
+        <button type="button" id="hcBotModeCowork" aria-pressed="false"><b>Co-work</b><small>AJ does handbook tasks</small></button>
+      </div>
     </div>
     <div class="hcbot-log" id="hcBotLog" aria-live="polite"></div>
     <div class="hcbot-quick" id="hcBotQuick" aria-label="Suggestions"></div>
@@ -37248,6 +37280,41 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
   var busy=false,lastFocus=null;
   var chats=[],currentId=null,chatsKey='',restoring=false;
   var menuId=null,renameId=null,deleteId=null;
+  /* AJ two modes, remembered on this device. Chat talks and never
+     writes to the handbook database. Co-work performs handbook
+     tasks, always with Confirm before a write. */
+  var ajMode='chat';
+  try{
+    if(localStorage.getItem('hc-aj-mode-v1')==='cowork')ajMode='cowork';
+  }catch(e){}
+  function paintAjMode(){
+    var chatBtn=document.getElementById('hcBotModeChat');
+    var workBtn=document.getElementById('hcBotModeCowork');
+    if(chatBtn)chatBtn.setAttribute('aria-pressed',ajMode==='chat'?'true':'false');
+    if(workBtn)workBtn.setAttribute('aria-pressed',ajMode==='cowork'?'true':'false');
+    panel.setAttribute('data-aj-mode',ajMode);
+    input.placeholder=ajMode==='cowork'?'Tell AJ what to do':'Ask AJ';
+    input.setAttribute('aria-label',ajMode==='cowork'?'Tell AJ what to do':'Ask AJ');
+    var heroSub=log.querySelector('.hcbot-hero p');
+    if(heroSub)heroSub.textContent=ajMode==='cowork'
+      ?"I'm AJ in Co-work. Tell me a handbook task and I will do it, with your Confirm first."
+      :"I'm AJ. How can I help you today?";
+  }
+  function setAjMode(mode,announce){
+    var next=mode==='cowork'?'cowork':'chat';
+    if(next!==ajMode&&typeof ajCancelPending==='function')ajCancelPending();
+    ajMode=next;
+    try{localStorage.setItem('hc-aj-mode-v1',ajMode);}catch(e){}
+    paintAjMode();paintQuick();
+    if(announce&&noteEl)noteEl.textContent=ajMode==='cowork'
+      ?'Co-work: AJ does handbook tasks. You Confirm before anything saves.'
+      :'Chat: ask anything. AJ will not change handbook data here.';
+    if(announce)input.focus();
+  }
+  var ajModeChatBtn=document.getElementById('hcBotModeChat');
+  var ajModeWorkBtn=document.getElementById('hcBotModeCowork');
+  if(ajModeChatBtn)ajModeChatBtn.addEventListener('click',function(){setAjMode('chat',true);});
+  if(ajModeWorkBtn)ajModeWorkBtn.addEventListener('click',function(){setAjMode('cowork',true);});
 
   function clean(v){return String(v||'').replace(/\s+/g,' ').trim();}
   function norm(v){return clean(String(v||'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' '));}
@@ -37678,9 +37745,15 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
   }
 
   function quickSet(){
-    if(entryOpen())return ['How do I log in?','Forgot my password','I need an account','Who do I contact?'];
+    if(entryOpen())return ajMode==='cowork'
+      ?['How do I log in?','Forgot my password','I need an account','Who do I contact?']
+      :['How do I log in?','Forgot my password','I need an account','Who do I contact?'];
     var r=role();
-    if(r==='admin')return ['Give feedback to a student','Create a student account','Unlock Week 2 for a student','Post an announcement'];
+    if(ajMode==='cowork'){
+      if(r==='admin')return ['Create a presentation feedback survey','Unlock Week 2 for a student','Invite a student by email','Post and pin an announcement'];
+      return ['Create a presentation feedback survey','Create a teamwork survey','Add a document about confidentiality','Delete my survey'];
+    }
+    if(r==='admin')return ['Suggest YouTube songs for focus','Explain confidentiality in placement','Make a PDF reflection about teamwork','What is in this handbook database?'];
     if(r==='bcs')return ['Plan my module','Improve my writing','Summarise my tasks','Create a document'];
     return ['Plan my week','Improve my writing','Summarise my tasks','Create a document'];
   }
@@ -37727,7 +37800,9 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
     var h=document.createElement('h3');
     h.textContent=part+(name?', '+name:'')+'.';
     var sub=document.createElement('p');
-    sub.textContent="I'm AJ. How can I help you today?";
+    sub.textContent=ajMode==='cowork'
+      ?"I'm AJ in Co-work. Tell me a handbook task and I will do it, with your Confirm first."
+      :"I'm AJ. How can I help you today?";
     hero.appendChild(h);hero.appendChild(sub);
     log.appendChild(hero);
   }
@@ -37743,7 +37818,7 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
     fab.setAttribute('aria-expanded','true');
     var chat=currentChat();
     if(!chat||!chat.messages.length){log.innerHTML='';showHero();}
-    paintQuick();renderHistory();
+    paintAjMode();paintQuick();renderHistory();
     scrollLog();
     setTimeout(function(){input.focus();},60);
   }
@@ -38286,8 +38361,8 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
         '- Research Hub with the NDIS Learning Centre, videos and resources\n'+
         '- Tutorial with role plays, group discussion, case studies and quizzes with scores\n'+
         '- Performance surveys with anonymous responses and results, Photo Gallery, Search and Bookmarks\n\n'+
-        (admin?'**Admin tools in AJ**\n- Tell AJ to unlock weeks, give feedback, create accounts, post announcements, approve timesheets, add content or reset passwords. AJ shows the change and waits for your Confirm before saving.'
-              :'**Help in AJ**\n- Ask AJ to plan your week, improve your writing, summarise your tasks, create a PDF or DOCX document, or answer handbook and placement questions.'),
+        (admin?'**Admin tools in AJ Co-work**\n- In Co-work, tell AJ to create surveys, unlock weeks and quizzes, invite and approve students, give feedback, post announcements, approve timesheets, add documents and content, or reset passwords. AJ shows the change and waits for your Confirm before saving.'
+              :'**Help in AJ**\n- Chat: ask anything, plan your week, improve your writing, summarise your tasks, or create a PDF or DOCX document. Co-work: AJ creates surveys and adds documents for you, with your Confirm first.'),
         links:entryOpen()?[]:(admin?[{label:'Open Students',section:'students'},{label:'Open Unlock Tasks',section:'admin'},{label:'Open Documents',section:'documents'}]
                                    :[{label:'Open Documents',section:'documents'}])};
      }},
@@ -39096,6 +39171,30 @@ html[data-theme-mode="dark"] .hcbot-panel-resize::after{border-color:#d8b4fe}
      Supabase row security still applies to every request. Student
      writing is read and assessed on this device only. */
   var pendingAction=null,awaitingAnswer=null,profilesCache=null,profilesCacheAt=0;
+  var ajLastResult=null,ajLastFailed=null,ajLastTask=null;
+  /* Open result and Undo buttons under a finished Co-work task. */
+  function ajResultActions(bubble,actions){
+    if(!bubble||!actions||!actions.length)return;
+    var wrap=document.createElement('div');
+    wrap.className='hcbot-result-actions';
+    actions.forEach(function(action){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className=action.danger?'hcbot-cancel':'hcbot-confirm';
+      btn.textContent=action.label;
+      btn.addEventListener('click',function(){
+        if(action.keep!==true)btn.disabled=true;
+        Promise.resolve().then(action.fn).catch(function(err){
+          btn.disabled=false;ajFail(err,'That did not work.');
+        });
+      });
+      wrap.appendChild(btn);
+      if(action.undo)ajLastResult={label:action.label,fn:action.fn,at:Date.now()};
+    });
+    var tools=bubble.querySelector('.hcpro-tools');
+    if(tools)bubble.insertBefore(wrap,tools);else bubble.appendChild(wrap);
+    scrollLog();
+  }
   /* Cancel whatever AJ is waiting on, and grey out its picker or
      Confirm card so a stale tap cannot run it later. */
   function ajCancelPending(){
@@ -39163,6 +39262,30 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       note.textContent=extra.join('\n');
       card.appendChild(note);
     }
+    var plan=document.createElement('ol');
+    plan.className='hcbot-plan';
+    plan.setAttribute('aria-label','Co-work plan');
+    var planSteps=['Details checked','Your Confirm','Save to database','Verify result'];
+    var planItems=planSteps.map(function(label,i){
+      var li=document.createElement('li');
+      li.className=i===0?'done':(i===1?'active':'');
+      var ic=document.createElement('span');
+      ic.className='hcbot-plan-ic';ic.setAttribute('aria-hidden','true');
+      ic.textContent=i===0?'\u2713':String(i+1);
+      var tx=document.createElement('span');tx.textContent=label;
+      li.appendChild(ic);li.appendChild(tx);plan.appendChild(li);
+      return li;
+    });
+    function setPlan(index,state){
+      var li=planItems[index];if(!li)return;
+      li.className=state;
+      li.querySelector('.hcbot-plan-ic').textContent=
+        state==='done'?'\u2713':(state==='failed'?'!':String(index+1));
+    }
+    card.appendChild(plan);
+    var errorBox=document.createElement('p');
+    errorBox.className='hcbot-confirm-error';errorBox.hidden=true;
+    card.appendChild(errorBox);
     bubble.appendChild(card);
     addMsgTools(bubble,title+'\n\n'+summary,true,null,{noFileTools:true});
     recordMessage('bot',title+'\n\n'+summary+'\n\nTap Confirm to go ahead, or Cancel and nothing changes.');
@@ -39175,17 +39298,35 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     no.type='button';no.className='hcbot-cancel';no.textContent='Cancel';
     function cancelUI(){
       ok.disabled=true;no.disabled=true;no.textContent='Cancelled';
+      setPlan(1,'failed');
     }
-    pendingAction={run:run,cancelUI:cancelUI};
+    pendingAction={run:run,cancelUI:cancelUI,
+      onStart:function(){setPlan(1,'done');setPlan(2,'active');},
+      onDone:function(){setPlan(2,'done');setPlan(3,'done');ok.disabled=true;no.disabled=true;ok.textContent='Done';},
+      onError:function(err){setPlan(2,'failed');
+        errorBox.textContent='Not saved. Exact error: '+
+          clean(err&&err.message||err||'Unknown error')+
+          ' Tap Retry to run the same task again.';
+        errorBox.hidden=false;ok.textContent='Retry';
+        ok.disabled=false;no.disabled=false;}};
     ok.addEventListener('click',function(){
       if(pendingAction&&pendingAction.run===run)pendingAction=null;
       ok.disabled=true;no.disabled=true;ok.textContent='Working...';
+      errorBox.hidden=true;errorBox.textContent='';
+      setPlan(1,'done');setPlan(2,'active');setPlan(3,'');
       Promise.resolve().then(run).then(function(){
-        ok.textContent='Done';
+        setPlan(2,'done');setPlan(3,'done');
+        ok.textContent='Done';ajLastFailed=null;
       },function(err){
-        ok.textContent=confirmLabel||'Confirm';ok.disabled=false;no.disabled=false;
+        setPlan(2,'failed');setPlan(3,'');
+        var exact=clean(err&&err.message||err||'Unknown error');
+        errorBox.textContent='Not saved. Exact error: '+exact+
+          ' Tap Retry to run the same task again.';
+        errorBox.hidden=false;
+        ok.textContent='Retry';ok.disabled=false;no.disabled=false;
         pendingAction={run:run,cancelUI:cancelUI};
-        ajFail(err,'That did not save.');
+        ajLastFailed={run:run,label:confirmLabel||'Confirm',error:exact};
+        scrollLog();
       });
     });
     no.addEventListener('click',function(){
@@ -39559,9 +39700,28 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
               return items.reduce(function(chain,it){
                 return chain.then(function(){return ajSaveFeedback(it.person,it.sub,it.feedback,resubmit);});
               },Promise.resolve()).then(function(){
-                botSay('Done. Feedback saved for '+items.length+(items.length===1?' student':' students')+
-                  '. Each student can now read it under their task.',
-                  [{label:'Open Students',section:'students'}]);
+                var bubble=botSay('Done. Feedback saved for '+items.length+(items.length===1?' student':' students')+
+                  '. Each student is notified in the handbook and can read it under their task.');
+                ajResultActions(bubble,[
+                  {label:'Open Students',keep:true,fn:function(){openSection('students');}},
+                  {label:'Undo feedback',danger:true,undo:true,fn:function(){
+                    ajConfirm('Undo feedback',
+                      'Target: '+items.length+' student'+(items.length===1?'':'s')+
+                      '\nCurrent: feedback saved under their tasks\nNew: that feedback removed',
+                      'Undo feedback',true,function(){
+                        return items.reduce(function(chain,it){
+                          return chain.then(function(){
+                            return ajClient().from('grades').delete()
+                              .eq('student_id',it.person.id)
+                              .eq('item_key',it.sub.item_key).select('student_id')
+                              .then(function(res){if(res.error)throw res.error;});
+                          });
+                        },Promise.resolve()).then(function(){
+                          botSay('Done. That feedback is removed.',
+                            [{label:'Open Students',section:'students'}]);
+                        });
+                      });
+                  }}]);
               });
             });
         });
@@ -39619,8 +39779,25 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
           (resubmit?', with a request to resubmit':'')+'\n\n'+feedback,
           resubmit?'Confirm and request resubmission':'Confirm feedback',false,function(){
             return ajSaveFeedback(person,sub,feedback,resubmit).then(function(){
-              botSay('Done. Feedback saved for '+ajName(person)+'. They can now read it under their '+
-                ajTaskLabel(sub.item_key)+'.',[{label:'Open Students',section:'students'}]);
+              var bubble=botSay('Done. Feedback saved for '+ajName(person)+
+                '. They are notified in the handbook and can read it under their '+
+                ajTaskLabel(sub.item_key)+'.');
+              ajResultActions(bubble,[
+                {label:'Open Students',keep:true,fn:function(){openSection('students');}},
+                {label:'Undo feedback',danger:true,undo:true,fn:function(){
+                  ajConfirm('Undo feedback for '+ajName(person),
+                    'Target: '+ajName(person)+' \u00b7 '+ajTaskLabel(sub.item_key)+
+                    '\nCurrent: feedback saved\nNew: feedback removed',
+                    'Undo feedback',true,function(){
+                      return ajClient().from('grades').delete()
+                        .eq('student_id',person.id).eq('item_key',sub.item_key)
+                        .select('student_id').then(function(res){
+                          if(res.error)throw res.error;
+                          botSay('Done. Feedback for '+ajName(person)+' is removed.',
+                            [{label:'Open Students',section:'students'}]);
+                        });
+                    });
+                }}]);
             });
           });
       });
@@ -40037,13 +40214,9 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
   function ajCreateAccount(question,q){
     var isAdmin=/\badmin\b/.test(q);
     if(!isAdmin){
-      botSay('Opening Invite Students. Enter student email only there, one or many, then tap Send create account link. The student adds their full name, chooses Social Work Student or BCS Student, adds their university and password to create their account. Their status then shows Waiting approval in Students, Pending. I do not take names, programs or email lists in chat.',
-        [{label:'Open Invite Students',section:'create-account'}]);
-      setTimeout(function(){
-        openSection('create-account');
-        if(window.__HC_OPEN_INVITE_STUDENTS__)window.__HC_OPEN_INVITE_STUDENTS__();
-      },450);
-      return Promise.resolve();
+      /* Student accounts start with the email invite. Co-work
+         sends it here after Confirm, then guides approval. */
+      return ajInviteCommand(question,q);
     }
     /* Any normal email form and any domain is accepted. Only a
        missing @ sign or a missing part after it means no email
@@ -40227,9 +40400,29 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
               var saved=profiles.filter(function(x){return x.id===person.id;})[0];
               if(!saved||Number(saved.unlocked_until||0)!==t.until)
                 throw new Error('unlock change could not be verified');
-              botSay('Done. '+ajName(person)+' now has '+t.until+' of '+t.max+' '+
-                t.unit.toLowerCase()+'s unlocked.',
-                [{label:'Open Unlock Tasks',section:'admin'}]);
+              var bubble=botSay('Done. '+ajName(person)+' now has '+t.until+' of '+t.max+' '+
+                t.unit.toLowerCase()+'s unlocked.');
+              ajResultActions(bubble,[
+                {label:'Open Unlock Tasks',keep:true,fn:function(){openSection('admin');}},
+                {label:'Undo',undo:true,fn:function(){
+                  ajConfirm('Undo for '+ajName(person),
+                    'Target: '+ajName(person)+'\nCurrent: '+t.until+' of '+t.max+
+                    ' '+t.unit.toLowerCase()+'s unlocked\nNew: '+t.now+' of '+
+                    t.max+' '+t.unit.toLowerCase()+'s unlocked',
+                    'Undo',false,function(){
+                      return ajClient().from('profiles')
+                        .update({unlocked_until:t.now}).eq('id',person.id)
+                        .select('id,unlocked_until').then(function(res2){
+                          if(res2.error)throw res2.error;
+                          if(!res2.data||Number(res2.data[0].unlocked_until)!==t.now)
+                            throw new Error('undo was not saved');
+                          profilesCache=null;
+                          botSay('Done. '+ajName(person)+' is back to '+t.now+
+                            ' of '+t.max+' '+t.unit.toLowerCase()+'s unlocked.',
+                            [{label:'Open Unlock Tasks',section:'admin'}]);
+                        });
+                    });
+                }}]);
             });
           });
       });
@@ -40348,8 +40541,9 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       });
   }
   function ajAnnouncementCommand(question,q){
+    var pin=/\bpin\b/.test(q);
     var text=question
-      .replace(/^(can you\s+|could you\s+|please\s+)?(post|send|make|create|broadcast)\s+(an?\s+)?announcement\s*(saying|that|:)?\s*/i,'')
+      .replace(/^(can you\s+|could you\s+|please\s+)?(post|send|make|create|broadcast)\s+(and\s+pin\s+)?(an?\s+)?announcement\s*(saying|that|:)?\s*/i,'')
       .replace(/^(can you\s+|could you\s+|please\s+)?send\s+(a\s+)?message to all students\s*(saying|:)?\s*/i,'')
       .replace(/^announce\s*(that|:)?\s*/i,'').trim();
     if(text.length<3||/^(announcement|a message)$/i.test(text)){
@@ -40357,20 +40551,32 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         function(reply){return ajAnnouncementCommand('Post announcement: '+reply,norm('post announcement'));});
       return Promise.resolve();
     }
-    ajConfirm('Post announcement',
+    ajConfirm(pin?'Post and pin announcement':'Post announcement',
       'Target: all students and Admin in Announcements\n'+
-      'Current: not posted yet\nNew: '+text,
-      'Post announcement',false,function(){
+      'Current: not posted yet\nNew: '+text+
+      (pin?'\nPinned at the top of Announcements.':''),
+      pin?'Post and pin':'Post announcement',false,function(){
         var me=ajUser();
-        return ajClient().from('announcements')
-          .insert({author_id:me.id,message:text})
-          .select('id,author_id,message,created_at').single()
+        var row={author_id:me.id,message:text};
+        if(pin){row.pinned=true;row.pinned_at=new Date().toISOString();
+          row.pinned_by=me.id;}
+        return ajClient().from('announcements').insert(row)
+          .select('id,author_id,message,created_at,pinned').single()
           .then(function(res){
             if(res.error)throw res.error;
-            if(!res.data||res.data.message!==text)
+            if(!res.data||res.data.message!==text||
+               (pin&&!res.data.pinned))
               throw new Error('announcement was not saved');
-            botSay('Done. Your announcement is posted for all students.',
-              [{label:'Open Inbox',section:'announcements'}]);
+            var saved=res.data;
+            var bubble=botSay('Done. Your announcement is posted'+
+              (pin?' and pinned':'')+' for all students.');
+            var actions=[{label:'Open Inbox',keep:true,fn:function(){
+              openSection('announcements');}}];
+            if(pin)actions.push({label:'Undo pin',undo:true,fn:function(){
+              return ajPinAnnouncementCommand('Unpin announcement '+text,
+                norm('unpin announcement '+text));
+            }});
+            ajResultActions(bubble,actions);
           });
       });
     return Promise.resolve();
@@ -40412,8 +40618,27 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
                 if(!upd.data||upd.data.length<rows.length||
                    upd.data.some(function(r){return !r.approved_at;}))
                   throw new Error('approval was not fully saved');
-                botSay('Done. '+rows.length+(rows.length===1?' session':' sessions')+' approved.',
-                  [{label:'Open Timesheet',section:'timesheet'}]);
+                var bubble=botSay('Done. '+rows.length+(rows.length===1?' session':' sessions')+' approved.');
+                ajResultActions(bubble,[
+                  {label:'Open Timesheet',keep:true,fn:function(){openSection('timesheet');}},
+                  {label:'Undo approval',undo:true,fn:function(){
+                    ajConfirm('Undo timesheet approval',
+                      'Target: '+rows.length+(rows.length===1?' session':' sessions')+
+                      '\nCurrent: Approved\nNew: Waiting for approval again',
+                      'Undo approval',false,function(){
+                        return client.from('timesheet_entries')
+                          .update({approved_at:null,approved_by:null})
+                          .in('id',rows.map(function(r){return r.id;}))
+                          .select('id,approved_at').then(function(res2){
+                            if(res2.error)throw res2.error;
+                            if(!res2.data||res2.data.length<rows.length||
+                               res2.data.some(function(r){return r.approved_at;}))
+                              throw new Error('undo was not fully saved');
+                            botSay('Done. Those sessions are waiting for approval again.',
+                              [{label:'Open Timesheet',section:'timesheet'}]);
+                          });
+                      });
+                  }}]);
               });
           });
       });
@@ -40588,8 +40813,14 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         }).select('id,title,url').single().then(function(res){
           if(res.error)throw res.error;
           if(!res.data||res.data.url!==url)throw new Error('resource was not saved');
-          botSay('Done. "'+title+'" is now in the Research Hub for students.',
-            [{label:'Open Research Hub',section:'research'}]);
+          var savedId=res.data.id;
+          var bubble=botSay('Done. "'+title+'" is now in the Research Hub for students.');
+          ajResultActions(bubble,[
+            {label:'Open Research Hub',keep:true,fn:function(){openSection('research');}},
+            {label:'Delete',danger:true,undo:true,fn:function(){
+              return ajDeleteItemCommand('Delete research '+title,
+                norm('delete research '+title));
+            }}]);
         });
       });
     return Promise.resolve();
@@ -40621,8 +40852,13 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         }).select('id,title,type').single().then(function(res){
           if(res.error)throw res.error;
           if(!res.data||res.data.title!==title)throw new Error(label+' was not saved');
-          botSay('Done. '+label.charAt(0).toUpperCase()+label.slice(1)+' "'+title+'" is now in Tutorial.',
-            [{label:'Open Tutorial',section:'tutorial'}]);
+          var bubble=botSay('Done. '+label.charAt(0).toUpperCase()+label.slice(1)+' "'+title+'" is now in Tutorial.');
+          ajResultActions(bubble,[
+            {label:'Open Tutorial',keep:true,fn:function(){openSection('tutorial');}},
+            {label:'Delete',danger:true,undo:true,fn:function(){
+              return ajDeleteItemCommand('Delete tutorial '+title,
+                norm('delete tutorial '+title));
+            }}]);
         });
       });
     return Promise.resolve();
@@ -40697,11 +40933,13 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       return {id:'q'+(i+1),question:item.question,scenario:'',options:item.options,
         answer:item.answer,explanation:item.explanation};
     });
+    var unlockAll=/\bunlock\b/.test(q);
     ajConfirm('Create quiz: '+bank.title,
       'Target: Tutorial quizzes, every student\nCurrent: quiz not created yet\n'+
       'New: '+bank.title+', '+questions.length+' questions on '+key+
-      ', locked until you unlock it for students',
-      'Create quiz',false,function(){
+      (unlockAll?', then unlocked for all approved students'
+        :', locked until you unlock it for students'),
+      unlockAll?'Create and unlock quiz':'Create quiz',false,function(){
         var client=ajClient();
         return client.from('quizzes').insert({
           slug:slug,title:bank.title,description:'Placement knowledge check on '+key+'.',
@@ -40720,9 +40958,55 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
               throw new Error('quiz was not saved');
           });
         }).then(function(){
-          botSay('Done. Quiz "'+bank.title+'" is created with '+questions.length+
-            ' questions. Unlock it for students in Tutorial when you are ready.',
-            [{label:'Open Quizzes',section:'quizzes'}]);
+          if(!unlockAll){
+            botSay('Done. Quiz "'+bank.title+'" is created with '+questions.length+
+              ' questions and verified in Tutorial. Tell me: Unlock quiz '+
+              bank.title+' for all students when you are ready.',
+              [{label:'Open Quizzes',section:'quizzes'}]);
+            return;
+          }
+          return ajProfiles(true).then(function(profiles){
+            var students=profiles.filter(function(person){
+              return person.role!=='admin'&&person.status==='approved';});
+            if(!students.length){
+              botSay('Done. Quiz "'+bank.title+'" is created and verified. '+
+                'No approved student is ready to unlock it for yet.',
+                [{label:'Open Quizzes',section:'quizzes'}]);
+              return;
+            }
+            return client.from('quizzes').select('id,title,slug')
+              .eq('slug',slug).single().then(function(savedRes){
+                if(savedRes.error)throw savedRes.error;
+                var quizId=savedRes.data.id;
+                var rows=students.map(function(person){
+                  return {quiz_id:quizId,student_id:person.id};});
+                return client.from('quiz_unlocks').upsert(rows,
+                  {onConflict:'quiz_id,student_id',ignoreDuplicates:true})
+                  .then(function(up){
+                    if(up.error)throw up.error;
+                    return client.from('quiz_unlocks')
+                      .select('quiz_id,student_id').eq('quiz_id',quizId);
+                  }).then(function(check){
+                    if(check.error)throw check.error;
+                    if((check.data||[]).length<students.length)
+                      throw new Error('quiz unlock verified for '+
+                        (check.data||[]).length+' of '+students.length+
+                        ' students');
+                    var bubble=botSay('Done. Quiz "'+bank.title+
+                      '" is created with '+questions.length+
+                      ' questions and unlocked for '+students.length+
+                      ' approved student'+(students.length===1?'':'s')+'.');
+                    ajResultActions(bubble,[
+                      {label:'Open Quizzes',keep:true,fn:function(){
+                        openSection('quizzes');}},
+                      {label:'Undo unlock',undo:true,fn:function(){
+                        return ajQuizUnlockCommand(
+                          'Lock quiz '+bank.title+' for all students',
+                          norm('lock quiz '+bank.title+' for all students'));
+                      }}]);
+                  });
+              });
+          });
         });
       });
     return Promise.resolve();
@@ -40984,42 +41268,1136 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         [{label:role()==='bcs'?'Open Tasks':'Open Social Work Tasks',section:taskSection()}]);
     });
   }
+  /* ---------- AJ Co-work ----------
+     Co-work performs handbook tasks in the database, action first.
+     It understands the current screen, follow ups such as
+     "crate for me", and common typos. Every write waits for
+     Confirm, then verifies the saved result and offers Open
+     result and Undo or Delete where safe. Chat never writes. */
+  var ajLastSurvey=null;
+  function ajFixTypos(text){
+    var map={crate:'create',creat:'create',creaet:'create',survery:'survey',
+      survay:'survey',unlok:'unlock',unlockk:'unlock',aproove:'approve',
+      aprove:'approve',approv:'approve',anouncement:'announcement',
+      announcment:'announcement',feedbak:'feedback',invte:'invite',
+      inivte:'invite',documnet:'document',documnt:'document',quize:'quiz',
+      quizz:'quiz',timeshet:'timesheet',delet:'delete',publsh:'publish',
+      presntation:'presentation',presentaton:'presentation',
+      studnet:'student',studnets:'students',moduel:'module',wek:'week',
+      pasword:'password',passwrod:'password',devcie:'device',
+      reserch:'research',tutorail:'tutorial',uplod:'upload',
+      uplaod:'upload',folde:'folder',taks:'tasks',acount:'account',
+      aproval:'approval',rejct:'reject',pinnd:'pinned'};
+    return String(text||'').split(/(\s+)/).map(function(token){
+      if(!token||token.indexOf('@')>-1||token.indexOf('://')>-1)return token;
+      var m=token.match(/^([^A-Za-z]*)([A-Za-z]+)([^A-Za-z]*)$/);
+      if(!m)return token;
+      var fixed=map[m[2].toLowerCase()];
+      return fixed?m[1]+fixed+m[3]:token;
+    }).join('');
+  }
+  function ajScreenContext(){
+    var sec=document.querySelector('.portal-section.active');
+    var id=sec?sec.id.replace(/^section-/,''):'';
+    var labels={surveys:'Performance Survey',students:'Students',
+      'create-account':'Invite Students',admin:'Unlock Tasks',
+      announcements:'Inbox and Announcements',documents:'Documents',
+      tutorial:'Tutorial',timesheet:'Timesheet',research:'Research Hub',
+      journey:'Social Work Tasks',bcs:'BCS Tasks','admin-home':'Admin Home'};
+    var ctx={id:id,label:labels[id]||id||'Handbook',surveyTitle:'',
+      surveyDescription:'',quizTab:false};
+    if(id==='surveys'){
+      var titleEl=document.getElementById('svTitle');
+      var descEl=document.getElementById('svDesc');
+      if(titleEl)ctx.surveyTitle=clean(titleEl.value);
+      if(descEl)ctx.surveyDescription=clean(descEl.value);
+    }
+    if(id==='tutorial'){
+      var tab=document.querySelector('[data-tut-tab="quizzes"]');
+      ctx.quizTab=!!(tab&&tab.getAttribute('aria-selected')==='true');
+      if(ctx.quizTab)ctx.label='Tutorial Quizzes';
+    }
+    return ctx;
+  }
+  function ajPrevOwnText(){
+    var chat=currentChat();
+    if(!chat)return '';
+    var own=chat.messages.filter(function(m){return m.role==='own';});
+    /* The current message is already recorded, so look before it.
+       Prefer the latest message that names a task, so a repeated
+       follow up still finds the original request. */
+    var fallback='';
+    for(var i=own.length-2;i>=0;i--){
+      if(!clean(own[i].text))continue;
+      if(!fallback)fallback=own[i].text;
+      if(/\b(survey|presentation|announcement|quiz|document|unlock|lock|invite|approve|feedback|timesheet|folder)\b/i.test(own[i].text))
+        return own[i].text;
+    }
+    return fallback;
+  }
+  function ajTitleCase(text){
+    return clean(text).replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
+  }
+  function ajSurveyPlan(question,q){
+    var screen=ajScreenContext();
+    var prev=ajPrevOwnText();
+    var context=norm(prev+' '+question);
+    var audience=/\bbcs\b/.test(q)?'bcs':
+      (/\bsocial work\b/.test(q)?'social_work':'all');
+    var status=/\bdraft\b/.test(q)?'draft':'published';
+    var topic='';
+    var topicM=question.match(/\b(?:about|on|for)\s+(.+?)(?:\s+survey|\s+in performance survey|\s+for (all|bcs|social work) students?|$)/i);
+    if(topicM)topic=clean(topicM[1]).replace(/\b(please|for me)$/i,'');
+    if(/^(me|all students|students|bcs|social work)$/i.test(topic))topic='';
+    var kind='general';
+    /* An explicit topic in this message wins over earlier context. */
+    var kindSource=/presentation|teamwork|team work|communication|placement experience/.test(q)?q:context;
+    if(/presentation/.test(kindSource))kind='presentation';
+    else if(/teamwork|team work/.test(kindSource))kind='teamwork';
+    else if(/communication/.test(kindSource))kind='communication';
+    else if(/placement experience/.test(kindSource))kind='placement';
+    else if(/performance/.test(kindSource))kind='performance';
+    var plans={
+      presentation:{title:'Presentation Feedback',
+        description:'Please share honest feedback on my presentation yesterday, so I can see what worked and what to improve next time.',
+        questions:[
+          {type:'rating',text:'How clear was my presentation?',description:'Consider clear words, logical order and checking understanding.',required:true},
+          {type:'rating',text:'How well was my presentation structured?',description:'Consider the opening, main points in order, and a clear finish.',required:true},
+          {type:'rating',text:'How confident and professional was my delivery?',description:'Consider eye contact, voice, pace, posture and calm professional behaviour.',required:true},
+          {type:'rating',text:'How engaging was my presentation?',description:'Consider examples, questions, energy and holding the audience attention.',required:true},
+          {type:'rating',text:'How well did I use time and visual aids?',description:'Consider finishing on time and slides or materials that supported, not crowded, the message.',required:true},
+          {type:'long',text:'What was one strength of my presentation?',required:false},
+          {type:'long',text:'What is one thing I should improve in my next presentation?',required:false}]},
+      teamwork:{title:'Teamwork Feedback',
+        description:'Please share how I work with the team so we can work better together.',
+        questions:[
+          {type:'rating',text:'How well do I work with other students and staff?',required:true},
+          {type:'rating',text:'How well do I share tasks and support others?',required:true},
+          {type:'rating',text:'How respectfully do I listen to other views?',required:true},
+          {type:'yesno',text:'Would you be happy to work in a team with me again?',required:true},
+          {type:'long',text:'What could I do to be a better team member?',required:false}]},
+      communication:{title:'Communication Feedback',
+        description:'Please rate my communication with clients, students and staff.',
+        questions:[
+          {type:'rating',text:'How clearly do I explain things?',required:true},
+          {type:'rating',text:'How well do I listen before responding?',required:true},
+          {type:'rating',text:'How respectful and calm is my communication?',required:true},
+          {type:'rating',text:'How clear is my written communication?',required:false},
+          {type:'long',text:'What communication skill should I practise most?',required:false}]},
+      placement:{title:'Placement Experience',
+        description:'Share your placement experience so we can make placement better for every student.',
+        questions:[
+          {type:'rating',text:'Overall, how would you rate your placement experience?',required:true},
+          {type:'rating',text:'How supported do you feel by your supervisor?',required:true},
+          {type:'rating',text:'How much are you learning each week?',required:true},
+          {type:'yesno',text:'Would you recommend this placement to another student?',required:true},
+          {type:'long',text:'What is one change that would improve placement?',required:false}]},
+      performance:{title:'Performance Feedback',
+        description:'Please rate my performance on placement so I can see my strengths and what to improve.',
+        questions:[
+          {type:'rating',text:'Overall, how would you rate my performance?',required:true},
+          {type:'rating',text:'How reliable am I with tasks and deadlines?',required:true},
+          {type:'rating',text:'How well do I follow instructions and ask for help when needed?',required:true},
+          {type:'rating',text:'How professional is my conduct with clients and staff?',required:true},
+          {type:'long',text:'What is one strength you have noticed in my work?',required:false},
+          {type:'long',text:'What is one thing I could do better?',required:false}]}
+    };
+    var plan=plans[kind];
+    if(!plan){
+      var subject=topic&&topic.length>2?topic:'my work on placement';
+      var shortSubject=subject.replace(/^my\s+/i,'');
+      plan={title:ajTitleCase(shortSubject).slice(0,80)+' Feedback',
+        description:'Please share honest feedback about '+subject+', so I can see my strengths and what to improve.',
+        questions:[
+          {type:'rating',text:'Overall, how would you rate '+subject+'?',required:true},
+          {type:'rating',text:'How clear and professional was my approach?',required:true},
+          {type:'rating',text:'How well did I listen and respond to others?',required:true},
+          {type:'rating',text:'How reliable was I with preparation and follow through?',required:true},
+          {type:'long',text:'What was one strength you noticed?',required:false},
+          {type:'long',text:'What is one thing I should improve next time?',required:false}]};
+    }
+    if(screen.surveyTitle)plan.title=screen.surveyTitle.slice(0,120);
+    if(screen.surveyDescription)plan.description=screen.surveyDescription;
+    plan.audience=audience;plan.status=status;plan.kind=kind;
+    plan.questions=plan.questions.map(function(item,i){
+      return {id:'q'+(i+1),type:item.type,text:item.text,
+        description:item.description||'',required:!!item.required,
+        options:item.options||[]};
+    });
+    return plan;
+  }
+  function ajOpenSurveyResult(){
+    openSection('surveys');
+    setTimeout(function(){
+      var tab=document.querySelector('[data-sv-tab="mine"]');
+      if(tab)tab.click();
+      var refresh=document.getElementById('svRefreshBtn');
+      if(refresh&&!refresh.disabled)refresh.click();
+    },500);
+  }
+  function ajDeleteSurveyRow(row){
+    return ajClient().from('surveys').delete().eq('id',row.id).select('id')
+      .then(function(res){
+        if(res.error)throw res.error;
+        if(!res.data||!res.data.length)throw new Error('survey was not deleted');
+        return ajClient().from('surveys').select('id').eq('id',row.id)
+          .then(function(check){
+            if(check.error)throw check.error;
+            if(check.data&&check.data.length)
+              throw new Error('survey could not be verified as deleted');
+          });
+      });
+  }
+  function ajSurveyCommand(question,q){
+    if(!ajIsAdmin()&&!ajIsStudent()){
+      botSay('Log in with an approved student or Admin account first, then tell me again in Co-work and I will create the survey. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var plan=ajSurveyPlan(question,q);
+    var audienceLabel=plan.audience==='bcs'?'BCS students':
+      (plan.audience==='social_work'?'Social Work students':'All students');
+    var questionList=plan.questions.map(function(item,i){
+      return (i+1)+'. '+item.text+' ('+
+        (item.type==='rating'?'rating':item.type==='yesno'?'yes or no':'text')+')';
+    }).join('\n');
+    ajConfirm('Create survey: '+plan.title,
+      'Target: Performance Survey, '+audienceLabel+'\n'+
+      'Current: survey not created yet\n'+
+      'New: '+(plan.status==='published'?'Published and open':'Draft')+
+      ', responses anonymous\n\n'+plan.description+'\n\nQuestions:\n'+questionList,
+      'Create survey',false,function(){
+        var me=ajUser();
+        return ajClient().from('surveys').insert({
+          creator_id:me.id,title:plan.title,description:plan.description,
+          audience:plan.audience,anonymous:true,status:plan.status,
+          questions:plan.questions
+        }).select('id,creator_id,title,description,audience,anonymous,status,questions,created_at')
+        .single().then(function(res){
+          if(res.error)throw res.error;
+          var saved=res.data;
+          if(!saved||saved.title!==plan.title||saved.status!==plan.status||
+             !Array.isArray(saved.questions)||
+             saved.questions.length!==plan.questions.length)
+            throw new Error('survey was not saved correctly');
+          return ajClient().from('surveys')
+            .select('id,title,status,audience,questions').eq('id',saved.id)
+            .single().then(function(check){
+              if(check.error)throw check.error;
+              if(!check.data||check.data.title!==plan.title)
+                throw new Error('survey could not be verified in the database');
+              ajLastSurvey={id:saved.id,title:saved.title,status:saved.status};
+              var bubble=botSay('Done. Survey "'+saved.title+'" is '+
+                (saved.status==='published'
+                  ?'published for '+audienceLabel.toLowerCase()+
+                    ' in Outstanding surveys. Responses are anonymous.'
+                  :'saved as a draft in My surveys.'));
+              ajResultActions(bubble,[
+                {label:'Open survey',keep:true,fn:function(){ajOpenSurveyResult();}},
+                {label:'Delete survey',danger:true,undo:true,fn:function(){
+                  ajConfirm('Delete survey: '+saved.title,
+                    'Target: '+saved.title+'\nCurrent: '+
+                    (saved.status==='published'?'Published':'Draft')+
+                    '\nNew: survey and its responses removed. This cannot be undone',
+                    'Delete survey',true,function(){
+                      return ajDeleteSurveyRow(saved).then(function(){
+                        if(ajLastSurvey&&ajLastSurvey.id===saved.id)ajLastSurvey=null;
+                        botSay('Done. Survey "'+saved.title+'" is deleted.',
+                          [{label:'Open Performance Survey',section:'surveys'}]);
+                      });
+                    });
+                }}
+              ]);
+            });
+        });
+      });
+    return Promise.resolve();
+  }
+  function ajInviteCommand(question,q){
+    if(!ajIsAdmin()){
+      if(ajIsStudent())return ajAdminOnly('invite',null);
+      botSay('Admin only: log in through the Admin entry first, then tell me the student email in Co-work and I will send the create account link. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var found=String(question||'').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)||[];
+    var seen={},emails=[];
+    found.forEach(function(email){
+      email=email.toLowerCase().replace(/[.)\]]+$/,'');
+      if(!seen[email]){seen[email]=true;emails.push(email);}
+    });
+    if(!emails.length){
+      ajAsk('Reply with the student email, or several emails separated by commas. I will show them back for Confirm, then send each student their own create account link.',
+        function(reply){
+          return ajInviteCommand('Invite student '+reply,norm('invite student'));
+        });
+      return Promise.resolve();
+    }
+    if(emails.length>30){
+      botSay('That is '+emails.length+' emails. Maximum 30 at a time, so nothing was sent. Send the first 30, then the rest.');
+      return Promise.resolve();
+    }
+    ajConfirm('Invite '+(emails.length===1?'student':'students'),
+      'Target: '+emails.join(', ')+'\n'+
+      'Current: no create account link sent yet\n'+
+      'New: each student gets their own create account link by email. They add their full name, program, university and password, then wait for your approval',
+      emails.length===1?'Send create account link':'Send create account links',
+      false,function(){
+        return ajInvoke({action:'bulk_invite',emails:emails}).then(function(data){
+          var results=data&&Array.isArray(data.results)?data.results:null;
+          if(!results)throw new Error('server did not return invite results');
+          var byEmail={};
+          results.forEach(function(r){
+            if(r&&r.email)byEmail[clean(r.email).toLowerCase()]=r;
+          });
+          var sent=[],failed=[];
+          emails.forEach(function(email){
+            var r=byEmail[email];
+            if(r&&r.ok===true)sent.push(email);
+            else failed.push(email+': '+
+              (clean(r&&(r.error||r.message))||'no result returned'));
+          });
+          var text='Done. '+sent.length+' sent, '+failed.length+' failed, of '+
+            emails.length+' create account link'+(emails.length===1?'':'s')+'.';
+          if(sent.length)text+='\n\nSent: '+sent.join(', ')+
+            '\nNext step: after each student creates their account, tell me in Co-work: Approve student. I will show who is waiting and ask your Confirm.';
+          if(failed.length)text+='\n\nFailed: '+failed.join('\n');
+          var bubble=botSay(text);
+          var actions=[{label:'Open Invite Students',keep:true,fn:function(){
+            openSection('create-account');
+            if(window.__HC_OPEN_INVITE_STUDENTS__)window.__HC_OPEN_INVITE_STUDENTS__();
+          }}];
+          if(failed.length)actions.push({label:'Retry failed invites',fn:function(){
+            return ajInviteCommand('Invite student '+
+              failed.map(function(f){return f.split(':')[0];}).join(', '),
+              'invite student');
+          }});
+          ajResultActions(bubble,actions);
+        });
+      });
+    return Promise.resolve();
+  }
+  function ajApproveStudentCommand(question,q){
+    if(!ajIsAdmin()){
+      if(ajIsStudent())return ajAdminOnly('approve_student',null);
+      botSay('Admin only: log in through the Admin entry first, then tell me again in Co-work. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var rejecting=/\breject\b/.test(q);
+    return ajProfiles(true).then(function(profiles){
+      var waiting=profiles.filter(function(p){
+        return p.role!=='admin'&&p.status==='pending'&&clean(p.full_name);
+      });
+      if(!waiting.length){
+        botSay('No student is waiting for approval right now. A student appears here after they use their create account link and add their full name, program and university.',
+          [{label:'Open Students',section:'students'}]);
+        return;
+      }
+      var found=ajMatchInText(waiting,question,false);
+      function proceed(person){
+        var nextStatus=rejecting?'rejected':'approved';
+        ajConfirm((rejecting?'Reject ':'Approve ')+ajName(person),
+          'Target: '+ajName(person)+' ('+ajProgramLabel(person.program)+
+          (clean(person.university)?', '+clean(person.university):'')+')\n'+
+          'Current: Waiting approval\nNew: '+
+          (rejecting?'Not approved, handbook stays closed'
+            :'Approved, handbook opens for their program'),
+          rejecting?'Reject student':'Approve student',rejecting,function(){
+            return ajClient().from('profiles').update({status:nextStatus})
+              .eq('id',person.id).select('id,status').single()
+              .then(function(res){
+                if(res.error)throw res.error;
+                if(!res.data||res.data.status!==nextStatus)
+                  throw new Error('approval change was not saved');
+                profilesCache=null;
+                var bubble=botSay('Done. '+ajName(person)+' is '+
+                  (rejecting?'not approved.':'approved and can now open the handbook.'));
+                ajResultActions(bubble,[
+                  {label:'Open Students',keep:true,fn:function(){openSection('students');}},
+                  {label:'Undo',undo:true,fn:function(){
+                    ajConfirm('Undo for '+ajName(person),
+                      'Target: '+ajName(person)+'\nCurrent: '+
+                      (rejecting?'Not approved':'Approved')+
+                      '\nNew: Waiting approval again',
+                      'Undo',false,function(){
+                        return ajClient().from('profiles')
+                          .update({status:'pending'}).eq('id',person.id)
+                          .select('id,status').single().then(function(res2){
+                            if(res2.error)throw res2.error;
+                            if(!res2.data||res2.data.status!=='pending')
+                              throw new Error('undo was not saved');
+                            profilesCache=null;
+                            botSay('Done. '+ajName(person)+' is waiting for approval again.',
+                              [{label:'Open Students',section:'students'}]);
+                          });
+                      });
+                  }}
+                ]);
+              });
+          });
+      }
+      if(found.person)return proceed(found.person);
+      var list=found.many&&found.many.length?found.many:waiting;
+      ajPicker('Which student should I '+(rejecting?'reject':'approve')+'?',
+        list.map(function(person){
+          return {label:ajName(person),
+            sub:ajProgramLabel(person.program)+
+              (clean(person.university)?' · '+clean(person.university):''),
+            aliases:[ajEmail(person)].filter(Boolean),value:person};
+        }),function(person){return proceed(person);});
+    });
+  }
+  function ajQuizUnlockCommand(question,q){
+    if(!ajIsAdmin()){
+      if(ajIsStudent())return ajAdminOnly('quiz_unlock',null);
+      botSay('Admin only: log in through the Admin entry first, then tell me again in Co-work. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var locking=/\block\b/.test(q)&&!/\bunlock\b/.test(q);
+    var client=ajClient();
+    return Promise.all([
+      client.from('quiz_catalog')
+        .select('id,title,category,program,question_count')
+        .order('title',{ascending:true}).limit(500),
+      ajProfiles(true)
+    ]).then(function(results){
+      if(results[0].error)throw results[0].error;
+      var quizzes=results[0].data||[];
+      var profiles=results[1];
+      if(!quizzes.length){
+        botSay('There are no quizzes yet. Tell me: Create quiz about confidentiality and unlock it for all students.');
+        return;
+      }
+      var words=q.split(' ').filter(function(w){
+        return w.length>3&&['quiz','unlock','lock','student','students',
+          'please','create'].indexOf(w)===-1;
+      });
+      var scored=quizzes.map(function(quiz){
+        var hay=norm(quiz.title+' '+quiz.category);
+        var score=words.filter(function(w){return hay.indexOf(w)>-1;}).length;
+        return {quiz:quiz,score:score};
+      }).filter(function(x){return x.score>0;})
+        .sort(function(a,b){return b.score-a.score;});
+      function chooseStudents(quiz){
+        var eligible=profiles.filter(function(p){
+          return p.role!=='admin'&&p.status==='approved'&&
+            (quiz.program==='all'||quiz.program===p.program);
+        });
+        function proceed(students,label){
+          if(!students.length){
+            botSay('No approved student matches this quiz program yet, so nothing was changed.',
+              [{label:'Open Students',section:'students'}]);
+            return;
+          }
+          var rows=students.map(function(p){
+            return {quiz_id:quiz.id,student_id:p.id};
+          });
+          function apply(unlock){
+            var job=unlock
+              ?client.from('quiz_unlocks').upsert(rows,
+                {onConflict:'quiz_id,student_id',ignoreDuplicates:true})
+              :client.from('quiz_unlocks').delete().eq('quiz_id',quiz.id)
+                .in('student_id',students.map(function(p){return p.id;}));
+            return job.then(function(res){
+              if(res.error)throw res.error;
+              return client.from('quiz_unlocks').select('quiz_id,student_id')
+                .eq('quiz_id',quiz.id)
+                .in('student_id',students.map(function(p){return p.id;}));
+            }).then(function(check){
+              if(check.error)throw check.error;
+              var count=(check.data||[]).length;
+              if(unlock&&count!==students.length)
+                throw new Error('quiz unlock verified for '+count+' of '+
+                  students.length+' students');
+              if(!unlock&&count!==0)
+                throw new Error('quiz lock could not be verified');
+            });
+          }
+          ajConfirm((locking?'Lock quiz: ':'Unlock quiz: ')+quiz.title,
+            'Target: '+label+'\nCurrent: quiz "'+quiz.title+'" is '+
+            (locking?'unlocked':'locked')+' for them\nNew: quiz is '+
+            (locking?'locked':'unlocked and ready in Tutorial Quizzes'),
+            locking?'Lock quiz':'Unlock quiz',false,function(){
+              return apply(!locking).then(function(){
+                var bubble=botSay('Done. Quiz "'+quiz.title+'" is '+
+                  (locking?'locked':'unlocked')+' for '+label+'.');
+                ajResultActions(bubble,[
+                  {label:'Open Quizzes',keep:true,fn:function(){openSection('quizzes');}},
+                  {label:'Undo',undo:true,fn:function(){
+                    ajConfirm('Undo quiz '+(locking?'lock':'unlock'),
+                      'Target: '+label+'\nCurrent: quiz "'+quiz.title+'" is '+
+                      (locking?'locked':'unlocked')+'\nNew: quiz is '+
+                      (locking?'unlocked':'locked')+' again',
+                      'Undo',false,function(){
+                        return apply(locking).then(function(){
+                          botSay('Done. Quiz "'+quiz.title+'" is '+
+                            (locking?'unlocked':'locked')+' again for '+label+'.',
+                            [{label:'Open Quizzes',section:'quizzes'}]);
+                        });
+                      });
+                  }}
+                ]);
+              });
+            });
+        }
+        if(/\ball students\b|\bevery student\b|\beveryone\b/.test(q))
+          return proceed(eligible,'all '+eligible.length+' eligible students');
+        return ajResolveOrPick(question,'',false,
+          'Who should I '+(locking?'lock':'unlock')+' "'+quiz.title+'" for?',
+          true,function(found){
+            if(found.all)return proceed(eligible,
+              'all '+eligible.length+' eligible students');
+            if(found.person){
+              if(eligible.indexOf(found.person)===-1){
+                botSay('No change made. '+ajName(found.person)+
+                  ' is not an approved student in this quiz program.');
+                return;
+              }
+              return proceed([found.person],ajName(found.person));
+            }
+          },function(p){return eligible.indexOf(p)>-1;});
+      }
+      if(scored.length===1||(scored.length>1&&scored[0].score>scored[1].score))
+        return chooseStudents(scored[0].quiz);
+      ajPicker('Which quiz should I '+(locking?'lock':'unlock')+'?',
+        quizzes.map(function(quiz){
+          return {label:quiz.title,sub:(quiz.category||'Quiz')+' · '+
+            (Number(quiz.question_count)||0)+' questions',
+            aliases:[quiz.category],value:quiz};
+        }),function(quiz){return chooseStudents(quiz);});
+    });
+  }
+  function ajDocumentCommand(question,q){
+    if(!ajIsAdmin()&&!ajIsStudent()){
+      botSay('Log in with an approved student or Admin account first, then tell me again in Co-work and I will add the document. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var me=ajUser(),profile=ajProfile();
+    var shared=/\b(share|shared|everyone|all students|visible to everyone)\b/.test(q);
+    var visibility=shared?'shared':'private';
+    var visibilityLabel=shared?'Visible to everyone in the handbook'
+      :'Private, only you and Admin';
+    function verifyDoc(id,name){
+      return ajClient().from('documents')
+        .select('id,name,visibility,storage_path').eq('id',id).single()
+        .then(function(res){
+          if(res.error)throw res.error;
+          if(!res.data||res.data.name!==name)
+            throw new Error('document could not be verified in Documents');
+          return res.data;
+        });
+    }
+    function docResult(saved){
+      var bubble=botSay('Done. "'+saved.name+'" is in Documents. '+visibilityLabel+'.');
+      ajResultActions(bubble,[
+        {label:'Open Documents',keep:true,fn:function(){openSection('documents');}},
+        {label:'Delete document',danger:true,undo:true,fn:function(){
+          ajConfirm('Delete document: '+saved.name,
+            'Target: '+saved.name+'\nCurrent: in Documents, '+visibilityLabel+
+            '\nNew: document removed. This cannot be undone',
+            'Delete document',true,function(){
+              return ajClient().from('documents').delete().eq('id',saved.id)
+                .select('id').then(function(res){
+                  if(res.error)throw res.error;
+                  if(!res.data||!res.data.length)
+                    throw new Error('document was not deleted');
+                  if(saved.storage_path)
+                    return ajClient().storage.from('documents')
+                      .remove([saved.storage_path]);
+                }).then(function(){
+                  botSay('Done. "'+saved.name+'" is deleted from Documents.',
+                    [{label:'Open Documents',section:'documents'}]);
+                });
+            });
+        }}
+      ]);
+    }
+    /* Share an existing document. */
+    if(/\bshare\b/.test(q)&&!/\b(create|add|upload|make)\b/.test(q)){
+      return ajClient().from('documents')
+        .select('id,owner_id,name,visibility,storage_path')
+        .order('created_at',{ascending:false}).limit(200)
+        .then(function(res){
+          if(res.error)throw res.error;
+          var rows=(res.data||[]).filter(function(row){
+            return ajIsAdmin()||row.owner_id===me.id;
+          });
+          var words=q.split(' ').filter(function(w){
+            return w.length>3&&['share','document','file','with','students',
+              'everyone','please'].indexOf(w)===-1;
+          });
+          var matches=rows.filter(function(row){
+            var hay=norm(row.name);
+            return words.some(function(w){return hay.indexOf(w)>-1;});
+          });
+          function proceed(row){
+            ajConfirm('Share document: '+row.name,
+              'Target: '+row.name+'\nCurrent: '+
+              (row.visibility==='shared'?'Visible to everyone':'Private')+
+              '\nNew: Visible to everyone in the handbook',
+              'Share document',false,function(){
+                return ajClient().from('documents')
+                  .update({visibility:'shared'}).eq('id',row.id)
+                  .select('id,name,visibility,storage_path').single()
+                  .then(function(upd){
+                    if(upd.error)throw upd.error;
+                    if(!upd.data||upd.data.visibility!=='shared')
+                      throw new Error('sharing was not saved');
+                    visibilityLabel='Visible to everyone in the handbook';
+                    docResult(upd.data);
+                  });
+              });
+          }
+          if(matches.length===1)return proceed(matches[0]);
+          if(!rows.length){
+            botSay('There is no document to share yet. Attach a file with the plus button and tell me: Upload this to Documents and share it.');
+            return;
+          }
+          ajPicker('Which document should I share?',
+            (matches.length?matches:rows).slice(0,20).map(function(row){
+              return {label:row.name,sub:row.visibility==='shared'
+                ?'Visible to everyone':'Private',value:row};
+            }),function(row){return proceed(row);});
+        });
+    }
+    /* Create a folder. */
+    if(/\bfolder\b/.test(q)){
+      var folderName=clean(question
+        .replace(/^(can you\s+|could you\s+|please\s+)?(create|add|make)\s+(a\s+)?(new\s+)?folder\s*(called|named|:)?\s*/i,'')
+        .replace(/\b(and\s+)?share( it)?( with everyone| with all students)?$/i,''));
+      if(folderName.length<2){
+        ajAsk('What should the folder be called? Reply with the folder name.',
+          function(reply){
+            return ajDocumentCommand('Create folder '+reply,'create folder');
+          });
+        return Promise.resolve();
+      }
+      ajConfirm('Create folder: '+folderName,
+        'Target: Documents\nCurrent: folder not created yet\nNew: '+
+        folderName+', '+visibilityLabel,
+        'Create folder',false,function(){
+          return ajClient().from('document_folders').insert({
+            owner_id:profile.id,parent_id:null,name:folderName,
+            visibility:visibility
+          }).select('id,name,visibility').single().then(function(res){
+            if(res.error)throw res.error;
+            if(!res.data||res.data.name!==folderName)
+              throw new Error('folder was not saved');
+            var saved=res.data;
+            var bubble=botSay('Done. Folder "'+folderName+'" is in Documents. '+
+              visibilityLabel+'.');
+            ajResultActions(bubble,[
+              {label:'Open Documents',keep:true,fn:function(){openSection('documents');}},
+              {label:'Delete folder',danger:true,undo:true,fn:function(){
+                ajConfirm('Delete folder: '+folderName,
+                  'Target: '+folderName+'\nCurrent: folder in Documents\n'+
+                  'New: empty folder removed',
+                  'Delete folder',true,function(){
+                    return ajClient().from('document_folders').delete()
+                      .eq('id',saved.id).select('id').then(function(del){
+                        if(del.error)throw del.error;
+                        if(!del.data||!del.data.length)
+                          throw new Error('folder was not deleted, it may not be empty');
+                        botSay('Done. Folder "'+folderName+'" is deleted.',
+                          [{label:'Open Documents',section:'documents'}]);
+                      });
+                  });
+              }}
+            ]);
+          });
+        });
+      return Promise.resolve();
+    }
+    /* Upload attached files, keeping the original file. */
+    var attached=(typeof proSentAttach!=='undefined'?proSentAttach:[])
+      .filter(function(a){return a.file;});
+    if(attached.length){
+      var names=attached.map(function(a){return a.name;}).join(', ');
+      ajConfirm('Upload to Documents',
+        'Target: Documents\nCurrent: attached here only\nNew: '+names+
+        ', '+visibilityLabel,
+        'Upload document',false,function(){
+          var chain=Promise.resolve(),savedRows=[];
+          attached.forEach(function(att){
+            chain=chain.then(function(){
+              var safe=String(att.name||'document').replace(/[^\w.\-]+/g,'_');
+              var path=profile.id+'/'+Date.now()+'_'+safe;
+              return ajClient().storage.from('documents')
+                .upload(path,att.file,{
+                  contentType:att.file.type||'application/octet-stream',
+                  cacheControl:'3600',upsert:false})
+                .then(function(up){
+                  if(up.error)throw up.error;
+                  return ajClient().from('documents').insert({
+                    owner_id:profile.id,folder_id:null,name:att.name,
+                    storage_path:path,
+                    mime_type:att.file.type||'application/octet-stream',
+                    size_bytes:att.file.size,visibility:visibility
+                  }).select('id').single();
+                }).then(function(ins){
+                  if(ins.error)throw ins.error;
+                  return verifyDoc(ins.data.id,att.name);
+                }).then(function(saved){savedRows.push(saved);});
+            });
+          });
+          return chain.then(function(){
+            savedRows.forEach(docResult);
+          });
+        });
+      return Promise.resolve();
+    }
+    /* Create a written document in Documents. */
+    var supplied='';
+    var colon=String(question).match(/:\s*([\s\S]{40,})$/);
+    if(colon)supplied=colon[1].trim();
+    var topic=ajFileTopic(question)
+      .replace(/\b(to|in) documents?\b/gi,'')
+      .replace(/\band share( it)?\b/gi,'').trim();
+    if(!supplied&&topic.length<3){
+      ajAsk('What should the document be about? Reply with a topic, or attach a file with the plus button and tell me: Upload this to Documents.',
+        function(reply){
+          return ajDocumentCommand('Add document about '+reply,
+            norm('add document about '+reply));
+        });
+      return Promise.resolve();
+    }
+    var title=ajFileTitleFrom(question,topic||'Document');
+    var content=supplied||ajLocalDocument(question,topic);
+    var fileName=title.replace(/[^\w\- ]+/g,'').trim().slice(0,80)+'.txt';
+    ajConfirm('Add document: '+title,
+      'Target: Documents\nCurrent: document not created yet\nNew: '+fileName+
+      ', '+visibilityLabel+'\n\n'+content.slice(0,600)+
+      (content.length>600?'\n...':''),
+      'Add document',false,function(){
+        var blob=new Blob([content],{type:'text/plain'});
+        var safe=fileName.replace(/[^\w.\-]+/g,'_');
+        var path=profile.id+'/'+Date.now()+'_'+safe;
+        return ajClient().storage.from('documents').upload(path,blob,{
+          contentType:'text/plain',cacheControl:'3600',upsert:false})
+          .then(function(up){
+            if(up.error)throw up.error;
+            return ajClient().from('documents').insert({
+              owner_id:profile.id,folder_id:null,name:fileName,
+              storage_path:path,mime_type:'text/plain',
+              size_bytes:blob.size,visibility:visibility
+            }).select('id').single();
+          }).then(function(ins){
+            if(ins.error)throw ins.error;
+            return verifyDoc(ins.data.id,fileName);
+          }).then(docResult);
+      });
+    return Promise.resolve();
+  }
+  function ajDeleteItemCommand(question,q){
+    var kind=/\bsurvey\b/.test(q)?'survey':
+      (/\bquiz\b/.test(q)?'quiz':
+      (/\bannouncement\b/.test(q)?'announcement':
+      (/\bresearch\b|\bresource\b/.test(q)?'research':
+      (/\bcase study\b|\brole play\b|\btutorial\b/.test(q)?'tutorial':
+      'document'))));
+    var adminKinds={quiz:1,research:1,tutorial:1,announcement:1};
+    if(adminKinds[kind]&&!ajIsAdmin()){
+      if(ajIsStudent())return ajAdminOnly('delete_item',null);
+      botSay('Admin only: log in through the Admin entry first, then tell me again in Co-work. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    if(!adminKinds[kind]&&!ajIsAdmin()&&!ajIsStudent()){
+      botSay('Log in with an approved student or Admin account first, then tell me again in Co-work. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var config={
+      survey:{table:'surveys',cols:'id,creator_id,title,status',label:'survey',
+        name:function(r){return r.title;},section:'surveys',
+        openLabel:'Open Performance Survey'},
+      document:{table:'documents',cols:'id,owner_id,name,visibility,storage_path',
+        label:'document',name:function(r){return r.name;},section:'documents',
+        openLabel:'Open Documents'},
+      quiz:{table:'quizzes',cols:'id,title',label:'quiz',
+        name:function(r){return r.title;},section:'quizzes',
+        openLabel:'Open Quizzes'},
+      research:{table:'research_items',cols:'id,title',label:'research item',
+        name:function(r){return r.title;},section:'research',
+        openLabel:'Open Research Hub'},
+      tutorial:{table:'tutorial_items',cols:'id,title,type',label:'tutorial item',
+        name:function(r){return r.title;},section:'tutorial',
+        openLabel:'Open Tutorial'},
+      announcement:{table:'announcements',cols:'id,author_id,message,created_at',
+        label:'announcement',name:function(r){return clean(r.message).slice(0,70);},
+        section:'announcements',openLabel:'Open Inbox'}
+    }[kind];
+    var me=ajUser();
+    return ajClient().from(config.table).select(config.cols)
+      .order('created_at',{ascending:false}).limit(200)
+      .then(function(res){
+        if(res.error)throw res.error;
+        var rows=res.data||[];
+        if(kind==='survey'&&!ajIsAdmin())
+          rows=rows.filter(function(r){return r.creator_id===me.id;});
+        if(kind==='document'&&!ajIsAdmin())
+          rows=rows.filter(function(r){return r.owner_id===me.id;});
+        if(!rows.length){
+          botSay('There is no '+config.label+' you can delete here. Nothing was changed.');
+          return;
+        }
+        var words=q.split(' ').filter(function(w){
+          return w.length>3&&['delete','remove','survey','document','file',
+            'quiz','announcement','research','tutorial','please','called',
+            'named'].indexOf(w)===-1;
+        });
+        var matches=rows.filter(function(row){
+          var hay=norm(config.name(row));
+          return words.length&&words.every(function(w){
+            return hay.indexOf(w)>-1;});
+        });
+        if(!matches.length&&words.length)
+          matches=rows.filter(function(row){
+            var hay=norm(config.name(row));
+            return words.some(function(w){return hay.indexOf(w)>-1;});
+          });
+        function proceed(row){
+          var name=config.name(row)||config.label;
+          ajConfirm('Delete '+config.label+': '+name,
+            'Target: '+name+'\nCurrent: saved in the handbook\nNew: '+
+            config.label+' removed'+
+            (kind==='survey'?' with its responses':'')+
+            (kind==='quiz'?' with its unlocks and scores':'')+
+            '. This cannot be undone',
+            'Delete '+config.label,true,function(){
+              return ajClient().from(config.table).delete().eq('id',row.id)
+                .select('id').then(function(del){
+                  if(del.error)throw del.error;
+                  if(!del.data||!del.data.length)
+                    throw new Error(config.label+' was not deleted');
+                  if(kind==='document'&&row.storage_path)
+                    return ajClient().storage.from('documents')
+                      .remove([row.storage_path]);
+                }).then(function(){
+                  return ajClient().from(config.table).select('id')
+                    .eq('id',row.id).then(function(check){
+                      if(check.error)throw check.error;
+                      if(check.data&&check.data.length)
+                        throw new Error(config.label+
+                          ' could not be verified as deleted');
+                    });
+                }).then(function(){
+                  if(kind==='survey'&&ajLastSurvey&&ajLastSurvey.id===row.id)
+                    ajLastSurvey=null;
+                  botSay('Done. '+config.label.charAt(0).toUpperCase()+
+                    config.label.slice(1)+' "'+name+'" is deleted.',
+                    [{label:config.openLabel,section:config.section}]);
+                });
+            });
+        }
+        if(matches.length===1)return proceed(matches[0]);
+        ajPicker('Which '+config.label+' should I delete?',
+          (matches.length?matches:rows).slice(0,20).map(function(row){
+            return {label:config.name(row)||config.label,
+              sub:kind==='survey'?row.status:'',value:row};
+          }),function(row){return proceed(row);});
+      });
+  }
+  function ajPinAnnouncementCommand(question,q){
+    if(!ajIsAdmin()){
+      if(ajIsStudent())return ajAdminOnly('pin_announcement',null);
+      botSay('Admin only: log in through the Admin entry first, then tell me again in Co-work. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var unpin=/\bunpin\b/.test(q);
+    return ajClient().from('announcements')
+      .select('id,author_id,message,created_at,pinned')
+      .order('created_at',{ascending:false}).limit(30)
+      .then(function(res){
+        if(res.error)throw res.error;
+        var rows=(res.data||[]).filter(function(r){
+          return unpin?r.pinned:!r.pinned;});
+        if(!rows.length){
+          botSay(unpin?'No announcement is pinned right now.'
+            :'Every recent announcement is already pinned, or there is no announcement yet.');
+          return;
+        }
+        var words=q.split(' ').filter(function(w){
+          return w.length>3&&['pin','unpin','announcement','latest','please']
+            .indexOf(w)===-1;
+        });
+        var matches=rows.filter(function(row){
+          var hay=norm(row.message);
+          return words.length&&words.some(function(w){
+            return hay.indexOf(w)>-1;});
+        });
+        function proceed(row){
+          var text=clean(row.message).slice(0,120);
+          ajConfirm((unpin?'Unpin announcement':'Pin announcement'),
+            'Target: '+text+'\nCurrent: '+(unpin?'Pinned':'Not pinned')+
+            '\nNew: '+(unpin?'Unpinned':'Pinned at the top of Announcements'),
+            unpin?'Unpin':'Pin announcement',false,function(){
+              var me=ajUser();
+              return ajClient().from('announcements').update({
+                pinned:!unpin,
+                pinned_at:unpin?null:new Date().toISOString(),
+                pinned_by:unpin?null:me.id
+              }).eq('id',row.id).select('id,pinned').single()
+              .then(function(upd){
+                if(upd.error)throw upd.error;
+                if(!upd.data||!!upd.data.pinned===unpin)
+                  throw new Error('pin change was not saved');
+                botSay('Done. Announcement is '+(unpin?'unpinned.':'pinned.'),
+                  [{label:'Open Inbox',section:'announcements'}]);
+              });
+            });
+        }
+        if(matches.length===1||(!words.length&&rows.length===1))
+          return proceed(matches[0]||rows[0]);
+        ajPicker('Which announcement should I '+(unpin?'unpin':'pin')+'?',
+          (matches.length?matches:rows).slice(0,15).map(function(row){
+            return {label:clean(row.message).slice(0,70),value:row};
+          }),function(row){return proceed(row);});
+      });
+  }
+  function ajCoworkIntent(q){
+    if(/^(undo|retry|delete it|publish it|close it|open it|do it for me)$/.test(q))
+      return 'followup';
+    if(/^(create|make|do|add|post|send|publish)( it| that| this| one)?( for me| please)*$/.test(q))
+      return 'followup';
+    if(/\b(delete|remove)\b[^.]*\b(survey|document|file|quiz|announcement|research|resource|tutorial|case study|role play)\b/.test(q))
+      return 'delete_item';
+    if(/\b(unlock|lock)\b[^.]*\bquiz\b|\bquiz\b[^.]*\b(unlock|lock)\b/.test(q))
+      return 'quiz_unlock';
+    if(/\b(approve|reject)\b[^.]*\b(student|account|request)\b/.test(q)||
+       /^(approve|reject)\s+[a-z]/.test(q)&&!/\btimesheet\b/.test(q))
+      return 'approve_student';
+    if(/\binvite\b/.test(q)||/\bsend\b[^.]*\bcreate account link\b/.test(q))
+      return 'invite';
+    if(/\b(pin|unpin)\b[^.]*\bannouncement\b/.test(q)&&
+       !/\b(post|send|make|create|broadcast)\b/.test(q))
+      return 'pin_announcement';
+    if(/\bsurvey\b/.test(q)&&
+       /\b(create|make|add|publish|start|for me|about)\b/.test(q)&&
+       !/^(how|what|where|why|when)\b/.test(q))
+      return 'create_survey';
+    if(/\b(close|reopen)\b[^.]*\bsurvey\b/.test(q))return 'survey_status';
+    if(/\b(create|add|make)\b[^.]*\bfolder\b/.test(q))return 'add_document';
+    if(/\b(upload|add|save|share)\b[^.]*\b(document|documents|file|attached|this)\b/.test(q))
+      return 'add_document';
+    if(/\b(create|make|add)\b[^.]*\bdocument\b/.test(q)&&
+       !/\b(pdf|docx|download)\b/.test(q))
+      return 'add_document';
+    return null;
+  }
+  function ajSurveyStatusCommand(question,q){
+    if(!ajIsAdmin()&&!ajIsStudent()){
+      botSay('Log in with an approved student or Admin account first, then tell me again in Co-work. Nothing has been changed.');
+      return Promise.resolve();
+    }
+    var closing=/\bclose\b/.test(q);
+    var me=ajUser();
+    return ajClient().from('surveys')
+      .select('id,creator_id,title,status').order('created_at',{ascending:false})
+      .limit(100).then(function(res){
+        if(res.error)throw res.error;
+        var rows=(res.data||[]).filter(function(r){
+          return (ajIsAdmin()||r.creator_id===me.id)&&
+            (closing?r.status==='published':r.status==='closed');
+        });
+        if(!rows.length){
+          botSay('There is no '+(closing?'open':'closed')+
+            ' survey you can '+(closing?'close':'reopen')+' here.');
+          return;
+        }
+        function proceed(row){
+          var next=closing?'closed':'published';
+          ajConfirm((closing?'Close survey: ':'Reopen survey: ')+row.title,
+            'Target: '+row.title+'\nCurrent: '+row.status+'\nNew: '+next,
+            closing?'Close survey':'Reopen survey',false,function(){
+              return ajClient().from('surveys').update({status:next})
+                .eq('id',row.id).select('id,status').single()
+                .then(function(upd){
+                  if(upd.error)throw upd.error;
+                  if(!upd.data||upd.data.status!==next)
+                    throw new Error('survey status was not saved');
+                  ajLastSurvey={id:row.id,title:row.title,status:next};
+                  var bubble=botSay('Done. Survey "'+row.title+'" is '+next+'.');
+                  ajResultActions(bubble,[{label:'Open survey',keep:true,
+                    fn:function(){ajOpenSurveyResult();}}]);
+                });
+            });
+        }
+        var words=q.split(' ').filter(function(w){
+          return w.length>3&&['close','reopen','survey','please'].indexOf(w)===-1;
+        });
+        var matches=rows.filter(function(row){
+          var hay=norm(row.title);
+          return words.length&&words.some(function(w){
+            return hay.indexOf(w)>-1;});
+        });
+        if(matches.length===1||(!words.length&&rows.length===1))
+          return proceed(matches[0]||rows[0]);
+        ajPicker('Which survey should I '+(closing?'close':'reopen')+'?',
+          (matches.length?matches:rows).slice(0,15).map(function(row){
+            return {label:row.title,sub:row.status,value:row};
+          }),function(row){return proceed(row);});
+      });
+  }
+  function ajFollowupCommand(question,q){
+    if(q==='retry'){
+      if(!ajLastFailed){
+        botSay('There is no failed Co-work task to retry. Tell me the task again and I will do it.');
+        return Promise.resolve();
+      }
+      var failed=ajLastFailed;
+      return Promise.resolve().then(failed.run).then(function(){
+        ajLastFailed=null;
+      });
+    }
+    if(q==='undo'||q==='delete it'){
+      if(ajLastResult&&ajLastResult.fn){
+        var undo=ajLastResult;ajLastResult=null;
+        return Promise.resolve().then(undo.fn);
+      }
+      if(ajLastSurvey){
+        return ajDeleteItemCommand('Delete survey '+ajLastSurvey.title,
+          norm('delete survey '+ajLastSurvey.title));
+      }
+      botSay('There is nothing safe to undo from this chat yet. Tell me the exact change, for example: Delete survey Presentation Feedback.');
+      return Promise.resolve();
+    }
+    if(q==='publish it'||q==='close it'){
+      if(ajLastSurvey)
+        return ajSurveyStatusCommand(
+          (q==='publish it'?'Reopen survey ':'Close survey ')+ajLastSurvey.title,
+          norm((q==='publish it'?'reopen survey ':'close survey ')+
+            ajLastSurvey.title));
+      botSay('Tell me which survey to '+(q==='publish it'?'publish':'close')+
+        ', for example: Close survey Presentation Feedback.');
+      return Promise.resolve();
+    }
+    if(q==='open it'){
+      var screen=ajScreenContext();
+      if(ajLastSurvey){ajOpenSurveyResult();return Promise.resolve();}
+      botSay('You are on '+screen.label+'. Tell me the task and I will do it here in Co-work.');
+      return Promise.resolve();
+    }
+    /* Bare "crate for me" and friends: use the last task, the
+       previous message, then the current screen. */
+    var prev=ajPrevOwnText();
+    var prevQ=norm(ajFixTypos(prev));
+    var screen2=ajScreenContext();
+    if(/\bsurvey|presentation\b/.test(prevQ)||screen2.id==='surveys'){
+      var source=/\bsurvey|presentation\b/.test(prevQ)?prev:
+        'Create a survey in Performance Survey';
+      return ajSurveyCommand(source+' create survey for me',
+        norm(source+' create survey'));
+    }
+    if(ajLastTask&&ajLastTask.question&&
+       ajCoworkIntent(norm(ajLastTask.question))!=='followup'&&
+       Date.now()-ajLastTask.at<30*60*1000){
+      return ajCoworkTry(ajLastTask.question,norm(ajLastTask.question))||
+        ajTryAction(ajLastTask.question,norm(ajLastTask.question))||
+        Promise.resolve();
+    }
+    if(screen2.id==='announcements'){
+      ajAsk('What should the announcement say? Reply with the exact message and I will post it after your Confirm.',
+        function(reply){
+          return ajAnnouncementCommand('Post announcement: '+reply,
+            'post announcement');
+        });
+      return Promise.resolve();
+    }
+    if(screen2.id==='documents')
+      return ajDocumentCommand('Add document','add document');
+    if(screen2.id==='create-account')
+      return ajInviteCommand('Invite student','invite student');
+    if(screen2.id==='students')
+      return ajApproveStudentCommand('Approve student','approve student');
+    if(screen2.quizTab)
+      return ajQuizUnlockCommand('Unlock quiz','unlock quiz');
+    botSay('I am in Co-work on '+screen2.label+'. Tell me the exact task, for example: Create a presentation feedback survey, Unlock Week 2 for a student, or Post and pin an announcement.');
+    return Promise.resolve();
+  }
+  function ajCoworkTry(question,q){
+    var intent=ajCoworkIntent(q);
+    if(!intent)return null;
+    ajLastTask={intent:intent,question:question,at:Date.now()};
+    switch(intent){
+      case 'followup':return ajFollowupCommand(question,q);
+      case 'create_survey':return ajSurveyCommand(question,q);
+      case 'survey_status':return ajSurveyStatusCommand(question,q);
+      case 'invite':return ajInviteCommand(question,q);
+      case 'approve_student':return ajApproveStudentCommand(question,q);
+      case 'quiz_unlock':return ajQuizUnlockCommand(question,q);
+      case 'add_document':return ajDocumentCommand(question,q);
+      case 'delete_item':return ajDeleteItemCommand(question,q);
+      case 'pin_announcement':return ajPinAnnouncementCommand(question,q);
+    }
+    return null;
+  }
+  function ajChatOfferCowork(question){
+    var bubble=botSay('That is a handbook task, so AJ does it in Co-work, not Chat. Switch and I will do it with your Confirm first. Nothing has been changed yet.');
+    ajResultActions(bubble,[{label:'Switch to Co-work and do it',fn:function(){
+      setAjMode('cowork',false);
+      ask(question);
+    }}]);
+    return Promise.resolve();
+  }
+  function ajCoworkUnknown(question,q){
+    var screen=ajScreenContext();
+    var examples;
+    if(ajIsAdmin())examples='Create a presentation feedback survey\n'+
+      'Unlock Week 2 for a student\nInvite student name@example.com\n'+
+      'Approve student\nPost and pin an announcement: message here\n'+
+      'Give feedback to a student\nCreate quiz about confidentiality and unlock it for all students\n'+
+      'Approve timesheet for a student\nAdd document about confidentiality and share it\n'+
+      'Reset password for a student, or Delete survey Presentation Feedback';
+    else if(ajIsStudent())examples='Create a presentation feedback survey\n'+
+      'Create a teamwork survey for BCS students\n'+
+      'Add a document about confidentiality\n'+
+      'Upload this attached file to Documents and share it\n'+
+      'Delete my survey, or Close survey Presentation Feedback';
+    else examples='Log in first, then Co-work can do handbook tasks for your role.';
+    var bubble=botSay('I am in Co-work on '+screen.label+
+      ', so I do handbook tasks here. Tell me one exact task:\n\n'+examples+
+      '\n\nFor questions, songs, writing and PDF or DOCX files, use Chat.');
+    ajResultActions(bubble,[{label:'Switch to Chat',fn:function(){
+      setAjMode('chat',true);
+    }}]);
+    return Promise.resolve();
+  }
   function ajHelp(){
+    if(ajMode==='chat'){
+      botSay('Chat is for asking anything: general conversation, internet search with sources, YouTube song suggestions with Watch links, writing help, and PDF or DOCX files. Chat never changes handbook data.\n\n'+
+        'For handbook tasks, tap Co-work above. There AJ creates surveys, unlocks weeks, invites and approves students, posts announcements, gives feedback, adds documents and quizzes, approves timesheets and deletes items, always with your Confirm first.');
+      return Promise.resolve();
+    }
     if(ajIsAdmin()){
-      botSay('I can do these tasks for you. Just tell me in plain words:\n\n'+
-        'Give feedback to Ajaya based on their task\n'+
-        'Give feedback to all students\n'+
-        'Create a student handbook\n'+
-        'Make a PDF reflection about confidentiality, or a DOCX email to Ashwin\n'+
-        'Invite students: opens Invite Students, enter student email only there\n'+
+      botSay('Co-work does these tasks for you. Just tell me in plain words:\n\n'+
+        'Create a presentation feedback survey\n'+
+        'Give feedback to a student, or Give feedback to all students\n'+
+        'Invite student name@example.com\n'+
+        'Approve student, or Reject student\n'+
         'Create Admin account: full name\n'+
-        'Approve student or Reject student: opens Students, Pending\n'+
         'Unlock Week 2 for a student, Unlock Module 2 for all students, or Lock Week 2 for a student\n'+
-        'Post announcement: Placement starts at 9 am tomorrow\n'+
-        'Approve timesheet for Ajaya, or Approve all timesheets\n'+
+        'Post and pin an announcement: Placement starts at 9 am tomorrow\n'+
+        'Approve timesheet for a student, or Approve all timesheets\n'+
+        'Add document about confidentiality and share it\n'+
         'Add BCS module about housing support\n'+
         'Add task Visit a housing service to BCS Module 11\n'+
         'Add research resource: title and full link\n'+
         'Add case study Title: scenario here\n'+
-        'Create quiz about confidentiality\n'+
-        'Reset password for Ajaya, or Reset device for Ajaya\n'+
-        'Delete account for a student\n\n'+
+        'Create quiz about confidentiality and unlock it for all students\n'+
+        'Unlock quiz Confidentiality for a student\n'+
+        'Reset password for a student, or Reset device for a student\n'+
+        'Delete survey, document, quiz or account, with Confirm\n\n'+
         'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks. AJ Smart answers by default, in a natural way, and searches only when a question needs current information. Tap the plus button for Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your library, run JavaScript, calculate, plan with a checklist, and listen to answers. Image generation is not available yet.\n\n'+
         'I always show you what I am about to do and wait for Confirm. I can also answer handbook questions and search the internet with sources.');
     }else if(ajIsStudent()){
-      botSay('I can do these tasks for you. Just tell me in plain words:\n\n'+
-        'Plan my week\n'+
-        'Improve my writing, or paste writing after a colon\n'+
-        'Draft my reflection about today\n'+
-        'Summarise my tasks\n'+
-        'Create a student handbook\n'+
-        'Create a document about confidentiality\n'+
-        'Make a PDF or DOCX file from your answer\n'+
-        'Search the internet for NDIS Practice Standards\n\n'+
+      botSay('Co-work does these tasks for you. Just tell me in plain words:\n\n'+
+        'Create a presentation feedback survey\n'+
+        'Create a teamwork survey for BCS students\n'+
+        'Add a document about confidentiality\n'+
+        'Upload this attached file to Documents and share it\n'+
+        'Delete my survey, or Close survey Presentation Feedback\n'+
+        'Plan my week, Improve my writing, or Summarise my tasks\n\n'+
         'Just ask in plain words and AJ works out the rest: research with sources, writing, code, data analysis, planning and multi step tasks. AJ Smart answers by default, in a natural way, and searches only when a question needs current information. Tap the plus button for Photos or Files. AJ reads PDF, Word, Excel, PowerPoint, CSV, text and code files, and photos from your library, run JavaScript, calculate, plan with a checklist, and listen to answers. Image generation is not available yet.\n\n'+
         'I can also answer handbook questions about tasks, timesheet, documents, quizzes and surveys. Admin tasks, like unlocking weeks or giving feedback, stay with Admin.');
     }else{
-      botSay('You can ask me to make a PDF or DOCX document here, signed in or signed out, for example: Make a PDF reflection about confidentiality. Log in first for handbook tasks for your role. Students can plan, draft writing and summarise. Admin can also give feedback, invite students, approve students, unlock tasks and post announcements.');
+      botSay('Log in first, then Co-work can do handbook tasks for your role. Students can create surveys and add documents. Admin can also give feedback, invite and approve students, unlock tasks and quizzes, post announcements and approve timesheets. For PDF or DOCX files and general questions, use Chat.');
     }
     return Promise.resolve();
   }
@@ -41035,7 +42413,12 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     add_tutorial:'adding Tutorial content',
     add_quiz:'creating quizzes',
     reset:'resetting passwords or devices',
-    delete:'deleting accounts'
+    delete:'deleting accounts',
+    invite:'inviting students',
+    approve_student:'approving students',
+    quiz_unlock:'unlocking or locking quizzes',
+    delete_item:'deleting handbook content',
+    pin_announcement:'pinning announcements'
   };
   function ajAdminOnly(intent,parsed){
     var what=AJ_ADMIN_LABELS[intent]||'that task';
@@ -41056,18 +42439,18 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     if(parsed.intent==='help')return ajHelp();
     if(parsed.informational)return null;
     var admin=ajIsAdmin(),student=ajIsStudent();
+    /* Chat talks and never writes. A handbook task in Chat offers
+       Co-work instead of doing it or giving vague instructions.
+       Drafting writing stays in Chat. */
+    var drafting=/\b(draft|write|improve|polish)\b/.test(q)&&
+      !/\b(save|send|post|give feedback|publish)\b/.test(q);
+    if(ajMode==='chat'&&!drafting&&
+       (ajCoworkIntent(q)||(parsed.intent&&AJ_ADMIN_LABELS[parsed.intent])))
+      return ajChatOfferCowork(question);
+    if(parsed.intent&&AJ_ADMIN_LABELS[parsed.intent])
+      ajLastTask={intent:parsed.intent,question:question,at:Date.now()};
     if(/\b(invite students|invite student|invite a student|bulk invite|bulk mail|bulk email|send invite|send multiple (invite )?links|invite multiple students)\b/.test(q)){
-      if(!admin){
-        if(student)return ajAdminOnly('create_account',parsed);
-        botSay('Admin only: log in through the Admin entry first, then tell me again and I will open Invite Students. Nothing has been changed.');
-        return Promise.resolve();
-      }
-      botSay('Opening Invite Students. Enter student email only there, one or many, then tap Send create account link. Each student gets their own create account link and adds their full name, chooses Social Work Student or BCS Student, adds their university and password to create their account. Their status then shows Waiting approval. I do not take email lists in chat.');
-      setTimeout(function(){
-        openSection('create-account');
-        if(window.__HC_OPEN_INVITE_STUDENTS__)window.__HC_OPEN_INVITE_STUDENTS__();
-      },450);
-      return Promise.resolve();
+      return ajInviteCommand(question,q);
     }
     if(parsed.intent&&AJ_ADMIN_LABELS[parsed.intent]){
       if(parsed.negated){
@@ -42779,7 +44162,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         return;
       }
       if(isImage){
-        var att={name:name,ext:ext,kind:'image',text:'',
+        var att={name:name,ext:ext,kind:'image',text:'',file:file,
           imageUrl:URL.createObjectURL(file),note:'reading photo'};
         proAttachments.push(att);paintAttachStrip();syncSend();
         if(noteEl)noteEl.textContent='Photo attached. Ask AJ about it, then tap send.';
@@ -42808,7 +44191,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         });
         return;
       }
-      var doc={name:name,ext:ext,kind:'text',text:'',note:'reading document'};
+      var doc={name:name,ext:ext,kind:'text',text:'',file:file,note:'reading document'};
       proAttachments.push(doc);paintAttachStrip();syncSend();
       ajReadDocument(file,ext).then(function(result){
         doc.kind=result.kind;
@@ -42998,8 +44381,13 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       var pending=pendingAction;pendingAction=null;
       if(awaitingAnswer&&awaitingAnswer.cancel)awaitingAnswer.cancel();
       awaitingAnswer=null;
-      finish(Promise.resolve().then(pending.run).catch(function(err){
-        pendingAction=pending;ajFail(err,'That did not save.');
+      if(pending.onStart)pending.onStart();
+      finish(Promise.resolve().then(pending.run).then(function(){
+        if(pending.onDone)pending.onDone();
+      }).catch(function(err){
+        pendingAction=pending;
+        if(pending.onError)pending.onError(err);
+        else ajFail(err,'That did not save.');
       }));
       return;
     }
@@ -43035,6 +44423,21 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
         .catch(function(err){ajFail(err,'That did not work.');}));
       return;
     }
+    /* Typo tolerant commands: crate for me means create for me. */
+    question=ajFixTypos(question);q=norm(question);
+    /* Co-work first: handbook tasks are performed here, before
+       general answers. Explicit PDF or DOCX still makes a file. */
+    if(ajMode==='cowork'){
+      var coworkPromise=null;
+      try{coworkPromise=ajCoworkTry(question,q);}
+      catch(err){coworkPromise=Promise.reject(err);}
+      if(coworkPromise){
+        finish(Promise.resolve(coworkPromise).catch(function(err){
+          ajFail(err,'That task did not complete.');
+        }));
+        return;
+      }
+    }
     /* PDF and DOCX files are made on this device and work signed
        in or signed out, before handbook actions and approval. */
     var fileIntent=null;
@@ -43068,6 +44471,22 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     if(actionPromise){
       finish(Promise.resolve(actionPromise).catch(function(err){
         ajFail(err,'That task did not complete.');
+      }));
+      return;
+    }
+    /* Co-work does tasks only. Anything it cannot perform gets the
+       exact task list for this role and screen, plus Chat. */
+    if(ajMode==='cowork'){
+      var navWork=navIntent(q);
+      if(navWork){
+        finish().then(function(){
+          botSay('Opening that for you now.');
+          setTimeout(function(){openSection(navWork);},450);
+        });
+        return;
+      }
+      finish(Promise.resolve().then(function(){
+        return ajCoworkUnknown(question,q);
       }));
       return;
     }
