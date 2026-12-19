@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.35">
+<meta name="hc-build" content="20261218.36">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -7520,7 +7520,22 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     }
     var c=counts();return c.total>0&&c.done>=c.total;
   }
-  function studentName(){return clean(nameInput.value)||clean(read('hc-student-name'))||'Student Name';}
+  function studentName(){
+    var typed=clean(nameInput.value);
+    if(/^(student|student name|admin|profile|supervisor)$/i.test(typed))typed='';
+    if(typed)return typed;
+    /* Certificate name comes from the saved profile name first,
+       then the name saved on this device at entry. */
+    try{
+      var prof=window.__HC_PROFILE__?window.__HC_PROFILE__():null;
+      var saved=window.__HC_SAVED_NAME__?window.__HC_SAVED_NAME__(prof)
+        :clean(prof&&prof.full_name);
+      if(saved)return saved;
+    }catch(e){}
+    var stored=clean(read('hc-student-name'));
+    if(/^(student|student name|admin|profile|supervisor)$/i.test(stored))stored='';
+    return stored||'Student Name';
+  }
   function dateKey(){return certMode()==='bcs'?'hc-bcs-cert-date':'hc-cert-date';}
   function todayISO(){
     var d=new Date(),m=String(d.getMonth()+1),day=String(d.getDate());
@@ -10166,10 +10181,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      is finished and Admin approval is waiting. Pending with no
      name means invited and setup is not finished yet. */
   function isPendingApproval(p){
-    return !!(p&&p.role!=='admin'&&p.status==='pending'&&clean(p.full_name));
+    return !!(p&&p.role!=='admin'&&p.status==='pending'&&savedFullName(p));
   }
   function isInvitedStudent(p){
-    return !!(p&&p.role!=='admin'&&p.status==='pending'&&!clean(p.full_name));
+    return !!(p&&p.role!=='admin'&&p.status==='pending'&&!savedFullName(p));
   }
   function statusLabel(p){
     if(!p)return '';
@@ -10277,6 +10292,31 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function isRealContactEmail(v){
     return validEmail(clean(v).toLowerCase());
   }
+  /* One name rule everywhere. A saved full name always wins and
+     is shown trimmed. Generic placeholders saved by older flows
+     count as no name yet. Until setup saves a real name, show
+     the email or username prefix as the temporary label, never
+     the generic word Student. */
+  function savedFullName(p){
+    var name=clean(p&&p.full_name);
+    return /^(student|admin|profile|supervisor)$/i.test(name)?'':name;
+  }
+  function profileDisplayName(p){
+    if(!p)return 'Waiting setup';
+    var name=savedFullName(p);
+    if(name)return name;
+    if(p.role==='admin'){
+      var adminUser=profileUsername(p).split('@')[0];
+      return adminUser||'Admin';
+    }
+    var email=studentContactEmail(p)||
+      clean(p.contact_email||p.student_email||p.email).toLowerCase();
+    var prefix=email?decodeUsername(email.split('@')[0]):'';
+    if(!prefix)prefix=profileUsername(p).split('@')[0];
+    return prefix||'Waiting setup';
+  }
+  window.__HC_DISPLAY_NAME__=profileDisplayName;
+  window.__HC_SAVED_NAME__=savedFullName;
   function showPanel(name){
     document.documentElement.classList.remove('hc-remembered-check');
     if(choicesWrap)choicesWrap.hidden=name!=='choices';
@@ -10331,7 +10371,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function paintAvatarEl(el,prof,displayName){
     if(!el)return;
-    var name=displayName||(prof?(clean(prof.full_name)||profileUsername(prof)):'')||'Student';
+    var name=displayName||(prof?profileDisplayName(prof):'')||'Student';
     var value=prof?clean(prof.avatar_url):'';
     el.innerHTML='';el.style.background='';el.style.color='';
     if(value.indexOf('preset:')===0){
@@ -10356,12 +10396,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var el=document.createElement('span');
     el.className='student-avatar'+(extraClass||'');
     el.setAttribute('aria-hidden','true');
-    paintAvatarEl(el,prof,clean(prof&&prof.full_name)||(prof&&prof.role==='admin'?'Admin':'Student'));
+    paintAvatarEl(el,prof,prof?profileDisplayName(prof):'Student');
     return el;
   }
   var welcomeAvatar=$('welcomeAvatar');
   window.__HC_PAINT_AVATAR__=function(){
-    if(profile)paintAvatarEl(welcomeAvatar,profile,clean(profile.full_name)||profileUsername(profile)||'Student');
+    if(profile)paintAvatarEl(welcomeAvatar,profile,profileDisplayName(profile));
   };
   var avatarModal=$('avatarModal'),avatarPreview=$('avatarPreview'),presetGrid=$('presetGrid');
   var avatarFile=$('avatarFile'),avatarMsg=$('avatarMsg'),avatarSaveBtn=$('avatarSaveBtn');
@@ -10374,9 +10414,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function currentDisplayName(){
     if(!profile)return 'Student';
-    var name=clean(profile.full_name);
-    if(/^(admin|profile|supervisor)$/i.test(name))name='';
-    return name||profileUsername(profile)||'Student';
+    return profileDisplayName(profile);
   }
   function paintAvatarPreview(){
     if(!avatarPreview)return;
@@ -10604,8 +10642,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function cacheProfile(p){
     if(!p||!p.id)return;
+    /* A stale or partial row with no real name must never wipe
+       the saved name this device already knows for the account. */
+    var name=savedFullName(p);
+    if(!name){
+      var prior=readCachedProfile();
+      if(prior&&prior.id===p.id)name=savedFullName(prior);
+    }
     try{localStorage.setItem('hc-profile-cache',JSON.stringify({
-      id:p.id,full_name:p.full_name||'',username:p.username||'',email:p.email||'',
+      id:p.id,full_name:name,username:p.username||'',email:p.email||'',
+      contact_email:p.contact_email||'',
       role:p.role||'',program:p.program||'',status:p.status||'',
       university:p.university||'',avatar_url:p.avatar_url||'',
       unlocked_until:p.unlocked_until||0}));}catch(e){}
@@ -11000,7 +11046,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var details=$('approvalDetails');
     if(details){
       details.innerHTML='';
-      [['Name',clean(p.full_name)||'Student'],
+      [['Name',profileDisplayName(p)],
        ['Program',approvalProgramLabel(p)],
        ['University',clean(p.university)||'Not recorded'],
        ['Status',statusLabel(p)]]
@@ -11153,7 +11199,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     entered=true;
     startEnteredSections();
     window.__HC_ADMIN_AUTHED__=false;
-    if(window.__HC_SAVE_NAME__)window.__HC_SAVE_NAME__(clean(p.full_name));
+    if(window.__HC_SAVE_NAME__)window.__HC_SAVE_NAME__(savedFullName(p));
     paintAccountLabel();
     var owner=getKey('hc-account-owner');
     /* Student keys are never stored on the device. Clear any legacy
@@ -11275,7 +11321,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       });
     }
     window.__HC_ADMIN_AUTHED__=false;
-    if(!clean(p.full_name)&&(p.status==='pending'||p.status==='approved'))
+    if(!savedFullName(p)&&(p.status==='pending'||p.status==='approved'))
       return showFinishSetup(p);
     if(p.status==='approved'){stopApprovalWatch();return enterStudent(p);}
     return showApprovalScreen(p,false);
@@ -11681,8 +11727,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function paintSetupLead(){
     var prof=setupProfile||profile;
-    var name=prof?clean(prof.full_name):'';
-    if(/^(admin|profile|supervisor)$/i.test(name))name='';
+    var name=prof?savedFullName(prof):'';
     if(authLinkExpired){
       authTitle.textContent='This link has expired';
       authLead.textContent='This link has expired. Ask Admin to resend setup link, or use Forgot password.';
@@ -11716,7 +11761,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function paintSetupProfileFields(){
     var prof=setupProfile;
     var name=prof?clean(prof.full_name):'';
-    var realName=name&&!/^(admin|profile|supervisor)$/i.test(name)?name:'';
+    var realName=prof?savedFullName(prof):'';
     setupNeedsProfile=!!(!prof?(isInviteLink&&recoveryReady)
         :prof.role!=='admin'&&(!realName||!clean(prof.university)||
           (prof.program!=='social_work'&&prof.program!=='bcs')));
@@ -12146,12 +12191,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
              Admin can approve. Anything else stays on this
              screen with a retry, never a false waiting screen. */
           return fetchProfile(sessionUser.id).then(function(saved){
-            if(!saved||!clean(saved.full_name)){
-              throw new Error('your details did not save on the server yet');
+            if(!saved||!savedFullName(saved)){
+              throw new Error('your name did not save on the server yet');
             }
+            /* Repaint from the fresh saved profile, not the typed
+               values, so header, welcome and certificate all show
+               the name the server holds. */
             setupProfile=saved;
             profile=saved;
             cacheProfile(saved);
+            paintAccountLabel();
+            if(window.__HC_SAVE_NAME__)
+              window.__HC_SAVE_NAME__(savedFullName(saved));
             return res;
           });
         });
@@ -12199,9 +12250,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var waitingProfile={};
         Object.keys(prof).forEach(function(k){waitingProfile[k]=prof[k];});
         if(needsProfile){
-          waitingProfile.full_name=fullName;
-          waitingProfile.university=university;
-          waitingProfile.program=chosenProgram;
+          /* prof is the fresh profile read back after saving, so
+             its saved name, university and program are shown. */
           waitingProfile.status='pending';
         }
         setupProfile=null;setupUserId='';
@@ -12892,7 +12942,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function msgPersonName(person){
     if(!person)return 'Handbook member';
-    return clean(person.full_name)||(person.role==='admin'?'Admin':'Student');
+    return profileDisplayName(person);
   }
   function msgRoleLabel(person){
     if(!person)return 'Member';
@@ -13186,12 +13236,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   /* ----- Loading people, announcements and direct messages ----- */
   function loadMsgPeople(){
     if(!canUseAnnouncements())return Promise.resolve();
-    var cols='id,full_name,role,program,status,avatar_url,last_seen_at,public_key,public_key_version';
+    var cols='id,full_name,username,role,program,status,avatar_url,last_seen_at,public_key,public_key_version';
     return client.from('profiles').select(cols).eq('status','approved')
       .then(function(res){if(res.error)throw res.error;return res.data;})
       .catch(function(){
         return client.from('profiles')
-          .select('id,full_name,role,program,status,avatar_url')
+          .select('id,full_name,username,role,program,status,avatar_url')
           .eq('status','approved')
           .then(function(res){if(res.error)throw res.error;return res.data;});
       })
@@ -18494,7 +18544,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return p.role!=='admin'&&p.status==='approved'&&
         (quiz.program==='all'||quiz.program===p.program);
     }).sort(function(a,b){
-      return clean(a.full_name).localeCompare(clean(b.full_name));
+      return profileDisplayName(a).localeCompare(profileDisplayName(b));
     });
   }
   /* Every quiz and student pair Admin can unlock. A program filter
@@ -20573,7 +20623,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(!adminGrid)return;
     var rows=allProfiles.filter(function(p){return p.role==='admin';}).sort(function(a,b){
       if(isMainAdmin(a)!==isMainAdmin(b))return isMainAdmin(a)?-1:1;
-      return (clean(a.full_name)||profileUsername(a)).localeCompare(clean(b.full_name)||profileUsername(b));
+      return profileDisplayName(a).localeCompare(profileDisplayName(b));
     });
     adminGrid.innerHTML='';
     rows.forEach(function(p){adminGrid.appendChild(adminCard(p));});
@@ -20702,7 +20752,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(!client)return;
         client.rpc('admin_reset_device',{p_user_id:p.id}).then(function(r){
           if(r.error)throw r.error;
-          hcToast('Device reset for '+(clean(p.full_name)||'student')+'.','success');
+          hcToast('Device reset for '+profileDisplayName(p)+'.','success');
           if(selectedStudentId===p.id)renderStudentDetail(p.id,false);
         }).catch(function(){
           hcToast('Device reset did not work. Check your connection and try again.','error');
@@ -20714,13 +20764,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         ?{label:'Reactivate account',action:function(){runAccountAction(p,'reactivate');}}
         :{label:'Suspend account',action:function(){runAccountAction(p,'suspend');}}
     ];
-    if(clean(p.full_name)&&p.status!=='approved'&&p.status!=='suspended')items.push({label:'Approve',action:function(){
+    if(savedFullName(p)&&p.status!=='approved'&&p.status!=='suspended')items.push({label:'Approve',action:function(){
       var host=(studentDetail&&!studentDetail.hidden&&selectedStudentId===p.id)
         ?studentDetail:studentGrid.querySelector('[data-student-card="'+p.id+'"]');
       if(host)applyStudentUpdate(host,p.id,{status:'approved'},'Saving.',
         function(updated){return 'Approved. '+unlockLabel(updated)+'.';});
     }});
-    if(clean(p.full_name)&&p.status!=='rejected'&&p.status!=='suspended')items.push({label:'Reject',action:function(){
+    if(savedFullName(p)&&p.status!=='rejected'&&p.status!=='suspended')items.push({label:'Reject',action:function(){
       var host=(studentDetail&&!studentDetail.hidden&&selectedStudentId===p.id)
         ?studentDetail:studentGrid.querySelector('[data-student-card="'+p.id+'"]');
       if(host)applyStudentUpdate(host,p.id,{status:'rejected'},'Saving.',
@@ -20734,7 +20784,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var b=makeEl('button','stu-dots','⋮');
     b.type='button';
     b.setAttribute('data-stu-dots','');
-    b.setAttribute('aria-label','More actions for '+(clean(p.full_name)||'student'));
+    b.setAttribute('aria-label','More actions for '+profileDisplayName(p));
     b.setAttribute('aria-haspopup','menu');
     b.setAttribute('aria-expanded','false');
     b.addEventListener('click',function(e){
@@ -20755,10 +20805,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var open=document.createElement('button');
     open.type='button';open.className='stu-open';
     open.setAttribute('data-view-student','');
-    open.setAttribute('aria-label','Open '+(clean(p.full_name)||'student'));
+    open.setAttribute('aria-label','Open '+profileDisplayName(p));
     open.appendChild(makeAvatar(p,p.program==='bcs'?' bcs':''));
     var main=makeEl('span','stu-main');
-    var nameLine=makeEl('span','stu-name',clean(p.full_name)||'Student');
+    var nameLine=makeEl('span','stu-name',profileDisplayName(p));
     if(p.status==='suspended')nameLine.appendChild(makeEl('span','stu-badge suspended','Suspended'));
     else if(isPendingApproval(p))nameLine.appendChild(makeEl('span','stu-badge','Waiting approval'));
     else if(isInvitedStudent(p))nameLine.appendChild(makeEl('span','stu-badge','Invited \u00b7 Waiting setup'));
@@ -20799,11 +20849,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var approveBtn=makeEl('button','student-approve','Approve');
       approveBtn.type='button';
       approveBtn.setAttribute('data-student-action','approve');
-      approveBtn.setAttribute('aria-label','Approve '+(clean(p.full_name)||'student'));
+      approveBtn.setAttribute('aria-label','Approve '+profileDisplayName(p));
       var rejectBtn=makeEl('button','student-reject','Reject');
       rejectBtn.type='button';
       rejectBtn.setAttribute('data-student-action','reject');
-      rejectBtn.setAttribute('aria-label','Reject '+(clean(p.full_name)||'student'));
+      rejectBtn.setAttribute('aria-label','Reject '+profileDisplayName(p));
       approveRow.appendChild(approveBtn);
       approveRow.appendChild(rejectBtn);
       row.appendChild(approveRow);
@@ -20845,7 +20895,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return unlockUnit(p)+' '+now+'/'+limit;
   }
   function unlockCard(p){
-    var name=clean(p.full_name)||'Student';
+    var name=profileDisplayName(p);
     var unlockedNow=unlockedUntil(p),unlockLimit=unlockMax(p.program);
     var unitName=p.program==='bcs'?'Module':'Week';
     var unitPlural=p.program==='bcs'?'modules':'weeks';
@@ -21138,9 +21188,27 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     card.appendChild(msg);
     return card;
   }
+  var renderStudentsRetryTimer=null;
   function renderStudents(rows){
     profilesById={};
-    rows.forEach(function(p){profilesById[p.id]=p;});
+    rows.forEach(function(p){
+      profilesById[p.id]=p;
+      /* Bust every people cache from the fresh fetch, so Inbox,
+         directory and profile sheet repaint with the saved name
+         instead of a stale row from before setup finished. */
+      if(msgPeople[p.id])msgPeople[p.id]=Object.assign({},msgPeople[p.id],p);
+      try{
+        if(typeof hcPeopleCache!=='undefined'&&hcPeopleCache[p.id])
+          hcPeopleCache[p.id]=Object.assign({},hcPeopleCache[p.id],p);
+        if(typeof driveProfiles!=='undefined'&&driveProfiles[p.id])
+          driveProfiles[p.id]=Object.assign({},driveProfiles[p.id],p);
+      }catch(e){}
+      if(profile&&p.id===profile.id&&savedFullName(p)!==savedFullName(profile)){
+        profile=Object.assign({},profile,p);
+        cacheProfile(profile);
+        paintAccountLabel();
+      }
+    });
     var rank=function(p){
       if(p.role==='admin')return 3;
       if(p.status==='pending')return 0;
@@ -21155,7 +21223,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var bt=new Date(b.updated_at||b.created_at||0).getTime()||0;
         if(bt!==at)return bt-at;
       }
-      return clean(a.full_name).localeCompare(clean(b.full_name));
+      return profileDisplayName(a).localeCompare(profileDisplayName(b));
     });
     var liveScrollY=window.scrollY||0;
     paintDashboard();
@@ -21167,14 +21235,27 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return !!(activeEl&&el&&el.contains(activeEl)&&
         /TEXTAREA|INPUT|SELECT/.test(activeEl.tagName||''));
     };
-    if(!typingIn(studentGrid))paintStudentGrid();
-    if(!typingIn(unlockGrid))paintUnlockGrid();
-    if(!typingIn(adminGrid))paintAdminGrid();
-    if(!typingIn($('accountsSheetBody')))paintAccountsSheet();
+    var deferred=false;
+    if(!typingIn(studentGrid))paintStudentGrid();else deferred=true;
+    if(!typingIn(unlockGrid))paintUnlockGrid();else deferred=true;
+    if(!typingIn(adminGrid))paintAdminGrid();else deferred=true;
+    if(!typingIn($('accountsSheetBody')))paintAccountsSheet();else deferred=true;
     try{refreshAutoUsernames();}catch(e){}
     try{paintAnnouncements({scroll:'preserve'});}catch(e){}
     if(selectedStudentId&&profilesById[selectedStudentId]&&studentDetail&&!studentDetail.hidden){
       if(!typingIn(studentDetail))renderStudentDetail(selectedStudentId,false);
+      else deferred=true;
+    }
+    /* A repaint skipped while Admin is typing must still land:
+       the poll signature already matches the fresh rows, so
+       without this retry the old name would stay on screen
+       until a manual refresh. */
+    if(deferred&&!renderStudentsRetryTimer){
+      renderStudentsRetryTimer=setTimeout(function(){
+        renderStudentsRetryTimer=null;
+        if(window.__HC_ADMIN_AUTHED__&&entered&&allProfiles.length)
+          renderStudents(allProfiles.slice());
+      },2500);
     }
     /* A live update never moves Admin: search, filter, open student
        and scroll position all stay exactly where they were. */
@@ -21525,6 +21606,13 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(knownAwaitingSubmissions===null){
       knownAwaitingSubmissions=now;return;
     }
+    var subBox=document.getElementById('hcSubmissionToasts');
+    if(subBox)items.forEach(function(item){
+      var line=subBox.querySelector(
+        '[data-submission-key="'+item.key+'"] [data-submission-name]');
+      if(line)line.textContent=profileDisplayName(item.student)+
+        (line.getAttribute('data-submission-suffix')||'');
+    });
     var fresh=items.filter(function(item){
       return !knownAwaitingSubmissions[item.key];
     });
@@ -21549,7 +21637,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     if(box.querySelector('[data-submission-key="'+item.key+'"]'))return;
     var info=taskInfo(item.sub.item_key);
-    var name=clean(item.student.full_name)||'Student';
+    var name=profileDisplayName(item.student);
     var card=document.createElement('div');
     card.className='ts-approval-toast';
     card.setAttribute('data-submission-key',item.key);
@@ -21560,8 +21648,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     head.appendChild(dot);
     var textWrap=document.createElement('div');
     textWrap.appendChild(makeEl('h4','','New task submitted'));
-    textWrap.appendChild(makeEl('p','',name+' · '+info.groupLabel+
-      (info.title?' · '+info.title:'')+' · waiting for feedback'));
+    var subLine=makeEl('p','',name+' · '+info.groupLabel+
+      (info.title?' · '+info.title:'')+' · waiting for feedback');
+    subLine.setAttribute('data-submission-name',item.student.id);
+    subLine.setAttribute('data-submission-suffix',' · '+info.groupLabel+
+      (info.title?' · '+info.title:'')+' · waiting for feedback');
+    textWrap.appendChild(subLine);
     head.appendChild(textWrap);
     var dismiss=makeEl('button','ts-approval-x','×');
     dismiss.type='button';
@@ -21609,7 +21701,34 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var box=document.getElementById('hcSubmissionToasts');
     if(box){
       box.querySelectorAll('[data-pending-key]').forEach(function(card){
-        if(!now[card.getAttribute('data-pending-key')])card.remove();
+        var fresh=now[card.getAttribute('data-pending-key')];
+        if(!fresh){card.remove();return;}
+        /* Profile completion arriving live renames the open
+           popup in place, no refresh and no duplicate popup. */
+        var freshName=profileDisplayName(fresh);
+        var prog=fresh.program==='bcs'?'BCS Student':'Social Work Student';
+        var line=card.querySelector('[data-pending-name]');
+        if(line)line.textContent=freshName+' \u00b7 '+prog;
+        var meta=card.querySelector('[data-pending-meta]');
+        if(meta){
+          meta.innerHTML='';
+          [[prog,'Program'],[clean(fresh.university),'University'],
+           [studentContactEmail(fresh)||clean(fresh.email),'Email']]
+          .forEach(function(item){
+            if(!item[0])return;
+            var row=document.createElement('span');
+            row.appendChild(makeEl('b','',item[1]+': '));
+            row.appendChild(document.createTextNode(item[0]));
+            meta.appendChild(row);
+          });
+        }
+        card.querySelectorAll('button').forEach(function(b){
+          var label=b.textContent==='Approve'?'Approve '+freshName
+            :b.textContent==='Reject'?'Reject '+freshName
+            :b.textContent==='View'?'View '+freshName+' in Students, Pending'
+            :b.getAttribute('aria-label');
+          if(label)b.setAttribute('aria-label',label);
+        });
       });
     }
     Object.keys(dismissedPendingPopups).forEach(function(id){
@@ -21637,7 +21756,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       document.body.appendChild(box);
     }
     if(box.querySelector('[data-pending-key="'+p.id+'"]'))return;
-    var name=clean(p.full_name)||'Student';
+    var name=profileDisplayName(p);
     var programName=p.program==='bcs'?'BCS Student':'Social Work Student';
     var email=studentContactEmail(p)||clean(p.email);
     var when=formatDateTime(p.updated_at||p.created_at);
@@ -21651,7 +21770,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     head.appendChild(dot);
     var textWrap=document.createElement('div');
     textWrap.appendChild(makeEl('h4','','New student waiting for approval'));
-    textWrap.appendChild(makeEl('p','',name+' · '+programName));
+    var nameLine=makeEl('p','',name+' · '+programName);
+    nameLine.setAttribute('data-pending-name','');
+    textWrap.appendChild(nameLine);
     head.appendChild(textWrap);
     var dismiss=makeEl('button','ts-approval-x','×');
     dismiss.type='button';
@@ -21659,6 +21780,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     head.appendChild(dismiss);
     card.appendChild(head);
     var meta=makeEl('div','ts-approval-meta');
+    meta.setAttribute('data-pending-meta','');
     [[programName,'Program'],
      [clean(p.university),'University'],
      [email,'Email'],
@@ -21718,9 +21840,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         close();
         renderStudents(allProfiles.slice());
         notifyNewPendingStudents();
+        var freshName=profileDisplayName(profilesById[p.id]||row||p);
         try{hcToast(status==='approved'
-          ?'Approved. '+name+' can now open the handbook.'
-          :'Rejected. '+name+' cannot open the handbook.',
+          ?'Approved. '+freshName+' can now open the handbook.'
+          :'Rejected. '+freshName+' cannot open the handbook.',
           'success');}catch(e){}
         loadStudents(true);
       }).catch(function(){
@@ -22001,7 +22124,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var head=makeEl('div','detail-head stu-detail-head');
     head.appendChild(makeAvatar(p,p.program==='bcs'?' bcs':''));
     var titleWrap=makeEl('div','stu-main');
-    titleWrap.appendChild(makeEl('h3','',clean(p.full_name)||'Student'));
+    titleWrap.appendChild(makeEl('h3','',profileDisplayName(p)));
     titleWrap.appendChild(makeEl('p','student-email',
       [programLabel(p.program),clean(p.university),profileUsername(p)]
         .filter(Boolean).join(' · ')));
@@ -22090,7 +22213,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         overview.appendChild(makeEl('p','stu-panel-note',
           'Setup finished. Waiting for Admin approval.'));
       }
-      if(clean(p.full_name)&&p.status!=='approved'&&p.status!=='suspended'){
+      if(savedFullName(p)&&p.status!=='approved'&&p.status!=='suspended'){
         var approveRow=makeEl('div','stu-approve-row student-actions');
         if(p.status!=='approved'){
           var approveBtn=makeEl('button','student-approve','Approve');
@@ -22636,7 +22759,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return true;
     }).slice().sort(function(a,b){
       if((a.role==='admin')!==(b.role==='admin'))return a.role==='admin'?1:-1;
-      return (clean(a.full_name)||profileUsername(a)).localeCompare(clean(b.full_name)||profileUsername(b));
+      return profileDisplayName(a).localeCompare(profileDisplayName(b));
     });
   }
   function paintAccountsSheet(){
@@ -22657,7 +22780,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     body.innerHTML='';
     rows.forEach(function(p){
-      var displayName=clean(p.full_name)||(p.role==='admin'?'Admin':'Student');
+      var displayName=profileDisplayName(p);
       var email=studentContactEmail(p);
       var tr=document.createElement('tr');
       tr.setAttribute('data-account-row',p.id);
@@ -22719,12 +22842,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var approveBtn=makeEl('button','accounts-row-btn approve','Approve');
         approveBtn.type='button';
         approveBtn.setAttribute('data-account-action','approve');
-        approveBtn.setAttribute('aria-label','Approve '+(clean(p.full_name)||email||'student'));
+        approveBtn.setAttribute('aria-label','Approve '+displayName);
         actions.appendChild(approveBtn);
         var rejectBtn=makeEl('button','accounts-row-btn reject','Reject');
         rejectBtn.type='button';
         rejectBtn.setAttribute('data-account-action','reject');
-        rejectBtn.setAttribute('aria-label','Reject '+(clean(p.full_name)||email||'student'));
+        rejectBtn.setAttribute('aria-label','Reject '+displayName);
         actions.appendChild(rejectBtn);
       }else{
         var badgeText=p.role==='admin'?'Admin'
@@ -22762,14 +22885,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var email=studentContactEmail(p);
     var text='Holistic Circle Student Handbook\n'
       +'Site: '+SITE_URL+'\n'
-      +'Name: '+(clean(p.full_name)||(p.role==='admin'?'Admin':'Student'))+'\n'
+      +'Name: '+profileDisplayName(p)+'\n'
       +(p.role==='admin'?'Account type: Admin, Supervisor account\nLog in through the Admin entry.\n'
         :'Program: '+programLabel(p.program)+'\n')
       +'Username: '+profileUsername(p)
       +(email?'\nEmail: '+email:'');
     var msg=$('accountsSheetMsg');
     var done=function(){
-      setMsg(msg,'Account details copied for '+(clean(p.full_name)||profileUsername(p))+'.','success');
+      setMsg(msg,'Account details copied for '+profileDisplayName(p)+'.','success');
     };
     var fallback=function(){
       var ta=document.createElement('textarea');
@@ -22795,7 +22918,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var lines=[['Name','Username','Email','Program','University','Account type','Status'].map(csvCell).join(',')];
     rows.forEach(function(p){
       lines.push([
-        clean(p.full_name)||(p.role==='admin'?'Admin':'Student'),
+        profileDisplayName(p),
         profileUsername(p),
         studentContactEmail(p),
         credentialProgramLabel(p),
@@ -22832,7 +22955,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(accountAction==='resend-setup'){runAccountAction(p,'setup');return;}
     if(accountAction==='approve'||accountAction==='reject'){
       var status=accountAction==='approve'?'approved':'rejected';
-      var name=clean(p.full_name)||'Student';
+      var name=profileDisplayName(p);
       var rowBtns=tr.querySelectorAll('[data-account-action]');
       rowBtns.forEach(function(b){b.disabled=true;});
       btn.textContent='Saving…';
@@ -23528,7 +23651,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(count)count.textContent=sel.length+' student'+(sel.length===1?'':'s')+' selected';
     var names=$('bulkSelectedNames');
     if(names){
-      var list=sel.slice(0,4).map(function(p){return clean(p.full_name)||'Student';}).join(', ');
+      var list=sel.slice(0,4).map(function(p){return profileDisplayName(p);}).join(', ');
       if(sel.length>4)list+=' and '+(sel.length-4)+' more';
       names.textContent=list;
     }
@@ -23755,10 +23878,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function mergeProfileRow(row){
     if(!row||!row.id)return;
+    var prior=profilesById[row.id];
+    if(prior&&!savedFullName(row)&&savedFullName(prior))
+      row=Object.assign({},row,{full_name:prior.full_name});
+    if(prior&&!clean(row.contact_email)&&clean(prior.contact_email))
+      row=Object.assign({},row,{contact_email:prior.contact_email});
     profilesById[row.id]=row;
     for(var i=0;i<allProfiles.length;i++){
       if(allProfiles[i].id===row.id)allProfiles[i]=row;
     }
+    if(msgPeople[row.id])
+      msgPeople[row.id]=Object.assign({},msgPeople[row.id],row);
   }
   function settleUnlock(id,ok){
     var q=unlockQueues[id];
@@ -23797,7 +23927,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         q.successText=null;
         if(profilesById[id])profilesById[id].unlocked_until=q.saved;
         paintUnlockCardState(id);
-        var name=clean(p.full_name)||'Student';
+        var name=profileDisplayName(p);
         setUnlockCardMsg(id,'That change did not save for '+name+'. It has been put back. Check your connection and tap again.','error');
         hcToast('Unlock change for '+name+' did not save and was put back. Check your connection and tap again.','error');
         settleUnlock(id,false);
@@ -28219,7 +28349,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         dd2.textContent=access.map(function(r){
           var person=driveProfiles[r.user_id||r.profile_id||r.grantee_id];
           var perm=String(r.permission||r.access||r.role||'view');
-          return (person?clean(person.full_name)||'Student':'Student')
+          return (person?profileDisplayName(person):'Student')
             +' ('+(perm==='edit'||perm==='editor'?'can edit':'can view')+')';
         }).join(', ');
       });
@@ -28552,7 +28682,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     driveAccessPeopleEl.innerHTML='<p class="drive-note" style="margin:6px">Loading people</p>';
     client.from('profiles')
-      .select('id,full_name,role,program,status,avatar_url,university')
+      .select('id,full_name,username,role,program,status,avatar_url,university')
       .eq('status','approved').order('full_name',{ascending:true}).limit(200)
       .then(function(res){
         if(res.error)throw res.error;
@@ -28575,7 +28705,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           check.setAttribute('data-access-person',person.id);
           check.checked=!!existing[person.id];
           var nameWrap=document.createElement('span');
-          nameWrap.textContent=clean(person.full_name)||'Student';
+          nameWrap.textContent=profileDisplayName(person);
           var sub=document.createElement('small');
           sub.textContent=person.role==='admin'?'Admin'
             :(person.program==='bcs'?'BCS Student':'Social Work Student')
@@ -28585,7 +28715,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           row.appendChild(label);
           var perm=document.createElement('select');
           perm.setAttribute('data-access-perm',person.id);
-          perm.setAttribute('aria-label','Permission for '+(clean(person.full_name)||'Student'));
+          perm.setAttribute('aria-label','Permission for '+profileDisplayName(person));
           perm.innerHTML='<option value="view">Can view</option><option value="edit">Can edit</option>';
           perm.value=(existing[person.id]==='edit'||existing[person.id]==='editor')?'edit':'view';
           row.appendChild(perm);
@@ -29232,7 +29362,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       ahWaiting.forEach(function(p){
         var row=makeEl('div','ah-pending-row');
         var main=makeEl('div','ah-pending-main');
-        main.appendChild(makeEl('b','',clean(p.full_name)||'Student'));
+        main.appendChild(makeEl('b','',profileDisplayName(p)));
         main.appendChild(makeEl('span','',
           [(p.program==='bcs'?'BCS Student':'Social Work Student'),
            clean(p.university),studentContactEmail(p)||clean(p.email)]
@@ -29243,7 +29373,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
          ['rejected','Reject','student-reject']].forEach(function(def){
           var b=makeEl('button',def[2],def[1]);
           b.type='button';
-          b.setAttribute('aria-label',def[1]+' '+(clean(p.full_name)||'student'));
+          b.setAttribute('aria-label',def[1]+' '+profileDisplayName(p));
           b.addEventListener('click',function(){
             actions.querySelectorAll('button').forEach(function(x){x.disabled=true;});
             b.textContent='Saving…';
@@ -29252,8 +29382,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
               renderStudents(allProfiles.slice());
               notifyNewPendingStudents();
               try{hcToast(def[0]==='approved'
-                ?'Approved. '+(clean(p.full_name)||'Student')+' can now open the handbook.'
-                :'Rejected. '+(clean(p.full_name)||'Student')+' cannot open the handbook.',
+                ?'Approved. '+profileDisplayName(p)+' can now open the handbook.'
+                :'Rejected. '+profileDisplayName(p)+' cannot open the handbook.',
                 'success');}catch(e){}
               loadStudents(true);
             }).catch(function(){
@@ -29544,7 +29674,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return profile&&profile.program==='bcs'&&profile.role!=='admin'?'bcs':'journey';
   }
   function hcFirstName(){
-    var name=clean(profile&&profile.full_name);
+    var name=profile?savedFullName(profile):'';
     return name?name.split(' ')[0]:'there';
   }
   function hcGreeting(){
@@ -29578,7 +29708,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   function hcPersonName(id){
     var p=hcPerson(id);
-    return p?(clean(p.full_name)||(p.role==='admin'?'Admin':'Student')):'Handbook member';
+    return p?profileDisplayName(p):'Handbook member';
   }
   function hcSafe(promise,fallback){
     return promise.then(function(res){
@@ -29612,11 +29742,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var own=id===profile.id;
     hcProfileReturnFocus=document.activeElement;
     var paint=function(){
-      var p=hcPerson(id)||{full_name:'Student'};
+      var p=hcPerson(id)||profile||{};
       var ava=$('hcProfileAvatar');
       if(ava){ava.innerHTML='';ava.appendChild(makeAvatar(p));}
       var nameEl=$('hcProfileName');
-      if(nameEl)nameEl.textContent=own?(clean(profile.full_name)||'You'):hcPersonName(id);
+      if(nameEl)nameEl.textContent=own?profileDisplayName(profile):hcPersonName(id);
       hcBuildProfileEdit(own);
       var actions=$('hcProfileActions');
       if(!actions)return;
@@ -30358,7 +30488,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var b=makeEl('button','qf-person');b.type='button';
       b.appendChild(makeAvatar(p));
       var txt=makeEl('span','');
-      txt.appendChild(makeEl('b','',clean(p.full_name)||'Student'));
+      txt.appendChild(makeEl('b','',profileDisplayName(p)));
       txt.appendChild(makeEl('span','',sub));
       b.appendChild(txt);
       b.addEventListener('click',onTap);
