@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.50">
+<meta name="hc-build" content="20261218.52">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="theme-color" content="#57157a">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236d28d9'/%3E%3Cstop offset='1' stop-color='%233d0c57'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='23.5' fill='none' stroke='%23ff8a1e' stroke-width='4'/%3E%3Ctext x='32' y='40' font-family='Arial,Helvetica,sans-serif' font-size='21' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EHC%3C/text%3E%3C/svg%3E">
@@ -37146,6 +37146,44 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
 @media(max-width:760px){.hcbot-mode{padding:8px 10px 2px}.hcbot-mode-seg button{padding:8px 6px}.hcbot-mode-seg button small{font-size:.7rem}}
 @media(prefers-reduced-motion:reduce){.hcbot-plan li.active .hcbot-plan-ic{animation:none}}
 @media print{.hcbot-mode{display:none!important}}
+
+/* Build .51: AJ panel stays anchored bottom right, above Ask AJ
+   and the bottom navigation. Resizing grows it upward and
+   leftward from that anchor, never from the top. Survey previews
+   list every question before Confirm, and YouTube cards carry
+   only a generic pick label from the request. */
+.hcbot-panel{top:auto;left:auto;right:18px;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.hcyt-pick{font-size:.88rem;line-height:1.45;color:var(--hc-pop-sub);font-weight:700}
+.hcbot-confirm-preview{margin-top:12px}
+.hcbot-confirm-preview h5{margin:0 0 8px;font-size:.95rem;color:var(--hc-pop-ink)}
+.hcbot-confirm-questions{margin:0;padding:12px 14px 12px 36px;border:1.5px solid var(--hc-tint-line);border-radius:14px;background:var(--hc-pop-bg);display:grid;gap:10px}
+.hcbot-confirm-questions li{line-height:1.45;color:var(--hc-pop-ink)}
+.hcbot-confirm-qtype{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--hc-tint2);color:var(--purple2);font-size:.76rem;font-weight:900;white-space:nowrap;vertical-align:1px}
+html[data-theme-mode="dark"] .hcbot-confirm-qtype{color:#e9d5ff}
+@media(max-width:760px){
+  .hcbot-panel{top:auto;left:auto;right:10px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:calc(100vw - 20px);height:min(78dvh,calc(100dvh - 120px))}
+  body.hc-entry-open .hcbot-panel{top:auto;left:auto;right:10px;bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));height:min(80dvh,calc(100dvh - 104px))}
+}
+
+/* Build .52: scrolling inside AJ never scrolls the handbook
+   behind it. While AJ is open the handbook page is locked, AJ
+   message areas contain their own scroll, and wheel or touch
+   scrolling works inside AJ only. The panel still opens at the
+   bottom by default, and its header can now be dragged by touch
+   or mouse to move the open panel anywhere on screen. */
+html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:none}
+.hcbot-panel{overscroll-behavior:contain}
+.hcbot-log,.hcbot-history,.hcbot-picker,.hcbot-input,
+.hcpro-code,.hcpro-tablewrap{
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.hcbot-input{overflow-y:auto}
+.hcbot-head{touch-action:none;cursor:grab;user-select:none;
+  -webkit-user-select:none;-webkit-touch-callout:none}
+.hcbot-head button,.hcbot-head select{
+  touch-action:manipulation;cursor:pointer}
+.hcbot-panel.aj-dragging,.hcbot-panel.aj-dragging .hcbot-head{
+  cursor:grabbing}
+.hcbot-panel.aj-dragging{box-shadow:0 34px 84px rgba(20,5,35,.52)}
 </style>
 <button type="button" class="hcbot-fab" id="hcBotFab" data-aj-size="medium" aria-label="Ask AJ" title="Ask AJ. Drag to move, long press for size" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
   <span class="aj-avatar aj-avatar--fab" aria-hidden="true">AJ<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
@@ -37624,11 +37662,13 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
         artist.className='hcyt-artist';artist.textContent=clean(v.artist);
         body.appendChild(artist);
       }
-      if(clean(v.why)){
-        var why=document.createElement('span');
-        why.className='hcyt-why';why.textContent=clean(v.why);
-        body.appendChild(why);
-      }
+      /* Only a generic pick label from the request itself, such
+         as Romantic Nepali pick. No AI written why line is ever
+         shown, including on cards saved in older chats. */
+      var pick=document.createElement('span');
+      pick.className='hcyt-pick';
+      pick.textContent=clean(v.pickLabel)||'YouTube pick';
+      body.appendChild(pick);
       var watch=document.createElement('span');
       watch.className='hcyt-watch';
       watch.textContent=v.searchLink?'Search on YouTube \u2197':'Watch on YouTube \u2197';
@@ -37806,12 +37846,31 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
     hero.appendChild(h);hero.appendChild(sub);
     log.appendChild(hero);
   }
+  /* Build .52 scroll lock: while AJ is open the handbook behind
+     it cannot scroll. The handbook scroll position is saved on
+     open and restored exactly on close. */
+  var ajScrollLock=null,ajTouchPoint=null;
+  function lockHandbookScroll(){
+    if(ajScrollLock)return;
+    ajScrollLock={x:window.scrollX||0,y:window.scrollY||0};
+    document.documentElement.classList.add('hc-aj-open');
+    document.body.classList.add('hc-aj-open');
+  }
+  function unlockHandbookScroll(){
+    if(!ajScrollLock)return;
+    var pos=ajScrollLock;ajScrollLock=null;ajTouchPoint=null;
+    document.documentElement.classList.remove('hc-aj-open');
+    document.body.classList.remove('hc-aj-open');
+    try{window.scrollTo({top:pos.y,left:pos.x,behavior:'instant'});}
+    catch(e){window.scrollTo(pos.x,pos.y);}
+  }
   function openPanel(){
     lastFocus=document.activeElement;
     loadChats();
     loadPro();
     if(typeof hideFabMenu==='function')hideFabMenu();
     var fabRect=fab.getBoundingClientRect();
+    lockHandbookScroll();
     panel.hidden=false;
     if(typeof positionPanel==='function')positionPanel(fabRect);
     fab.hidden=true;
@@ -37820,7 +37879,9 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
     if(!chat||!chat.messages.length){log.innerHTML='';showHero();}
     paintAjMode();paintQuick();renderHistory();
     scrollLog();
-    setTimeout(function(){input.focus();},60);
+    setTimeout(function(){
+      try{input.focus({preventScroll:true});}catch(e){input.focus();}
+    },60);
   }
   function closePanel(opts){
     if(typeof toggleAttachSheet==='function')toggleAttachSheet(false);
@@ -37831,7 +37892,11 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
     fab.hidden=false;
     if(typeof clampFab==='function')clampFab();
     fab.setAttribute('aria-expanded','false');
-    if(!(opts&&opts.restoreFocus===false)&&lastFocus&&lastFocus.focus)lastFocus.focus();
+    unlockHandbookScroll();
+    if(!(opts&&opts.restoreFocus===false)&&lastFocus&&lastFocus.focus){
+      try{lastFocus.focus({preventScroll:true});}
+      catch(e){lastFocus.focus();}
+    }
   }
   function syncSend(){sendBtn.disabled=busy||(!clean(input.value)&&!(typeof proAttachments!=='undefined'&&proAttachments.length));}
   /* ---------- Ask AJ move, size menu and corner resize ----------
@@ -37865,7 +37930,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
     return reserve;
   }
   function defaultFabPrefs(){
-    return {size:'medium',k:1,fx:null,fy:null,pw:null,ph:null};
+    return {size:'medium',k:1,fx:null,fy:null,pw:null,ph:null,pdx:null,pdy:null};
   }
   function saveFabPrefs(){
     if(!fabPrefs||!fabKey)return;
@@ -37937,10 +38002,20 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
         if(isFinite(saved.fy))fabPrefs.fy=ajClamp(saved.fy,0,1);
         if(isFinite(saved.pw))fabPrefs.pw=saved.pw;
         if(isFinite(saved.ph))fabPrefs.ph=saved.ph;
+        /* Build .52: only a panel position the person dragged
+           the header to (pdx, pdy) is restored. Any older saved
+           panel position is dropped, so AJ still opens at the
+           bottom by default. Reset position clears pdx and pdy. */
+        if(isFinite(saved.pdx))fabPrefs.pdx=saved.pdx;
+        if(isFinite(saved.pdy))fabPrefs.pdy=saved.pdy;
+        if('px' in saved||'py' in saved||'ptop' in saved||
+           'pleft' in saved||'top' in saved||'left' in saved)
+          saveFabPrefs();
       }
     }catch(e){}
     hideFabMenu();
     applyFabPrefs();
+    if(!panel.hidden)positionPanel();
   }
   function hideFabMenu(){if(fabMenu)fabMenu.hidden=true;}
   function showFabMenu(){
@@ -37957,28 +38032,50 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
     var checked=fabMenu.querySelector('[aria-checked="true"]');
     if(checked)checked.focus();
   }
+  /* The panel anchors bottom right by default, above Ask AJ and
+     the bottom navigation, wherever the Ask AJ button has been
+     dragged. Dragging the open panel by its header overrides
+     that anchor until Reset position returns it to the bottom.
+     Either way the panel is kept inside the screen. */
+  function ajPanelAnchor(){
+    var vw=window.innerWidth;
+    var reserve=ajBottomReserve();
+    var right=vw<=760?10:18;
+    var bottom;
+    if(document.body.classList.contains('hc-entry-open'))
+      bottom=reserve+72;
+    else if(vw<=760)bottom=Math.max(96,reserve+20);
+    else bottom=reserve+78;
+    return {right:right,bottom:bottom};
+  }
   function positionPanel(fabRect){
     if(!fabPrefs)syncFabAccount();
-    var r=(fabRect&&fabRect.width)?fabRect:lastFabRect;
-    if(!r||!r.width)r=fab.getBoundingClientRect();
-    if(r&&r.width)lastFabRect={left:r.left,top:r.top,right:r.right,
-      bottom:r.bottom,width:r.width,height:r.height};
+    if(fabRect&&fabRect.width)lastFabRect={left:fabRect.left,
+      top:fabRect.top,right:fabRect.right,bottom:fabRect.bottom,
+      width:fabRect.width,height:fabRect.height};
     var vw=window.innerWidth,vh=window.innerHeight;
+    var anchor=ajPanelAnchor();
+    var dragged=fabPrefs.pdx!==null&&fabPrefs.pdy!==null;
     var reserve=ajBottomReserve();
-    var maxW=Math.max(260,vw-16),maxH=Math.max(320,vh-reserve-16);
+    var maxW=dragged?Math.max(260,vw-16)
+      :Math.max(260,vw-anchor.right-8);
+    var maxH=dragged?Math.max(300,vh-reserve-8)
+      :Math.max(300,vh-anchor.bottom-8);
     var w=fabPrefs.pw?ajClamp(fabPrefs.pw,Math.min(300,maxW),maxW)
       :Math.min(vw<=760?vw-20:880,maxW);
     var h=fabPrefs.ph?ajClamp(fabPrefs.ph,Math.min(380,maxH),maxH)
       :(vw<=760?Math.min(vh*0.78,vh-120,maxH):Math.min(840,maxH));
-    var x,y;
-    if(r&&r.width&&(r.left+r.width/2)<vw/2)x=r.left;
-    else x=(r&&r.width?r.right:vw-18)-w;
-    if(r&&r.width&&(r.top+r.height/2)>vh/2)y=r.top-h-10;
-    else y=(r&&r.width?r.bottom:vh-reserve)+10;
-    x=ajClamp(x,8,Math.max(8,vw-w-8));
-    y=ajClamp(y,8,Math.max(8,vh-reserve-h));
-    panel.style.left=x+'px';panel.style.top=y+'px';
-    panel.style.right='auto';panel.style.bottom='auto';
+    if(dragged){
+      var left=ajClamp(fabPrefs.pdx,8,Math.max(8,vw-w-8));
+      var top=ajClamp(fabPrefs.pdy,8,Math.max(8,vh-reserve-h));
+      fabPrefs.pdx=left;fabPrefs.pdy=top;
+      panel.style.right='auto';panel.style.bottom='auto';
+      panel.style.left=left+'px';panel.style.top=top+'px';
+    }else{
+      panel.style.left='auto';panel.style.top='auto';
+      panel.style.right=anchor.right+'px';
+      panel.style.bottom=anchor.bottom+'px';
+    }
     panel.style.width=w+'px';panel.style.height=h+'px';
   }
   fab.addEventListener('click',function(e){
@@ -38098,7 +38195,10 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
         saveFabPrefs();applyFabPrefs();
       }else if(reset==='position'){
         fabPrefs.fx=null;fabPrefs.fy=null;
+        fabPrefs.pdx=null;fabPrefs.pdy=null;
+        panel.style.top='';panel.style.left='';
         saveFabPrefs();applyFabPrefs();
+        if(!panel.hidden)positionPanel();
       }else if(reset==='size'){
         fabPrefs.size='medium';fabPrefs.k=1;
         fabPrefs.pw=null;fabPrefs.ph=null;
@@ -38118,8 +38218,10 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
       }
     });
   }
-  /* Panel corners: drag to resize width and height, opposite
-     corner stays put, inside the screen and above bottom nav. */
+  /* Panel corners: drag to resize width and height, Word style.
+     At the default bottom anchor the panel grows upward and
+     leftward. After the header has been dragged somewhere else,
+     the opposite corner stays put and the panel stays on screen. */
   var panelHandles=panel.querySelectorAll('.hcbot-panel-resize');
   for(var phI=0;phI<panelHandles.length;phI++){
     (function(handle){
@@ -38130,8 +38232,10 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
         syncFabAccount();
         var r=panel.getBoundingClientRect();
         state={id:e.pointerId,corner:handle.getAttribute('data-corner'),
-          startX:e.clientX,startY:e.clientY,left:r.left,top:r.top,
-          w:r.width,h:r.height};
+          startX:e.clientX,startY:e.clientY,anchor:ajPanelAnchor(),
+          reserve:ajBottomReserve(),
+          dragged:fabPrefs.pdx!==null&&fabPrefs.pdy!==null,
+          left:r.left,top:r.top,w:r.width,h:r.height};
         panel.classList.add('aj-resizing');
         try{handle.setPointerCapture(e.pointerId);}catch(err){}
       });
@@ -38140,23 +38244,38 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
         e.preventDefault();
         var dx=e.clientX-state.startX,dy=e.clientY-state.startY;
         var vw=window.innerWidth,vh=window.innerHeight;
-        var reserve=ajBottomReserve();
-        var minW=Math.min(300,vw-16),minH=Math.min(380,vh-reserve-16);
-        var left=state.left,top=state.top,w=state.w,h=state.h;
-        if(state.corner==='se'||state.corner==='ne')
-          w=ajClamp(state.w+dx,minW,vw-8-state.left);
-        if(state.corner==='sw'||state.corner==='nw'){
-          w=ajClamp(state.w-dx,minW,state.left+state.w-8);
-          left=state.left+state.w-w;
+        var anchor=state.anchor;
+        var west=state.corner==='nw'||state.corner==='sw';
+        var north=state.corner==='nw'||state.corner==='ne';
+        /* Left corners grow by dragging left, right corners by
+           dragging right, top corners by dragging up and bottom
+           corners by dragging down. */
+        var dw=west?-dx:dx;
+        var dh=north?-dy:dy;
+        var maxW,maxH,w,h;
+        if(state.dragged){
+          maxW=west?state.left+state.w-8:vw-8-state.left;
+          maxH=north?state.top+state.h-8
+            :vh-state.reserve-8-state.top;
+          maxW=Math.max(200,maxW);maxH=Math.max(240,maxH);
+          w=ajClamp(state.w+dw,Math.min(300,maxW),maxW);
+          h=ajClamp(state.h+dh,Math.min(380,maxH),maxH);
+          var left=west?state.left+state.w-w:state.left;
+          var top=north?state.top+state.h-h:state.top;
+          fabPrefs.pdx=left;fabPrefs.pdy=top;
+          panel.style.right='auto';panel.style.bottom='auto';
+          panel.style.left=left+'px';panel.style.top=top+'px';
+        }else{
+          /* Bottom right anchor fixed, so the panel grows upward
+             and leftward from the bottom, never from the top. */
+          maxW=Math.max(260,vw-anchor.right-8);
+          maxH=Math.max(300,vh-anchor.bottom-8);
+          w=ajClamp(state.w+dw,Math.min(300,maxW),maxW);
+          h=ajClamp(state.h+dh,Math.min(380,maxH),maxH);
+          panel.style.left='auto';panel.style.top='auto';
+          panel.style.right=anchor.right+'px';
+          panel.style.bottom=anchor.bottom+'px';
         }
-        if(state.corner==='se'||state.corner==='sw')
-          h=ajClamp(state.h+dy,minH,vh-reserve-state.top);
-        if(state.corner==='ne'||state.corner==='nw'){
-          h=ajClamp(state.h-dy,minH,state.top+state.h-8);
-          top=state.top+state.h-h;
-        }
-        panel.style.left=left+'px';panel.style.top=top+'px';
-        panel.style.right='auto';panel.style.bottom='auto';
         panel.style.width=w+'px';panel.style.height=h+'px';
       });
       function endPanelResize(e){
@@ -38165,12 +38284,118 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
         var r=panel.getBoundingClientRect();
         fabPrefs.pw=Math.round(r.width);
         fabPrefs.ph=Math.round(r.height);
+        if(state.dragged){
+          fabPrefs.pdx=Math.round(r.left);
+          fabPrefs.pdy=Math.round(r.top);
+        }
         saveFabPrefs();state=null;
       }
       handle.addEventListener('pointerup',endPanelResize);
       handle.addEventListener('pointercancel',endPanelResize);
     })(panelHandles[phI]);
   }
+  /* Drag the open panel anywhere by its header, touch or mouse.
+     Buttons and the model picker in the header still work as
+     normal. The panel is kept inside the screen, clear of the
+     bottom navigation, and the dragged position is saved for
+     this account until Reset position returns it to the bottom. */
+  var panelHead=panel.querySelector('.hcbot-head');
+  if(panelHead){
+    var panelDrag=null;
+    panelHead.addEventListener('pointerdown',function(e){
+      if(e.button&&e.button!==0)return;
+      if(e.target&&e.target.closest&&
+        e.target.closest('button,select,a,input,textarea'))return;
+      syncFabAccount();
+      var r=panel.getBoundingClientRect();
+      panelDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,
+        left:r.left,top:r.top,w:r.width,h:r.height,moved:false};
+      try{panelHead.setPointerCapture(e.pointerId);}catch(err){}
+    });
+    panelHead.addEventListener('pointermove',function(e){
+      if(!panelDrag||e.pointerId!==panelDrag.id)return;
+      var dx=e.clientX-panelDrag.startX;
+      var dy=e.clientY-panelDrag.startY;
+      if(!panelDrag.moved&&Math.hypot(dx,dy)<4)return;
+      panelDrag.moved=true;
+      e.preventDefault();
+      panel.classList.add('aj-dragging');
+      var left=ajClamp(panelDrag.left+dx,8,
+        Math.max(8,window.innerWidth-panelDrag.w-8));
+      var top=ajClamp(panelDrag.top+dy,8,
+        Math.max(8,window.innerHeight-ajBottomReserve()-panelDrag.h));
+      fabPrefs.pdx=left;fabPrefs.pdy=top;
+      panel.style.right='auto';panel.style.bottom='auto';
+      panel.style.left=left+'px';panel.style.top=top+'px';
+    });
+    function endPanelDrag(e){
+      if(!panelDrag||(e.pointerId!==undefined&&
+        e.pointerId!==panelDrag.id))return;
+      panel.classList.remove('aj-dragging');
+      if(panelDrag.moved)saveFabPrefs();
+      panelDrag=null;
+    }
+    panelHead.addEventListener('pointerup',endPanelDrag);
+    panelHead.addEventListener('pointercancel',endPanelDrag);
+  }
+  /* Wheel and touch scrolling belong to AJ while it is open.
+     Inside AJ, a scrollable area (messages, chat history, the
+     composer, a picker, code or a table) scrolls itself until
+     it reaches its end, and the scroll never chains through to
+     the handbook. Outside AJ, wheel and touch scrolling are
+     stopped so the handbook behind cannot move. Pinch zoom is
+     left alone. */
+  function ajCanScroll(target,dx,dy){
+    var el=target&&target.nodeType===1?target:null;
+    while(el&&el!==panel){
+      var cs=window.getComputedStyle(el);
+      if(dy&&el.scrollHeight>el.clientHeight+1&&
+         /(auto|scroll)/.test(cs.overflowY)){
+        if(dy>0&&el.scrollTop+el.clientHeight<el.scrollHeight-1)
+          return true;
+        if(dy<0&&el.scrollTop>1)return true;
+      }
+      if(dx&&el.scrollWidth>el.clientWidth+1&&
+         /(auto|scroll)/.test(cs.overflowX)){
+        if(dx>0&&el.scrollLeft+el.clientWidth<el.scrollWidth-1)
+          return true;
+        if(dx<0&&el.scrollLeft>1)return true;
+      }
+      el=el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener('wheel',function(e){
+    if(panel.hidden||!ajScrollLock||e.ctrlKey)return;
+    if(!panel.contains(e.target)){e.preventDefault();return;}
+    if(!ajCanScroll(e.target,e.deltaX,e.deltaY))e.preventDefault();
+  },{capture:true,passive:false});
+  document.addEventListener('touchstart',function(e){
+    if(panel.hidden||!ajScrollLock||e.touches.length!==1){
+      ajTouchPoint=null;return;
+    }
+    var t=e.touches[0];
+    ajTouchPoint={id:t.identifier,x:t.clientX,y:t.clientY};
+  },{capture:true,passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(panel.hidden||!ajScrollLock||e.touches.length!==1)return;
+    if(!panel.contains(e.target)){e.preventDefault();return;}
+    var t=e.touches[0];
+    if(!ajTouchPoint||ajTouchPoint.id!==t.identifier){
+      ajTouchPoint={id:t.identifier,x:t.clientX,y:t.clientY};
+      return;
+    }
+    var dx=ajTouchPoint.x-t.clientX;
+    var dy=ajTouchPoint.y-t.clientY;
+    ajTouchPoint.x=t.clientX;ajTouchPoint.y=t.clientY;
+    if(!ajCanScroll(e.target,dx,dy))e.preventDefault();
+  },{capture:true,passive:false});
+  document.addEventListener('touchend',function(){
+    ajTouchPoint=null;
+  },{capture:true,passive:true});
+  document.addEventListener('touchcancel',function(){
+    ajTouchPoint=null;
+  },{capture:true,passive:true});
   window.addEventListener('resize',function(){
     if(fabPrefs&&fabPrefs.fx!==null&&!fab.hidden)placeFabFraction();
     clampFab();hideFabMenu();
@@ -38774,8 +38999,8 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
   /* ---------- YouTube song and video suggestions ----------
      Like ChatGPT with real links: detect a song, music or video
      request, search for actual YouTube videos, and show five
-     numbered picks with title, artist, one line on why it fits,
-     a thumbnail and a clickable Watch on YouTube link. Only
+     numbered picks with title, artist, a generic pick label from
+     the request only, a thumbnail and a Watch on YouTube link. Only
      links returned by search are ever shown as video links.
      AJ never invents a video ID: if search cannot return direct
      videos, the picks are song names with a clearly labelled
@@ -38896,93 +39121,23 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
        thumb.indexOf('/vi/'+id+'/')===-1)
       thumb='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
     return {kind:'youtube',videoId:id,title:title,artist:artist,
-      url:String(src.url),thumbnail:thumb,why:'',searchLink:false};
+      url:String(src.url),thumbnail:thumb,pickLabel:'',searchLink:false};
   }
-  /* A why line must fit its own card. If it names a different
-     pick in the list (title or artist words that are not part of
-     this card), drop it and let the generic mood line take over. */
-  function ytWhyNamesOther(why,videos,idx){
-    var generic={official:1,video:1,audio:1,song:1,songs:1,music:1,
-      lyrics:1,lyric:1,full:1,feat:1,featuring:1,remix:1,cover:1,
-      nepali:1,hindi:1,english:1,new:1,latest:1,best:1,top:1,
-      romantic:1,love:1,channel:1,records:1,entertainment:1};
-    function tokens(text){
-      return norm(text).split(' ').filter(function(w){
-        return w.length>3&&!generic[w];
-      });
-    }
-    var own={};
-    tokens((videos[idx].title||'')+' '+(videos[idx].artist||''))
-      .forEach(function(w){own[w]=true;});
-    var whyWords={};
-    tokens(why).forEach(function(w){whyWords[w]=true;});
-    return videos.some(function(v,i){
-      if(i===idx)return false;
-      return tokens((v.title||'')+' '+(v.artist||'')).some(function(w){
-        return whyWords[w]&&!own[w];
-      });
-    });
-  }
-  function ytLocalWhy(videos,desc){
-    var label=desc.label?desc.label+' ':'';
-    var lines=desc.label?[
-      'A strong first pick for '+label+'listening, right on the mood you asked for.',
-      'Keeps the same '+label+'feel going without repeating the first pick.',
-      'A good one to leave playing when you want that '+label+'mood to settle in.',
-      'Adds a slightly different flavour while still fitting your request.',
-      'Rounds the list out nicely, and worth saving if you like the others.'
-    ]:[
-      'A strong starting pick from the top YouTube results for your request.',
-      'Another well liked option, good to play straight after the first.',
-      'A different flavour in the same mix, so the list does not feel flat.',
-      'Worth saving to a playlist if you enjoy the first few.',
-      'Rounds the list out nicely for a longer listen.'
-    ];
-    videos.forEach(function(v,i){if(!v.why)v.why=lines[i%lines.length];});
+  /* Generic pick label built only from the words in the request,
+     for example Romantic Nepali pick. It never names another song
+     or artist, so a card can never describe a different pick. */
+  function ytPickLabel(desc){
+    var words=((desc&&desc.words)||[]).slice(0,4);
+    if(!words.length)return 'YouTube pick';
+    var label=words.map(function(w){
+      return w.replace(/\b[a-z]/g,function(c){return c.toUpperCase();});
+    }).join(' ');
+    return label+' pick';
   }
   function ytStripUrls(text){
     return clean(String(text||'')
       .replace(/https?:\/\/\S+/gi,'')
       .replace(/\[[^\]]*\]\([^)]*\)/g,''));
-  }
-  /* AJ Smart writes the natural intro and the why lines from the
-     real titles search returned. It is never asked for links, so
-     it cannot invent one. Local lines cover any failure. */
-  function ytCloudLines(question,videos,desc){
-    var list=videos.map(function(v,i){
-      return (i+1)+'. '+v.title+(v.artist?' by '+v.artist:'');
-    }).join('\n');
-    var instruction='The user asked for song, music or video suggestions. Real YouTube videos were found by search and are listed below. '+
-      'Write a warm, natural reply in exactly this format and nothing else:\n'+
-      'INTRO: one or two friendly sentences introducing the picks'+
-      (desc.label?' for '+desc.label+' listening':'')+'.\n'+
-      'Then one line per video, numbered to match, each a single short sentence on why that pick fits the request. '+
-      'Base each line only on the title, artist and the request. Do not invent facts, years, lyrics or chart positions. '+
-      'In each numbered line, talk only about that numbered pick and the mood of the request. Never name, quote or describe any other song or artist in the line, and do not repeat a different pick title. '+
-      'Do not include any link, URL or video ID anywhere.\n'+
-      (desc.vague
-        ?'Then a final line starting FOLLOWUP: asking whether they want a particular mood or language next, with two or three examples.\n'
-        :'Do not add a follow up question.\n')+
-      '\nVideos found:\n'+list;
-    return cloudAnswer(question,instruction,{search:false,timeout:20000})
-      .then(function(cloud){
-        var intro='',whys={},followup='';
-        String(cloud.answer||'').split('\n').forEach(function(line){
-          var t=line.trim();
-          var im=t.match(/^INTRO:\s*(.+)$/i);
-          var fm=t.match(/^FOLLOWUP:\s*(.+)$/i);
-          var nm=t.match(/^(\d+)[.):]\s*(.+)$/);
-          if(im)intro=ytStripUrls(im[1]);
-          else if(fm)followup=ytStripUrls(fm[1]);
-          else if(nm)whys[Number(nm[1])]=ytStripUrls(nm[2]);
-        });
-        var got=Object.keys(whys).length;
-        if(!intro&&got<Math.min(3,videos.length))return null;
-        videos.forEach(function(v,i){
-          if(whys[i+1])v.why=whys[i+1].slice(0,220);
-        });
-        return {intro:intro,followup:desc.vague?followup:''};
-      }).catch(function(){return null;});
   }
   /* Search could not return direct videos: AJ Smart names five
      songs instead, and each one gets a clearly labelled YouTube
@@ -38992,45 +39147,41 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
       (desc.label?' ('+desc.label+')':'')+
       '. Name exactly '+count+' real, well known songs that fit. '+
       'Reply in exactly this format and nothing else:\n'+
-      'INTRO: one warm sentence introducing the picks.\n'+
-      'Then '+count+' numbered lines, each exactly: Title — Artist — one short sentence on why it fits.\n'+
-      'Do not include any link, URL or video ID anywhere. '+
+      count+' numbered lines, each exactly: Title — Artist\n'+
+      'Do not add descriptions, reasons, links, URLs or video IDs anywhere. '+
       'Only name songs you are confident really exist.';
     return cloudAnswer(question,instruction,{search:false,timeout:20000})
       .then(function(cloud){
-        var intro='',picks=[];
+        var picks=[];
         String(cloud.answer||'').split('\n').forEach(function(line){
           var t=line.trim();
-          var im=t.match(/^INTRO:\s*(.+)$/i);
-          if(im){intro=ytStripUrls(im[1]);return;}
           var nm=t.match(/^\d+[.):]\s*(.+)$/);
           if(!nm)return;
           var bits=nm[1].split(/\s+[—–-]\s+/);
           if(bits.length<2)return;
           var title=ytStripUrls(bits[0].replace(/\*\*/g,''));
           var artist=ytStripUrls(bits[1].replace(/\*\*/g,''));
-          var why=ytStripUrls(bits.slice(2).join(' - '));
-          if(title&&artist)picks.push({title:title,artist:artist,why:why});
+          if(title&&artist)picks.push({title:title,artist:artist});
         });
-        return picks.length?{intro:intro,picks:picks.slice(0,count)}:null;
+        return picks.length?{picks:picks.slice(0,count)}:null;
       }).catch(function(){return null;});
   }
-  function ytSearchCard(title,artist,why){
+  function ytSearchCard(title,artist){
     var query=clean((artist?artist+' ':'')+title);
-    return {kind:'youtube',title:title,artist:artist||'',why:why||'',
+    return {kind:'youtube',title:title,artist:artist||'',pickLabel:'',
       searchLink:true,thumbnail:'',
       url:'https://www.youtube.com/results?search_query='+
         encodeURIComponent(query)};
   }
   function ytPresent(question,videos,intro,followup,desc){
+    var label=ytPickLabel(desc);
     videos.forEach(function(v,i){
-      if(v.why&&ytWhyNamesOther(v.why,videos,i))v.why='';
+      delete v.why;
+      v.pickLabel=label;v.rank=i+1;
     });
-    ytLocalWhy(videos,desc);
-    videos.forEach(function(v,i){v.rank=i+1;});
     var lines=videos.map(function(v,i){
       return (i+1)+'. **'+v.title+'**'+(v.artist?' — '+v.artist:'')+
-        '\n'+v.why;
+        '\n'+v.pickLabel;
     });
     var text=(intro||'Here are five picks for you:')+'\n\n'+lines.join('\n\n');
     if(followup)text+='\n\n'+followup;
@@ -39057,15 +39208,12 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
     return searchStep(0).then(function(){
       videos=videos.slice(0,5);
       if(videos.length>=5){
-        return ytCloudLines(question,videos,desc).then(function(lines){
-          var intro=(lines&&lines.intro)||
-            ('Here are five '+(desc.label?desc.label+' ':'')+
-             'picks on YouTube for you. Tap any card to watch:');
-          var followup=(lines&&lines.followup)||(desc.vague
-            ?'Want me to narrow it down by mood or language next, for example calm Nepali songs, Hindi romantic songs, or upbeat English pop?'
-            :'');
-          return ytPresent(question,videos,intro,followup,desc);
-        });
+        var intro='Here are five '+(desc.label?desc.label+' ':'')+
+          'picks on YouTube for you. Tap any card to watch:';
+        var followup=desc.vague
+          ?'Want me to narrow it down by mood or language next, for example calm Nepali songs, Hindi romantic songs, or upbeat English pop?'
+          :'';
+        return ytPresent(question,videos,intro,followup,desc);
       }
       /* Fewer than five direct videos came back. Keep every real
          link found, then top the list up to five with named songs
@@ -39078,7 +39226,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
         picks.forEach(function(pick){
           if(videos.length<5&&!have[norm(pick.title)]){
             have[norm(pick.title)]=true;
-            videos.push(ytSearchCard(pick.title,pick.artist,pick.why));
+            videos.push(ytSearchCard(pick.title,pick.artist));
           }
         });
         if(videos.length<5){
@@ -39087,16 +39235,14 @@ html[data-theme-mode="dark"] .hcbot-confirm-error{background:#3a1512;color:#fecd
           ['official video','best songs','top hits','playlist','latest songs']
             .forEach(function(extra){
               if(videos.length<5)
-                videos.push(ytSearchCard(core+' \u2014 '+extra,'',
-                  'Opens a YouTube search so you can pick the version you like.'));
+                videos.push(ytSearchCard(core+' \u2014 '+extra,''));
             });
         }
         var intro;
         if(videos.some(function(v){return !v.searchLink;})){
           intro='Here are five picks for you. The cards marked Watch on YouTube open the video directly, and any marked Search on YouTube open a YouTube search for that song:';
         }else{
-          intro=((named&&named.intro)?named.intro+' ':'')+
-            'I could not pull direct video links just now, so each pick below has a YouTube search link instead. Tap one and the top result should be the song:';
+          intro='I could not pull direct video links just now, so each pick below has a YouTube search link instead. Tap one and the top result should be the song:';
         }
         var followup=desc.vague
           ?'Tell me a mood or language, for example calm Nepali songs or Hindi romantic songs, and I will make the next list more personal.'
@@ -39238,7 +39384,7 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     var m=clean(err&&err.message||err||'');
     botSay(fallback+(m&&m.length<160?' ('+m+')':'')+' Check your connection and try again.');
   }
-  function ajConfirm(title,summary,confirmLabel,danger,run){
+  function ajConfirm(title,summary,confirmLabel,danger,run,preview){
     ajCancelPending();
     var bubble=addRow('bot');
     var card=document.createElement('div');
@@ -39261,6 +39407,45 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
       note.className='hcbot-confirm-extra';
       note.textContent=extra.join('\n');
       card.appendChild(note);
+    }
+    /* Structured preview, listed in full before the plan and the
+       Confirm button. Survey creation uses this so every question
+       and its type is visible before anything is saved. */
+    var previewItems=(preview&&preview.items)||[];
+    if(previewItems.length){
+      var previewBox=document.createElement('div');
+      previewBox.className='hcbot-confirm-preview';
+      var previewHead=document.createElement('h5');
+      previewHead.textContent=preview.heading||
+        ('Preview ('+previewItems.length+')');
+      previewBox.appendChild(previewHead);
+      var previewList=document.createElement('ol');
+      previewList.className='hcbot-confirm-questions';
+      previewItems.forEach(function(item){
+        var li=document.createElement('li');
+        var qtext=document.createElement('span');
+        qtext.textContent=clean(item.text);
+        li.appendChild(qtext);
+        if(clean(item.typeLabel)){
+          var qtype=document.createElement('span');
+          qtype.className='hcbot-confirm-qtype';
+          qtype.textContent=clean(item.typeLabel)+
+            (item.required===true?' \u00b7 Required':
+             item.required===false?' \u00b7 Optional':'');
+          li.appendChild(qtype);
+        }
+        previewList.appendChild(li);
+      });
+      previewBox.appendChild(previewList);
+      card.appendChild(previewBox);
+    }
+    var fullSummary=String(summary||'');
+    if(previewItems.length){
+      fullSummary+='\n\n'+(preview.heading||'Preview')+':\n'+
+        previewItems.map(function(item,i){
+          return (i+1)+'. '+clean(item.text)+
+            (clean(item.typeLabel)?' ('+clean(item.typeLabel)+')':'');
+        }).join('\n');
     }
     var plan=document.createElement('ol');
     plan.className='hcbot-plan';
@@ -39287,8 +39472,8 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     errorBox.className='hcbot-confirm-error';errorBox.hidden=true;
     card.appendChild(errorBox);
     bubble.appendChild(card);
-    addMsgTools(bubble,title+'\n\n'+summary,true,null,{noFileTools:true});
-    recordMessage('bot',title+'\n\n'+summary+'\n\nTap Confirm to go ahead, or Cancel and nothing changes.');
+    addMsgTools(bubble,title+'\n\n'+fullSummary,true,null,{noFileTools:true});
+    recordMessage('bot',title+'\n\n'+fullSummary+'\n\nTap Confirm to go ahead, or Cancel and nothing changes.');
     var wrap=document.createElement('div');
     wrap.className='hcbot-actions';
     var ok=document.createElement('button');
@@ -39336,7 +39521,12 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     });
     wrap.appendChild(ok);wrap.appendChild(no);
     card.appendChild(wrap);
-    scrollLog();
+    if(previewItems.length){
+      /* Show the preview from its first question, not the bottom
+         of the card, so the full list is read before Confirm. */
+      log.scrollTop+=bubble.getBoundingClientRect().top-
+        log.getBoundingClientRect().top-8;
+    }else scrollLog();
   }
   function ajAsk(prompt,handler){
     ajCancelPending();
@@ -41456,15 +41646,13 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
     var plan=ajSurveyPlan(question,q);
     var audienceLabel=plan.audience==='bcs'?'BCS students':
       (plan.audience==='social_work'?'Social Work students':'All students');
-    var questionList=plan.questions.map(function(item,i){
-      return (i+1)+'. '+item.text+' ('+
-        (item.type==='rating'?'rating':item.type==='yesno'?'yes or no':'text')+')';
-    }).join('\n');
+    var typeLabels={rating:'Rating',yesno:'Yes or no',choice:'Choice',
+      long:'Text answer',short:'Short answer'};
     ajConfirm('Create survey: '+plan.title,
       'Target: Performance Survey, '+audienceLabel+'\n'+
       'Current: survey not created yet\n'+
       'New: '+(plan.status==='published'?'Published and open':'Draft')+
-      ', responses anonymous\n\n'+plan.description+'\n\nQuestions:\n'+questionList,
+      ', responses anonymous\n\n'+plan.description,
       'Create survey',false,function(){
         var me=ajUser();
         return ajClient().from('surveys').insert({
@@ -41509,7 +41697,12 @@ function ajProgramLabel(v){return v==='bcs'?'BCS':(v==='admin'?'Admin':'Social W
               ]);
             });
         });
-      });
+      },{heading:'Questions ('+plan.questions.length+')',
+        items:plan.questions.map(function(item){
+          return {text:item.text,
+            typeLabel:typeLabels[item.type]||'Text answer',
+            required:item.required};
+        })});
     return Promise.resolve();
   }
   function ajInviteCommand(question,q){
