@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.44">
+<meta name="hc-build" content="20261218.45">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -4540,7 +4540,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <form id="codeForm" hidden novalidate>
           <div class="auth-field">
             <label for="codeInput">Email code</label>
-            <input id="codeInput" class="code-input" name="code" type="text" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" required>
+            <input id="codeInput" class="code-input" name="code" type="text" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="" required>
             <p class="auth-hint">Enter the 6 digit code from your email. Check your spam folder if you cannot see it.</p>
           </div>
           <p class="auth-msg" id="codeMsg" aria-live="polite"></p>
@@ -4727,8 +4727,8 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
   <div class="avatar-card content-edit-card" role="dialog" aria-modal="true" aria-labelledby="customSectionTitle">
     <h2 id="customSectionTitle">Edit section</h2>
     <p>Update this heading, who can see it and where it sits in the menu.</p>
-    <label class="hc-edit-field"><span>Section title</span><input id="csTitle" type="text" maxlength="60" placeholder="e.g. Community Services Hub"></label>
-    <label class="hc-edit-field"><span>Description (shown under the title)</span><textarea id="csDescription" rows="3" maxlength="300" placeholder="e.g. Guides, links and videos for community services placement."></textarea></label>
+    <label class="hc-edit-field"><span>Section title</span><input id="csTitle" type="text" maxlength="60" placeholder=""></label>
+    <label class="hc-edit-field"><span>Description (shown under the title)</span><textarea id="csDescription" rows="3" maxlength="300" placeholder=""></textarea></label>
     <div class="hc-edit-field"><span>Icon</span><div class="cs-icon-grid" id="csIconGrid" role="group" aria-label="Section icon"></div></div>
     <div class="hc-form-row">
       <label class="hc-edit-field"><span>Who can see it</span><select id="csProgram">
@@ -4767,9 +4767,9 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <option value="hidden">Hidden from students</option>
       </select></label>
     </div>
-    <label class="hc-edit-field"><span>Title</span><input id="ciTitle" type="text" maxlength="120" placeholder="e.g. NDIS Code of Conduct"></label>
-    <label class="hc-edit-field"><span id="ciBodyLabel">Text</span><textarea id="ciBody" rows="6" maxlength="2000" placeholder="Write the text students will read. Leave a blank line between paragraphs."></textarea></label>
-    <label class="hc-edit-field" id="ciUrlField" hidden><span>Link URL</span><input id="ciUrl" type="url" inputmode="url" placeholder="e.g. https://www.ndis.gov.au"></label>
+    <label class="hc-edit-field"><span>Title</span><input id="ciTitle" type="text" maxlength="120" placeholder=""></label>
+    <label class="hc-edit-field"><span id="ciBodyLabel">Text</span><textarea id="ciBody" rows="6" maxlength="2000" placeholder=""></textarea></label>
+    <label class="hc-edit-field" id="ciUrlField" hidden><span>Link URL</span><input id="ciUrl" type="url" inputmode="url" placeholder=""></label>
     <label class="hc-edit-field"><span>Order (1 is first in this section)</span><input id="ciOrder" type="number" min="1" max="99" step="1" inputmode="numeric"></label>
     <p class="avatar-msg" id="customItemMsg" aria-live="polite"></p>
     <div class="avatar-footer">
@@ -4789,7 +4789,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     </div>
   </div>
 </div>
-<div class="topbar"><button type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">☰ Menu</button><strong style="letter-spacing:.06em;line-height:1.35;font-size:.95rem;color:var(--purple)">HOLISTIC CIRCLE <span style="color:#e07a2f;font-size:1.15em;vertical-align:-.05em;text-shadow:0 0 8px rgba(224,122,47,.55)">○</span> <span style="color:#b3541e">STUDENT HANDBOOK</span></strong><span class="hc-theme-wrap"><button type="button" class="hc-theme-btn" id="hcThemeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg><span>Theme</span></button><span class="hc-theme-menu" id="hcThemeMenu" role="menu" aria-label="Theme colour" hidden><button type="button" role="menuitemradio" aria-checked="true" data-hc-theme="light"><span class="hc-theme-swatch light" aria-hidden="true"></span><span class="hc-theme-name">Light<small>As it is now</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="dark"><span class="hc-theme-swatch dark" aria-hidden="true"></span><span class="hc-theme-name">Dark<small>Easy on the eyes</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="purple"><span class="hc-theme-swatch purple" aria-hidden="true"></span><span class="hc-theme-name">Purple<small>Rich violet</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="blue"><span class="hc-theme-swatch blue" aria-hidden="true"></span><span class="hc-theme-name">Blue<small>Calm blue</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="green"><span class="hc-theme-swatch green" aria-hidden="true"></span><span class="hc-theme-name">Green<small>Fresh green</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="pink"><span class="hc-theme-swatch pink" aria-hidden="true"></span><span class="hc-theme-name">Pink<small>Soft pink</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="orange"><span class="hc-theme-swatch orange" aria-hidden="true"></span><span class="hc-theme-name">Orange<small>Warm orange</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="black"><span class="hc-theme-swatch black" aria-hidden="true"></span><span class="hc-theme-name">Black<small>True black</small></span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button></span></span><button type="button" class="top-search" id="topSearchBtn" aria-label="Search handbook" title="Search handbook (Ctrl K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/></svg></button></div>
+<div class="topbar"><button type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">☰ Menu</button><strong style="letter-spacing:.06em;line-height:1.35;font-size:.95rem;color:var(--purple)">HOLISTIC CIRCLE <span style="color:#e07a2f;font-size:1.15em;vertical-align:-.05em;text-shadow:0 0 8px rgba(224,122,47,.55)">○</span> <span style="color:#b3541e">STUDENT HANDBOOK</span></strong><span class="hc-theme-wrap"><button type="button" class="hc-theme-btn" id="hcThemeBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg><span>Theme</span></button><span class="hc-theme-menu" id="hcThemeMenu" role="menu" aria-label="Theme colour" hidden><button type="button" role="menuitemradio" aria-checked="true" data-hc-theme="light"><span class="hc-theme-swatch light" aria-hidden="true"></span><span class="hc-theme-name">Light</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="dark"><span class="hc-theme-swatch dark" aria-hidden="true"></span><span class="hc-theme-name">Dark</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="purple"><span class="hc-theme-swatch purple" aria-hidden="true"></span><span class="hc-theme-name">Purple</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="blue"><span class="hc-theme-swatch blue" aria-hidden="true"></span><span class="hc-theme-name">Blue</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="green"><span class="hc-theme-swatch green" aria-hidden="true"></span><span class="hc-theme-name">Green</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="pink"><span class="hc-theme-swatch pink" aria-hidden="true"></span><span class="hc-theme-name">Pink</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="orange"><span class="hc-theme-swatch orange" aria-hidden="true"></span><span class="hc-theme-name">Orange</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button><button type="button" role="menuitemradio" aria-checked="false" data-hc-theme="black"><span class="hc-theme-swatch black" aria-hidden="true"></span><span class="hc-theme-name">Black</span><span class="hc-theme-check" aria-hidden="true">&#10003;</span></button></span></span><button type="button" class="top-search" id="topSearchBtn" aria-label="Search handbook" title="Search handbook (Ctrl K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/></svg></button></div>
 <div class="layout">
 <!-- ===== Sidebar navigation: clicking a tab shows only that section ===== -->
 <aside class="sidebar" id="sidebar">
@@ -4929,7 +4929,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
           <button type="button" class="msg-comp-btn stroke" id="msgFileBtn" aria-label="Send a document or file" title="Document or file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/></svg></button>
           <button type="button" class="msg-comp-btn stroke" id="msgStickerBtn" aria-label="Send a sticker" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v9l-6 7H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M21 14h-5a1 1 0 0 0-1 1v6"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/><path d="M8.5 13.5a4.5 4.5 0 0 0 7 0"/></svg></button>
           <div class="msg-input-wrap">
-            <textarea class="msg-input" id="msgInput" name="message" rows="1" maxlength="1000" placeholder="Message" autocomplete="off" aria-describedby="msgCount" disabled></textarea>
+            <textarea class="msg-input" id="msgInput" name="message" rows="1" maxlength="1000" placeholder="" autocomplete="off" aria-describedby="msgCount" disabled></textarea>
             <button type="button" class="msg-emoji-btn" id="msgEmojiBtn" aria-label="Add an emoji" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r=".7" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r=".7" fill="currentColor" stroke="none"/><path d="M8 14.5a5 5 0 0 0 8 0"/></svg></button>
           </div>
           <button type="button" class="msg-like-btn" id="msgLikeBtn" aria-label="Send a thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg></button>
@@ -4997,11 +4997,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       </div>
       <div class="sv-field">
         <label for="svTitle">Survey title</label>
-        <input type="text" id="svTitle" maxlength="120" placeholder="e.g. My placement performance feedback" autocomplete="off">
+        <input type="text" id="svTitle" maxlength="120" placeholder="" autocomplete="off">
       </div>
       <div class="sv-field">
         <label for="svDesc">Description</label>
-        <textarea id="svDesc" rows="3" maxlength="600" placeholder="Tell students what this survey is about and how their answers will help."></textarea>
+        <textarea id="svDesc" rows="3" maxlength="600" placeholder=""></textarea>
       </div>
       <div class="sv-field-grid">
         <div class="sv-field">
@@ -5067,104 +5067,104 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
 <section class="portal-section" id="section-journey">
   <div class="sec-head sec-head-plain"><div class="sec-head-txt"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 16l2 2 4-4"/></svg></span><h2>Social Work Tasks</h2></div></div>
   <div hidden aria-hidden="true"><button type="button" id="certBtn" disabled></button><p id="certProgress"></p><div><i id="certBar"></i></div></div>
-  <div id="weekGrid" class="grid"><button type="button" class="week-card theme-locked" data-week="0"><strong>Week 1</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="0">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="1"><strong>Week 2</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="1">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="2"><strong>Week 3</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="2">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="3"><strong>Week 4</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="3">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="4"><strong>Week 5</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="4">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="5"><strong>Week 6</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="5">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="6"><strong>Week 7</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="6">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="7"><strong>Week 8</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="7">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="8"><strong>Week 9</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="8">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="9"><strong>Week 10</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="9">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="10"><strong>Week 11</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="10">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="11"><strong>Week 12</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="11">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="12"><strong>Week 13</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="12">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="week-card theme-locked" data-week="13"><strong>Week 14</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="lock-note">Locked. Admin will unlock this week for you.</span><span class="week-prog" data-week-prog="13">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+  <div id="weekGrid" class="grid"><button type="button" class="week-card theme-locked" data-week="0"><strong>Week 1</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="0">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="1"><strong>Week 2</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="1">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="2"><strong>Week 3</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="2">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="3"><strong>Week 4</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="3">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="4"><strong>Week 5</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="4">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="5"><strong>Week 6</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="5">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="6"><strong>Week 7</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="6">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="7"><strong>Week 8</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="7">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="8"><strong>Week 9</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="8">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="9"><strong>Week 10</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="9">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="10"><strong>Week 11</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="10">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="11"><strong>Week 12</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="11">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="12"><strong>Week 13</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="12">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="week-card theme-locked" data-week="13"><strong>Week 14</strong><span class="week-state" aria-hidden="true">🔒 Locked</span><span class="week-theme" aria-hidden="true">Week theme hidden until Admin unlocks this week</span><span class="week-prog" data-week-prog="13">0 of 5 days done</span><span class="week-track" aria-hidden="true"><i></i></span></button>
 </div>
   <article class="week-detail jlocked" id="week-0" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-0" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 1: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-0"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-0"></div>
     </article>
 <article class="week-detail jlocked" id="week-1" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-1" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 2: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-1"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-1"></div>
     </article>
 <article class="week-detail jlocked" id="week-2" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-2" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 3: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-2"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-2"></div>
     </article>
 <article class="week-detail jlocked" id="week-3" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-3" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 4: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-3"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-3"></div>
     </article>
 <article class="week-detail jlocked" id="week-4" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-4" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 5: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-4"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-4"></div>
     </article>
 <article class="week-detail jlocked" id="week-5" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-5" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 6: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-5"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-5"></div>
     </article>
 <article class="week-detail jlocked" id="week-6" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-6" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 7: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-6"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-6"></div>
     </article>
 <article class="week-detail jlocked" id="week-7" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-7" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 8: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-7"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-7"></div>
     </article>
 <article class="week-detail jlocked" id="week-8" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-8" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 9: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-8"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-8"></div>
     </article>
 <article class="week-detail jlocked" id="week-9" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-9" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 10: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-9"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-9"></div>
     </article>
 <article class="week-detail jlocked" id="week-10" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-10" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 11: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-10"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-10"></div>
     </article>
 <article class="week-detail jlocked" id="week-11" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-11" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 12: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-11"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-11"></div>
     </article>
 <article class="week-detail jlocked" id="week-12" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-12" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 13: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-12"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-12"></div>
     </article>
 <article class="week-detail jlocked" id="week-13" hidden>
       <button type="button" class="btn ghost" data-back-weeks>← Back to all weeks</button>
       <div class="lock-notice card" data-lock-notice="sw-13" style="margin:12px 0"><p><strong>🔒 Locked. Admin will unlock this week for you.</strong></p><p>You do not need a code. When Admin unlocks this week, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Week 14: <span class="week-heading-theme">Locked</span></h3>
-      <div class="hc-locked-body" data-locked-body="sw-13"><p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p></div>
+      <div class="hc-locked-body" data-locked-body="sw-13"></div>
       <div class="admin-finish admin-only"><button type="button" class="btn orange" id="adminFinishBtn">Finish</button></div>
     </article>
 
@@ -5206,75 +5206,75 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
     <li>Your writing and submitted tasks save to your account. Your account is linked to one phone only, so if you get a new phone, ask Admin to reset your device before you log in on it. Your chosen attendance days save to your account and on this device.</li></ul></div>
 
   <div class="week-grid-head" id="bcsGridHead"><div><h3 id="bcsGridTitle">Your 10 learning modules</h3></div><button type="button" class="bcs-add-module-btn admin-only" id="bcsAddModuleBtn">+ Add module</button></div>
-  <div id="bcsModuleGrid"><button type="button" class="bcs-module-card theme-locked" data-bcs-module="0"><strong>Module 1</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="0">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="1"><strong>Module 2</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="1">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="2"><strong>Module 3</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="2">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="3"><strong>Module 4</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="3">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="4"><strong>Module 5</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="4">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="5"><strong>Module 6</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="5">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="6"><strong>Module 7</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="6">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="7"><strong>Module 8</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="7">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="8"><strong>Module 9</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="8">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
-<button type="button" class="bcs-module-card theme-locked" data-bcs-module="9"><strong>Module 10</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="lock-note">Locked. Admin will unlock this module for you.</span><span class="bcs-module-prog" data-bcs-module-prog="9">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button></div>
+  <div id="bcsModuleGrid"><button type="button" class="bcs-module-card theme-locked" data-bcs-module="0"><strong>Module 1</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="0">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="1"><strong>Module 2</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="1">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="2"><strong>Module 3</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="2">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="3"><strong>Module 4</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="3">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="4"><strong>Module 5</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="4">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="5"><strong>Module 6</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="5">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="6"><strong>Module 7</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="6">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="7"><strong>Module 8</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="7">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="8"><strong>Module 9</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="8">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button>
+<button type="button" class="bcs-module-card theme-locked" data-bcs-module="9"><strong>Module 10</strong><span class="bcs-module-state" aria-hidden="true">🔒 Locked</span><span class="bcs-module-theme" aria-hidden="true">Module theme hidden until Admin unlocks this module</span><span class="bcs-module-prog" data-bcs-module-prog="9">0 of 3 tasks done</span><span class="bcs-module-track" aria-hidden="true"><i></i></span></button></div>
   <article class="bcs-module-detail blurred" id="bcs-module-0" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-0"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 1: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-0"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-0"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-1" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-1"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 2: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-1"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-1"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-2" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-2"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 3: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-2"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-2"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-3" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-3"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 4: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-3"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-3"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-4" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-4"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 5: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-4"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-4"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-5" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-5"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 6: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-5"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-5"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-6" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-6"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 7: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-6"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-6"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-7" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-7"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 8: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-7"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-7"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-8" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-8"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 9: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-8"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-8"></div>
     </article>
 <article class="bcs-module-detail blurred" id="bcs-module-9" hidden>
       <button type="button" class="btn ghost" data-bcs-back>← Back to all modules</button>
       <div class="lock-notice card" data-lock-notice="bcs-9"><p><strong>🔒 Locked. Admin will unlock this module for you.</strong></p><p>You do not need a code. When Admin unlocks this module, it opens automatically next time you enter the handbook. If Admin has just unlocked it, refresh the page and tap your program card again.</p></div>
       <h3>Module 10: <span class="bcs-heading-theme">Locked</span></h3>
-      <div class="bcs-detail-body" data-locked-body="bcs-9"><p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p></div>
+      <div class="bcs-detail-body" data-locked-body="bcs-9"></div>
       <div class="admin-finish admin-only"><button type="button" class="btn orange" id="bcsAdminFinishBtn">Finish</button></div>
     </article>
 
@@ -5305,9 +5305,9 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <option value="videos">Videos and Resources</option>
     </select></div>
     <div class="ri-field"><label for="riCategory">Category</label><select id="riCategory" required></select></div>
-    <div class="ri-field wide"><label for="riTitle">Title</label><input id="riTitle" type="text" maxlength="120" required placeholder="Title students will see"></div>
-    <div class="ri-field wide"><label for="riDescription">Description</label><textarea id="riDescription" maxlength="500" placeholder="What is this, and how will it help on placement?"></textarea></div>
-    <div class="ri-field wide"><label for="riUrl">Link URL</label><input id="riUrl" type="url" inputmode="url" required placeholder="e.g. https://www.ndis.gov.au"></div>
+    <div class="ri-field wide"><label for="riTitle">Title</label><input id="riTitle" type="text" maxlength="120" required placeholder=""></div>
+    <div class="ri-field wide"><label for="riDescription">Description</label><textarea id="riDescription" maxlength="500" placeholder=""></textarea></div>
+    <div class="ri-field wide"><label for="riUrl">Link URL</label><input id="riUrl" type="url" inputmode="url" required placeholder=""></div>
     <div class="ri-field"><label for="riType">Type</label><select id="riType" required>
       <option value="resource">Resource</option>
       <option value="training">Training</option>
@@ -5584,7 +5584,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
   <div class="panel voice-panel">
     <form id="voiceForm">
       <label for="voiceText">Your comment</label>
-      <textarea id="voiceText" rows="4" maxlength="500" placeholder="Share your experience, question or suggestion" disabled></textarea>
+      <textarea id="voiceText" rows="4" maxlength="500" placeholder="" disabled></textarea>
       <div class="voice-form-row">
         <span class="voice-count" id="voiceCount">0 / 500</span>
         <button type="submit" class="btn" id="voicePost" disabled>Post comment</button>
@@ -5682,8 +5682,8 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <h3 id="galEditTitle">Edit photo</h3>
       
       <img class="gal-edit-preview" id="galEditPreview" alt="">
-      <div class="gal-field"><label for="galEditName">Photo title</label><input type="text" id="galEditName" maxlength="120" autocomplete="off" placeholder="e.g. Team day by the lake"></div>
-      <div class="gal-field"><label for="galEditAbout">About this photo</label><textarea id="galEditAbout" maxlength="1000" placeholder="Write something about this photo: where it was taken, who is in it, and what was happening."></textarea></div>
+      <div class="gal-field"><label for="galEditName">Photo title</label><input type="text" id="galEditName" maxlength="120" autocomplete="off" placeholder=""></div>
+      <div class="gal-field"><label for="galEditAbout">About this photo</label><textarea id="galEditAbout" maxlength="1000" placeholder=""></textarea></div>
       <p class="gal-modal-msg" id="galEditMsg" aria-live="polite"></p>
       <div class="gal-modal-actions">
         <button type="button" class="gal-btn ghost" id="galEditCancel">Cancel</button>
@@ -8111,7 +8111,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var ht=detail.querySelector('.week-heading-theme');if(ht)ht.textContent='Locked';
         var box=detail.querySelector('.lock-notice');if(box)box.style.display='';
         var body=detail.querySelector('[data-locked-body]');
-        if(body)body.innerHTML='<p class="muted">Locked. Admin will unlock this week for you. The full week will appear here once Admin has unlocked it.</p>';
+        if(body)body.innerHTML='';
       }
     }else{
       var mcard=document.querySelector('.bcs-module-card[data-bcs-module="'+n+'"]');
@@ -8122,7 +8122,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var mht=mdetail.querySelector('.bcs-heading-theme');if(mht)mht.textContent='Locked';
         var mbox=mdetail.querySelector('.lock-notice');if(mbox)mbox.style.display='';
         var mbody=mdetail.querySelector('[data-locked-body]');
-        if(mbody)mbody.innerHTML='<p class="muted">Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.</p>';
+        if(mbody)mbody.innerHTML='';
       }
     }
   }
@@ -12942,13 +12942,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var msgMediaDownload=$('msgMediaDownload');
   var msgMediaPrev=$('msgMediaPrev'),msgMediaNext=$('msgMediaNext');
   var msgThreadHead=$('msgThreadHead'),msgThreadIdBtn=$('msgThreadIdBtn');
-  var msgThreadMenu=$('msgThreadMenu'),msgCallNote=$('msgCallNote');
-  var msgCallBtn=$('msgCallBtn'),msgVideoBtn=$('msgVideoBtn');
+  var msgThreadMenu=$('msgThreadMenu');
   var msgMinBtn=$('msgMinBtn'),msgCloseBtn=$('msgCloseBtn');
   var msgMicBtn=$('msgMicBtn'),msgPhotoBtn=$('msgPhotoBtn');
   var msgStickerBtn=$('msgStickerBtn'),msgGifBtn=$('msgGifBtn');
   var msgGifInput=$('msgGifInput'),msgLikeBtn=$('msgLikeBtn');
-  var msgEmojiMode='emoji',msgCallNoteTimer=null;
+  var msgEmojiMode='emoji';
   var msgPendingFiles=[],msgUploadXhr=null,msgUploadCancelled=false;
   var msgSignedCache={},msgReactions={},msgReactionLoaded={};
   var annSeen={},annSeenLoaded=false,annSeenMarked={},annSeenTimer=null;
@@ -16151,9 +16150,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(msgShell)msgShell.classList.remove('show-thread');
     paintConvList();
   });
-  /* Messenger header: name menu, calls coming soon, minimise, close.
-     Phone and video never pretend to call: they say calls are
-     coming soon and point to the voice note button. */
+  /* Messenger header: name menu, minimise, close. */
   function closeThreadMenu(){
     if(msgThreadMenu)msgThreadMenu.hidden=true;
     if(msgThreadIdBtn)msgThreadIdBtn.setAttribute('aria-expanded','false');
@@ -16180,29 +16177,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   });
   if(msgSearchBtn)msgSearchBtn.addEventListener('click',closeThreadMenu);
   if(msgInfoBtn)msgInfoBtn.addEventListener('click',closeThreadMenu);
-  function showCallNote(kind){
-    if(!msgCallNote)return;
-    msgCallNote.innerHTML='';
-    msgCallNote.appendChild(makeEl('strong','',
-      kind+' calls are coming soon'));
-    msgCallNote.appendChild(makeEl('span','',
-      'Calls are not live in the handbook yet. Send a voice note with the microphone button, or keep chatting here.'));
-    msgCallNote.hidden=false;
-    if(msgCallNoteTimer)clearTimeout(msgCallNoteTimer);
-    msgCallNoteTimer=setTimeout(function(){msgCallNote.hidden=true;},5000);
-  }
-  if(msgCallBtn)msgCallBtn.addEventListener('click',function(){showCallNote('Voice');});
-  if(msgVideoBtn)msgVideoBtn.addEventListener('click',function(){showCallNote('Video');});
   if(msgMinBtn)msgMinBtn.addEventListener('click',function(e){
     e.stopPropagation();
     closeThreadMenu();
-    if(msgCallNote)msgCallNote.hidden=true;
     if(msgShell)msgShell.classList.toggle('thread-minimised');
   });
   if(msgCloseBtn)msgCloseBtn.addEventListener('click',function(e){
     e.stopPropagation();
     closeThreadMenu();
-    if(msgCallNote)msgCallNote.hidden=true;
     if(msgShell){
       msgShell.classList.remove('thread-minimised');
       msgShell.classList.remove('show-thread');
@@ -17548,7 +17530,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var textInput=document.createElement('input');
       textInput.type='text';textInput.id='svQText'+index;
       textInput.maxLength=240;textInput.value=q.text;
-      textInput.placeholder=q.type==='rating'?'e.g. How would you rate my communication?':'Type your question';
+      textInput.placeholder='';
       textInput.setAttribute('data-sv-qtext',String(index));
       textInput.autocomplete='off';
       textField.appendChild(textLabel);textField.appendChild(textInput);
@@ -17577,7 +17559,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       descInput.rows=2;descInput.maxLength=400;
       descInput.value=q.description||'';
       descInput.placeholder=q.type==='rating'
-        ?'e.g. Consider eye contact, posture, gestures, facial expressions and confidence.'
+        ?'Consider eye contact, posture, gestures, facial expressions and confidence.'
         :'Add guidance to help students answer this question.';
       descInput.setAttribute('data-sv-qdesc',String(index));
       descField.appendChild(descLabel);descField.appendChild(descInput);
@@ -19755,14 +19737,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var box=makeEl('div','qz-editor');
     box.appendChild(makeEl('h3','',qzEditor.id?'Edit quiz':'Create quiz'));
     box.appendChild(qzField('Quiz title',
-      qzTextInput('qzEdTitle',qzEditor.title,'e.g. Workplace Safety Basics')));
+      qzTextInput('qzEdTitle',qzEditor.title,'')));
     var desc=document.createElement('textarea');
     desc.id='qzEdDesc';desc.rows=3;desc.value=qzEditor.description||'';
     desc.placeholder='Tell students what this quiz covers. Locked students do not see this description.';
     box.appendChild(qzField('Description',desc));
     var grid=makeEl('div','qz-field-grid');
     grid.appendChild(qzField('Category',
-      qzTextInput('qzEdCategory',qzEditor.category,'e.g. Child Safety')));
+      qzTextInput('qzEdCategory',qzEditor.category,'')));
     var program=document.createElement('select');
     program.id='qzEdProgram';
     [['all','All students'],['social_work','Social Work students'],
@@ -19774,7 +19756,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     grid.appendChild(qzField('Who can see this quiz',program));
     grid.appendChild(qzField('Slug (web name, leave blank to create from title)',
-      qzTextInput('qzEdSlug',qzEditor.slug,'e.g. workplace-safety-basics')));
+      qzTextInput('qzEdSlug',qzEditor.slug,'')));
     var sort=document.createElement('input');
     sort.type='number';sort.id='qzEdSort';sort.value=String(qzEditor.sort_order||0);
     grid.appendChild(qzField('Order in list',sort));
@@ -20439,10 +20421,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return qzField(labelText,control);
     };
     var title=document.createElement('input');
-    title.type='text';title.placeholder='e.g. Supporting a young person leaving care';
+    title.type='text';title.placeholder='';
     form.appendChild(field('Title',title,'title'));
     var category=document.createElement('input');
-    category.type='text';category.placeholder='e.g. Housing and Homelessness';
+    category.type='text';category.placeholder='';
     form.appendChild(field('Category',category,'category'));
     var scenario=document.createElement('textarea');
     scenario.rows=4;
@@ -20453,7 +20435,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(type==='role_play'){
       var roles=document.createElement('textarea');
       roles.rows=4;
-      roles.placeholder='One role per line, e.g. The participant, who wants a say in their supports';
+      roles.placeholder='';
       form.appendChild(field('Roles (one per line)',roles,'roles'));
       var task=document.createElement('textarea');
       task.rows=4;
@@ -23190,7 +23172,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     var empty=$('accountsSheetEmpty');
     if(empty){
-      empty.textContent=allProfiles.length?'No accounts match your search.':'No accounts yet. Create a student or Admin account above.';
+      empty.textContent=allProfiles.length?'No accounts match your search.':'No accounts yet. Invite students above, or create an Admin account.';
       empty.hidden=rows.length!==0;
     }
     var wrap=$('accountsTableWrap');
@@ -25296,7 +25278,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       card.appendChild(theme);
       var lockNote=document.createElement('span');
       lockNote.className='lock-note';
-      lockNote.textContent='Locked. Admin will unlock this module for you.';
+      lockNote.textContent='';
       card.appendChild(lockNote);
       if(mod.hidden&&admin){
         var hb=document.createElement('span');
@@ -25425,7 +25407,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }else if(!open){
         var lockedP=document.createElement('p');
         lockedP.className='muted';
-        lockedP.textContent='Locked. Admin will unlock this module for you. The full module will appear here once Admin has unlocked it.';
+        lockedP.textContent='';
         body.appendChild(lockedP);
       }
       detail.appendChild(body);
@@ -26402,7 +26384,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       var titleInput=document.createElement('input');
       titleInput.type='text';titleInput.id='galPendingTitle'+index;
       titleInput.maxLength=120;titleInput.value=item.title;
-      titleInput.placeholder='e.g. Team day by the lake';
+      titleInput.placeholder='';
       titleInput.addEventListener('input',function(){item.title=titleInput.value;});
       titleField.appendChild(titleLabel);titleField.appendChild(titleInput);
       fields.appendChild(titleField);
@@ -27662,8 +27644,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       ?'Write the text students will read. Leave a blank line between paragraphs.'
       :'What is this, and how will it help on placement?';
     if(ciUrlInput)ciUrlInput.placeholder=type==='video'
-      ?'e.g. https://www.youtube.com/watch?v=...'
-      :'e.g. https://www.ndis.gov.au';
+      ?'https://www.youtube.com/watch?v='
+      :'';
   }
   function csOpenItemForm(sectionId,item){
     if(!csIsAdmin()||!ciModal)return;
@@ -35324,7 +35306,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       '<input type="date" id="tsFormDate" required value="'+
         esc(editEntry?editEntry.date:today)+'"></div>'+
       '<div class="ts-field"><label for="tsFormNote">Note</label>'+
-      '<input type="text" id="tsFormNote" placeholder="Optional" value="'+
+      '<input type="text" id="tsFormNote" placeholder="" value="'+
         esc(editEntry?editEntry.note:'')+'"></div>'+
       '<div class="ts-field"><label for="tsFormIn">Entry time</label>'+
       '<input type="time" id="tsFormIn" required value="'+
@@ -35804,7 +35786,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       '<form id="tsLocForm" autocomplete="off">'+
       '<div class="ts-loc-row"><div class="ts-field"><label for="tsLocSearch">Search location</label>'+
       '<div class="ts-loc-search">'+
-      '<input type="search" id="tsLocSearch" placeholder="Start typing an Australian address, e.g. 14 Mason Street Dandenong" '+
+      '<input type="search" id="tsLocSearch" placeholder="Start typing an Australian address" '+
       'role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tsLocSuggest" autocomplete="off">'+
       '<div class="ts-loc-suggest" id="tsLocSuggest" role="listbox" aria-label="Location suggestions" hidden></div>'+
       '</div></div>'+
@@ -36965,6 +36947,15 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
 .hcbot-attach{transition:transform .18s ease,background .18s ease}
 .hcpro-chip-ext{flex:0 0 auto;background:var(--purple);color:#fff;border-radius:8px;padding:7px 8px;font-size:.68rem;font-weight:900;letter-spacing:.04em}
 @media(max-width:760px){.hcbot-attachsheet{left:10px;bottom:88px;width:calc(100% - 20px)}}
+/* AJ avatar: purple gradient circle, AJ initials, gold spark */
+.aj-avatar{position:relative;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#a855f7,var(--purple2) 55%,var(--purple));color:#fff;font-weight:900;letter-spacing:.02em;line-height:1;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 4px 12px rgba(87,21,122,.35)}
+.aj-avatar-spark{position:absolute;top:-3px;right:-3px;width:38%;height:38%;fill:#ffc000;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 1px 2px rgba(61,10,92,.45));pointer-events:none}
+.aj-avatar--fab{width:32px;height:32px;font-size:.8rem}
+.aj-avatar--head{width:36px;height:36px;font-size:.86rem}
+.aj-avatar--msg{width:34px;height:34px;font-size:.76rem;margin-top:1px}
+.aj-avatar--hero{width:68px;height:68px;font-size:1.5rem;margin:0 auto 16px}
+.aj-avatar--hero .aj-avatar-spark{top:-5px;right:-5px}
+
 @media(prefers-reduced-motion:reduce){.hcbot-attachsheet{animation:none}.hcbot-attach{transition:none}}
 @media(max-width:760px){
   .hcbot-confirm-rows div{grid-template-columns:72px 1fr}
@@ -36980,7 +36971,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
 }
 </style>
 <button type="button" class="hcbot-fab" id="hcBotFab" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
-  <span class="hcbot-fab-aj" aria-hidden="true">AJ</span>
+  <span class="aj-avatar aj-avatar--fab" aria-hidden="true">AJ<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
   <span>Ask AJ</span>
 </button>
 <section class="hcbot-panel" id="hcBotPanel" role="dialog" aria-modal="false" aria-labelledby="hcBotTitle" hidden>
@@ -37013,7 +37004,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         <span class="hcbot-burger" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
       <span class="hcbot-pill">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+        <span class="aj-avatar aj-avatar--head" aria-hidden="true">AJ<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
         <h2 id="hcBotTitle">AJ</h2>
         <label class="hcbot-sr" for="hcProModel" style="position:absolute;left:-9999px">AJ model</label>
         <select id="hcProModel" aria-label="AJ model">
@@ -37337,8 +37328,8 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     row.className='hcbot-row '+kind;
     if(kind==='bot'){
       var av=document.createElement('span');
-      av.className='hcbot-msg-avatar';av.setAttribute('aria-hidden','true');
-      av.textContent='AJ';row.appendChild(av);
+      av.className='aj-avatar aj-avatar--msg';av.setAttribute('aria-hidden','true');
+      av.innerHTML='AJ'+AJ_SPARK_SVG;row.appendChild(av);
     }
     var bubble=document.createElement('div');
     bubble.className='hcbot-bubble';
@@ -37549,6 +37540,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       quick.appendChild(btn);
     });
   }
+  var AJ_SPARK_SVG='<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
   function showHero(){
     if(log.querySelector('.hcbot-hero'))return;
     var hour=new Date().getHours();
@@ -37557,6 +37549,11 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
     var name=profile?clean(profile.full_name).split(' ')[0]:'';
     var hero=document.createElement('div');
     hero.className='hcbot-hero';
+    var heroAv=document.createElement('span');
+    heroAv.className='aj-avatar aj-avatar--hero';
+    heroAv.setAttribute('aria-hidden','true');
+    heroAv.innerHTML='AJ'+AJ_SPARK_SVG;
+    hero.appendChild(heroAv);
     var h=document.createElement('h3');
     h.textContent=part+(name?', '+name:'')+'.';
     var sub=document.createElement('p');
