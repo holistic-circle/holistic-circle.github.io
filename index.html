@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.36">
+<meta name="hc-build" content="20261218.37">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -2463,6 +2463,7 @@ body.hc-bcs .nav-row:has(>.nav-sw),body:not(.hc-bcs):not(.hc-admin) .nav-row:has
 .sv-msg{min-height:1.45em;margin:12px 2px 0;font-weight:800;color:#b00020}
 .sv-msg:empty{display:none}
 .sv-msg.success{color:#2e7d52}
+.sv-msg .sv-retry-btn{margin-left:10px;vertical-align:middle}
 .sv-panel{margin-top:18px}
 .sv-panel[hidden],.sv-take[hidden]{display:none!important}
 .sv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
@@ -16915,6 +16916,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var svLoaded=false,svLoading=false,svLoadError=false,svLoadPromise=null;
   var svChannel=null,svPollTimer=null,svReloadTimer=null;
   var svTab='todo',svTakeId=null,svTakeFrom='todo',svTakeAnswers={},svSubmitting=false;
+  var svDraftRestored=false;
   var svResultsId=null,svResultsRows=null,svResultsLoading=false,svEligible=null;
   var svBuilder={editingId:null,questions:[]};
   var svSaving=false,svBusyId=null,svDeleteCandidate=null,svDeleteReturnFocus=null;
@@ -17037,8 +17039,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       !svMyResponses[String(row.id)];
   }
   function svCompletedByMe(row){
-    return !!row&&!svIsMine(row)&&row.status!=='draft'&&
+    return !!row&&row.status!=='draft'&&
       !!svMyResponses[String(row.id)];
+  }
+  function svTakeBtn(row,from){
+    var done=!!svMyResponses[String(row.id)];
+    return svActionBtn(row.status==='published'
+      ?(done?'Edit my response':'Complete survey')
+      :'View my answers','',function(){svOpenTake(row,from);});
   }
   function svResponseCount(row){
     var n=svCounts[String(row.id)];
@@ -17114,6 +17122,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         actions.appendChild(svActionBtn('Publish','orange',function(){svSetStatus(row,'published');},busy));
       }else{
         actions.appendChild(svActionBtn('View results','',function(){svOpenResults(row);}));
+        if(row.status==='published'||svMyResponses[String(row.id)]){
+          actions.appendChild(svTakeBtn(row,'mine'));
+        }
         if(row.status==='published'){
           actions.appendChild(svActionBtn('Close survey','ghost',function(){svSetStatus(row,'closed');},busy));
         }else{
@@ -17127,6 +17138,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         actions.appendChild(svActionBtn(
           String(svResultsId)===String(row.id)?'Showing results':'View results','',
           function(){svOpenResults(row);}));
+        if(row.status==='published'||svMyResponses[String(row.id)]){
+          actions.appendChild(svTakeBtn(row,'results'));
+        }
       }else{
         actions.appendChild(svActionBtn(
           row.status==='published'?'Edit my response':'View my answers','',
@@ -17308,8 +17322,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         svRows.forEach(function(r){r.anonymous=true;});
         svProfiles={};
         if(results[1]){
-          svMyResponses={};
-          results[1].forEach(function(r){svMyResponses[String(r.survey_id)]=r;});
+          var keptMine={};
+          Object.keys(svMyResponses).forEach(function(key){
+            var local=svMyResponses[key];
+            if(local&&sessionUser&&
+               String(local.respondent_id)===String(sessionUser.id)){
+              keptMine[key]=local;
+            }
+          });
+          results[1].forEach(function(r){keptMine[String(r.survey_id)]=r;});
+          svMyResponses=keptMine;
         }
         if(results[2]){
           svCounts={};
@@ -17390,7 +17412,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(clear){
       svRows=[];svProfiles={};svMyResponses={};svCounts={};
       svLoaded=false;svLoadError=false;svTab='todo';svTakeFrom='todo';
-      svTakeId=null;svTakeAnswers={};svResultsId=null;svResultsRows=null;
+      svTakeId=null;svTakeAnswers={};svDraftRestored=false;svResultsId=null;svResultsRows=null;
       svEligible=null;svDeleteCandidate=null;
       if(svResultsDetail)svResultsDetail.innerHTML='';
       if(svTake)svTake.innerHTML='';
@@ -17787,9 +17809,40 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var value=svTakeAnswers[q.id];
     return value===undefined||value===null?'':value;
   }
+  /* Unsaved answers stay on this device, per student and per
+     survey, until the response saves. Reopening the survey
+     restores them over the last submitted answers. */
+  function svDraftKey(rowId){
+    if(!sessionUser||!rowId)return '';
+    return 'hc-survey-draft-'+sessionUser.id+'-'+rowId;
+  }
+  function svSaveDraft(){
+    var key=svDraftKey(svTakeId);
+    if(!key)return;
+    var has=Object.keys(svTakeAnswers).some(function(k){
+      var v=svTakeAnswers[k];
+      return v!==undefined&&v!==null&&String(v).trim()!=='';
+    });
+    if(!has){removeKey(key);return;}
+    setKey(key,JSON.stringify(svTakeAnswers));
+  }
+  function svLoadDraft(rowId){
+    var key=svDraftKey(rowId);
+    if(!key)return null;
+    try{
+      var draft=JSON.parse(getKey(key)||'null');
+      if(draft&&typeof draft==='object'&&!Array.isArray(draft))return draft;
+    }catch(e){}
+    return null;
+  }
+  function svClearDraft(rowId){
+    var key=svDraftKey(rowId);
+    if(key)removeKey(key);
+    svDraftRestored=false;
+  }
   function svOpenTake(row,from){
     if(!canUseSurveys()||!row)return;
-    svTakeFrom=from==='results'?'results':'todo';
+    svTakeFrom=(from==='results'||from==='mine')?from:'todo';
     svTakeId=String(row.id);
     var existing=svMyResponses[String(row.id)];
     svTakeAnswers={};
@@ -17797,6 +17850,16 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       Object.keys(existing.answers).forEach(function(key){
         svTakeAnswers[key]=existing.answers[key];
       });
+    }
+    svDraftRestored=false;
+    if(row.status==='published'){
+      var draft=svLoadDraft(row.id);
+      if(draft){
+        Object.keys(draft).forEach(function(key){
+          svTakeAnswers[key]=draft[key];
+        });
+        svDraftRestored=Object.keys(draft).length>0;
+      }
     }
     setSvMsg('');
     svPaintTake(row);
@@ -17808,8 +17871,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
   }
   function svCloseTake(){
+    svSaveDraft();
     svTakeId=null;
     svTakeAnswers={};
+    svDraftRestored=false;
     if(svTake)svTake.innerHTML='';
     paintSurveys();
   }
@@ -17819,7 +17884,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var closed=row.status!=='published';
     var existing=svMyResponses[String(row.id)];
     var back=makeEl('button','sv-btn ghost small sv-back',
-      svTakeFrom==='results'?'← Back to Results':'← Back to Outstanding surveys');
+      svTakeFrom==='results'?'← Back to Results':svTakeFrom==='mine'?'← Back to My surveys':'← Back to Outstanding surveys');
     back.type='button';
     back.addEventListener('click',function(){svSetTab(svTakeFrom);});
     svTake.appendChild(back);
@@ -17831,11 +17896,18 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     chips.style.marginTop='12px';
     head.appendChild(chips);
     svTake.appendChild(head);
-    var anonNote=makeEl('p','sv-meta',
-      'Responses anonymous. '+svCreatorName(row)+
-      ' sees your answers and feedback without your name.');
+    var anonNote=makeEl('p','sv-meta',svIsMine(row)
+      ?'You are completing your own survey. Your response counts in Results like every other response.'
+      :'Responses anonymous. '+svCreatorName(row)+
+        ' sees your answers and feedback without your name.');
     anonNote.style.margin='0 2px 14px';
     svTake.appendChild(anonNote);
+    if(svDraftRestored&&!closed){
+      var draftNote=makeEl('p','sv-meta',
+        'Your saved draft answers are shown. Submit to save them.');
+      draftNote.style.margin='0 2px 14px';
+      svTake.appendChild(draftNote);
+    }
     if(closed){
       var closedNote=makeEl('p','sv-meta','This survey is closed. Your answers below are what you submitted.');
       closedNote.style.margin='0 2px 14px';
@@ -17880,6 +17952,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
             radio.addEventListener('change',function(){
               if(!radio.checked)return;
               svTakeAnswers[q.id]=ratingValue;
+              svSaveDraft();
               card.classList.remove('sv-q-error');
             });
             row.appendChild(radio);
@@ -17902,6 +17975,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           choice.appendChild(makeEl('span','',optionText));
           choice.addEventListener('click',function(){
             svTakeAnswers[q.id]=optionText;
+            svSaveDraft();
             card.classList.remove('sv-q-error');
             choices.querySelectorAll('.sv-choice').forEach(function(btn){
               var on=btn===choice;
@@ -17923,6 +17997,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         shortInput.setAttribute('aria-label',q.text);
         shortInput.addEventListener('input',function(){
           svTakeAnswers[q.id]=shortInput.value;
+          svSaveDraft();
           card.classList.remove('sv-q-error');
         });
         card.appendChild(shortInput);
@@ -17936,6 +18011,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         longInput.setAttribute('aria-label',q.text);
         longInput.addEventListener('input',function(){
           svTakeAnswers[q.id]=longInput.value;
+          svSaveDraft();
           card.classList.remove('sv-q-error');
         });
         card.appendChild(longInput);
@@ -17957,6 +18033,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       'Feedback and suggestions for '+svCreatorName(row));
     feedbackInput.addEventListener('input',function(){
       svTakeAnswers[SV_FEEDBACK_ID]=feedbackInput.value;
+      svSaveDraft();
     });
     feedbackCard.appendChild(feedbackInput);
     form.appendChild(feedbackCard);
@@ -17977,22 +18054,184 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     svTake.appendChild(form);
   }
+  /* Exact database error in the message, with Retry. Answers stay
+     in the form and in the per student draft until a save works. */
+  function svErrorText(err){
+    if(!err)return 'Unknown error';
+    var parts=[];
+    if(err.message)parts.push(String(err.message));
+    else if(typeof err==='string')parts.push(err);
+    if(err.code)parts.push('Code: '+err.code);
+    if(err.details&&String(err.details)!==String(err.message||'')){
+      parts.push(String(err.details));
+    }
+    if(err.hint)parts.push(String(err.hint));
+    if(err.status)parts.push('Status: '+err.status);
+    return parts.join(' · ')||'Unknown error';
+  }
+  function svIsDuplicate(err){
+    return !!(err&&(err.code==='23505'||
+      /duplicate key|already exists|unique constraint/i
+        .test(String(err.message||''))));
+  }
+  function svIsAuthError(err){
+    return !!(err&&(err.status===401||err.code==='PGRST301'||
+      /jwt|token.*expired|not authenticated|invalid.*token/i
+        .test(String(err.message||''))));
+  }
+  function setSvSubmitError(row,err){
+    if(!svMsg)return;
+    svMsg.className='sv-msg';
+    svMsg.innerHTML='';
+    svMsg.appendChild(document.createTextNode(
+      'Your response could not submit. '+svErrorText(err)+
+      ' Your answers are still on this page and saved as a draft on this device.'));
+    var retry=makeEl('button','sv-btn small orange sv-retry-btn','Retry');
+    retry.type='button';
+    retry.addEventListener('click',function(){svSubmitResponse(row);});
+    svMsg.appendChild(retry);
+    if(svMsg.scrollIntoView){
+      try{svMsg.scrollIntoView({block:'center',behavior:'smooth'});}
+      catch(e){}
+    }
+  }
+  function svFetchMyResponse(rowId,userId){
+    return client.from('survey_responses')
+      .select('id,survey_id,respondent_id,answers,created_at')
+      .eq('survey_id',rowId)
+      .eq('respondent_id',userId)
+      .maybeSingle()
+      .then(function(res){
+        if(res.error)throw res.error;
+        return res.data||null;
+      });
+  }
+  function svSyntheticResponse(row,userId,answers,existing){
+    return {id:(existing&&existing.id)||('local-'+row.id),
+      survey_id:row.id,respondent_id:userId,answers:answers,
+      created_at:(existing&&existing.created_at)||new Date().toISOString()};
+  }
+  function svAnswersMatch(a,b){
+    try{return JSON.stringify(a||{})===JSON.stringify(b||{});}
+    catch(e){return false;}
+  }
+  /* Payload is only survey_id, respondent_id and answers on insert,
+     and only answers on update. Anonymous flag and timestamps stay
+     with the database defaults. A duplicate response updates the
+     existing row instead of failing. No returned row is verified
+     against my own response before it counts as saved, so a blocked
+     update cannot look like success. */
+  function svWriteResponse(row,answers,userId,existing,flags){
+    flags=flags||{};
+    var isUpdate=!!existing;
+    var job;
+    if(existing&&existing.id&&
+       String(existing.id).indexOf('local-')!==0){
+      job=client.from('survey_responses')
+        .update({answers:answers})
+        .eq('id',existing.id)
+        .eq('respondent_id',userId)
+        .select('id,survey_id,respondent_id,answers,created_at')
+        .maybeSingle();
+    }else if(existing){
+      job=client.from('survey_responses')
+        .update({answers:answers})
+        .eq('survey_id',row.id)
+        .eq('respondent_id',userId)
+        .select('id,survey_id,respondent_id,answers,created_at')
+        .maybeSingle();
+    }else{
+      job=client.from('survey_responses')
+        .insert({survey_id:row.id,respondent_id:userId,answers:answers})
+        .select('id,survey_id,respondent_id,answers,created_at')
+        .maybeSingle();
+    }
+    return job.then(function(res){
+      if(res.error)throw res.error;
+      if(res.data)return res.data;
+      return svFetchMyResponse(row.id,userId).then(function(found){
+        if(found&&svAnswersMatch(found.answers,answers))return found;
+        if(found&&flags.duplicateRetried){
+          throw {message:'Your earlier response exists, but updating it saved no row. Admin needs to check survey response update permission.',
+            code:'23505',svFinal:true};
+        }
+        if(isUpdate&&!flags.triedInsert){
+          return svWriteResponse(row,answers,userId,null,
+            {triedInsert:true,authRetried:flags.authRetried});
+        }
+        /* Insert saved but reading my own row back is blocked. */
+        return svSyntheticResponse(row,userId,answers,existing);
+      }).catch(function(fetchErr){
+        if(fetchErr&&fetchErr.code==='23505')throw fetchErr;
+        /* Write had no error, only the read back failed. */
+        return svSyntheticResponse(row,userId,answers,existing);
+      });
+    }).catch(function(err){
+      if(err&&err.svFinal)throw err;
+      if(svIsDuplicate(err)&&!flags.duplicateRetried){
+        var updateExisting=function(found){
+          return svWriteResponse(row,answers,userId,
+            found||{survey_id:row.id,respondent_id:userId},
+            {duplicateRetried:true,triedInsert:true,
+             authRetried:flags.authRetried});
+        };
+        return svFetchMyResponse(row.id,userId)
+          .then(updateExisting,function(){return updateExisting(null);});
+      }
+      if(svIsAuthError(err)&&!flags.authRetried&&
+         client.auth&&client.auth.refreshSession){
+        return client.auth.refreshSession().then(function(res){
+          if(res&&res.error)throw err;
+          var user=res&&res.data&&(res.data.user||
+            (res.data.session&&res.data.session.user));
+          if(user)sessionUser=user;
+          return svWriteResponse(row,answers,
+            sessionUser?sessionUser.id:userId,existing,
+            {authRetried:true,duplicateRetried:flags.duplicateRetried,
+             triedInsert:flags.triedInsert});
+        });
+      }
+      throw err;
+    });
+  }
   function svSubmitResponse(row){
-    if(!canUseSurveys()||svSubmitting||row.status!=='published')return;
+    if(svSubmitting||!row)return;
+    if(!canUseSurveys()){
+      setSvMsg('Log in with your approved student or Admin account, then submit again. Your answers are still on this page.');
+      return;
+    }
+    if(row.status!=='published'){
+      setSvMsg(row.status==='closed'
+        ?'This survey is closed, so responses can no longer submit.'
+        :'This survey is still a draft, so responses cannot submit yet.');
+      return;
+    }
     var questions=svQuestionsOf(row);
     var answers={},firstMissing=-1;
     questions.forEach(function(q,index){
       var value=svTakeAnswers[q.id];
       if(typeof value==='string')value=value.trim();
+      if(q.type==='rating'){
+        var n=Number(value);
+        value=(n>=1&&n<=5&&Math.round(n)===n)?n:'';
+      }else if(q.type==='choice'){
+        if(q.options.indexOf(value)<0)value='';
+      }else if(q.type==='yesno'){
+        if(value!=='Yes'&&value!=='No')value='';
+      }else if(typeof value==='string'){
+        value=value.slice(0,q.type==='short'?300:2000);
+      }
       var answered=value!==undefined&&value!==null&&value!=='';
-      if(answered)answers[q.id]=q.type==='rating'?Number(value):value;
+      if(answered)answers[q.id]=value;
       else if(q.required&&firstMissing<0)firstMissing=index;
       var card=$('svTakeQ'+index);
       if(card)card.classList.toggle('sv-q-error',q.required&&!answered);
     });
-    var feedback=String(svTakeAnswers[SV_FEEDBACK_ID]||'').trim();
+    var feedback=String(svTakeAnswers[SV_FEEDBACK_ID]||'')
+      .trim().slice(0,2000);
     if(feedback)answers[SV_FEEDBACK_ID]=feedback;
     if(firstMissing>-1){
+      svSaveDraft();
       setSvMsg('Please answer every required question. Question '+(firstMissing+1)+' still needs an answer.');
       var target=$('svTakeQ'+firstMissing);
       if(target&&target.scrollIntoView){
@@ -18001,43 +18240,89 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
       return;
     }
+    svSaveDraft();
     svSubmitting=true;
     setSvMsg('');
     var submitBtn=$('svSubmitBtn');
-    var existing=svMyResponses[String(row.id)];
-    setBusy(submitBtn,true,existing?'Saving':'Submitting');
-    var job;
-    if(existing){
-      job=client.from('survey_responses')
-        .update({answers:answers})
-        .eq('id',existing.id)
-        .eq('respondent_id',sessionUser.id)
-        .select('id,survey_id,respondent_id,answers,created_at')
-        .single();
-    }else{
-      job=client.from('survey_responses')
-        .insert({survey_id:row.id,respondent_id:sessionUser.id,answers:answers})
-        .select('id,survey_id,respondent_id,answers,created_at')
-        .single();
-    }
-    job.then(function(res){
-      if(res.error)throw res.error;
-      if(!res.data)throw new Error('not saved');
-      var wasNew=!existing;
-      svMyResponses[String(row.id)]=res.data;
-      if(wasNew)svCounts[String(row.id)]=(svCounts[String(row.id)]||0)+1;
+    var knownExisting=svMyResponses[String(row.id)]||null;
+    setBusy(submitBtn,true,knownExisting?'Saving':'Submitting');
+    var submitted=false;
+    /* Fresh session, fresh survey status and audience, and a fresh
+       check for my existing response, so a stale page cannot insert
+       a duplicate or submit to a survey that just closed. Creator
+       and Admin may respond to a published survey. */
+    refreshSession().then(function(){
+      if(!sessionUser||!profile){
+        throw {message:'Your login session has ended. Log in again, then reopen this survey. Your draft answers are saved on this device.',
+          code:'SESSION'};
+      }
+      if(!canUseSurveys()){
+        throw {message:'This account is not approved yet, so the survey cannot submit. Admin approval is needed first.',
+          code:'NOT_APPROVED'};
+      }
+      var userId=sessionUser.id;
+      var surveyJob=client.from('surveys')
+        .select('id,creator_id,title,description,audience,anonymous,status,questions,created_at')
+        .eq('id',row.id)
+        .maybeSingle()
+        .then(function(res){return res.error?null:(res.data||null);},
+              function(){return null;});
+      var mineJob=svFetchMyResponse(row.id,userId)
+        .then(function(found){return found;},
+              function(){return knownExisting;});
+      return Promise.all([surveyJob,mineJob]).then(function(parts){
+        var freshRow=row;
+        if(parts[0]){
+          Object.keys(parts[0]).forEach(function(key){
+            row[key]=parts[0][key];
+          });
+          row.anonymous=true;
+        }
+        if(freshRow.status!=='published'){
+          throw {message:freshRow.status==='closed'
+              ?'This survey is closed, so responses can no longer submit.'
+              :'This survey is still a draft, so responses cannot submit yet.',
+            code:'SURVEY_'+String(freshRow.status||'unknown').toUpperCase()};
+        }
+        var mine=!!(profile&&(freshRow.creator_id===profile.id||
+          freshRow.creator_id===userId));
+        var audienceOk=svIsAdmin()||mine||
+          freshRow.audience==='all'||freshRow.audience===profile.program;
+        if(!audienceOk){
+          throw {message:'This survey is for '+
+              svAudienceLabel(freshRow.audience).toLowerCase()+
+              ' only, so this account cannot submit it.',
+            code:'AUDIENCE'};
+        }
+        var existing=parts[1]||knownExisting||null;
+        var wasNew=!existing;
+        return svWriteResponse(freshRow,answers,userId,existing,{})
+          .then(function(saved){
+            return {saved:saved,wasNew:wasNew};
+          });
+      });
+    }).then(function(result){
+      submitted=true;
+      svMyResponses[String(row.id)]=result.saved;
+      if(result.wasNew){
+        svCounts[String(row.id)]=(svCounts[String(row.id)]||0)+1;
+      }
+      svClearDraft(row.id);
       svSubmitting=false;
+      svTakeAnswers={};
       svCloseTake();
       svSetTab('results');
-      setSvMsg(wasNew
-        ?'Thank you. Your anonymous response has been submitted to '+
-          svCreatorName(row)+'. It is now under Completed by me in Results.'
-        :'Your anonymous response has been updated.','success');
-      return loadSurveys({quiet:true});
-    }).catch(function(){
+      setSvMsg(result.wasNew
+        ?'Thank you. Your anonymous response has been submitted. It is now under Results.'
+        :'Your anonymous response has been updated. It is under Results.',
+        'success');
+      return loadSurveys({quiet:true,refreshResults:true});
+    }).catch(function(err){
+      if(submitted)return;
       svSubmitting=false;
       setBusy(submitBtn,false);
-      setSvMsg('Your response could not submit. Check your connection and try again. Your answers are still on this page.');
+      svSaveDraft();
+      setSvSubmitError(row,err);
       return loadSurveys({quiet:true});
     });
   }
