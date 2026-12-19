@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.33">
+<meta name="hc-build" content="20261218.34">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -2088,7 +2088,7 @@ html[data-theme="black"] :where(.stu-search,.stu-refresh,.stu-chip,.stu-list,.st
 .account-tab[aria-selected="true"]{background:linear-gradient(135deg,var(--purple2),var(--purple));color:#fff;border-color:var(--purple);box-shadow:0 10px 24px color-mix(in srgb,var(--purple) 25%,transparent)}
 .account-tab[aria-selected="true"] small{color:var(--hc-tint-line)}
 .account-panel[hidden]{display:none!important}
-.bulk-emails{width:100%;box-sizing:border-box;min-height:190px;padding:14px 18px;border:2px solid var(--hc-tint-line);border-radius:16px;font:inherit;font-size:16px;line-height:1.55;color:#292929;background:#fff;-webkit-text-fill-color:#292929;resize:vertical}
+.bulk-emails{width:100%;box-sizing:border-box;height:56px;min-height:56px;max-height:168px;overflow-y:auto;padding:13px 18px;border:2px solid var(--hc-tint-line);border-radius:16px;font:inherit;font-size:16px;line-height:1.55;color:#292929;background:#fff;-webkit-text-fill-color:#292929;resize:none}
 .bulk-emails:focus{border-color:var(--purple2);box-shadow:0 0 0 4px color-mix(in srgb,var(--purple2) 16%,transparent);outline:none}
 .bulk-count{margin:10px 0 0;font-weight:850;color:var(--purple);line-height:1.5}
 .bulk-count.over{color:#b00020}
@@ -4503,7 +4503,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <button type="button" class="entry-back" id="authBackBtn"><span aria-hidden="true">←</span> Back to entry choices</button>
         <div class="entry-icon" id="authIcon" aria-hidden="true"></div>
         <h2 class="entry-heading" id="authTitle">Set your password</h2>
-        <p class="entry-lead" id="authLead">Welcome to Holistic Circle. Choose your own password for your account. At least 10 characters. Only you will know this password.</p>
+        <p class="entry-lead" id="authLead"></p>
         <form id="loginForm" autocomplete="off" novalidate>
           <div class="auth-field">
             <label for="loginEmail" id="loginIdLabel">Username</label>
@@ -4569,12 +4569,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
             </div>
           </div>
           <div class="auth-field">
-            <label for="resetPassword">New password</label>
+            <label for="resetPassword">Password</label>
             <div class="auth-pass-wrap">
               <input id="resetPassword" name="newPassword" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" minlength="10" required>
               <button type="button" class="entry-toggle" data-toggle-pass="resetPassword" aria-pressed="false" aria-label="Show password">Show</button>
             </div>
-            <p class="auth-hint">At least 10 characters</p>
           </div>
           <div class="auth-field">
             <label for="resetPasswordConfirm">Confirm password</label>
@@ -4582,7 +4581,6 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
               <input id="resetPasswordConfirm" name="confirmPassword" type="password" autocomplete="new-password" autocapitalize="none" spellcheck="false" minlength="10" required>
               <button type="button" class="entry-toggle" data-toggle-pass="resetPasswordConfirm" aria-pressed="false" aria-label="Show password">Show</button>
             </div>
-            <p class="auth-hint">At least 10 characters</p>
           </div>
           <p class="auth-msg" id="resetMsg" aria-live="polite"></p>
           <button type="submit" class="entry-btn" id="resetBtn">Set my password <span aria-hidden="true">→</span></button>
@@ -4593,7 +4591,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="auth-panel approval-panel" id="approvalPanel" hidden>
         <div class="entry-icon" id="approvalIcon" aria-hidden="true"></div>
         <h2 class="entry-heading" id="approvalTitle">Waiting for Admin approval</h2>
-        <p class="entry-lead" id="approvalLead">Account created. Waiting for Admin approval.</p>
+        <p class="entry-lead" id="approvalLead"></p>
         <dl class="approval-details" id="approvalDetails"></dl>
         <p class="auth-msg" id="approvalMsg" aria-live="polite"></p>
         <button type="button" class="entry-btn" id="approvalCheckBtn">Check approval status <span aria-hidden="true">→</span></button>
@@ -6490,12 +6488,11 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
   <div class="account-panel" id="panelInviteStudents" role="tabpanel" aria-labelledby="tabInviteStudents">
   <div class="create-student-card">
     <h3>Invite students</h3>
-    <p>Enter student email only, one or many. Each student gets their own link and adds their full name, chooses Social Work Student or BCS Student, adds their university and chooses their own password. Their profile updates when they save. Maximum 30 at a time.</p>
     <form id="inviteStudentsForm" novalidate>
       <div class="auth-field">
         <label for="inviteEmails">Student email</label>
-        <textarea class="bulk-emails" id="inviteEmails" name="inviteEmails" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" rows="6" aria-describedby="inviteEmailsHint inviteCount"></textarea>
-        <p class="auth-hint" id="inviteEmailsHint">Paste one student email, or multiple emails one per line or separated with commas. Any normal email format and domain is accepted. Duplicates are removed automatically.</p>
+        <textarea class="bulk-emails" id="inviteEmails" name="inviteEmails" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email" rows="1" aria-describedby="inviteEmailsHint inviteCount"></textarea>
+        <p class="auth-hint" id="inviteEmailsHint">Maximum 30 at a time</p>
         <p class="bulk-count" id="inviteCount" aria-live="polite">No emails yet.</p>
         <div class="bulk-invalid" id="inviteInvalid" hidden></div>
       </div>
@@ -10948,8 +10945,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       ?'Admin has not approved this account, so the handbook cannot open. Please contact Admin or Ashwin if you think this is a mistake.'
       :suspended
       ?'This account is suspended, so the handbook cannot open. Please contact Admin or Ashwin if you think this is a mistake.'
-      :(created?'Account created. Waiting for Admin approval.'
-        :'Waiting for Admin approval. Once Admin approves your account, your handbook will open here automatically.');
+      :'';
     var details=$('approvalDetails');
     if(details){
       details.innerHTML='';
@@ -11640,24 +11636,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return;
     }
     authTitle.textContent=isInviteLink?'Set your password':'Set new password';
-    if(setupNeedsProfile){
-      authLead.textContent='Welcome to Holistic Circle'+(name?', '+name:'')+
-        '. Add your full name and university, choose your program, and '+
-        'choose your own password. At least 10 characters. Only you will '+
-        'know this password. Admin approves your account after this step, '+
-        'then your handbook opens.';
-    }else if(prof&&prof.role==='admin'){
-      authLead.textContent=(name?name+', choose':'Choose')+
-        ' your own Admin password. At least 10 characters. Only you will know this password.';
-    }else if(prof){
-      authLead.textContent='Welcome to Holistic Circle'+(name?', '+name:'')+
-        '. Choose your own password for your '+setupProgramLabel(prof)+
-        ' account. At least 10 characters. Only you will know this password.';
-    }else{
-      authLead.textContent=isInviteLink
-        ?'Welcome to Holistic Circle. Choose your own password for your account. At least 10 characters. Only you will know this password.'
-        :'Choose a new password for your account. At least 10 characters. Only you will know this password.';
-    }
+    authLead.textContent='';
     if(resetNote){
       resetNote.hidden=!replacedOtherAccount;
       if(replacedOtherAccount){
@@ -23056,8 +23035,14 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     });
     return {valid:valid,invalid:invalid,duplicates:duplicates};
   }
+  function sizeInviteBox(){
+    if(!inviteEmails)return;
+    inviteEmails.style.height='auto';
+    inviteEmails.style.height=Math.max(56,Math.min(inviteEmails.scrollHeight,168))+'px';
+  }
   function paintInviteStudents(){
     if(!inviteEmails)return parseInviteEmails('');
+    sizeInviteBox();
     var parsed=parseInviteEmails(inviteEmails.value);
     var over=parsed.valid.length>30;
     var parts=[];
@@ -23074,9 +23059,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         (parsed.invalid.length===1?'line':'lines')+' to fix below.');
     }
     if(over){
-      parts.push('Maximum 30 at a time because the email limit is 30 '+
-        'per hour. Remove '+(parsed.valid.length-30)+' or split this '+
-        'list into smaller batches.');
+      parts.push('Maximum 30 at a time. Remove '+
+        (parsed.valid.length-30)+' to continue.');
     }
     if(inviteCount){
       inviteCount.textContent=parts.join(' ');
@@ -23231,7 +23215,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         paintInviteResults();
       });
   }
-  if(inviteEmails)inviteEmails.addEventListener('input',paintInviteStudents);
+  if(inviteEmails){inviteEmails.addEventListener('input',paintInviteStudents);inviteEmails.addEventListener('focus',sizeInviteBox);}
   if(inviteForm)inviteForm.addEventListener('submit',function(e){
     e.preventDefault();
     if(inviteSending)return;
@@ -23247,8 +23231,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       return;
     }
     if(parsed.valid.length>30){
-      setMsg(inviteMsg,'Maximum 30 students at a time because the email '+
-        'limit is 30 per hour. Split this list into smaller batches.');
+      setMsg(inviteMsg,'Maximum 30 at a time.');
       inviteEmails.focus();
       return;
     }
