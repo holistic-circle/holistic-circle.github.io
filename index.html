@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.37">
+<meta name="hc-build" content="20261218.38">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="description" content="Student handbook for placement at Holistic Circle, Dandenong. Social Work Student entry with Social Work Tasks and 500 hours, BCS Student entry with BCS Tasks, flexible modules and 200 hours on days you choose, plus the Research Hub with the NDIS Learning Centre and Videos and Resources, and your completion certificate.">
 <script>
@@ -779,7 +779,7 @@ body.hc-admin .student-name-card{display:none!important}
 html.hc-remembered-check #entryChoices{display:none!important}
 html.hc-remembered-check #entryLoading{display:block!important}
 /* Email setup link landing, before the account script runs: the
-   Set your password panel only, never Choose your entry, a login
+   Create your account panel only, never Choose your entry, a login
    form, the QR clock or AJ. */
 html.hc-auth-link-check #entryChoices,html.hc-auth-link-check #entryLoading{display:none!important}
 html.hc-auth-link-check #authPanel{display:block!important}
@@ -4519,7 +4519,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
       <div class="auth-panel" id="authPanel" hidden>
         <button type="button" class="entry-back" id="authBackBtn"><span aria-hidden="true">←</span> Back to entry choices</button>
         <div class="entry-icon" id="authIcon" aria-hidden="true"></div>
-        <h2 class="entry-heading" id="authTitle">Set your password</h2>
+        <h2 class="entry-heading" id="authTitle">Create your account</h2>
         <p class="entry-lead" id="authLead"></p>
         <form id="loginForm" autocomplete="off" novalidate>
           <div class="auth-field">
@@ -4536,7 +4536,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
           <p class="forgot-row" id="forgotRow" hidden><button type="button" class="forgot-link" id="forgotLink">Forgot password?</button></p>
           <p class="auth-msg" id="loginMsg" aria-live="polite"></p>
           <button type="submit" class="entry-btn" id="loginBtn">Log in <span aria-hidden="true">→</span></button>
-          <p class="entry-note" id="loginNote">Your account is created by Admin. Log in with your username and the password you set.</p>
+          <p class="entry-note" id="loginNote">Log in with your username and password.</p>
         </form>
         <form id="codeForm" hidden novalidate>
           <div class="auth-field">
@@ -4600,14 +4600,14 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
             </div>
           </div>
           <p class="auth-msg" id="resetMsg" aria-live="polite"></p>
-          <button type="submit" class="entry-btn" id="resetBtn">Set my password <span aria-hidden="true">→</span></button>
+          <button type="submit" class="entry-btn" id="resetBtn">Create your account <span aria-hidden="true">→</span></button>
           <button type="button" class="status-secondary" id="resetRequestBtn" hidden>Use Forgot password</button>
           <button type="button" class="status-secondary" id="resetBackBtn" hidden>Back to entry choices</button>
         </form>
       </div>
       <div class="auth-panel approval-panel" id="approvalPanel" hidden>
         <div class="entry-icon" id="approvalIcon" aria-hidden="true"></div>
-        <h2 class="entry-heading" id="approvalTitle">Waiting for Admin approval</h2>
+        <h2 class="entry-heading" id="approvalTitle">Waiting approval</h2>
         <p class="entry-lead" id="approvalLead"></p>
         <dl class="approval-details" id="approvalDetails"></dl>
         <p class="auth-msg" id="approvalMsg" aria-live="polite"></p>
@@ -4805,7 +4805,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
 <!-- ===== Admin Home: control centre, Admin only ===== -->
 <section class="portal-section admin-only" id="section-admin-home">
   <div class="sec-head sec-head-plain"><div class="sec-head-txt"><span class="sec-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span><h2>Admin Home</h2></div></div>
-  <div class="ah-pending" id="ahPendingPanel" hidden><h3>Waiting for approval</h3><div id="ahPendingList"></div></div>
+  <div class="ah-pending" id="ahPendingPanel" hidden><h3>Waiting approval</h3><div id="ahPendingList"></div></div>
   <div class="ah-group"><h3>Manage</h3><div class="ah-grid">
     <button type="button" class="ah-card" data-goto="students"><span class="ah-card-top"><span class="ah-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6"/><path d="M2.8 20.5c0-3.6 2.8-5.8 6.2-5.8s6.2 2.2 6.2 5.8"/><path d="M15.8 4.9a3.6 3.6 0 0 1 0 6.4M18.3 14.9c1.8.9 2.9 2.7 2.9 5.6"/></svg></span><strong>Students</strong><span class="ah-count" id="ahStudentsCount">…</span></span><span class="ah-sub" id="ahStudentsSub">Loading counts</span></button>
     <button type="button" class="ah-card" data-goto="admin"><span class="ah-card-top"><span class="ah-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.8-1.2"/><circle cx="12" cy="15.7" r="1.4"/></svg></span><strong>Unlock Tasks</strong><span class="ah-count" id="ahUnlockCount">…</span></span><span class="ah-sub" id="ahUnlockSub">Loading counts</span></button>
@@ -6515,7 +6515,7 @@ p,li,td,th,span,strong,b,a,button,label{overflow-wrap:break-word}
         <div class="bulk-invalid" id="inviteInvalid" hidden></div>
       </div>
       <p class="auth-msg" id="inviteMsg" aria-live="polite"></p>
-      <button type="submit" class="entry-btn admin create-student-submit" id="inviteSendBtn" disabled>Send invite link <span aria-hidden="true">→</span></button>
+      <button type="submit" class="entry-btn admin create-student-submit" id="inviteSendBtn" disabled>Send create account link <span aria-hidden="true">→</span></button>
     </form>
     <div class="bulk-results" id="inviteResults" hidden>
       <h4>Invite results</h4>
@@ -9005,7 +9005,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   function showEntry(){
     if(authSetupPresent()){
       /* Never strip the email link tokens or bounce to entry
-         choices while Set your password is open. */
+         choices while Create your account is open. */
       screen.hidden=false;
       setInert(true);
       document.body.classList.add('hc-entry-open');
@@ -9977,7 +9977,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   var SUPABASE_KEY='sb_publishable_QWj-pYjYsYMDJRXYTEa48A_AtPFnNpt';
   var STUDENT_DOMAIN='students.holistic-circle.github.io';
   /* Setup and reset email links land on the main handbook address,
-     where the landing code below opens Set your password straight
+     where the landing code below opens Create your account straight
      away, never Choose your entry. */
   var SITE_URL='https://holisticcircle.pages.dev/';
   /* Read any password setup or reset return before the client
@@ -10006,7 +10006,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      expired, or the student goes back to entry choices. It holds
      only the link kind, account id, program and username, never a
      token or password, so a refresh or auto update reload during
-     password setting returns to Set your password from the
+     password setting returns to Create your account from the
      session the link already established. */
   var SETUP_PENDING_KEY='hc-password-setup-pending';
   function readSetupPending(){
@@ -10193,7 +10193,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(p.status==='approved')return 'Approved';
     if(p.status==='suspended')return 'Suspended';
     if(p.status==='rejected')return 'Not approved';
-    if(isInvitedStudent(p))return 'Invited \u00b7 Waiting setup';
+    if(isInvitedStudent(p))return 'Waiting account creation';
     return 'Waiting approval';
   }
   function setMsg(el,text,type){
@@ -10303,7 +10303,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     return /^(student|admin|profile|supervisor)$/i.test(name)?'':name;
   }
   function profileDisplayName(p){
-    if(!p)return 'Waiting setup';
+    if(!p)return 'Waiting account creation';
     var name=savedFullName(p);
     if(name)return name;
     if(p.role==='admin'){
@@ -10314,7 +10314,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       clean(p.contact_email||p.student_email||p.email).toLowerCase();
     var prefix=email?decodeUsername(email.split('@')[0]):'';
     if(!prefix)prefix=profileUsername(p).split('@')[0];
-    return prefix||'Waiting setup';
+    return prefix||'Waiting account creation';
   }
   window.__HC_DISPLAY_NAME__=profileDisplayName;
   window.__HC_SAVED_NAME__=savedFullName;
@@ -11014,8 +11014,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     writeSetupPending({type:'invite',userId:setupUserId,passwordSet:true});
     showResetForm();
     setMsg(resetMsg,p.status==='approved'
-      ?'Finish your setup: add your full name, university and program, then tap Finish setup. Your handbook opens after this step.'
-      :'Finish your setup: add your full name, university and program, then tap Finish setup. Admin approves your account after this step.');
+      ?'Complete your account: add your full name, university and program, then tap Complete your account. Your handbook opens after this step.'
+      :'Create your account: add your full name, university and program, then tap Create your account. Admin approves your account after this step.');
     return Promise.resolve();
   }
   function showApprovalScreen(p,created){
@@ -11038,7 +11038,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     var title=$('approvalTitle'),lead=$('approvalLead');
     if(title)title.textContent=rejected?'Not approved'
-      :suspended?'Account suspended':'Waiting for Admin approval';
+      :suspended?'Account suspended':'Waiting approval';
     if(lead)lead.textContent=rejected
       ?'Admin has not approved this account, so the handbook cannot open. Please contact Admin or Ashwin if you think this is a mistake.'
       :suspended
@@ -11413,7 +11413,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     loginNote.hidden=isAdmin;
     loginNote.textContent=isAdmin
       ?''
-      :'Your account is created by Admin. Log in with your username and the password you set. Forgot your password? Use the link above.';
+      :'Log in with your username and password. Forgot your password? Use the link above.';
     loginPassword.value='';
     paintForgotRow();
     loginBtn.classList.toggle('admin',isAdmin);
@@ -11731,25 +11731,29 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var name=prof?savedFullName(prof):'';
     if(authLinkExpired){
       authTitle.textContent='This link has expired';
-      authLead.textContent='This link has expired. Ask Admin to resend setup link, or use Forgot password.';
+      authLead.textContent=isInviteLink
+        ?'This link has expired. Ask Admin to resend create account link.'
+        :'This link has expired. Use Forgot password to get a new reset link.';
       if(resetNote)resetNote.hidden=true;
       return;
     }
-    authTitle.textContent=setupPasswordSet?'Complete your profile'
-      :isInviteLink?'Set your password':'Set new password';
+    var completingApproved=setupPasswordSet&&prof&&prof.status==='approved';
+    authTitle.textContent=completingApproved?'Complete your account'
+      :isInviteLink?'Create your account':'Set new password';
     authLead.textContent='';
     if(resetNote){
       resetNote.hidden=!replacedOtherAccount;
       if(replacedOtherAccount){
         resetNote.textContent='This device was signed in to another account. '+
-          'That account is signed out on this device now. After you set '+
-          'your password, log in with your username below. Admin can log '+
-          'in again from the Admin entry.';
+          'That account is signed out on this device now. '+
+          (isInviteLink?'After you create your account, log in with your username. '
+            :'After you set your new password, log in with your username. ')+
+          'Admin can log in again from the Admin entry.';
       }
     }
     if(!resetBtn.disabled||!resetBtn.dataset.hcLabel){
-      resetBtn.innerHTML=(setupPasswordSet?'Finish setup'
-        :isInviteLink?'Set my password':'Set new password')+
+      resetBtn.innerHTML=(completingApproved?'Complete your account'
+        :isInviteLink?'Create your account':'Set new password')+
         ' <span aria-hidden="true">\u2192</span>';
     }
   }
@@ -11886,7 +11890,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   };
   /* Establish the session the email link carries, replacing any
      Admin or other account signed in on this browser, then keep
-     Set your password on screen for that invited account only.
+     Create your account on screen for that invited account only.
      Tokens are cleaned from the address only after the session is
      safely established, and the pending flag then carries the
      screen across a refresh from that established session. */
@@ -12142,15 +12146,17 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       establishSetupSession().then(function(ok){
         if(ok&&recoveryReady){
           setMsg(resetMsg,'Your link is ready. Tap '+
-            (isInviteLink?'Set my password':'Set new password')+' again.');
+            (isInviteLink?'Create your account':'Set new password')+' again.');
           resetBtn.focus();
         }
       });
       return;
     }
     setMsg(resetMsg,'');
-    setBusy(resetBtn,true,setupPasswordSet?'Finishing setup'
-      :isInviteLink?'Setting your password':'Setting new password');
+    setBusy(resetBtn,true,isInviteLink
+      ?(setupPasswordSet&&profile&&profile.status==='approved'
+        ?'Completing your account':'Creating your account')
+      :'Setting new password');
     var profileStage=false;
     client.auth.getSession().then(function(res){
       var session=res&&res.data?res.data.session:null;
@@ -12273,7 +12279,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         openAuth(doneCard,'login');
         if(doneUsername)loginEmail.value=doneUsername;
         paintForgotRow();
-        setMsg(loginMsg,'Password set. Log in as '+doneLabel+
+        setMsg(loginMsg,(wasInvite?'Account created.':'Password set.')+
+          ' Log in as '+doneLabel+
           ' with your username and your new password.'+
           (replaced?' The other account that was signed in on this '+
             'device is signed out. Admin can log in again from the '+
@@ -12292,10 +12299,12 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         paintSetupProfileFields();
         paintSetupLead();
         paintResetSubmitState();
-        resetBtn.innerHTML='Retry finish setup <span aria-hidden="true">\u2192</span>';
-        setMsg(resetMsg,'Your password is set, but your name, university '+
-          'and program could not be saved'+(detail?'. The server said: '+
-          detail:'')+'. Your details are still here. Tap Retry finish setup.');
+        var retryLabel=(profile&&profile.status==='approved')
+          ?'Complete your account':'Create your account';
+        resetBtn.innerHTML=retryLabel+' <span aria-hidden="true">\u2192</span>';
+        setMsg(resetMsg,'Your name, university and program could not be saved'+
+          (detail?'. The server said: '+detail:'')+
+          '. Your details are still here. Tap '+retryLabel+' again.');
         return;
       }
       if(m.indexOf('same')>-1||m.indexOf('different from the old')>-1){
@@ -12323,7 +12332,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         setResetExpired();
         return;
       }
-      setMsg(resetMsg,'Could not update your password'+
+      setMsg(resetMsg,(isInviteLink?'Could not create your account'
+        :'Could not update your password')+
         (detail?': '+detail:'')+'. Please try again.');
     });
   });
@@ -20775,9 +20785,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       pendingReviewBadge.hidden=badgeTotal===0;
       var badgeParts=[];
       if(pendingApprovals)badgeParts.push(pendingApprovals+' student'+
-        (pendingApprovals===1?'':'s')+' waiting for approval');
-      if(invited)badgeParts.push(invited+' invited student'+
-        (invited===1?'':'s')+' waiting to finish setup');
+        (pendingApprovals===1?'':'s')+' waiting approval');
+      if(invited)badgeParts.push(invited+' student'+
+        (invited===1?'':'s')+' waiting account creation');
       if(awaiting)badgeParts.push(awaiting+' submission'+
         (awaiting===1?'':'s')+' awaiting feedback');
       pendingReviewBadge.setAttribute('aria-label',badgeParts.join(', '));
@@ -20812,8 +20822,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(pendingChip){pendingChip.textContent=String(waiting+invited);pendingChip.hidden=(waiting+invited)===0;}
     var awaitingNow=totalAwaitingFeedback();
     studentsSummary.textContent=students.length+' student'+(students.length===1?'':'s')+
-      (waiting?' · '+waiting+' pending approval':'')+
-      (invited?' · '+invited+' invited':'')+
+      (waiting?' · '+waiting+' waiting approval':'')+
+      (invited?' · '+invited+' waiting account creation':'')+
       (awaitingNow?' · '+awaitingNow+' awaiting feedback':'');
     var unlockSummary=$('unlockSummary');
     if(unlockSummary){
@@ -21043,7 +21053,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           hcToast('Device reset did not work. Check your connection and try again.','error');
         });
       }},
-      {label:'Resend setup link',action:function(){runAccountAction(p,'setup');}},
+      {label:'Resend create account link',action:function(){runAccountAction(p,'setup');}},
       {label:'Reset password',action:function(){runAccountAction(p,'reset');}},
       p.status==='suspended'
         ?{label:'Reactivate account',action:function(){runAccountAction(p,'reactivate');}}
@@ -21096,7 +21106,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var nameLine=makeEl('span','stu-name',profileDisplayName(p));
     if(p.status==='suspended')nameLine.appendChild(makeEl('span','stu-badge suspended','Suspended'));
     else if(isPendingApproval(p))nameLine.appendChild(makeEl('span','stu-badge','Waiting approval'));
-    else if(isInvitedStudent(p))nameLine.appendChild(makeEl('span','stu-badge','Invited \u00b7 Waiting setup'));
+    else if(isInvitedStudent(p))nameLine.appendChild(makeEl('span','stu-badge','Waiting account creation'));
     else if(p.status==='rejected')nameLine.appendChild(makeEl('span','stu-badge rejected','Not approved'));
     else if(awaiting)nameLine.appendChild(makeEl('span','stu-badge',awaiting+' awaiting'));
     main.appendChild(nameLine);
@@ -21129,7 +21139,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     row.appendChild(studentDotsBtn(p));
     if(isPendingApproval(p)){
       row.appendChild(makeEl('p','stu-panel-note',
-        'Setup finished. Waiting for Admin approval.'));
+        'Account created. Waiting approval.'));
       var approveRow=makeEl('div','stu-approve-row student-actions');
       var approveBtn=makeEl('button','student-approve','Approve');
       approveBtn.type='button';
@@ -21144,11 +21154,11 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       row.appendChild(approveRow);
     }else if(isInvitedStudent(p)){
       row.appendChild(makeEl('p','stu-panel-note',
-        'Invited. Waiting for the student to finish setup, then approve here.'));
+        'Waiting account creation. Approve request will appear here after the student creates their account.'));
       var resendRow=makeEl('div','stu-approve-row student-actions');
-      var resendBtn=makeEl('button','student-reject','Resend setup link');
+      var resendBtn=makeEl('button','student-reject','Resend create account link');
       resendBtn.type='button';
-      resendBtn.setAttribute('aria-label','Resend setup link to '+(studentContactEmail(p)||'student'));
+      resendBtn.setAttribute('aria-label','Resend create account link to '+(studentContactEmail(p)||'student'));
       resendBtn.addEventListener('click',function(e){
         e.stopPropagation();runAccountAction(p,'setup');
       });
@@ -21207,7 +21217,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     var nameLine=makeEl('span','unl-name',name);
     if(p.status==='suspended')nameLine.appendChild(makeEl('span','stu-badge suspended','Suspended'));
     else if(isPendingApproval(p))nameLine.appendChild(makeEl('span','stu-badge','Waiting approval'));
-    else if(isInvitedStudent(p))nameLine.appendChild(makeEl('span','stu-badge','Invited \u00b7 Waiting setup'));
+    else if(isInvitedStudent(p))nameLine.appendChild(makeEl('span','stu-badge','Waiting account creation'));
     else if(p.status==='rejected')nameLine.appendChild(makeEl('span','stu-badge rejected','Not approved'));
     main.appendChild(nameLine);
     main.appendChild(makeEl('span','unl-sub',unlockSubText(p)));
@@ -21325,7 +21335,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
   }
   /* Student account access. The email was entered when Admin
      created the account and the setup link was emailed then.
-     Resend setup link is only a retry if that email did not
+     Resend create account link is only a retry if that email did not
      arrive. Older students with no email on file get one simple
      email field here, and saving it sends the setup link in the
      same tap. */
@@ -21335,8 +21345,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     panel.appendChild(makeEl('h4','','Account access'));
     var email=studentContactEmail(p);
     panel.appendChild(makeEl('p','',email
-      ?'Setup and reset links go to '+email+'. The student taps the link in that email to choose their own password, then logs in with their username. Admin never sees the password.'
-      :'No email on file for this student yet. Enter their email and the setup link is sent in the same tap. They still log in with their username.'));
+      ?'Create account and reset links go to '+email+'. The student opens the create account link to add their details and password, then logs in with their username. Admin never sees the password.'
+      :'No email on file for this student yet. Enter their email and the create account link is sent in the same tap. They still log in with their username.'));
     var msg=document.createElement('p');
     msg.className='student-card-msg';msg.setAttribute('aria-live','polite');
     if(!email){
@@ -21354,7 +21364,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       input.setAttribute('data-account-email-input','');
       field.appendChild(input);
       form.appendChild(field);
-      var saveBtn=makeEl('button','accounts-row-btn','Save email and send setup link');
+      var saveBtn=makeEl('button','accounts-row-btn','Save email and send create account link');
       saveBtn.type='button';
       form.appendChild(saveBtn);
       panel.appendChild(form);
@@ -21373,19 +21383,19 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           if(data&&(data.email_sent===false||data.setup_email_sent===false||data.sent===false)){
             var detail=emailErrorDetail(data);
             msg.className='student-card-msg error';
-            msg.textContent='Email saved, but the setup link could not be sent to '+value+
+            msg.textContent='Email saved, but the create account link could not be sent to '+value+
               (detail?'. The server said: '+detail:'')+
-              '. Use Resend setup link to try again.';
-            saveBtn.disabled=false;saveBtn.textContent='Save email and send setup link';
+              '. Use Resend create account link to try again.';
+            saveBtn.disabled=false;saveBtn.textContent='Save email and send create account link';
             loadStudents(true);
             return;
           }
           msg.className='student-card-msg success';
-          msg.textContent='Setup link sent to '+value+'. The student taps the link in that email to choose their own password. Ask them to check spam or promotions if it is not in their inbox.';
-          saveBtn.disabled=false;saveBtn.textContent='Save email and send setup link';
+          msg.textContent='Create account link sent to '+value+'. The student opens the link to create their account. Ask them to check spam or promotions if it is not in their inbox.';
+          saveBtn.disabled=false;saveBtn.textContent='Save email and send create account link';
           loadStudents(true);
         }).catch(function(err){
-          saveBtn.disabled=false;saveBtn.textContent='Save email and send setup link';
+          saveBtn.disabled=false;saveBtn.textContent='Save email and send create account link';
           msg.className='student-card-msg error';
           msg.textContent=adminStudentsError(err,'That did not work. Check your connection and try again.');
           loadStudents(true);
@@ -21394,7 +21404,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     }
     panel.appendChild(msg);
     var actions=makeEl('div','student-actions');
-    [['setup','Resend setup link','primary'],
+    [['setup','Resend create account link','primary'],
      ['reset','Reset password',''],
      p.status==='suspended'
        ?['reactivate','Reactivate account','']
@@ -22493,10 +22503,10 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       overview.appendChild(info);
       if(isInvitedStudent(p)){
         overview.appendChild(makeEl('p','stu-panel-note',
-          'Invited. Waiting for the student to finish setup, then approve here.'));
+          'Waiting account creation. Approve request will appear here after the student creates their account.'));
       }else if(isPendingApproval(p)){
         overview.appendChild(makeEl('p','stu-panel-note',
-          'Setup finished. Waiting for Admin approval.'));
+          'Account created. Waiting approval.'));
       }
       if(savedFullName(p)&&p.status!=='approved'&&p.status!=='suspended'){
         var approveRow=makeEl('div','stu-approve-row student-actions');
@@ -23060,8 +23070,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       summary.textContent=allProfiles.length+' account'+(allProfiles.length===1?'':'s')+
         ' \u00b7 '+withEmail+' of '+students.length+' students with email'+
         (students.length-withEmail?' \u00b7 '+(students.length-withEmail)+' without email':'')+
-        (waitingN?' \u00b7 '+waitingN+' waiting for approval':'')+
-        (invitedN?' \u00b7 '+invitedN+' invited':'');
+        (waitingN?' \u00b7 '+waitingN+' waiting approval':'')+
+        (invitedN?' \u00b7 '+invitedN+' waiting account creation':'');
     }
     body.innerHTML='';
     rows.forEach(function(p){
@@ -23083,7 +23093,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         var items=[{label:'Copy account details',action:function(){
           copyAccountDetails(p);}}];
         if(p.role!=='admin'){
-          items.push({label:'Resend setup link',action:function(){
+          items.push({label:'Resend create account link',action:function(){
             runAccountAction(p,'setup');}});
           items.push({label:'Reset password',action:function(){
             runAccountAction(p,'reset');}});
@@ -23274,9 +23284,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
      server. Admin never sees, sets or receives a student
      password. */
   var ACCOUNT_ACTIONS={
-    setup:{edge:'send_setup_email',label:'Resend setup link',
-      confirmText:function(p,email){return 'Resend the password setup link to '+(clean(p.full_name)||'this student')+' at '+email+'? They will choose their own password from the link.';},
-      done:function(p,email){return 'Setup link sent to '+email+'. '+(clean(p.full_name)||'The student')+' taps the link in that email to choose their own password. Ask them to check spam or promotions if it is not in their inbox.';}},
+    setup:{edge:'send_setup_email',label:'Resend create account link',
+      confirmText:function(p,email){return 'Resend the create account link to '+(clean(p.full_name)||'this student')+' at '+email+'? They will add their full name, program, university and password to create their account.';},
+      done:function(p,email){return 'Create account link sent to '+email+'. '+(clean(p.full_name)||'The student')+' opens the link to create their account. Ask them to check spam or promotions if it is not in their inbox.';}},
     reset:{edge:'send_reset_email',label:'Reset password',
       confirmText:function(p,email){return 'Send a secure password reset email to '+(clean(p.full_name)||'this student')+' at '+email+'? They will choose a new password from the link. Their current password keeps working until they set a new one.';},
       done:function(p,email){return 'Password reset email sent to '+email+'. '+(clean(p.full_name)||'The student')+' chooses their new password from the secure link.';}},
@@ -23298,7 +23308,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         input.focus();
       }
     },80);
-    try{hcToast('Enter an email for '+(clean(p.full_name)||'this student')+' in Account access and the setup link is sent in the same tap.','error');}catch(e){}
+    try{hcToast('Enter an email for '+(clean(p.full_name)||'this student')+' in Account access and the create account link is sent in the same tap.','error');}catch(e){}
   }
   function runAccountAction(p,key){
     var def=ACCOUNT_ACTIONS[key];
@@ -23661,7 +23671,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       inviteSendBtn.disabled=!parsed.valid.length||
         parsed.invalid.length>0||over;
       inviteSendBtn.innerHTML=(parsed.valid.length>1
-        ?'Send invite links':'Send invite link')+
+        ?'Send create account links':'Send create account link')+
         ' <span aria-hidden="true">\u2192</span>';
     }
     return parsed;
@@ -23674,8 +23684,8 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     if(inviteSummary){
       inviteSummary.textContent=inviteBatch.length
         ?sent+' sent, '+failed+' failed, of '+inviteBatch.length+
-          ' invite'+(inviteBatch.length===1?'':'s')+'.'+
-          (sent?' Each sent student has their own invite link by '+
+          ' create account link'+(inviteBatch.length===1?'':'s')+'.'+
+          (sent?' Each sent student has their own create account link by '+
             'email. Ask them to check spam or promotions if it is '+
             'not in their inbox.':'')
         :'';
@@ -23712,7 +23722,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
     inviteSending=true;
     setMsg(inviteMsg,'');
     if(inviteSendBtn)setBusy(inviteSendBtn,true,
-      emails.length>1?'Sending invite links':'Sending invite link');
+      emails.length>1?'Sending create account links':'Sending create account link');
     if(inviteRetryBtn)inviteRetryBtn.disabled=true;
     if(inviteEmails)inviteEmails.disabled=true;
     return invokeAdminStudents({action:'bulk_invite',emails:emails})
@@ -23721,7 +23731,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
         if(!results){
           var detail=data&&(data.error||data.message);
           throw new Error(detail?String(detail)
-            :'The server did not return invite results.');
+            :'The server did not return create account results.');
         }
         var byEmail={};
         results.forEach(function(result){
@@ -23738,7 +23748,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
           return {email:email,ok:result.ok===true,
             error:result.ok===true?''
               :clean(result.error||result.message)||
-                'The invite could not be sent.'};
+                'The create account link could not be sent.'};
         });
         if(isRetry){
           var retryByEmail={};
@@ -29634,9 +29644,9 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       profiles.length
         ?sw+' Social Work · '+bcs+' BCS'+
           (students.some(isPendingApproval)
-            ?' · '+students.filter(isPendingApproval).length+' pending approval':'')+
+            ?' · '+students.filter(isPendingApproval).length+' waiting approval':'')+
           (students.some(isInvitedStudent)
-            ?' · '+students.filter(isInvitedStudent).length+' invited':'')+
+            ?' · '+students.filter(isInvitedStudent).length+' waiting account creation':'')+
           (awaiting?' · '+awaiting+' awaiting feedback':'')
         :'Loading student counts');
     var ahPanel=$('ahPendingPanel'),ahList=$('ahPendingList');
@@ -29789,7 +29799,7 @@ lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')open(cur-1);if(
       }
       if(passwordSetupActive()&&!setupFinishing){
         /* The setup session replacing another account, or any
-           session event while Set your password is open, never
+           session event while Create your account is open, never
            routes to Admin home, student home or entry choices. */
         if(event==='SIGNED_IN'&&session&&session.user){
           sessionUser=session.user;
@@ -37614,7 +37624,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
        return {text:'Here is what this handbook database holds and does, organised by area:\n\n'+
         '**Accounts and access**\n'+
         '- Student and Admin accounts with usernames, programs and universities\n'+
-        '- Password setup and reset by secure email link, with Admin reset help\n'+
+        '- Create account and reset password by secure email link, with Admin reset help\n'+
         '- Locked weeks and modules that Admin unlocks for each student, or for all students\n\n'+
         '**Placement tasks**\n'+
         '- Social Work: 14 weeks and 70 daily tasks for 500 hours\n'+
@@ -37638,7 +37648,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
                                    :[{label:'Open Documents',section:'documents'}])};
      }},
     {keys:['log in','login','sign in','username','how do i get in','cant get in','cannot get in','access my account'],entry:true,
-     answer:function(){return {text:'Choose your entry card, Social Work Student, BCS Student or Admin, then log in with your username and the password you chose from the setup link Admin emailed you. Your log in stays remembered on this device until you log out.',links:[]};}},
+     answer:function(){return {text:'Choose your entry card, Social Work Student, BCS Student or Admin, then log in with your username and the password you chose when you created your account. Your log in stays remembered on this device until you log out.',links:[]};}},
     {keys:['forgot','reset my password','lost my password','change my password','password not working','wrong password'],entry:true,
      answer:function(){
        if(role()==='admin'&&!entryOpen())return {text:'To reset a student password, open Students, tap the student, and use Reset password there. A reset link is emailed to the student and they choose their own new password.',links:[{label:'Open Students',section:'students'}]};
@@ -37646,8 +37656,8 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
      }},
     {keys:['need an account','create account','new account','register','sign up','no account','get an account','invite students','invite student','send invite','invite link'],entry:true,
      answer:function(){
-       if(role()==='admin'&&!entryOpen())return {text:'Open Invite Students and enter student email only, one or many, then tap Send invite link. Each student gets their own link and adds their full name, chooses Social Work Student or BCS Student, adds their university and chooses their own password. Their account then waits for your approval in Students, Pending, before they can open the handbook.',links:[{label:'Open Invite Students',section:'create-account'}]};
-       return {text:'Student accounts start with an invite from Admin, so there is no public sign up. Ask Ashwin or Admin to invite your email. From the link you add your full name, choose your program, add your university and choose your own password. Admin then approves your account before the handbook opens.',links:[]};
+       if(role()==='admin'&&!entryOpen())return {text:'Open Invite Students and enter student email only, one or many, then tap Send create account link. Each student gets their own create account link and adds their full name, chooses Social Work Student or BCS Student, adds their university and password to create their account. Their status then shows Waiting approval in Students, Pending, before they can open the handbook.',links:[{label:'Open Invite Students',section:'create-account'}]};
+       return {text:'Student accounts start with a create account link from Admin, so there is no public sign up. Ask Ashwin or Admin to email you the link. From the link you add your full name, choose your program, add your university and password to create your account. Admin then approves your account before the handbook opens.',links:[]};
      }},
     {keys:['submit','type here','write my task','complete a task','finish a task','hand in'],
      answer:function(){
@@ -38660,7 +38670,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
   function ajCreateAccount(question,q){
     var isAdmin=/\badmin\b/.test(q);
     if(!isAdmin){
-      botSay('Opening Invite Students. Enter student email only there, one or many, then tap Send invite link. The student adds their full name, chooses Social Work Student or BCS Student, adds their university and chooses their own password. Their account then waits for your approval in Students, Pending. I do not take names, programs or email lists in chat.',
+      botSay('Opening Invite Students. Enter student email only there, one or many, then tap Send create account link. The student adds their full name, chooses Social Work Student or BCS Student, adds their university and password to create their account. Their status then shows Waiting approval in Students, Pending. I do not take names, programs or email lists in chat.',
         [{label:'Open Invite Students',section:'create-account'}]);
       setTimeout(function(){
         openSection('create-account');
@@ -38705,7 +38715,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
       ajAsk('Reply in this format and I will create the account: Full name, '+
         (isAdmin?'Admin':'BCS or Social Work, University name, student email')+
         (isAdmin?'. I generate the username and temporary password, and show you everything before creating.'
-          :'. The account is created and the setup link is emailed to the student automatically in the same step, and the student chooses their own password from the link. I generate the username and show you everything before creating.'),
+          :'. The create account link is emailed to the student automatically in the same step, and the student creates their account from the link. I generate the username and show you everything before creating.'),
         function(reply){
           return ajCreateAccount('Create '+(isAdmin?'admin':'student')+' account for '+reply,
             norm('create '+(isAdmin?'admin':'student')+' account for '+reply));
@@ -38736,7 +38746,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         'Current: no account for this '+(isAdmin?'Admin':'student')+' yet\n'+
         'New: '+(isAdmin?'Admin, Supervisor account':ajProgramLabel(program)+' · '+university)+
         ' · Username '+username+(isAdmin?' · Temporary password '+password
-          :' · Account created and setup link emailed automatically to '+studentEmail+', student chooses their own password')+
+          :' · Create account link emailed automatically to '+studentEmail+', student creates their account from the link')+
         '\n\nNames cannot be changed after the account is created, so please check the spelling.',
         'Create account',false,function(){
           var body=isAdmin
@@ -38771,12 +38781,12 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
             }
             botSay(emailSent
               ?'Done. Account created for '+name+'.\n\nUsername: '+username+
-                '\n\nSetup link sent to '+studentEmail+'. '+
-                name.split(' ')[0]+' chooses their own password from the link, then logs in with the username.'
+                '\n\nCreate account link sent to '+studentEmail+'. '+
+                name.split(' ')[0]+' creates their account from the link, then logs in with the username.'
               :'Done. Account created for '+name+'.\n\nUsername: '+username+
-                '\n\nThe setup link could not be sent to '+studentEmail+
+                '\n\nThe create account link could not be sent to '+studentEmail+
                 (emailDetail?'. The server said: '+emailDetail:'')+
-                '. The student is saved in Students. Use Resend setup link on their row to try again.',
+                '. The student is saved in Students. Use Resend create account link on their row to try again.',
               [{label:'Open Students',section:'students'}]);
           });
         });
@@ -39682,7 +39692,7 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
         botSay('Admin only: log in through the Admin entry first, then tell me again and I will open Invite Students. Nothing has been changed.');
         return Promise.resolve();
       }
-      botSay('Opening Invite Students. Enter student email only there, one or many, then tap Send invite link. Each student gets their own link and adds their full name, chooses Social Work Student or BCS Student, adds their university and chooses their own password. Their account then waits for your approval. I do not take email lists in chat.');
+      botSay('Opening Invite Students. Enter student email only there, one or many, then tap Send create account link. Each student gets their own create account link and adds their full name, chooses Social Work Student or BCS Student, adds their university and password to create their account. Their status then shows Waiting approval. I do not take email lists in chat.');
       setTimeout(function(){
         openSection('create-account');
         if(window.__HC_OPEN_INVITE_STUDENTS__)window.__HC_OPEN_INVITE_STUDENTS__();
