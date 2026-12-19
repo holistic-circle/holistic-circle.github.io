@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Publish marker. Bump this on every publish so open pages and phones holding a stale cached copy spot the update and reload by themselves, no manual refresh. -->
-<meta name="hc-build" content="20261218.55">
+<meta name="hc-build" content="20261218.56">
 <title>HOLISTIC CIRCLE ○ STUDENT HANDBOOK</title>
 <meta name="theme-color" content="#57157a">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236d28d9'/%3E%3Cstop offset='1' stop-color='%233d0c57'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ccircle cx='32' cy='32' r='23.5' fill='none' stroke='%23ff8a1e' stroke-width='4'/%3E%3Ctext x='32' y='40' font-family='Arial,Helvetica,sans-serif' font-size='21' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EHC%3C/text%3E%3C/svg%3E">
@@ -37362,14 +37362,17 @@ html[data-theme-mode="dark"] .hcbot-confirm-rows dt{color:#d8b4fe}
 .hcbot-attach{transition:transform .18s ease,background .18s ease}
 .hcpro-chip-ext{flex:0 0 auto;background:var(--purple);color:#fff;border-radius:8px;padding:7px 8px;font-size:.68rem;font-weight:900;letter-spacing:.04em}
 @media(max-width:760px){.hcbot-attachsheet{left:10px;bottom:88px;width:calc(100% - 20px)}}
-/* AJ avatar: purple gradient circle, AJ initials, gold spark */
-.aj-avatar{position:relative;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#a855f7,var(--purple2) 55%,var(--purple));color:#fff;font-weight:900;letter-spacing:.02em;line-height:1;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 4px 12px rgba(87,21,122,.35)}
-.aj-avatar-spark{position:absolute;top:-3px;right:-3px;width:38%;height:38%;fill:#ffc000;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 1px 2px rgba(61,10,92,.45));pointer-events:none}
-.aj-avatar--fab{width:32px;height:32px;font-size:.8rem}
-.aj-avatar--head{width:36px;height:36px;font-size:.86rem}
-.aj-avatar--msg{width:34px;height:34px;font-size:.76rem;margin-top:1px}
-.aj-avatar--hero{width:68px;height:68px;font-size:1.5rem;margin:0 auto 16px}
-.aj-avatar--hero .aj-avatar-spark{top:-5px;right:-5px}
+/* AJ avatar: purple gradient orb with a white spark, a fine orbit
+   ring and a gold accent dot. No letters. */
+.aj-avatar{position:relative;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 32% 26%,#d8b4fe 0%,#a855f7 36%,var(--purple2) 64%,var(--purple) 100%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),inset -4px -6px 10px rgba(61,10,92,.35),0 4px 12px rgba(87,21,122,.35)}
+.aj-avatar-orb{width:80%;height:80%;display:block;overflow:visible;pointer-events:none}
+.aj-orb-orbit{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1}
+.aj-orb-spark{fill:#fff;filter:drop-shadow(0 1px 2px rgba(61,10,92,.5))}
+.aj-orb-dot{fill:#ffc000;stroke:rgba(255,255,255,.85);stroke-width:.7}
+.aj-avatar--fab{width:32px;height:32px}
+.aj-avatar--head{width:36px;height:36px}
+.aj-avatar--msg{width:34px;height:34px;margin-top:1px}
+.aj-avatar--hero{width:68px;height:68px;margin:0 auto 16px}
 
 /* Build .47 fixes: no truncated headings, Ask AJ never covers cards.
    Sidebar and Inbox headings wrap in full instead of ellipsis. */
@@ -37461,15 +37464,15 @@ main{padding-bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--botto
    this device for the signed in account. */
 .hcbot-fab{--aj-k:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .hcbot-fab.aj-dragging{cursor:grabbing;filter:brightness(1.1);box-shadow:0 20px 44px color-mix(in srgb,var(--purple) 55%,transparent)}
-.hcbot-fab .aj-avatar--fab{width:calc(32px*var(--aj-k));height:calc(32px*var(--aj-k));font-size:calc(.8rem*var(--aj-k))}
+.hcbot-fab .aj-avatar--fab{width:calc(32px*var(--aj-k));height:calc(32px*var(--aj-k))}
 .hcbot-fab[data-aj-size="medium"]{gap:calc(8px*var(--aj-k));padding:calc(13px*var(--aj-k)) calc(12px*var(--aj-k)) calc(13px*var(--aj-k)) calc(16px*var(--aj-k));font-size:calc(1rem*var(--aj-k))}
 .hcbot-fab[data-aj-size="medium"] .hcbot-fab-label{display:inline}
 .hcbot-fab[data-aj-size="small"]{gap:0;padding:calc(7px*var(--aj-k));border-radius:50%}
-.hcbot-fab[data-aj-size="small"] .aj-avatar--fab{width:calc(38px*var(--aj-k));height:calc(38px*var(--aj-k));font-size:calc(.86rem*var(--aj-k))}
+.hcbot-fab[data-aj-size="small"] .aj-avatar--fab{width:calc(38px*var(--aj-k));height:calc(38px*var(--aj-k))}
 .hcbot-fab[data-aj-size="small"] .hcbot-fab-label,
 .hcbot-fab[data-aj-size="small"] .hcbot-fab-dots{display:none}
 .hcbot-fab[data-aj-size="large"]{gap:calc(11px*var(--aj-k));padding:calc(16px*var(--aj-k)) calc(16px*var(--aj-k)) calc(16px*var(--aj-k)) calc(20px*var(--aj-k));font-size:calc(1.14rem*var(--aj-k))}
-.hcbot-fab[data-aj-size="large"] .aj-avatar--fab{width:calc(42px*var(--aj-k));height:calc(42px*var(--aj-k));font-size:calc(1rem*var(--aj-k))}
+.hcbot-fab[data-aj-size="large"] .aj-avatar--fab{width:calc(42px*var(--aj-k));height:calc(42px*var(--aj-k))}
 .hcbot-fab[data-aj-size="large"] .hcbot-fab-label{display:inline}
 .hcbot-fab-dots{display:grid;place-items:center;flex:0 0 auto;width:calc(24px*var(--aj-k));height:calc(34px*var(--aj-k));border-radius:99px;font-size:calc(1.05rem*var(--aj-k));line-height:1;opacity:.9;cursor:pointer}
 .hcbot-fab-dots:hover{background:rgba(255,255,255,.2);opacity:1}
@@ -37698,7 +37701,7 @@ html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:no
 }
 </style>
 <button type="button" class="hcbot-fab" id="hcBotFab" data-aj-size="medium" aria-label="Ask AJ" title="Ask AJ. Drag to move, long press for size" aria-haspopup="dialog" aria-expanded="false" aria-controls="hcBotPanel">
-  <span class="aj-avatar aj-avatar--fab" aria-hidden="true">AJ<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
+  <span class="aj-avatar aj-avatar--fab" aria-hidden="true"><svg class="aj-avatar-orb" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="aj-orb-orbit" cx="12" cy="12" rx="10.2" ry="4.1" transform="rotate(-18 12 12)"/><path class="aj-orb-spark" d="M12 3.6l1.9 6.5 6.5 1.9-6.5 1.9L12 20.4l-1.9-6.5L3.6 12l6.5-1.9z"/><circle class="aj-orb-dot" cx="20.6" cy="8.4" r="1.35"/></svg></span>
   <span class="hcbot-fab-label">Ask AJ</span>
   <span class="hcbot-fab-dots" id="hcBotFabDots" aria-hidden="true" title="Ask AJ size and position">⋮</span>
   <span class="hcbot-fab-resize" id="hcBotFabResize" aria-hidden="true" title="Drag to resize Ask AJ"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 20h5v-5M4 4l6 6M20 20l-6-6"/></svg></span>
@@ -37729,7 +37732,7 @@ html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:no
     </button>
     <div class="hcbot-history" id="hcBotHistory"></div>
     <div class="hcbot-drawer-foot">
-      <span class="hcbot-avatar" id="hcBotAvatar" aria-hidden="true">AJ</span>
+      <span class="hcbot-avatar" id="hcBotAvatar" aria-hidden="true">G</span>
       <div style="min-width:0">
         <b id="hcBotAccount">Guest</b>
       </div>
@@ -37742,7 +37745,7 @@ html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:no
         <span class="hcbot-burger" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
       <span class="hcbot-pill">
-        <span class="aj-avatar aj-avatar--head" aria-hidden="true">AJ<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg></span>
+        <span class="aj-avatar aj-avatar--head" aria-hidden="true"><svg class="aj-avatar-orb" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="aj-orb-orbit" cx="12" cy="12" rx="10.2" ry="4.1" transform="rotate(-18 12 12)"/><path class="aj-orb-spark" d="M12 3.6l1.9 6.5 6.5 1.9-6.5 1.9L12 20.4l-1.9-6.5L3.6 12l6.5-1.9z"/><circle class="aj-orb-dot" cx="20.6" cy="8.4" r="1.35"/></svg></span>
         <h2 id="hcBotTitle">AJ</h2>
         <label class="hcbot-sr" for="hcProModel" style="position:absolute;left:-9999px">AJ model</label>
         <select id="hcProModel" aria-label="AJ model">
@@ -37917,7 +37920,7 @@ html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:no
     var av=document.getElementById('hcBotAvatar');
     if(acc)acc.textContent=label;
     if(av)av.textContent=label.split(' ').map(function(w){return w[0];})
-      .join('').slice(0,2).toUpperCase()||'AJ';
+      .join('').slice(0,2).toUpperCase()||'G';
   }
   function currentChat(){
     for(var i=0;i<chats.length;i++)if(chats[i].id===currentId)return chats[i];
@@ -38106,7 +38109,7 @@ html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:no
     if(kind==='bot'){
       var av=document.createElement('span');
       av.className='aj-avatar aj-avatar--msg';av.setAttribute('aria-hidden','true');
-      av.innerHTML='AJ'+AJ_SPARK_SVG;row.appendChild(av);
+      av.innerHTML=AJ_AVATAR_SVG;row.appendChild(av);
     }
     var bubble=document.createElement('div');
     bubble.className='hcbot-bubble';
@@ -38328,7 +38331,7 @@ html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:no
       quick.appendChild(btn);
     });
   }
-  var AJ_SPARK_SVG='<svg class="aj-avatar-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>';
+  var AJ_AVATAR_SVG='<svg class="aj-avatar-orb" viewBox="0 0 24 24" aria-hidden="true"><ellipse class="aj-orb-orbit" cx="12" cy="12" rx="10.2" ry="4.1" transform="rotate(-18 12 12)"/><path class="aj-orb-spark" d="M12 3.6l1.9 6.5 6.5 1.9-6.5 1.9L12 20.4l-1.9-6.5L3.6 12l6.5-1.9z"/><circle class="aj-orb-dot" cx="20.6" cy="8.4" r="1.35"/></svg>';
   function showHero(){
     if(log.querySelector('.hcbot-hero'))return;
     var hour=new Date().getHours();
@@ -38340,7 +38343,7 @@ html.hc-aj-open,body.hc-aj-open{overflow:hidden!important;overscroll-behavior:no
     var heroAv=document.createElement('span');
     heroAv.className='aj-avatar aj-avatar--hero';
     heroAv.setAttribute('aria-hidden','true');
-    heroAv.innerHTML='AJ'+AJ_SPARK_SVG;
+    heroAv.innerHTML=AJ_AVATAR_SVG;
     hero.appendChild(heroAv);
     var h=document.createElement('h3');
     h.textContent=part+(name?', '+name:'')+'.';
